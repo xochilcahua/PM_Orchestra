@@ -1,0 +1,13 @@
+1 main=131234.4 branch=132398.4
+2 main=128546.9 branch=130710.9
+3 main=130062.5 branch=136570.3
+4 main=130804.7 branch=133117.2
+5 main=130882.8 branch=133679.7
+6 main=129531.3 branch=137195.3
+7 main=132062.5 branch=133578.1
+8 main=129164.1 branch=134515.6
+9 main=130140.6 branch=134117.2
+10 main=130734.4 branch=132656.2
+11 main=131406.2 branch=136015.6
+12 main=130507.8 branch=133507.8
+main median=130621.1 branch median=133628.9 ratio=1.0230 delta=+2.30%

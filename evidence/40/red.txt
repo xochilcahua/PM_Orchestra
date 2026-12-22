@@ -1,0 +1,25 @@
+Red run for ticket #13, tests safety_*: nothing implemented.
+
+== 1. Configuring stops at the missing targets
+CMake Error at tests/engine/CMakeLists.txt:2 (message):
+  Ticket #13: targets pmo_render (static library) and pmo-render (executable)
+  are missing; add_subdirectory(tools/render) must come before
+  add_subdirectory(tests)
+
+
+-- Configuring incomplete, errors occurred!
+
+== 2. Each source stops at the missing header
+tests/engine/test_safety_limiter.cpp: fatal error: 'pmo/dsp/safety_limiter.h' file not found
+tests/engine/test_safety_patch.cpp: fatal error: 'pmo/engine.h' file not found
+
+== 3. Deliberate breaks of a throwaway implementation, and the tests that fail
+Unbroken: all 12 tests pass on arm64, on x86_64 (Rosetta) and with -fsanitize=address,undefined.
+Feedback Cables not scrubbed: safety_patch
+limiter never runs: safety_patch
+SoftLimit instead of SoftClip: safety_limiter safety_patch
+coefficients not rescaled to the rate: safety_limiter
+non-finite values not checked first: safety_limiter safety_patch
+detector input not capped at 100: safety_limiter
+stmlib's 0.8 output gain kept: safety_limiter
+no clamp at the host rate after conversion: safety_patch (blow-up peaks at 3.02 in eco and 2.28 in high, +40 dB noise at 1.98 and 1.52; normal stays within 1)

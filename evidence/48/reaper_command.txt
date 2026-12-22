@@ -1,0 +1,6 @@
+script: PMO_ROOT=$PWD CLAP_PATH=$PWD/build/oc/pm_orchestra_assets /Applications/REAPER.app/Contents/MacOS/REAPER -nosplash -new "$PWD/scripts/reaper_render_48.lua"
+render: CLAP_PATH=$PWD/build/oc/pm_orchestra_assets /Applications/REAPER.app/Contents/MacOS/REAPER -nosplash -newinst -ignoreerrors -renderproject "$PWD/evidence/48/reaper.rpp"
+analyze: build/oc/tools/pmo-analyze evidence/48/reaper.wav --json evidence/48/reaper_analysis.json
+plugin: cp -R "build/oc/pm_orchestra_assets/PM Orchestra.clap" "$HOME/Library/Audio/Plug-Ins/CLAP/PM Orchestra.clap"
+cleanup: rm -rf "$HOME/Library/Audio/Plug-Ins/CLAP/PM Orchestra.clap"
+cache: [PM Orchestra.clap] org.pmorchestra.pm-orchestra=1|PM Orchestra (PM Orchestra contributors)

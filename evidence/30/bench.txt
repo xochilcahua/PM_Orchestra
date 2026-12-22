@@ -1,0 +1,2 @@
+BENCH reverb ns_per_lane_second=2137750.0 percent_one_core_per_voice=0.21377
+BENCH reverb memory_bytes=4307856

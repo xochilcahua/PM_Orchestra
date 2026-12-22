@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "note_in", "pos": [25, 50]},
+    {"id": 2, "type": "analog_osc", "params": {"coarse": 0, "shape": 0.25}, "pos": [165, 50]},
+    {"id": 3, "type": "filter", "params": {"cutoff": 72, "resonance": 0.2}, "pos": [370, 50]},
+    {"id": 4, "type": "envelope", "params": {"attack": 0.01, "decay": 0.15, "sustain": 0.5, "release": 0.25}, "pos": [25, 380]},
+    {"id": 5, "type": "vca", "pos": [370, 330]},
+    {"id": 6, "type": "chorus", "params": {"model": 1, "mix": 0.4}, "pos": [1010, 70]},
+    {"id": 7, "type": "reverb", "params": {"size": 0.6, "decay": 3.0, "mix": 0.3}, "pos": [1010, 330]},
+    {"id": 8, "type": "voice_mix", "params": {"max_tail": 2.0}, "pos": [790, 130]},
+    {"id": 9, "type": "audio_out", "pos": [790, 400]}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "pitch"}},
+    {"from": {"module": 1, "outlet": "gate"}, "to": {"module": 4, "inlet": "gate"}},
+    {"from": {"module": 1, "outlet": "velocity"}, "to": {"module": 4, "inlet": "velocity"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "in"}},
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 5, "inlet": "in"}},
+    {"from": {"module": 4, "outlet": "out"}, "to": {"module": 5, "param": "gain"}, "amount": 1.0},
+    {"from": {"module": 5, "outlet": "out"}, "to": {"module": 8, "inlet": "left"}},
+    {"from": {"module": 8, "outlet": "left"}, "to": {"module": 6, "inlet": "left"}},
+    {"from": {"module": 8, "outlet": "right"}, "to": {"module": 6, "inlet": "right"}},
+    {"from": {"module": 6, "outlet": "left"}, "to": {"module": 7, "inlet": "left"}},
+    {"from": {"module": 6, "outlet": "right"}, "to": {"module": 7, "inlet": "right"}},
+    {"from": {"module": 7, "outlet": "left"}, "to": {"module": 9, "inlet": "left"}},
+    {"from": {"module": 7, "outlet": "right"}, "to": {"module": 9, "inlet": "right"}}
+  ],
+  "exposed": []
+}

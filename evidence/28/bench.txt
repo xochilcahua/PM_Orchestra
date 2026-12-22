@@ -1,0 +1,1 @@
+BENCH freq_shifter ns_per_lane_second=439656.2 percent_one_core_per_voice=0.04397

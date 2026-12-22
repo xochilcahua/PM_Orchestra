@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/63-strike/build/oc
+    Start 68: module.strike
+1/1 Test #68: module.strike ....................   Passed    0.80 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.81 sec

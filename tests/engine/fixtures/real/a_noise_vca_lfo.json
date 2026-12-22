@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "settings": {
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 7,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "noise",
+      "params": {
+        "color": 1,
+        "density": 0,
+        "rate": 0,
+        "seed": 4242
+      }
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "params": {
+        "gain": 0.5
+      }
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "params": {
+        "shape": 3,
+        "rate": 2,
+        "sync": 0,
+        "division": 10,
+        "phase_offset": 0
+      }
+    },
+    {
+      "id": 4,
+      "type": "audio_out"
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "param": "gain"
+      },
+      "amount": 0.25
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "left"
+      }
+    }
+  ]
+}

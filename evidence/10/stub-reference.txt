@@ -1,0 +1,43 @@
+# Reference run: t10_check.sh against a throwaway stub (not committed): stub CLAP plugin wrapped by clap-wrapper v0.18.0 (CLAP/VST3/AUv2), test_shell_entry built against it.
+# Expected remaining FAILs there: standalone (ibtool needs Xcode), clap-validator (stub is sloppy), THIRD_PARTY/ci.yml (not implemented). Proves auval, VST3 validator, dlopen and parsing paths work.
+PASS: ctest passes, including shell_entry
+PASS: built build/t10/pm_orchestra_assets/PM Orchestra.clap
+PASS: built build/t10/pm_orchestra_assets/PM Orchestra.vst3
+PASS: built build/t10/pm_orchestra_assets/PM Orchestra.component
+FAIL: standalone target did not produce an executable (on macOS: 'PM Orchestra.app'; ibtool needs Xcode)
+PASS: no AUv3 artifact
+PASS: test_shell_entry passes against the dlopen'ed .clap
+PASS: clap-validator 0.4.1 available (.cache/clap-validator/0.4.1/clap-validator-0.4.1-127-g152b982-macos-15-aarch64.zip.d/clap-validator, SHA-256 verified)
+FAIL: clap-validator: failures or unparsable result [rc=1 summary='44 tests run, 32 passed, 2 failed, 2 warnings, 8 skipped'] (see evidence/10/clap-validator-macos.txt)
+PASS: VST3 validator built (build/t10/validator-build/bin/Debug/validator)
+PASS: VST3 validator: 0 failures (Result: 47 tests passed, 0 tests failed)
+PASS: shell/README.md records AU subtype 'PmoS' and manufacturer 'PmoX'
+PASS: manufacturer code has an uppercase letter
+PASS: component Info.plist: type aumu, subtype PmoS, manufacturer PmoX match shell/README.md
+PASS: auval -strict: AU VALIDATION SUCCEEDED
+PASS: installed component removed again
+PASS: signature verifies: build/t10/pm_orchestra_assets/PM Orchestra.clap
+PASS: signature verifies: build/t10/pm_orchestra_assets/PM Orchestra.vst3
+PASS: signature verifies: build/t10/pm_orchestra_assets/PM Orchestra.component
+FAIL: THIRD_PARTY.md must list CLAP at 195b42a004144fab0b3cf95e9c067187d15365b7
+FAIL: THIRD_PARTY.md must list clap-wrapper at c3a2531a5e66572b4246fc64271e2103d0de37bb
+FAIL: THIRD_PARTY.md must list the VST3 SDK with the exact 40-hex commit clap-wrapper fetches
+FAIL: THIRD_PARTY.md must list the AudioUnitSDK (fetched by clap-wrapper)
+FAIL: THIRD_PARTY.md must give licences (MIT / Apache-2.0)
+PASS: CMake pins CLAP at 195b42a004144fab0b3cf95e9c067187d15365b7
+PASS: CMake pins clap-wrapper at c3a2531a5e66572b4246fc64271e2103d0de37bb
+PASS: CMake uses make_clapfirst_plugins()
+PASS: AUv2 instrument type aumu configured
+PASS: ci.yml targets ubuntu-24.04
+FAIL: ci.yml must install libx11-dev
+FAIL: ci.yml must install libxext-dev
+FAIL: ci.yml must install libxrandr-dev
+FAIL: ci.yml must install libxcursor-dev
+FAIL: ci.yml must install libgl-dev
+FAIL: ci.yml must install libasound2-dev
+FAIL: ci.yml must check SHA-256 49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90
+FAIL: ci.yml must download clap-validator 0.4.1
+FAIL: ci.yml must verify the checksum
+FAIL: ci.yml must build vst3_validator
+FAIL: ci.yml must run 'clap-validator validate'
+PASS: ci.yml keeps ctest and workflow_dispatch

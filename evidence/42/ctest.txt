@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/50-window/build/oc
+    Start 72: modetable_editor
+1/1 Test #72: modetable_editor .................   Passed    9.41 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   9.42 sec

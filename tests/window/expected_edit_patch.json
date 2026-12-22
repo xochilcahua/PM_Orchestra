@@ -1,0 +1,181 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 3,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {},
+      "pos": [
+        30,
+        30
+      ]
+    },
+    {
+      "id": 2,
+      "type": "strike",
+      "params": {
+        "hardness": 69,
+        "length": 0.009999999776482582,
+        "level": 1,
+        "model": 0,
+        "velocity_to_hardness": 0
+      },
+      "pos": [
+        250,
+        30
+      ]
+    },
+    {
+      "id": 3,
+      "type": "t_string",
+      "params": {
+        "gain": 0.25
+      },
+      "pos": [
+        490,
+        30
+      ]
+    },
+    {
+      "id": 4,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 0.05
+      },
+      "pos": [
+        720,
+        30
+      ]
+    },
+    {
+      "id": 5,
+      "type": "audio_out",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        720,
+        320
+      ]
+    },
+    {
+      "id": 6,
+      "type": "analog_osc",
+      "params": {
+        "coarse": 48,
+        "detune": 10,
+        "fine": 0,
+        "fm_amount": 1,
+        "pulse_width": 0.5,
+        "shape": 0,
+        "unison": 0
+      },
+      "pos": [
+        30,
+        280
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": []
+}

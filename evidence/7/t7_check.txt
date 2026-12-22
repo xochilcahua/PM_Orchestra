@@ -1,0 +1,96 @@
+== arm64: configure, build, ctest (Release) ==
+host: Darwin 27.2.0 arm64
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/7/build/t7-arm64
+ninja: no work to do.
+Test project /src/pm-orchestra/.worktrees/7/build/t7-arm64
+    Start 1: lanes
+1/4 Test #1: lanes ............................   Passed    0.00 sec
+    Start 2: lanes_filter
+2/4 Test #2: lanes_filter .....................   Passed    0.00 sec
+    Start 3: rng
+3/4 Test #3: rng ..............................   Passed    0.07 sec
+    Start 4: denormals
+4/4 Test #4: denormals ........................   Passed    0.00 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.07 sec
+PASS: arm64 Release build + ctest
+== x86_64 (Rosetta): configure, build, ctest (Release) ==
+host: Darwin 27.2.0 arm64
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/7/build/t7-x86_64
+ninja: no work to do.
+Test project /src/pm-orchestra/.worktrees/7/build/t7-x86_64
+    Start 1: lanes
+1/4 Test #1: lanes ............................   Passed    0.02 sec
+    Start 2: lanes_filter
+2/4 Test #2: lanes_filter .....................   Passed    0.02 sec
+    Start 3: rng
+3/4 Test #3: rng ..............................   Passed    0.13 sec
+    Start 4: denormals
+4/4 Test #4: denormals ........................   Passed    0.02 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.19 sec
+PASS: x86_64 Release build + ctest
+PASS: THIRD_PARTY.md lists SIMDe at 938298a5c7b05b5c216ad4b3bdb0dfae5faaaedd
+PASS: THIRD_PARTY.md lists doctest at d44d4f6e66232d716af82f00a063759e9d0e50d6
+PASS: THIRD_PARTY.md has licence and URL entries
+PASS: third_party/simde/VENDORED.txt has URL, commit and licence
+PASS: third_party/doctest/VENDORED.txt has URL, commit and licence
+PASS: ci.yml targets ubuntu-24.04
+PASS: ci.yml has workflow_dispatch
+PASS: ci.yml triggers on push to main
+PASS: ci.yml runs ctest
+PASS: folder core/ exists
+PASS: folder modules/ exists
+PASS: folder third_party/ exists
+PASS: folder shell/ exists
+PASS: folder tools/ exists
+PASS: folder tests/ exists
+PASS: folder evidence/ exists
+PASS: modules/README.md exists
+PASS: shell/README.md exists
+PASS: tools/README.md exists
+PASS: core/include/pmo/lanes.h exists
+PASS: core/include/pmo/rng.h exists
+PASS: core/include/pmo/denormals.h exists
+== contraction guard: lanes_filter built with -ffp-contract=on must FAIL ==
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/7/build/t7-contract-on
+ninja: no work to do.
+Test project /src/pm-orchestra/.worktrees/7/build/t7-contract-on
+    Start 2: lanes_filter
+1/1 Test #2: lanes_filter .....................***Failed    0.00 sec
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/7/tests/test_lanes_filter.cpp:44:
+TEST CASE:  two-pole filter: f4 Lanes are bit-identical to four scalar runs
+
+/src/pm-orchestra/.worktrees/7/tests/test_lanes_filter.cpp:89: ERROR: CHECK( bad == 0 ) is NOT correct!
+  values: CHECK( 13750 == 0 )
+  logged: 13750 of 16384 samples differ (is -ffp-contract=off in effect?)
+
+===============================================================================
+[doctest] test cases:     1 |     0 passed | 1 failed | 0 skipped
+[doctest] assertions: 16389 | 16388 passed | 1 failed |
+[doctest] Status: FAILURE!
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+
+The following tests FAILED:
+	  2 - lanes_filter (Failed)
+Errors while running CTest
+PASS: contraction guard: lanes_filter fails with -ffp-contract=on
+
+ALL T7 CHECKS PASSED

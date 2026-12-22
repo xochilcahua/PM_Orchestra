@@ -1,0 +1,1 @@
+BENCH compressor ns_per_lane_second=1390875.0 percent_one_core=0.55635

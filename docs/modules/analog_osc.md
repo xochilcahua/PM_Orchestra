@@ -1,0 +1,9 @@
+# Analog Osc
+
+Coarse is a semitone value added to the Pitch inlet signal and Fine (cents) adds a further hundredth; with no Pitch cable the inlet reads zero, so Coarse alone sets the note over its full range. Shape 0 is saw, 0.5 is triangle and 1 is square, morphing saw to triangle to square. Sync latches onto a 0-1 Phase ramp when its wrap is seen and then predicts the next wrap from the last observed increment so both the step and slope kernels apply; any other Sync signal is a rising-edge gate.
+
+The step residual is the integrated cubic B-spline over four samples, two on each side of a discontinuity; the triangle's slope kinks use the matching integrated residual (BLAMP). The far pre-edge tap of an edge in the next sample interval is predicted one sample ahead from the current phase and frequency, so close edges superpose and no latency is added to Out, Phase, Sync or any waveform.
+
+Step residuals add linearly for both edges without fading. Only the slope residual (BLAMP) fades when the segment spans more than half the nearest pulse-width gap, bounding audio-rate PM kinks without weakening narrow pulse steps. Pulse-width crossings follow the relative phase velocity, negative-phase slope jumps keep their sign, and a hard Sync reset recomputes its post-edge corrections with the arriving sample's actual modulation values. Phase wraps stay below 1 and the pulse-width boundary uses a cancellation-free offset. The 500-setting seeded extreme test peaks at 1.033 times sqrt(N), inside the 1.3 times sqrt(N) bound.
+
+Alias measurements in `evidence/19/alias.txt` at 48 kHz are -82.2 dB (saw, 2003 Hz), -30.9 dB (saw, 4997 Hz), -33.4 dB (saw, 10007 Hz), -85.0 dB (square, 2003 Hz), -30.7 dB (square, 4997 Hz), -33.3 dB (square, 10007 Hz) and -35.4 dB for Sync at master 997 Hz and slave 3691 Hz. The CPU bench is 0.066 % of one core per Voice at Unison 1 (ticket limit 0.5 %) and 0.285 % at Unison 7.

@@ -1,0 +1,22 @@
+Poly output comparison against main 3ca5219 (same production Modules, 48 kHz, 1 s WAV):
+  fixture auto_sum     identical=True sha256=2fc150c01cd8ce83bc21b74016aaddb5fc529118b5f798c4e3203d1e8148c796 bytes=384044
+  fixture noise_lfo    identical=True sha256=f25f740dddd4ed26140be2e55a36fc88afe5b3e2fbad1f06b1dc6ab20f7972d4 bytes=384044
+  fixture osc_filter   identical=True sha256=28a2b4e0fbb5c959e10364fbcde7f68ad290f3a9a9a6d73fc773e54aca6e3bb6 bytes=384044
+  fixture pan          identical=True sha256=a74cce3df2fa933474bcc882f3d9810b6f74b6a8abb8519b8fdbb03efc1a3bf1 bytes=384044
+  fixture slot_mod     identical=True sha256=114a44a9357b6e43e7fe50daa5f15f8297c5bb4bb53c10092fb37758b4b354fc bytes=384044
+  fixture controlbay   identical=True sha256=ed5479f045d0c88e44bd07f7d3a35e34a751a9dbfc57f2072f0d4945de2ae587 bytes=384044
+  fixture modal_table  identical=True sha256=f838f2c74890fe28413520faaf439a377f5f5452c745ac1a8e0d1d810a3afd23 bytes=384044
+Deterministic poly engine driver (note on/off, stealing, choke, expression, sustain; unique ids), FNV-1a 64-bit over all samples:
+  scenario  1 main==branch 497cd1c80a65279d
+  scenario  2 main==branch 5fa4701c266457d4
+  scenario  3 main==branch a8190e7ade2f1b18
+  scenario  4 main==branch 3d7127bb66e4b191
+  scenario  5 main==branch cc15be3144ec31e4
+  scenario  6 main==branch a90f894baedc974a
+  scenario  7 main==branch 41d1e7bc26e92c4d
+  scenario  8 main==branch c6b395408e041534
+  scenario  9 main==branch 3ee5c821de9e3d6b
+  scenario 10 main==branch 283f6e5aa45d11b0
+  scenario 11 main==branch c438ac48bc5ab4b7
+  scenario 12 main==branch d4b55c1023f752cb
+  scenario 13 main==branch d4b55c1023f752cb

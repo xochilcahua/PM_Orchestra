@@ -1,0 +1,10 @@
+Darwin 27.2.0 arm64
+Test project /src/pm-orchestra/.worktrees/13/build/t13
+    Start 54: safety_limiter
+1/2 Test #54: safety_limiter ...................   Passed    0.12 sec
+    Start 55: safety_patch
+2/2 Test #55: safety_patch .....................   Passed    0.68 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   0.81 sec

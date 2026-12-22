@@ -1,0 +1,15 @@
+Phaser
+metric                                      before (main)          after (round-2 linear path)
+THD 1 kHz, Feedback 0, amp 0.8 (-2 dBFS)    -34.1 dB               -135.1 dB
+THD 1 kHz, Feedback 0, amp 0.25 (-12 dBFS)  -53.9 dB               -136.6 dB
+normal sine 0.5, 250 Hz, Fb 0.9, Mix 1      0.9354 RMS             1.2098 RMS (+2.23 dB)
+normal sine 0.25, 250 Hz, Fb 0.9, Mix 1     0.6833 RMS             0.8029 RMS (+1.40 dB)
+normal saw 0.5, Fb 0.9, Mix 0.5             0.3662 RMS             0.3971 RMS (+0.70 dB)
+normal noise 1.0, Fb 0.9, Mix 0.5           0.5774 RMS             0.6699 RMS (+1.29 dB)
+alias 220 Hz, amp 3, Fb 1, Mix 1            -123.7 dB              -84.2 dB
+alias 220 Hz, amp 10, Fb 1, Mix 1           -124.4 dB              -64.0 dB
+alias 220 Hz, amp 10, Fb 0, Mix 0.5         -138.1 dB              -72.3 dB
+alias 3.1 kHz, amp 1.5/3/10, Fb 0           -91.7/-56.0/-24.0 dB   -92.7/-74.9/-30.8 dB
+CPU 1 Voice / 64 Voices                     0.41085 / 0.10319 %    0.36470 / 0.09525 %  (-11.2 / -7.7 %)
+Golden evidence/27 phaser_*                unchanged (code unchanged)
+Accepted by decision: linear at normal levels kept; high-Feedback loudness +0.7 to +2.2 dB over main, above-scale 220 Hz alias -84.2 dB at amp 3 Fb 1 (main -123.7) and -64.0 dB at amp 10 Fb 1 (main -124.4), output up to 6 dB louder than main.

@@ -1,0 +1,8 @@
+Hardness fundamental_dB change_from_80_dB (Strike Mallet Velocity 0.8 into Modal one Mode at f0 16.3516 Hz, pitch 12, Decay 1 s):
+40 -14.2119 -0.3321
+50 -13.9835 -0.1038
+60 -13.9103 -0.0305
+70 -13.8870 -0.0073
+80 -13.8798 0.0000
+90 -13.8774 0.0023
+100 -13.8767 0.0030

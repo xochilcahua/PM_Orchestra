@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 3,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "wavetable",
+      "params": {
+        "coarse": 0,
+        "detune": 0,
+        "fine": 0,
+        "frame": 0,
+        "quality": 0,
+        "unison": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "data": {
+        "factory": "akwf_saw"
+      },
+      "pos": [
+        20,
+        60
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}

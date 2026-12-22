@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "note_in"},
+    {"id": 2, "type": "voice_mix"},
+    {"id": 3, "type": "audio_out"}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "gate"}, "to": {"module": 2, "inlet": "left"}},
+    {"from": {"module": 1, "outlet": "gate"}, "to": {"module": 2, "inlet": "right"}},
+    {"from": {"module": 2, "outlet": "left"}, "to": {"module": 3, "inlet": "left"}},
+    {"from": {"module": 2, "outlet": "right"}, "to": {"module": 3, "inlet": "right"}}
+  ]
+}

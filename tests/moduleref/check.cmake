@@ -1,0 +1,8 @@
+execute_process(COMMAND "${MODULEREF}" "${OUT}" RESULT_VARIABLE status ERROR_VARIABLE error)
+if(NOT status EQUAL 0)
+  message(FATAL_ERROR "pmo-moduleref failed: ${error}")
+endif()
+execute_process(COMMAND ${CMAKE_COMMAND} -E compare_files "${OUT}" "${EXPECTED}" RESULT_VARIABLE status)
+if(NOT status EQUAL 0)
+  message(FATAL_ERROR "docs/modules.md differs from regenerated ${OUT}")
+endif()

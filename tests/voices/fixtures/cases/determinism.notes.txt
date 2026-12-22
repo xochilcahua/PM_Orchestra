@@ -1,0 +1,6 @@
+0 note_on 60 0.8
+7 note_on 64 0.6
+123 expr 60 tuning 0.37
+250 expr 64 pressure 0.4
+331 note_off 60 0.3
+400 note_off 64 0.2

@@ -1,0 +1,4 @@
+0 note_on 48 0.8
+1800 note_on 55 0.8
+4000 note_on 60 0.8
+6000 note_off 60 0.5

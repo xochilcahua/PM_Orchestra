@@ -1,0 +1,16 @@
+note_start_s=0.1
+sample_rate=48000
+expected_onset_sample=4800
+measured_onset_sample_ch0=4800
+measured_onset_sample_ch1=4800
+onset_offset_samples=0
+patch_block_size=16
+reported_latency_samples=16
+allowed_samples=32
+silent=false
+nan_count=0
+pos_inf_count=0
+neg_inf_count=0
+denormal_count=0
+peak=0.5
+rms=0.4225771274

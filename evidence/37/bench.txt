@@ -1,0 +1,2 @@
+bench: 0.0086034 s CPU per second of audio
+16 Voices at 48 kHz, block 16: 0.0537713 percent of one core per Voice

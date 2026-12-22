@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/32-blown/build/oc
+    Start 58: module.blown
+1/1 Test #58: module.blown .....................   Passed   27.32 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =  27.33 sec

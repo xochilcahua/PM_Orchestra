@@ -1,0 +1,6 @@
+branch_normal_legato_note_on_ns_per_call=471.86
+main_normal_legato_note_on_ns_per_call=473.65
+branch_normal_legato_note_on_ns_per_call=470.21
+main_normal_legato_note_on_ns_per_call=471.83
+branch_normal_legato_note_on_ns_per_call=471.09
+main_normal_legato_note_on_ns_per_call=471.23

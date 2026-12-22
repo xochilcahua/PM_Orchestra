@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "settings": {
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 7,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "lfo",
+      "params": {
+        "shape": 3,
+        "rate": 1,
+        "sync": 1,
+        "division": 10,
+        "phase_offset": 0
+      }
+    },
+    {
+      "id": 2,
+      "type": "mixer",
+      "params": {
+        "level1": -6,
+        "level2": 0,
+        "level3": 0,
+        "level4": 0,
+        "pan1": 0,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0,
+        "offset": 0
+      }
+    },
+    {
+      "id": 3,
+      "type": "audio_out"
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in1_l"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in1_r"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "right"
+      }
+    }
+  ]
+}

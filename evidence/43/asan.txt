@@ -1,0 +1,13 @@
+Test project /src/pm-orchestra/.worktrees/50-window/build/asan
+    Start 28: plugin_window
+1/4 Test #28: plugin_window ....................   Passed    4.33 sec
+    Start 72: modetable_editor
+2/4 Test #72: modetable_editor .................   Passed   22.22 sec
+    Start 73: wavetable_assets
+3/4 Test #73: wavetable_assets .................   Passed   13.64 sec
+    Start 74: wavetable_picker
+4/4 Test #74: wavetable_picker .................   Passed    3.38 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =  43.58 sec

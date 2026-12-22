@@ -1,0 +1,3 @@
+BENCH analog_filter_transistor ns_per_lane_second=998437.5 percent_one_core_per_voice=0.09984
+BENCH analog_filter_diode ns_per_lane_second=784625.0 percent_one_core_per_voice=0.07846
+BENCH analog_filter_sallen_key ns_per_lane_second=330843.8 percent_one_core_per_voice=0.03308

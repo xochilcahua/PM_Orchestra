@@ -1,0 +1,22 @@
+Darwin 27.2.0 arm64
+Test project /src/pm-orchestra/.worktrees/13/build/t13
+    Start 42: engine_blocks
+1/8 Test #42: engine_blocks ....................   Passed    0.44 sec
+    Start 43: engine_feedback
+2/8 Test #43: engine_feedback ..................   Passed    0.07 sec
+    Start 44: engine_cables
+3/8 Test #44: engine_cables ....................   Passed    0.07 sec
+    Start 45: engine_ramps
+4/8 Test #45: engine_ramps .....................   Passed    0.08 sec
+    Start 46: engine_schedule
+5/8 Test #46: engine_schedule ..................   Passed    0.19 sec
+    Start 47: engine_alloc
+6/8 Test #47: engine_alloc .....................   Passed    0.14 sec
+    Start 48: engine_cli
+7/8 Test #48: engine_cli .......................   Passed    0.43 sec
+    Start 49: engine_host_input
+8/8 Test #49: engine_host_input ................   Passed    0.09 sec
+
+100% tests passed out of 8
+
+Total Test time (real) =   1.52 sec

@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "wavetable", "data": {"factory": "sine_to_saw"}, "params": {"coarse": 48, "frame": 0, "quality": 0, "unison": 0}, "pos": [30, 30]},
+    {"id": 2, "type": "voice_mix", "params": {"max_tail": 0.05}, "pos": [300, 30]},
+    {"id": 3, "type": "audio_out", "pos": [520, 30]}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "out"}, "to": {"module": 2, "inlet": "left"}},
+    {"from": {"module": 1, "outlet": "out"}, "to": {"module": 2, "inlet": "right"}},
+    {"from": {"module": 2, "outlet": "left"}, "to": {"module": 3, "inlet": "left"}},
+    {"from": {"module": 2, "outlet": "right"}, "to": {"module": 3, "inlet": "right"}}
+  ],
+  "exposed": []
+}

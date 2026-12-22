@@ -1,0 +1,9 @@
+# Analog Filter
+
+Transistor is the DaisySP ladder at 4x oversampling. Its internal cutoff is scaled by a tuning curve in Hz and by a Resonance-dependent factor, so Cutoff is the -3 dB point at Resonance 0 and the self-oscillation pitch at maximum Resonance. Drive 0 to 1 maps to a ladder input gain from 1 to 2.5, and Resonance 0 to 1 maps to its resonance 0 to 1.8. The pass-band feedback term `z1[3] - 0.5 * in` is tested at 100 Hz with Cutoff 5 kHz at Resonance 0.5 and 1.0 against an in-test DaisySP ladder reference.
+
+Diode ports Vital's tick with its coefficient formula replaced by pmo::math, multiplied by a calibrated factor in Cutoff and sample rate so the self-oscillation pitch equals Cutoff. The calibration has a floor of 1.46 and blends to a high-frequency correction between 500 Hz and 2 kHz; both the calibrated coefficient and the feedback high-pass cutoff Cutoff/6 below 120 Hz blend in smoothly only above Resonance 0.5, so at Resonance 0 to 0.5 the response matches the base Vital tuning with its 20 Hz feedback high-pass within 0.5 dB from 20 Hz to 18 kHz. Resonance 0 to 1 maps to Vital's cubed percent between 0.7 and 17 + 3 * 440 / (440 + Cutoff Hz). Drive 0 to 1 maps to Vital drive input 1 to 4. The high-pass network uses Vital's 24 dB setting at pass blend 0. Diode self-oscillates within 10 cents of Cutoff from note 0 (8 Hz) to note 112 (5.27 kHz) at 44.1, 48, 88.2, 96 and 192 kHz; above note 112, discrete mode locking keeps it from tracking to the top of the Cutoff range.
+
+Sallen-Key is the MS-20 style filter from sst-filters K35Filter, credited there to Odin 2. Resonance 0 to 1 maps to its feedback coefficient 0.01 to 2.05, slightly above the port's 1.96 clamp so it self-oscillates at maximum. Drive 0 to 1 maps to saturation 1 to 9 with the blend clamped to 1.
+
+A Lane reset clears only that Lane's sounding state; the Model cache belongs to the whole Lane Group and is not invalidated.

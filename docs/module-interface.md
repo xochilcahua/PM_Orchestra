@@ -1,0 +1,149 @@
+# The Module interface
+
+This is the contract in `<pmo/module.h>` that a Module author must follow. The Engine side is in `<pmo/module_instance.h>`; see `docs/core-api.md`.
+
+## Forms
+
+A Module is a struct with a static `info`, a default constructor, `prepare`, `reset` and `process`, in one of two forms.
+
+- Scalar: one object per Lane, `reset()` and `process(const LaneIo&)`.
+- SIMD: one object per Lane Group, `reset(m4 lanes)` and `process(const GroupIo&)`.
+
+Start with the scalar form. Use the SIMD form only where a benchmark shows a gain. A Module has one form, not both.
+
+```cpp
+struct Gain {
+  enum In { kIn };
+  enum Param { kGain };
+  enum Out { kOut };
+  static constexpr pmo::PortInfo inlets[] = {{"in", "In"}};
+  static constexpr pmo::PortInfo outlets[] = {{"out", "Out"}};
+  static constexpr pmo::ParamInfo params[] = {{"gain", "Gain", 0.0f, 2.0f, 1.0f}};
+  static constexpr pmo::ModuleInfo info = {"gain", "Gain", inlets, outlets, params};
+
+  void prepare(const pmo::Setup&) {}
+  void reset() {}
+  void process(const pmo::LaneIo& io) {
+    for (int i = 0; i < io.frames; ++i)
+      io.out(kOut)[i] = io.in(kIn)[i] * io.param(kGain)[i];
+  }
+};
+PMO_MODULE(Gain);
+```
+
+The enum values are indexes into the `info` arrays. SIMD `reset` takes the Lanes to reset; SIMD `process` takes `const GroupIo&`.
+
+## Describing a Module
+
+`ModuleInfo::type`, every Inlet, Outlet and Parameter `id` is stored in Patches. Never rename one that was released. `type` is unique among all Modules. An Inlet `id` is unique among the Module's Inlets, an Outlet `id` among its Outlets, and a Parameter `id` among its Parameters. Labels are shown to the user and are free to change. `ModuleInfo::group` is the Module's group in `docs/modules.md`; `ModuleInfo::help` is its short description there.
+
+`Setup::sample_rate` is the internal rate in Hz. `Setup::max_frames` is the block size. Do not store a global sample rate; keep state in members.
+
+## Units, Parameters and Tapers
+
+A Parameter's `Unit` is also the unit a Cable into it adds in.
+
+- `Plain`: no unit.
+- `Semitones`: a pitch or frequency as a MIDI note number. 69 is 440 Hz. Shown in Hz.
+- `Decibels`, `Seconds` and `Hertz`: as named.
+- `Choice`: an index from 0 to `max`. `min` is 0. It takes no Cables.
+
+Parameters arrive complete: smoothed, modulated, cabled, and inside [`min`, `max`]. A Choice is a whole number and is constant within a block. Read it with `int(io.value(p))`.
+
+A Choice value is stored in Patches as an index. Its options are append-only. Never reorder or remove one. Add new ones at the end: raise `max` and append its label to `ParamInfo::options`. `options` holds exactly `max + 1` labels for a Choice and is empty otherwise.
+
+`Taper::Fine` is the non-linear slot taper in `<pmo/param_map.h>`: slot to value raises the slot to the fourth power, value to slot takes the fourth root; `Choice` Parameters are exempt. `Linear` is direct.
+
+`ParamInfo::jump` is for a non-continuous Parameter such as Noise Seed. A change writes the new value from its own frame on, without the 5 ms ramp.
+
+## Structural Choices
+
+`ParamInfo::structural` may be true only on a `Choice`. A structural Choice decides how much state a Module allocates in `prepare`, such as the number of strings, Modes or delay buffers. It takes no Cables and is not smoothed.
+
+`Setup::structural` is indexed like `ModuleInfo::params`: each structural Parameter holds the prepared Choice index, and every other entry is 0. Read the structural values in `prepare`. A structural Choice value is fixed for the prepared instance.
+
+A change of a structural Choice, from a Patch edit, Patch load, Control Slot or host automation, never takes effect on the audio thread. The running instance keeps its prepared value while the audio thread posts a request. The main thread builds and prepares a fresh instance, per Lane or Lane Group as the Module's form requires, and hands it over with the next schedule swap at a quantum boundary. Requests that arrive while one is pending coalesce to the latest value. On the swap the new instance starts from reset: sounding Voices are not cut. The old instance fades out and the new one fades in over 5 ms at the Module's Outlets with equal-power gains, then the old instance is freed on the main thread. A second change during a fade chains from the running mix without cutting it. The audio thread never allocates or locks.
+
+Host automation of a structural Control Slot is allowed. Each value change costs a fresh `prepare` and a short equal-power crossfade at the Module's Outlets.
+
+## prepare
+
+`prepare(setup)` runs on the main thread. It may allocate. It is called once per object, before anything else. A scalar Module has one object per Lane; a SIMD Module has one per Lane Group. `setup.structural` carries the prepared structural Choice values for this object.
+
+## reset
+
+`reset` runs on the audio thread and must not allocate. A new Voice starts here. Clear the sounding state. For the SIMD form, clear only the Lanes set in `lanes`.
+
+Every Lane is reset between `prepare` and its first `process`.
+
+## process and frames
+
+`process(io)` runs on the audio thread. Render `io.frames` frames. No allocation, locks, I/O or exceptions.
+
+`frames` is the Patch block size: 1, 2, 4, 8, 16, 32 or 64. It equals `Setup::max_frames` and never changes while the object lives.
+
+Every pointer from the Io types is valid and 16-byte aligned. No output overlaps an input.
+
+Write every frame of every Outlet in every block.
+
+A scalar Module is called only for sounding Lanes. A SIMD Module always computes all four; what it writes in a Lane that is not sounding is ignored.
+
+A Module is never told whether it runs per Voice or once per Patch.
+
+Subnormal numbers are flushed to zero.
+
+## Io types
+
+`LaneIo` is what a scalar Module sees: one Lane, `frames` contiguous samples per signal. Signal `i` of each kind is at base plus `i * stride`. It is made by the Engine's adapter, not by Modules.
+
+`GroupIo` is what a SIMD Module sees: one Lane Group, with the same calls on `f4`. It is made by the Engine's adapter, not by Modules.
+
+`in(i)` returns zeros when nothing is cabled. `param(p)` returns one value per frame. `value(p)` returns the block's last frame. `out(o)` is writable.
+
+`transport()` returns the host transport for tempo sync. It is the same for every Lane and constant within a block. `tempo` is in beats per minute. `beat` is the position in beats at the first frame of the block.
+
+Keep all state in members. No mutable `static`, no `rand()`, no global sample rate.
+
+## Parameters and steady
+
+`steady(p)` is true when every frame of this block equals the last value of the previous block. A result computed from `value(p)` stays right while `steady(p)` is true. `steady(p)` is false in a Lane's first block after a reset, so a cache filled under `if (!io.steady(p))` needs no first-time flag. `data` can change while `steady` stays true, so a cache of it must compare the pointer, and also a revision if a new object could reuse the address of a freed one. This also holds across a schedule swap: the first block after one compares with the last value the Module saw before it. A cache filled from moving values must compare the values it was built from; `steady` alone does not say that the cache is up to date.
+
+For `GroupIo`, `steady(p)` is true only when it is true for all four Lanes.
+
+## Inlets and connected
+
+`connected(i)` is true when a Cable is on that Inlet.
+
+`PortInfo::copies` is for Inlets only. It names the Inlet whose signal this Inlet takes while it has no Cable. `connected()` stays false for an Inlet without its own Cable, even when it copies.
+
+## Rng
+
+`io.rng()` is the only source of randomness. It is this Lane's own generator, seeded by the Engine. For `GroupIo`, each Lane draws from its own generator, as the scalar form would. Every draw advances all four generators of the Lane Group.
+
+## Gates
+
+Read gates with `GateReader`, to the sample. One comparison per block misses retriggers.
+
+High means above 0.5. Call `step()` once for every frame, in order. Call `reset()` from the Module's `reset`. After a reset the gate counts as low, so a gate that is already high is a Rise at once. `GateReader4` does the same per Lane of a Lane Group.
+
+## Optional members
+
+`int max_silent_frames() const` runs on the audio thread. It is the longest silence, in frames, that can still be followed by sound without new input. A delay line returns its current delay time. A Voice is not ended sooner than this. The default is 0.
+
+`static std::shared_ptr<const Data> load(const pmo::Json& data, const pmo::Setup&)` runs on the main thread. It turns the Module's `data` from the Patch, such as a Mode Table or a Wavetable, into an immutable object. Read it in `process` with `io.data<Data>()`. `data()` returns null when the Module has no `data`; an edit can change the pointer between two blocks, without a reset.
+
+To reject the data, throw a `std::exception` whose `what()` tells the user what is wrong, or return null. The whole Patch is then refused. `load` may be called more than once for the same data. It is not called for a Module without `data`. Include `<nlohmann/json.hpp>` in the file that defines `load()`; `<pmo/module.h>` only declares `Json`.
+
+## Rules for authors
+
+- Use `pmo::math` for `exp2`, `tan`, `sin` and similar, not libm.
+- Keep all state in members.
+- Write every frame of every Outlet in every block.
+
+## Registration
+
+`PMO_MODULE(M)` registers a Module under its `ModuleInfo::type`. Write it once, in a `.cpp` file, at namespace scope in the Module's own namespace.
+
+Link that file as a CMake `OBJECT` library. The linker drops an unreferenced file of a static library, and the Module with it. An `OBJECT` library linked into a `STATIC` library is not linked into programs that use that static library, so its self-registered Modules are dropped too; link the `OBJECT` library directly into the program or shared library.
+
+Registering never fails. `Registry::check()` reports duplicate types and other mistakes at startup.

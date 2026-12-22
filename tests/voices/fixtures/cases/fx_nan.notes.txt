@@ -1,0 +1,5 @@
+0 note_on 60 0.8
+0 note_on 64 0.8
+0 note_on 68 0.8
+0 note_on 72 0.8
+0 note_on 76 0.8

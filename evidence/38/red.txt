@@ -1,0 +1,26 @@
+tests commit 71570ed: red before implementation
+
+test_live_edit did not compile until PatchEditor, CompiledSchedule::live_count, Engine::post_param and NoteEnd::frame existed.
+
+test_plugin before implementation failed for the right reasons:
+plugin: latency follows rate class and block size and requests restart: latency_changes stayed 0
+plugin: plain MIDI channels 2-16 use a 2-semitone bend unless MPE is on: channels 2-16 got 48 semitones, not 2
+plugin: NOTE_END events carry their real sample time: header.time was 0, not 64 and not in 580..600
+plugin: reset clears Voices, Module state and delay tails: output stayed nonzero after reset
+plugin: per-note PARAM_MOD survives a live graph swap for sounding Voices: gain returned to the unmodulated value
+plugin: saving during audio-thread Control Slot writes never loses the last value: saved parameter and saved slot disagreed
+
+Second audit round tests commit 855a59e before implementation:
+live_edit: voice-mode switches match playing held keys in the target mode failed at poly->mono source_mode 0 source_priority 0 target_mode 1 target_priority 0: after_switch 124, expected 67; NOTE_END count 0, expected 2.
+live_edit: a Polyphony change stamps NOTE_END with the swap frame failed: frame 0, expected 12.
+
+Third audit round tests commit 14a6f96 before the round-three fixes:
+live_edit: sustained keys survive mode switches and end on pedal release: after switch actual {} expected {2/67}; after pedal up mismatch.
+live_edit: more than 256 held keys stay trackable and safe: switch to mono low chose a tracked early key instead of the late key 0 on channel 4.
+live_edit: a voice-mode switch corrects endings and gives a stolen winner its pitch and velocity: max_step 2, expected <= 0.2.
+live_edit: 5000 random event and switch sequences match the reference without allocations: seed 1592590347 (0x5eed000b) shortest sequence initial poly=2 mono=1 legato=1 prio=1 | on ch=2 key=64 id=-1 | choke ch=2 key=64 id=-1 | on ch=0 key=72 id=1; failure a Voice is still gated after cleanup.
+
+Fourth audit round tests commit 0b3842d before fixes:
+live_edit held notes follow strict CLAP note ids failed legato 0 and 1: after off 60 id 1 actual {} expected {0/60}; wrong-id off/choke ended 60 id 1.
+live_edit voice-mode switch cost failed: switch_10_ns 20125 > 20000; switch_2048_ns 13950900 > 1000000.
+5000 random strict sequences failed at 0x5eed0000 (cleanup left a Voice gated) and 0x5eed0066 (off of rejected legato id left key 64 gated).

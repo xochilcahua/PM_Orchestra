@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [{"id": 1, "type": "modal", "data": {"format": 1, "name": "One", "shape": "sin", "modes": [{"ratio": 1, "gain": 1, "t60": 1, "k": 1}]}, "pos": [20, 60]}],
+  "cables": [],
+  "exposed": []
+}

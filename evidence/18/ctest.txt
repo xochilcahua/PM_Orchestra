@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/15/build/oc
+    Start 41: module.noise
+1/1 Test #41: module.noise .....................   Passed    2.95 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   2.96 sec

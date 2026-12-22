@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "name": "Vibraphone",
+  "shape": "cos",
+  "modes": [
+    { "ratio": 1, "gain": 1.0, "t60": 1.0, "k": 2 },
+    { "ratio": 2.01, "gain": 0.25, "t60": 0.67, "k": 3 },
+    { "ratio": 3.9, "gain": 0.25, "t60": 0.67, "k": 4 },
+    { "ratio": 14.37, "gain": 0.2, "t60": 0.67, "k": 5 }
+  ]
+}

@@ -1,0 +1,2 @@
+BENCH filter ns_per_lane_second=158187.5 percent_one_core_per_voice=0.01582
+BENCH eq ns_per_lane_second=295953.1 percent_one_core_per_voice=0.02960

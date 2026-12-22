@@ -1,0 +1,31 @@
+Red run for ticket #13, tests engine_*: nothing implemented.
+
+== 1. Configuring stops at the missing targets
+CMake Error at tests/engine/CMakeLists.txt:2 (message):
+  Ticket #13: targets pmo_render (static library) and pmo-render (executable)
+  are missing; add_subdirectory(tools/render) must come before
+  add_subdirectory(tests)
+
+
+-- Configuring incomplete, errors occurred!
+
+== 2. Each source stops at the missing header
+tests/engine/dump_schedule.cpp: fatal error: 'pmo/engine.h' file not found
+tests/engine/render_test_main.cpp: fatal error: 'pmo/render/main.h' file not found
+tests/engine/test_engine_alloc.cpp: fatal error: 'pmo/engine.h' file not found
+tests/engine/test_engine_blocks.cpp: fatal error: 'pmo/engine.h' file not found
+tests/engine/test_engine_cables.cpp: fatal error: 'pmo/engine.h' file not found
+tests/engine/test_engine_cli.cpp: fatal error: 'pmo/engine.h' file not found
+tests/engine/test_engine_feedback.cpp: fatal error: 'pmo/engine.h' file not found
+tests/engine/test_engine_ramps.cpp: fatal error: 'pmo/engine.h' file not found
+tests/engine/test_engine_schedule.cpp: fatal error: 'pmo/engine.h' file not found
+
+== 3. Deliberate breaks of a throwaway implementation, and the tests that fail
+Unbroken: all 12 tests pass on arm64, on x86_64 (Rosetta) and with -fsanitize=address,undefined.
+schedule and sums follow the JSON order of Modules: engine_cables engine_schedule
+ramps last 10 ms: engine_ramps rate_class_latency
+PortInfo::copies ignored: engine_cables safety_patch
+a self-Cable hands the Outlet buffer to the Inlet: engine_feedback
+Parameters not clamped after Cables: engine_cables
+events act at the start of their block: engine_blocks engine_ramps rate_class_latency
+process() allocates: engine_alloc

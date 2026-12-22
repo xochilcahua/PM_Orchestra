@@ -1,0 +1,28 @@
+{
+  "custom_top": {
+    "a": 1,
+    "b": [
+      2,
+      3
+    ]
+  },
+  "format": 1,
+  "modes": [
+    {
+      "custom_mode": "keep",
+      "gain": 1.0,
+      "k": 1.0,
+      "ratio": 1.0,
+      "t60": 1.0
+    },
+    {
+      "custom_mode": "keep",
+      "gain": 0.5,
+      "k": 2.0,
+      "ratio": 2.0,
+      "t60": 2.0
+    }
+  ],
+  "name": "Imported",
+  "shape": "sin"
+}

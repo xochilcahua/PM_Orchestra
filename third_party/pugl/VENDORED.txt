@@ -1,0 +1,7 @@
+pugl 0.7.1 (commit a008cb5a53f9d89af02f8899ad76cb9d4635869d)
+URL:     https://gitlab.com/lv2/pugl (mirror https://github.com/lv2/pugl)
+Licence: ISC (see COPYING, AUTHORS and LICENSES/)
+Vendored: include/pugl/attributes.h, include/pugl/gl.h, include/pugl/pugl.h and
+src/attributes.h, src/common.c, src/internal.c, src/internal.h, src/mac.h,
+src/mac.m, src/mac_gl.m, src/macros.h, src/platform.h, src/stub.h, src/types.h,
+src/win.c, src/win.h, src/win_gl.c, src/x11.c, src/x11.h, src/x11_gl.c, unmodified.

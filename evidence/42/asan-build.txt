@@ -1,0 +1,2 @@
+[1/1] Linking CXX executable tests/test_plugin_window
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/ui/libpmo_controlbay.a', 'shell/ui/libpmo_patchbay.a'

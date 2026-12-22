@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "mono": false, "legato": false, "glide_time": 0.0, "note_priority": "last",
+               "rate_class": "normal", "block_size": 16, "seed": 1, "safety_limiter": true},
+  "modules": [
+    {"id": 1, "type": "t9_osc", "params": {"pitch": 60.0, "shape": 0, "level": -6.0}, "pos": [0.0, 0.0]},
+    {"id": 2, "type": "t9_filter", "params": {"cutoff": 100.0, "decay": 0.5, "mix": 0.25}, "pos": [200.0, 0.0]}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "out"}, "to": {"module": 2, "inlet": "in"}, "amount": 1.0}
+  ],
+  "exposed": [
+    {"module": 2, "param": "cutoff", "label": "Brightness", "slot": 63},
+    {"module": 1, "param": "shape", "label": "Shape", "slot": 0},
+    {"module": 1, "param": "level", "label": "Lautstärke \"A\" \\ 1/2", "slot": 31},
+    {"module": 2, "param": "mix", "label": "", "slot": 7}
+  ]
+}

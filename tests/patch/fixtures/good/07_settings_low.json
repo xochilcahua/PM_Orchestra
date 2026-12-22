@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 1, "mono": true, "legato": true, "glide_time": 0.35, "note_priority": "low",
+               "rate_class": "eco", "block_size": 1, "seed": 0, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "t9_osc", "params": {"pitch": 60.0, "shape": 0, "level": -6.0}, "pos": [0.0, 0.0]}
+  ],
+  "cables": [],
+  "exposed": []
+}

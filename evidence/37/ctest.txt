@@ -1,0 +1,25 @@
+Test project /src/pm-orchestra/.worktrees/37-voices/build/oc
+      Start 87: voices_lifetime
+      Start 88: voices_guard
+      Start 89: voices_lanes
+      Start 86: voices_inference
+ 1/10 Test #89: voices_lanes .....................   Passed    0.07 sec
+      Start 93: voices_determinism
+ 2/10 Test #86: voices_inference .................   Passed    0.08 sec
+      Start 92: voices_script
+ 3/10 Test #88: voices_guard .....................   Passed    0.09 sec
+      Start 90: voices_note_in
+ 4/10 Test #90: voices_note_in ...................   Passed    0.03 sec
+      Start 91: voices_voice_mix
+ 5/10 Test #92: voices_script ....................   Passed    0.05 sec
+      Start 94: voices_cpu
+ 6/10 Test #93: voices_determinism ...............   Passed    0.06 sec
+      Start 95: voices_alloc
+ 7/10 Test #95: voices_alloc .....................   Passed    0.01 sec
+ 8/10 Test #91: voices_voice_mix .................   Passed    0.03 sec
+ 9/10 Test #94: voices_cpu .......................   Passed    0.07 sec
+10/10 Test #87: voices_lifetime ..................   Passed    1.16 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =   1.17 sec

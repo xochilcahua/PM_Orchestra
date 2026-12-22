@@ -1,0 +1,9 @@
+auto_sum         identical=True  sha256=2fc150c01cd8ce83bc21b74016aaddb5fc529118b5f798c4e3203d1e8148c796
+noise_lfo        identical=True  sha256=f25f740dddd4ed26140be2e55a36fc88afe5b3e2fbad1f06b1dc6ab20f7972d4
+osc_filter       identical=True  sha256=28a2b4e0fbb5c959e10364fbcde7f68ad290f3a9a9a6d73fc773e54aca6e3bb6
+pan              identical=True  sha256=a74cce3df2fa933474bcc882f3d9810b6f74b6a8abb8519b8fdbb03efc1a3bf1
+slot_mod         identical=True  sha256=114a44a9357b6e43e7fe50daa5f15f8297c5bb4bb53c10092fb37758b4b354fc
+auto_sum         identical=True  sha256=211bc240c3be11c93c00f19c0ab6ed1a4010b35a0b3efa3b4f2ec08f3347a27f
+cpu              identical=True  sha256=57b4af697bc79023593c9519c1426a9336ca49528240a43b5162a5b1ad79d074
+pan              identical=True  sha256=a74cce3df2fa933474bcc882f3d9810b6f74b6a8abb8519b8fdbb03efc1a3bf1
+pan_stereo       identical=True  sha256=30f80bbc2cbffa7739f50a412832dc58360aed9d2f59242cd915f3b029b53c43

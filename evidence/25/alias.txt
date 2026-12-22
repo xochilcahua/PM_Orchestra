@@ -1,0 +1,12 @@
+ALIAS freq=2017 model=0 module=-55.23 naive=-28.31
+ALIAS freq=2017 model=1 module=-50.89 naive=-24.25
+ALIAS freq=2017 model=2 module=-51.40 naive=-24.12
+ALIAS freq=2017 model=3 module=-42.56 naive=-14.22
+ALIAS freq=2017 model=4 module=-102.60 naive=-9.67
+ALIAS freq=2017 model=5 module=-33.37 naive=-3.70
+ALIAS freq=5000 model=0 module=-45.68 naive=-13.71
+ALIAS freq=5000 model=1 module=-41.48 naive=-11.87
+ALIAS freq=5000 model=2 module=-41.36 naive=-12.91
+ALIAS freq=5000 model=3 module=-33.66 naive=-11.33
+ALIAS freq=5000 model=4 module=-27.69 naive=-0.94
+ALIAS freq=5000 model=5 module=-18.70 naive=-0.83

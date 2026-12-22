@@ -1,0 +1,14 @@
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/37-live/tests/engine/test_live_edit.cpp:724:
+TEST CASE:  live edit: Note In outlets refresh in the first block after a graph swap
+
+/src/pm-orchestra/.worktrees/37-live/tests/engine/test_live_edit.cpp:770: FATAL ERROR: REQUIRE( swapped.l[i] == reference.l[i] ) is NOT correct!
+  values: REQUIRE( 0 == 1 )
+  logged: i := 272
+
+===============================================================================
+[doctest] test cases: 1 | 0 passed | 1 failed | 9 skipped
+[doctest] assertions: 6 | 5 passed | 1 failed |
+[doctest] Status: FAILURE!

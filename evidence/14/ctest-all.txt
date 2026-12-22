@@ -1,0 +1,93 @@
+Test project /src/pm-orchestra/.worktrees/14/build/t14
+      Start  1: lanes
+ 1/44 Test  #1: lanes ............................   Passed    0.00 sec
+      Start  2: lanes_filter
+ 2/44 Test  #2: lanes_filter .....................   Passed    0.00 sec
+      Start  3: rng
+ 3/44 Test  #3: rng ..............................   Passed    0.07 sec
+      Start  4: denormals
+ 4/44 Test  #4: denormals ........................   Passed    0.00 sec
+      Start  5: param_map
+ 5/44 Test  #5: param_map ........................   Passed    0.00 sec
+      Start  6: dsp_kit_math
+ 6/44 Test  #6: dsp_kit_math .....................   Passed    0.06 sec
+      Start  7: dsp_kit_delay
+ 7/44 Test  #7: dsp_kit_delay ....................   Passed    0.05 sec
+      Start  8: dsp_kit_svf
+ 8/44 Test  #8: dsp_kit_svf ......................   Passed    2.85 sec
+      Start  9: dsp_kit_filters
+ 9/44 Test  #9: dsp_kit_filters ..................   Passed    0.01 sec
+      Start 10: dsp_kit_adaa
+10/44 Test #10: dsp_kit_adaa .....................   Passed    0.30 sec
+      Start 11: dsp_kit_halfband
+11/44 Test #11: dsp_kit_halfband .................   Passed    0.03 sec
+      Start 12: dsp_kit_lanes
+12/44 Test #12: dsp_kit_lanes ....................   Passed    0.74 sec
+      Start 13: dsp_kit_golden
+13/44 Test #13: dsp_kit_golden ...................   Passed    0.01 sec
+      Start 14: dsp_kit_lane_reset
+14/44 Test #14: dsp_kit_lane_reset ...............   Passed    0.00 sec
+      Start 15: analyze_wav
+15/44 Test #15: analyze_wav ......................   Passed    0.00 sec
+      Start 16: analyze_pitch_peaks
+16/44 Test #16: analyze_pitch_peaks ..............   Passed    1.66 sec
+      Start 17: analyze_t60
+17/44 Test #17: analyze_t60 ......................   Passed    2.49 sec
+      Start 18: analyze_levels_scan
+18/44 Test #18: analyze_levels_scan ..............   Passed    0.01 sec
+      Start 19: analyze_alias
+19/44 Test #19: analyze_alias ....................   Passed    0.52 sec
+      Start 20: analyze_spectrogram
+20/44 Test #20: analyze_spectrogram ..............   Passed    0.18 sec
+      Start 21: analyze_cli
+21/44 Test #21: analyze_cli ......................   Passed    0.54 sec
+      Start 22: analyze_module_signals
+22/44 Test #22: analyze_module_signals ...........   Passed    5.43 sec
+      Start 23: analyze_module_signals_api
+23/44 Test #23: analyze_module_signals_api .......   Passed    0.68 sec
+      Start 24: shell_entry
+24/44 Test #24: shell_entry ......................   Passed    0.00 sec
+      Start 25: module_api
+25/44 Test #25: module_api .......................   Passed    0.00 sec
+      Start 26: module_api_gate
+26/44 Test #26: module_api_gate ..................   Passed    0.00 sec
+      Start 27: rig
+27/44 Test #27: rig ..............................   Passed    0.16 sec
+      Start 28: rig_block_size
+28/44 Test #28: rig_block_size ...................   Passed    0.45 sec
+      Start 29: rig_transport
+29/44 Test #29: rig_transport ....................   Passed    0.00 sec
+      Start 30: module_api_choice_options
+30/44 Test #30: module_api_choice_options ........   Passed    0.00 sec
+      Start 31: module_api_alloc
+31/44 Test #31: module_api_alloc .................   Passed    0.00 sec
+      Start 32: module_api_round2
+32/44 Test #32: module_api_round2 ................   Passed    0.00 sec
+      Start 33: module_api_round2_lanes
+33/44 Test #33: module_api_round2_lanes ..........   Passed    0.00 sec
+      Start 34: patch_json
+34/44 Test #34: patch_json .......................   Passed    0.01 sec
+      Start 35: patch_json_edge
+35/44 Test #35: patch_json_edge ..................   Passed    0.00 sec
+      Start 36: module_api_registry
+36/44 Test #36: module_api_registry ..............   Passed    0.00 sec
+      Start 37: module_api_registry_dup
+37/44 Test #37: module_api_registry_dup ..........   Passed    0.00 sec
+      Start 38: patchbay_ui
+38/44 Test #38: patchbay_ui ......................   Passed    2.41 sec
+      Start 39: controlbay_ui
+39/44 Test #39: controlbay_ui ....................   Passed    0.74 sec
+      Start 40: gui_harness_rasterizer
+40/44 Test #40: gui_harness_rasterizer ...........   Passed    0.01 sec
+      Start 41: gui_harness_input
+41/44 Test #41: gui_harness_input ................   Passed    0.02 sec
+      Start 42: gui_harness_golden
+42/44 Test #42: gui_harness_golden ...............   Passed    0.00 sec
+      Start 43: gui_harness_patchbay
+43/44 Test #43: gui_harness_patchbay .............   Passed    0.34 sec
+      Start 44: gui_harness_followups
+44/44 Test #44: gui_harness_followups ............   Passed    0.05 sec
+
+100% tests passed out of 44
+
+Total Test time (real) =  19.88 sec

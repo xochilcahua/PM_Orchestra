@@ -1,0 +1,152 @@
+== RED, round 2: tests for 'Readings on ordinary Module signals' vs the implementation at 28d6735 ==
+== build (ninja -k 0) ==
+FAILED: [code=1] tests/CMakeFiles/test_analyze_module_signals_api.dir/test_analyze_module_signals_api.cpp.o 
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals_api.cpp:34:68: error: no member named 'onset_db' in 'pmo::analyze::Peak'
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals_api.cpp:36:24: error: no member named 'onset_db' in 'pmo::analyze::Peak'
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals_api.cpp:41:24: error: no member named 'onset_db' in 'pmo::analyze::Peak'
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals_api.cpp:67:64: error: no member named 'onset_db' in 'pmo::analyze::Peak'
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals_api.cpp:69:23: error: no member named 'onset_db' in 'pmo::analyze::Peak'
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals_api.cpp:85:9: error: no member named 't60_from_db' in 'pmo::analyze::PeakOptions'
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals_api.cpp:86:9: error: no member named 't60_to_db' in 'pmo::analyze::PeakOptions'
+
+== ctest -R analyze ==
+Users/dev/PhysicalModelingOrchestra/.worktrees/8/build/r2/tests/Deployment/test_analyze_module_signals_api
+Users/dev/PhysicalModelingOrchestra/.worktrees/8/build/r2/tests/Development/test_analyze_module_signals_api
+Users/dev/PhysicalModelingOrchestra/.worktrees/8/build/r2/tests/Development/test_analyze_module_signals_api
+Unable to find executable: /src/pm-orchestra/.worktrees/8/build/r2/tests/test_analyze_module_signals_api
+9/9 Test #13: analyze_module_signals_api .......***Not Run   0.00 sec
+
+78% tests passed, 2 tests failed out of 9
+
+Total Test time (real) =   4.95 sec
+
+The following tests FAILED:
+	 12 - analyze_module_signals (Failed)
+	 13 - analyze_module_signals_api (Not Run)
+Errors while running CTest
+Output from these tests are in: /src/pm-orchestra/.worktrees/8/build/r2/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+
+== test_analyze_module_signals: failing assertions ==
+TEST CASE:  Karplus-Strong tones (1 ms pulse): f0 within 1 cent, first 5 harmonics listed
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:56: FATAL ERROR: REQUIRE( r.valid ) is NOT correct!
+  values: REQUIRE( false )
+  logged: nominal 41.2 true f0 41.184
+TEST CASE:  steady band-limited pulse train at 41.2 Hz: f0 within 1 cent, first 5 harmonics listed
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:72: ERROR: CHECK( std::abs(pmot::cents(r.hz, 41.2)) <= 1.0 ) is NOT correct!
+  values: CHECK( 5497.46 <= 1 )
+  logged: measured f0 986.235
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:76: ERROR: CHECK( pmot::has_freq(peaks, k * 41.2, 5.0) ) is NOT correct!
+  values: CHECK( false )
+  logged: measured f0 986.235
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:76: ERROR: CHECK( pmot::has_freq(peaks, k * 41.2, 5.0) ) is NOT correct!
+  values: CHECK( false )
+  logged: measured f0 986.235
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:76: ERROR: CHECK( pmot::has_freq(peaks, k * 41.2, 5.0) ) is NOT correct!
+  values: CHECK( false )
+  logged: measured f0 986.235
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:76: ERROR: CHECK( pmot::has_freq(peaks, k * 41.2, 5.0) ) is NOT correct!
+  values: CHECK( false )
+  logged: measured f0 986.235
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:76: ERROR: CHECK( pmot::has_freq(peaks, k * 41.2, 5.0) ) is NOT correct!
+  values: CHECK( false )
+  logged: measured f0 986.235
+TEST CASE:  equal 10 s sines at 440 and 440 + d Hz read as two peaks, each within 1 cent
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:87: FATAL ERROR: REQUIRE( peaks.size() == 2 ) is NOT correct!
+  values: REQUIRE( 1 == 2 )
+  logged: d=1 phase=0 npeaks=1
+TEST CASE:  440 and 443 Hz pair, both T60 4 s: two peaks, each T60 within 5 percent
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:101: FATAL ERROR: REQUIRE( peaks.size() == 2 ) is NOT correct!
+  values: REQUIRE( 1 == 2 )
+  logged: phase=0 npeaks=1
+TEST CASE:  110 Hz harmonic tone with the fundamental missing or 40 dB down reads f0 = 110 Hz within 1 cent
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:122: ERROR: CHECK( std::abs(pmot::cents(r.hz, 110.0)) <= 1.0 ) is NOT correct!
+  values: CHECK( 1200 <= 1 )
+  logged: tone 0 f0 220
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:122: ERROR: CHECK( std::abs(pmot::cents(r.hz, 110.0)) <= 1.0 ) is NOT correct!
+  values: CHECK( 1200 <= 1 )
+  logged: tone 1 f0 220
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:122: ERROR: CHECK( std::abs(pmot::cents(r.hz, 110.0)) <= 1.0 ) is NOT correct!
+  values: CHECK( 1200 <= 1 )
+  logged: tone 2 f0 220
+TEST CASE:  T60 is null (NaN) when the fitted level falls by less than 1 dB over the file
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:141: ERROR: CHECK( std::isnan(p.t60_s) ) is NOT correct!
+  values: CHECK( false )
+TEST CASE:  T60 stays within 3 percent under a noise floor of rms 0.02
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:160: ERROR: CHECK( std::abs(p->t60_s - t60) <= 0.03 * t60 ) is NOT correct!
+  values: CHECK( 0.0354344 <= 0.015 )
+  logged: seed 3 t60 0.5
+TEST CASE:  alias level of a -40 dB tone at 2.06 f0 and 2.35 f0, f0 of 55 and 110 Hz
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:179: ERROR: CHECK( std::isnan(a) ) is NOT correct!
+  values: CHECK( false )
+  logged: f0 55 ratio 2.06 len 0.1 alias -20.4693
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:181: ERROR: CHECK( std::abs(a + 40.0) <= 2.0 ) is NOT correct!
+  values: CHECK( 2.82268 <= 2 )
+  logged: f0 55 ratio 2.06 len 0.5 alias -37.1773
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:181: ERROR: CHECK( std::abs(a + 40.0) <= 2.0 ) is NOT correct!
+  values: CHECK( 39.2337 <= 2 )
+  logged: f0 55 ratio 2.06 len 1 alias -79.2337
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:179: ERROR: CHECK( std::isnan(a) ) is NOT correct!
+  values: CHECK( false )
+  logged: f0 55 ratio 2.35 len 0.1 alias -20.4944
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:181: ERROR: CHECK( std::abs(a + 40.0) <= 2.0 ) is NOT correct!
+  values: CHECK( 4.6444 <= 2 )
+  logged: f0 55 ratio 2.35 len 0.5 alias -35.3556
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:179: ERROR: CHECK( std::isnan(a) ) is NOT correct!
+  values: CHECK( false )
+  logged: f0 110 ratio 2.06 len 0.1 alias -94.4278
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:181: ERROR: CHECK( std::abs(a + 40.0) <= 2.0 ) is NOT correct!
+  values: CHECK( 39.2309 <= 2 )
+  logged: f0 110 ratio 2.06 len 0.5 alias -79.2309
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:181: ERROR: CHECK( std::abs(a + 40.0) <= 2.0 ) is NOT correct!
+  values: CHECK( 6.84708 <= 2 )
+  logged: f0 110 ratio 2.06 len 1 alias -46.8471
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:179: ERROR: CHECK( std::isnan(a) ) is NOT correct!
+  values: CHECK( false )
+  logged: f0 110 ratio 2.35 len 0.1 alias -88.6741
+TEST CASE:  at f0 55 Hz and 10 s, a -40 dB tone at 80.35 f0 is also found
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:203: ERROR: CHECK( std::abs(a + 40.0) <= 2.0 ) is NOT correct!
+  values: CHECK( 103.958 <= 2 )
+  logged: alias -143.958
+TEST CASE:  non-finite input: find_peaks returns no peaks and estimate_f0 is not valid
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:213: ERROR: CHECK( find_peaks(x, kSr).empty() ) is NOT correct!
+  values: CHECK( false )
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:216: ERROR: CHECK( find_peaks(x, kSr, opt).empty() ) is NOT correct!
+  values: CHECK( false )
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:217: ERROR: CHECK_FALSE( estimate_f0(x, kSr).valid ) is NOT correct!
+  values: CHECK_FALSE( true )
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:213: ERROR: CHECK( find_peaks(x, kSr).empty() ) is NOT correct!
+  values: CHECK( false )
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:216: ERROR: CHECK( find_peaks(x, kSr, opt).empty() ) is NOT correct!
+  values: CHECK( false )
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:217: ERROR: CHECK_FALSE( estimate_f0(x, kSr).valid ) is NOT correct!
+  values: CHECK_FALSE( true )
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:213: ERROR: CHECK( find_peaks(x, kSr).empty() ) is NOT correct!
+  values: CHECK( false )
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:216: ERROR: CHECK( find_peaks(x, kSr, opt).empty() ) is NOT correct!
+  values: CHECK( false )
+/src/pm-orchestra/.worktrees/8/tests/test_analyze_module_signals.cpp:217: ERROR: CHECK_FALSE( estimate_f0(x, kSr).valid ) is NOT correct!
+  values: CHECK_FALSE( true )
+
+== tests/acceptance/t8_check.sh round-2 part (summary lines) ==
+FAIL: build + ctest -R analyze (see evidence/8/ctest.txt)
+FAIL: r2 weak: pmo-analyze failed (args: --f0 110)
+  r2 check failed: f0 110 Hz +- 1 cent without --f0 (got 220)
+FAIL: r2 weak
+  r2 check failed: 1000 Hz partial listed within 10 cents
+FAIL: r2 fast
+PASS: r2 steady
+FAIL: r2 twostage: pmo-analyze failed (args: --t60-range 0,-15)
+FAIL: r2 twostage stage 2 (--t60-range -60,-80)
+FAIL: r2 short: pmo-analyze failed (args: --f0 55)
+  r2 check failed: no peaks on non-finite input
+  r2 check failed: f0_hz null on non-finite input
+FAIL: r2 nonfinite
+FAIL: 10 s of white noise must analyse in under 10 s
+
+== notes ==
+- Existing 7 analyze tests still pass; none was changed (the +-1% alias test uses a tone 3% away and one 0.5% away, still consistent with the new rule).
+- test_analyze_module_signals_api does not build yet (Peak::onset_db, PeakOptions::t60_from_db/t60_to_db missing): RED by compilation.
+- Already passing (fine): 2.06/2.35 f0 alias cases at 3 s and 10 s (f0 55 and 110, given f0); T60 noise-floor cases except seed 3 at T60 0.5 s; steady-sine T60 null (library, and CLI r2 steady); the 0.25 s T60-20 case.
+- Failing on readings: low KS f0 (41.2 Hz: invalid), pulse train f0 (986 Hz), beating pairs (1 peak), 440/443 T60 pair, weak fundamental (reads 220), NaN/Inf input, alias at 0.1-1 s, alias 80.35*f0 at 55 Hz/10 s (-144 dB).
+- Speed check: pmo-analyze needed over 2.5 minutes for 10 s of noise; the run was killed by hand, and t8_check.sh now has a 60 s timeout.

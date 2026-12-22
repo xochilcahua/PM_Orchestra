@@ -1,0 +1,4 @@
+URL:     https://github.com/mreineck/pocketfft (branch cpp, header-only C++)
+Commit:  2b80f5e8f323e5c5f5aa8f4f579265d9c364728d
+Licence: BSD-3-Clause (see LICENSE.md)
+Vendored: pocketfft_hdronly.h only, unmodified. Built with POCKETFFT_NO_MULTITHREADING and POCKETFFT_CACHE_SIZE=0.

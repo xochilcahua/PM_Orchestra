@@ -1,0 +1,33 @@
+Test project /src/pm-orchestra/.worktrees/59-envelope/build/asan
+      Start  27: plugin
+ 1/14 Test  #27: plugin ...........................   Passed    0.38 sec
+      Start  28: plugin_alloc
+ 2/14 Test  #28: plugin_alloc .....................   Passed    0.30 sec
+      Start  29: plugin_window
+ 3/14 Test  #29: plugin_window ....................   Passed    5.25 sec
+      Start  41: patch_json
+ 4/14 Test  #41: patch_json .......................   Passed    0.03 sec
+      Start  42: patch_json_edge
+ 5/14 Test  #42: patch_json_edge ..................   Passed    0.08 sec
+      Start  49: module.envelope
+ 6/14 Test  #49: module.envelope ..................   Passed    7.83 sec
+      Start  73: meter
+ 7/14 Test  #73: meter ............................   Passed    0.03 sec
+      Start  85: engine_blocks
+ 8/14 Test  #85: engine_blocks ....................   Passed    3.13 sec
+      Start  87: engine_cables
+ 9/14 Test  #87: engine_cables ....................   Passed    0.06 sec
+      Start  88: engine_ramps
+10/14 Test  #88: engine_ramps .....................   Passed    0.08 sec
+      Start  90: engine_alloc
+11/14 Test  #90: engine_alloc .....................   Passed    0.39 sec
+      Start  93: engine_structural
+12/14 Test  #93: engine_structural ................   Passed    0.43 sec
+      Start 100: engine_master
+13/14 Test #100: engine_master ....................   Passed    0.03 sec
+      Start 115: mcp_live
+14/14 Test #115: mcp_live .........................   Passed    2.25 sec
+
+100% tests passed out of 14
+
+Total Test time (real) =  20.27 sec

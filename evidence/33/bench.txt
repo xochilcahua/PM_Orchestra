@@ -1,0 +1,2 @@
+BENCH particles density=1000 ns_per_lane_second=387687.5 percent_one_core_per_voice=0.03877
+BENCH particles density=40000 ns_per_lane_second=431187.5 percent_one_core_per_voice=0.04312

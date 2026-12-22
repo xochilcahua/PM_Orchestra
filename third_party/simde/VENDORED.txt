@@ -1,0 +1,7 @@
+SIMDe (SIMD Everywhere)
+URL:     https://github.com/simd-everywhere/simde
+Commit:  938298a5c7b05b5c216ad4b3bdb0dfae5faaaedd
+Licence: MIT (see COPYING)
+Vendored: headers only, unmodified. Subset: simde/*.h core headers and
+simde/x86/{mmx,sse,sse2,sse3,ssse3,sse4.1,sse4.2}.h (the SSE4.2 family used by pmo::f4).
+If a header is missing at build time, copy it from the same commit.

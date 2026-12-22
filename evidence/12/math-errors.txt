@@ -1,0 +1,7 @@
+pmo::math maximum errors over 1000000 points per function, against long double libm
+exp2     max relative error 9.324e-08 at x=-1.49853754 (bound 1e-06)
+log2     max absolute error 9.553e-07 at x=3.34178566e-07 (bound 1e-06)
+sin      max absolute error 1.533e-07 at x=-1.65831959 (bound 1e-06)
+cos      max absolute error 1.566e-07 at x=-0.0231755525 (bound 1e-06)
+tan_pi   max relative error 2.893e-07 at x=0.25358212 (bound 1e-05)
+tanh     max absolute error 1.091e-07 at x=-0.016660016 (bound 1e-06)

@@ -1,0 +1,8 @@
+Operator
+metric                                      before          after
+2.093 kHz Feedback 1, Ratio 16 h2/h1        -8.1 dB         -22.8 dB (Ratio 1 reference -22.8)
+2.093 kHz Feedback 1, Ratio 16 4x alias     -96.5 dB        -141.2 dB
+output clamp effect                         <= 1.19e-7 (-138 dB); removed, sine core bounded
+CPU 1x 1 Voice / 64 Voices                  0.14266 / 0.03615 %  0.13614 / 0.03698 %  (-4.6 / +2.3 %)
+CPU 4x 1 Voice / 64 Voices                  0.45315 / 0.11470 %  0.47225 / 0.11971 %  (+4.2 / +4.4 %)
+Golden evidence/20                          none (restored from main)

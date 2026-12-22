@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+branch=${1:?usage: pc-check <branch> [ctest -R regex]}
+filter=${2:-}
+host=${PMO_PC:-linux-pc}
+root=$(git rev-parse --show-toplevel)
+git -C "$root" remote get-url pc >/dev/null 2>&1 || git -C "$root" remote add pc "$host:pmo.git"
+git -C "$root" push -q -f pc "$branch:refs/heads/$branch"
+dir=$(echo "$branch" | tr '/' '-')
+ssh "$host" "flock pmo.lock bash -s -- $(printf '%q ' "$branch" "$dir" "$filter")" <<'EOF'
+set -uo pipefail
+branch=$1; dir=$2; filter=${3:-}
+export PATH=$HOME/.local/bin:$PATH
+source /opt/rh/gcc-toolset-14/enable
+cd ~/pmo && git fetch -q origin && git checkout -q -f --detach "origin/$branch" || exit 1
+mkdir -p ~/pmo-build && b=~/pmo-build/$dir
+start=$(date +%s)
+cmake -S . -B "$b" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DFETCHCONTENT_BASE_DIR=$HOME/pmo-build/_deps >"$b.log" 2>&1 \
+  && cmake --build "$b" >>"$b.log" 2>&1 || { tail -30 "$b.log"; echo "pc-check: build failed $(git rev-parse --short HEAD)"; exit 1; }
+built=$(date +%s)
+ctest --test-dir "$b" -j 6 --output-on-failure ${filter:+-R "$filter"} --output-junit junit.xml >"$b.test.log" 2>&1; rc=$?
+grep -E "tests passed|\(Failed\)|\(Timeout\)|is NOT correct|values:" "$b.test.log" | tail -15
+grep -oE '(BENCH|bench) [^&<]*' "$b/junit.xml" 2>/dev/null | sed 's/^/  /' | head -40
+echo "pc-check: $([ $rc = 0 ] && echo success || echo failure) $(git rev-parse --short HEAD) build $((built-start))s test $(( $(date +%s)-built ))s"
+exit $rc
+EOF

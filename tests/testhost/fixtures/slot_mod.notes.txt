@@ -1,0 +1,7 @@
+0 note_on 60 0.8 id=10
+0 note_on 64 0.7 id=20
+200 slot 0 0.25
+400 mod 0 0.2 id=10
+600 mod 0 -0.1 port=-1 channel=-1 key=-1 id=-1
+1000 note_off 60 0.5 id=10
+1100 note_off 64 0.5 id=20

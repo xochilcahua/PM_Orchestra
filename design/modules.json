@@ -1,0 +1,3697 @@
+{
+ "modules": [
+  {
+   "inlets": [],
+   "label": "Note In",
+   "outlets": [
+    {
+     "id": "pitch",
+     "label": "Pitch"
+    },
+    {
+     "id": "gate",
+     "label": "Gate"
+    },
+    {
+     "id": "velocity",
+     "label": "Velocity"
+    },
+    {
+     "id": "pressure",
+     "label": "Pressure"
+    },
+    {
+     "id": "slide",
+     "label": "Slide"
+    },
+    {
+     "id": "release_velocity",
+     "label": "Release Velocity"
+    }
+   ],
+   "parameters": [],
+   "type": "note_in",
+   "group": "Voices and I/O"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "copies": 0,
+     "id": "right",
+     "label": "Right"
+    },
+    {
+     "copies": -1,
+     "id": "pan",
+     "label": "Pan"
+    }
+   ],
+   "label": "Voice Mix",
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 20.0,
+     "id": "max_tail",
+     "label": "Max Tail",
+     "max": 60.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "voice_mix",
+   "group": "Voices and I/O"
+  },
+  {
+   "inlets": [],
+   "label": "Audio In",
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "parameters": [],
+   "type": "audio_in",
+   "group": "Voices and I/O"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "copies": 0,
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "label": "Audio Out",
+   "outlets": [],
+   "parameters": [
+    {
+     "id": "gain",
+     "label": "Master",
+     "unit": "Decibels",
+     "min": -60,
+     "max": 6,
+     "default": 0,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "dB",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": true
+    }
+   ],
+   "type": "audio_out",
+   "group": "Voices and I/O"
+  },
+  {
+   "type": "midi_out",
+   "label": "MIDI Out",
+   "inlets": [
+    {
+     "id": "pitch",
+     "label": "Pitch",
+     "copies": -1
+    },
+    {
+     "id": "gate",
+     "label": "Gate",
+     "copies": -1
+    },
+    {
+     "id": "velocity",
+     "label": "Velocity",
+     "copies": -1
+    },
+    {
+     "id": "pressure",
+     "label": "Pressure",
+     "copies": -1
+    },
+    {
+     "id": "slide",
+     "label": "Slide",
+     "copies": -1
+    },
+    {
+     "id": "release_velocity",
+     "label": "Release Velocity",
+     "copies": -1
+    }
+   ],
+   "outlets": [],
+   "parameters": [
+    {
+     "id": "channel",
+     "label": "Channel",
+     "unit": "Choice",
+     "min": 0,
+     "max": 15,
+     "default": 0,
+     "taper": "Linear",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16"
+     ],
+     "display_unit": "list",
+     "widget": "stepper",
+     "main": true,
+     "planned": true
+    },
+    {
+     "id": "mode",
+     "label": "Mode",
+     "unit": "Choice",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "taper": "Linear",
+     "options": [
+      "MIDI",
+      "MPE"
+     ],
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": true,
+     "planned": true
+    }
+   ],
+   "group": "Voices and I/O"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "gate",
+     "label": "Gate"
+    },
+    {
+     "copies": -1,
+     "id": "velocity",
+     "label": "Velocity"
+    }
+   ],
+   "label": "Envelope",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    }
+   ],
+   "parameters": [
+    {
+     "id": "delay",
+     "label": "Delay",
+     "unit": "Seconds",
+     "min": 0,
+     "max": 30,
+     "default": 0,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "s / ms",
+     "widget": "envelope editor",
+     "main": true,
+     "planned": true
+    },
+    {
+     "default": 0.009999999776482582,
+     "id": "attack",
+     "label": "Attack",
+     "max": 30.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "envelope editor",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.10000000149011612,
+     "id": "decay",
+     "label": "Decay",
+     "max": 30.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "envelope editor",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "sustain",
+     "label": "Sustain",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "envelope editor",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.20000000298023224,
+     "id": "release",
+     "label": "Release",
+     "max": 30.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "envelope editor",
+     "main": true,
+     "planned": false
+    },
+    {
+     "id": "attack_curve",
+     "label": "Attack Curve",
+     "unit": "Plain",
+     "min": -1,
+     "max": 1,
+     "default": 0,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": true
+    },
+    {
+     "id": "decay_curve",
+     "label": "Decay Curve",
+     "unit": "Plain",
+     "min": -1,
+     "max": 1,
+     "default": 0,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": true
+    },
+    {
+     "id": "release_curve",
+     "label": "Release Curve",
+     "unit": "Plain",
+     "min": -1,
+     "max": 1,
+     "default": 0,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": true
+    },
+    {
+     "default": 1.0,
+     "id": "velocity_amount",
+     "label": "Velocity Amount",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    }
+   ],
+   "type": "envelope",
+   "group": "Modulation"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "reset",
+     "label": "Reset"
+    }
+   ],
+   "label": "LFO",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    },
+    {
+     "id": "phase",
+     "label": "Phase"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "shape",
+     "label": "Shape",
+     "max": 5.0,
+     "min": 0.0,
+     "options": [
+      "Sine",
+      "Triangle",
+      "Saw",
+      "Square",
+      "Sample and Hold",
+      "Smooth Random"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "dropdown",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "rate",
+     "label": "Rate",
+     "max": 100.0,
+     "min": 0.009999999776482582,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "sync",
+     "label": "Sync",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [
+      "Free",
+      "Tempo"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 10.0,
+     "id": "division",
+     "label": "Division",
+     "max": 19.0,
+     "min": 0.0,
+     "options": [
+      "1/32t",
+      "1/32",
+      "1/16t",
+      "1/32.",
+      "1/16",
+      "1/8t",
+      "1/16.",
+      "1/8",
+      "1/4t",
+      "1/8.",
+      "1/4",
+      "1/2t",
+      "1/4.",
+      "1/2",
+      "1t",
+      "1/2.",
+      "1",
+      "1.",
+      "2 bars",
+      "4 bars"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "dropdown",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "phase_offset",
+     "label": "Phase Offset",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "cycle",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    }
+   ],
+   "type": "lfo",
+   "group": "Modulation"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "pitch",
+     "label": "Pitch"
+    },
+    {
+     "copies": -1,
+     "id": "fm",
+     "label": "FM"
+    },
+    {
+     "copies": -1,
+     "id": "pm",
+     "label": "PM"
+    },
+    {
+     "copies": -1,
+     "id": "sync",
+     "label": "Sync"
+    },
+    {
+     "copies": -1,
+     "id": "reset",
+     "label": "Reset"
+    }
+   ],
+   "label": "Analog Osc",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    },
+    {
+     "id": "phase",
+     "label": "Phase"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "coarse",
+     "label": "Coarse",
+     "max": 127.0,
+     "min": -48.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Semitones",
+     "display_unit": "semitones",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "fine",
+     "label": "Fine",
+     "max": 100.0,
+     "min": -100.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "cents",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "shape",
+     "label": "Shape",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "pulse_width",
+     "label": "Pulse Width",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "fm_amount",
+     "label": "FM Amount",
+     "max": 4.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "x",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "unison",
+     "label": "Unison",
+     "max": 6.0,
+     "min": 0.0,
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "stepper",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 10.0,
+     "id": "detune",
+     "label": "Detune",
+     "max": 100.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "cents",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    }
+   ],
+   "type": "analog_osc",
+   "group": "Oscillators"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "pitch",
+     "label": "Pitch"
+    },
+    {
+     "copies": -1,
+     "id": "fm",
+     "label": "FM"
+    },
+    {
+     "copies": -1,
+     "id": "pm",
+     "label": "PM"
+    },
+    {
+     "copies": -1,
+     "id": "phase",
+     "label": "Phase"
+    },
+    {
+     "copies": -1,
+     "id": "reset",
+     "label": "Reset"
+    }
+   ],
+   "label": "Wavetable",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    },
+    {
+     "id": "phase",
+     "label": "Phase"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "frame",
+     "label": "Frame",
+     "max": 511.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "warp_model",
+     "label": "Warp Model",
+     "max": 5.0,
+     "min": 0.0,
+     "options": [
+      "None",
+      "Bend",
+      "Squeeze",
+      "Quantize",
+      "Sync",
+      "Pulse Width"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "dropdown",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "warp_amount",
+     "label": "Warp Amount",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "quality",
+     "label": "Quality",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [
+      "Clean",
+      "Raw"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "coarse",
+     "label": "Coarse",
+     "max": 127.0,
+     "min": -48.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Semitones",
+     "display_unit": "semitones",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "fine",
+     "label": "Fine",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Semitones",
+     "display_unit": "cents",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "unison",
+     "label": "Unison",
+     "max": 7.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "number",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "detune",
+     "label": "Detune",
+     "max": 100.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "cents",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    }
+   ],
+   "type": "wavetable",
+   "group": "Oscillators"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "pitch",
+     "label": "Pitch"
+    },
+    {
+     "copies": -1,
+     "id": "fm",
+     "label": "FM"
+    },
+    {
+     "copies": -1,
+     "id": "pm",
+     "label": "PM"
+    },
+    {
+     "copies": -1,
+     "id": "sync",
+     "label": "Sync"
+    },
+    {
+     "copies": -1,
+     "id": "reset",
+     "label": "Reset"
+    }
+   ],
+   "label": "Operator",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    },
+    {
+     "id": "phase",
+     "label": "Phase"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 1.0,
+     "id": "ratio",
+     "label": "Ratio",
+     "max": 32.0,
+     "min": 0.0625,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": "x",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "fine",
+     "label": "Fine",
+     "max": 100.0,
+     "min": -100.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "cents",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "level",
+     "label": "Level",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "feedback",
+     "label": "Feedback",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "warp_model",
+     "label": "Warp Model",
+     "max": 5.0,
+     "min": 0.0,
+     "options": [
+      "Off",
+      "Bend",
+      "Squeeze",
+      "Quantize",
+      "Sync",
+      "Pulse Width"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "dropdown",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "warp_amount",
+     "label": "Warp Amount",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "quality",
+     "label": "Quality",
+     "max": 2.0,
+     "min": 0.0,
+     "options": [
+      "1x",
+      "2x",
+      "4x"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": false,
+     "planned": false
+    }
+   ],
+   "type": "operator",
+   "group": "Oscillators"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "pitch",
+     "label": "Pitch"
+    },
+    {
+     "copies": -1,
+     "id": "fm",
+     "label": "FM"
+    }
+   ],
+   "label": "Additive",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    },
+    {
+     "id": "aux",
+     "label": "Aux"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "model",
+     "label": "Model",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [
+      "Integer",
+      "Organ"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "centroid",
+     "label": "Centroid",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "slope",
+     "label": "Slope",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "bumps",
+     "label": "Bumps",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 24.0,
+     "id": "harmonics",
+     "label": "Harmonics",
+     "max": 24.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "number",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "coarse",
+     "label": "Coarse",
+     "max": 48.0,
+     "min": -48.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Semitones",
+     "display_unit": "semitones",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "fine",
+     "label": "Fine",
+     "max": 100.0,
+     "min": -100.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "cents",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    }
+   ],
+   "type": "additive",
+   "group": "Oscillators"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "clock",
+     "label": "Clock"
+    }
+   ],
+   "label": "Noise",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 1.0,
+     "id": "color",
+     "label": "Color",
+     "max": 3.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "density",
+     "label": "Density",
+     "max": 10000.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "per second",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "rate",
+     "label": "Rate",
+     "max": 127.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "seed",
+     "label": "Seed",
+     "max": 16777215.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "number",
+     "main": false,
+     "planned": false
+    }
+   ],
+   "type": "noise",
+   "group": "Oscillators"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "gate",
+     "label": "Gate"
+    },
+    {
+     "copies": -1,
+     "id": "velocity",
+     "label": "Velocity"
+    }
+   ],
+   "label": "Strike",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "model",
+     "label": "Model",
+     "max": 2.0,
+     "min": 0.0,
+     "options": [
+      "Mallet",
+      "Pluck",
+      "Burst"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 69.0,
+     "id": "hardness",
+     "label": "Hardness",
+     "max": 133.252197265625,
+     "min": 31.349958419799805,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "velocity_to_hardness",
+     "label": "Velocity to Hardness",
+     "max": 4.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "octaves",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.009999999776482582,
+     "id": "length",
+     "label": "Length",
+     "max": 0.10000000149011612,
+     "min": 9.999999747378752e-05,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "level",
+     "label": "Level",
+     "max": 2.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "strike",
+   "group": "Physical modeling"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "shake",
+     "label": "Shake"
+    }
+   ],
+   "label": "Particles",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    },
+    {
+     "id": "random",
+     "label": "Random"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 1000.0,
+     "id": "density",
+     "label": "Density",
+     "max": 40000.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": "per second",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.20000000298023224,
+     "id": "decay",
+     "label": "Decay",
+     "max": 10.0,
+     "min": 0.009999999776482582,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "grain",
+     "label": "Grain",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.004999999888241291,
+     "id": "grain_decay",
+     "label": "Grain Decay",
+     "max": 0.05000000074505806,
+     "min": 0.0010000000474974513,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "level",
+     "label": "Level",
+     "max": 2.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "particles",
+   "group": "Physical modeling"
+  },
+  {
+   "type": "string",
+   "label": "String",
+   "inlets": [
+    {
+     "id": "in",
+     "label": "In",
+     "copies": -1
+    }
+   ],
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "parameters": [
+    {
+     "id": "pitch",
+     "label": "Pitch",
+     "unit": "Semitones",
+     "min": 0,
+     "max": 127,
+     "default": 69,
+     "taper": "Fine",
+     "options": [],
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "id": "decay",
+     "label": "Decay",
+     "unit": "Seconds",
+     "min": 0.01,
+     "max": 60,
+     "default": 2,
+     "taper": "Fine",
+     "options": [],
+     "display_unit": "s / ms",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "id": "brightness",
+     "label": "Brightness",
+     "unit": "Plain",
+     "min": 1,
+     "max": 100,
+     "default": 8,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "id": "position",
+     "label": "Position",
+     "unit": "Plain",
+     "min": 0.02,
+     "max": 0.5,
+     "default": 0.25,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "id": "ends",
+     "label": "Ends",
+     "unit": "Choice",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "taper": "Linear",
+     "options": [
+      "Fixed",
+      "Open"
+     ],
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": false,
+     "planned": false
+    },
+    {
+     "id": "dispersion",
+     "label": "Dispersion",
+     "unit": "Plain",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "id": "buzz",
+     "label": "Buzz",
+     "unit": "Plain",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "id": "tension_glide",
+     "label": "Tension Glide",
+     "unit": "Plain",
+     "min": 0,
+     "max": 1,
+     "default": 0,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "id": "strings",
+     "label": "Strings",
+     "unit": "Choice",
+     "min": 0,
+     "max": 11,
+     "default": 0,
+     "taper": "Linear",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12"
+     ],
+     "display_unit": "list",
+     "widget": "stepper",
+     "main": false,
+     "planned": true
+    },
+    {
+     "id": "layout",
+     "label": "Layout",
+     "unit": "Choice",
+     "min": 0,
+     "max": 2,
+     "default": 0,
+     "taper": "Linear",
+     "options": [
+      "Detune",
+      "Harmonics",
+      "Fifths and Octaves"
+     ],
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": false,
+     "planned": true
+    },
+    {
+     "id": "spread",
+     "label": "Spread",
+     "unit": "Plain",
+     "min": null,
+     "max": null,
+     "default": null,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "cents",
+     "widget": "tick slider",
+     "main": false,
+     "planned": true
+    },
+    {
+     "id": "bridge_coupling",
+     "label": "Bridge Coupling",
+     "unit": "Plain",
+     "min": 0,
+     "max": 1,
+     "default": null,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": true
+    },
+    {
+     "id": "width",
+     "label": "Width",
+     "unit": "Plain",
+     "min": null,
+     "max": null,
+     "default": null,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": true
+    },
+    {
+     "id": "bow_speed",
+     "label": "Bow Speed",
+     "unit": "Plain",
+     "min": null,
+     "max": null,
+     "default": null,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": true
+    },
+    {
+     "id": "bow_force",
+     "label": "Bow Force",
+     "unit": "Plain",
+     "min": null,
+     "max": null,
+     "default": null,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": true
+    }
+   ],
+   "group": "Physical modeling"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "in",
+     "label": "In"
+    }
+   ],
+   "label": "Modal",
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 31.0,
+     "id": "modes",
+     "label": "Modes",
+     "max": 63.0,
+     "min": 0.0,
+     "options": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "53",
+      "54",
+      "55",
+      "56",
+      "57",
+      "58",
+      "59",
+      "60",
+      "61",
+      "62",
+      "63",
+      "64"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "stepper",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 69.0,
+     "id": "pitch",
+     "label": "Pitch",
+     "max": 144.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "decay",
+     "label": "Decay",
+     "max": 60.0,
+     "min": 0.0010000000474974513,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "damping",
+     "label": "Damping",
+     "max": 3.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "tone",
+     "label": "Tone",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "stretch",
+     "label": "Stretch",
+     "max": 0.5,
+     "min": -0.5,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.014999999664723873,
+     "id": "position",
+     "label": "Position",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "width",
+     "label": "Width",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "b_ratio",
+     "label": "B Ratio",
+     "max": 4.0,
+     "min": 0.25,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": "x",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "coupling",
+     "label": "Coupling",
+     "max": 10.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "id": "bow_speed",
+     "label": "Bow Speed",
+     "unit": "Plain",
+     "min": null,
+     "max": null,
+     "default": null,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": true
+    },
+    {
+     "id": "bow_force",
+     "label": "Bow Force",
+     "unit": "Plain",
+     "min": null,
+     "max": null,
+     "default": null,
+     "taper": "Linear",
+     "options": [],
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": true
+    }
+   ],
+   "type": "modal",
+   "group": "Physical modeling"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "in",
+     "label": "In"
+    }
+   ],
+   "label": "Blown",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "model",
+     "label": "Model",
+     "max": 2.0,
+     "min": 0.0,
+     "options": [
+      "Reed",
+      "Jet",
+      "Lip"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 69.0,
+     "id": "pitch",
+     "label": "Pitch",
+     "max": 127.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.800000011920929,
+     "id": "breath",
+     "label": "Breath",
+     "max": 1.2000000476837158,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.019999999552965164,
+     "id": "breath_noise",
+     "label": "Breath Noise",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "tension",
+     "label": "Tension",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.3499999940395355,
+     "id": "taper",
+     "label": "Taper",
+     "max": 0.5,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 10.0,
+     "id": "brightness",
+     "label": "Brightness",
+     "max": 100.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "level",
+     "label": "Level",
+     "max": 2.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    }
+   ],
+   "type": "blown",
+   "group": "Physical modeling"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "in",
+     "label": "In"
+    }
+   ],
+   "label": "Filter",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    },
+    {
+     "id": "lp",
+     "label": "LP"
+    },
+    {
+     "id": "bp",
+     "label": "BP"
+    },
+    {
+     "id": "hp",
+     "label": "HP"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "response",
+     "label": "Response",
+     "max": 8.0,
+     "min": 0.0,
+     "options": [
+      "Low-pass",
+      "High-pass",
+      "Band-pass",
+      "Notch",
+      "Peak",
+      "All-pass",
+      "Bell",
+      "Low Shelf",
+      "High Shelf"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "dropdown",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "slope",
+     "label": "Slope",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [
+      "12 dB",
+      "24 dB"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 69.0,
+     "id": "cutoff",
+     "label": "Cutoff",
+     "max": 127.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "resonance",
+     "label": "Resonance",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "gain",
+     "label": "Gain",
+     "max": 12.0,
+     "min": -12.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    }
+   ],
+   "type": "filter",
+   "group": "Filters"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "in",
+     "label": "In"
+    }
+   ],
+   "label": "Analog Filter",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "model",
+     "label": "Model",
+     "max": 2.0,
+     "min": 0.0,
+     "options": [
+      "Transistor",
+      "Diode",
+      "Sallen-Key"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 69.0,
+     "id": "cutoff",
+     "label": "Cutoff",
+     "max": 127.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "resonance",
+     "label": "Resonance",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "drive",
+     "label": "Drive",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "analog_filter",
+   "group": "Filters"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "copies": 0,
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "label": "EQ",
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 43.349998474121094,
+     "id": "low_freq",
+     "label": "Low Freq",
+     "max": 127.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "low_gain",
+     "label": "Low Gain",
+     "max": 12.0,
+     "min": -12.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 62.900001525878906,
+     "id": "bell1_freq",
+     "label": "Bell 1 Freq",
+     "max": 127.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "bell1_gain",
+     "label": "Bell 1 Gain",
+     "max": 12.0,
+     "min": -12.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "bell1_q",
+     "label": "Bell 1 Q",
+     "max": 10.0,
+     "min": 0.5,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 102.19999694824219,
+     "id": "bell2_freq",
+     "label": "Bell 2 Freq",
+     "max": 127.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "bell2_gain",
+     "label": "Bell 2 Gain",
+     "max": 12.0,
+     "min": -12.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "bell2_q",
+     "label": "Bell 2 Q",
+     "max": 10.0,
+     "min": 0.5,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 119.19999694824219,
+     "id": "high_freq",
+     "label": "High Freq",
+     "max": 127.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "high_gain",
+     "label": "High Gain",
+     "max": 12.0,
+     "min": -12.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "eq",
+   "group": "Filters"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "in",
+     "label": "In"
+    }
+   ],
+   "label": "Drive",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "model",
+     "label": "Model",
+     "max": 7.0,
+     "min": 0.0,
+     "options": [
+      "Soft",
+      "Hard",
+      "Asymmetric",
+      "West-coast Fold",
+      "Sine Fold",
+      "Rectifier",
+      "Bit Crush",
+      "Rate Crush"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "dropdown",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "drive",
+     "label": "Drive",
+     "max": 30.0,
+     "min": -30.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "bias",
+     "label": "Bias",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 8.0,
+     "id": "crush",
+     "label": "Crush",
+     "max": 24.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": "bits or factor",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "level",
+     "label": "Level",
+     "max": 2.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "drive",
+   "group": "Effects"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "copies": 0,
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "label": "Chorus",
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "model",
+     "label": "Model",
+     "max": 3.0,
+     "min": 0.0,
+     "options": [
+      "Chorus",
+      "Ensemble",
+      "Flanger",
+      "Vibrato"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "dropdown",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "rate",
+     "label": "Rate",
+     "max": 20.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "amount",
+     "label": "Amount",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0035000001080334187,
+     "id": "delay",
+     "label": "Delay",
+     "max": 0.00800000037997961,
+     "min": 9.999999747378752e-05,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "feedback",
+     "label": "Feedback",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "mix",
+     "label": "Mix",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "chorus",
+   "group": "Effects"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "copies": 0,
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "label": "Phaser",
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 69.0,
+     "id": "center",
+     "label": "Center",
+     "max": 127.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "feedback",
+     "label": "Feedback",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "blend",
+     "label": "Blend",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "rate",
+     "label": "Rate",
+     "max": 20.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": "Hz",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 12.0,
+     "id": "sweep",
+     "label": "Sweep",
+     "max": 48.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Semitones",
+     "display_unit": "semitones",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "stereo_phase",
+     "label": "Stereo Phase",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "mix",
+     "label": "Mix",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "phaser",
+   "group": "Effects"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "in",
+     "label": "In"
+    }
+   ],
+   "label": "Frequency Shifter",
+   "outlets": [
+    {
+     "id": "up",
+     "label": "Up"
+    },
+    {
+     "id": "down",
+     "label": "Down"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "shift",
+     "label": "Shift",
+     "max": 5000.0,
+     "min": -5000.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": "Hz",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "feedback",
+     "label": "Feedback",
+     "max": 0.949999988079071,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "mix",
+     "label": "Mix",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "freq_shifter",
+   "group": "Effects"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "copies": 0,
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "label": "Delay",
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "model",
+     "label": "Model",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [
+      "Stereo",
+      "Ping-pong"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.25,
+     "id": "time",
+     "label": "Time",
+     "max": 2.0,
+     "min": 0.0010000000474974513,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "sync",
+     "label": "Sync",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [
+      "Free",
+      "Tempo"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 7.0,
+     "id": "division",
+     "label": "Division",
+     "max": 19.0,
+     "min": 0.0,
+     "options": [
+      "1/32t",
+      "1/32",
+      "1/16t",
+      "1/32.",
+      "1/16",
+      "1/8t",
+      "1/16.",
+      "1/8",
+      "1/4t",
+      "1/8.",
+      "1/4",
+      "1/2t",
+      "1/4.",
+      "1/2",
+      "1t",
+      "1/2.",
+      "1",
+      "1.",
+      "2 bars",
+      "4 bars"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "dropdown",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "feedback",
+     "label": "Feedback",
+     "max": 1.100000023841858,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": -36.0,
+     "id": "low_cut",
+     "label": "Low Cut",
+     "max": 144.0,
+     "min": -36.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 144.0,
+     "id": "high_cut",
+     "label": "High Cut",
+     "max": 144.0,
+     "min": -36.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Semitones",
+     "display_unit": "Hz",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "drive",
+     "label": "Drive",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "mix",
+     "label": "Mix",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "delay",
+   "group": "Effects"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "copies": 0,
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "label": "Reverb",
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "model",
+     "label": "Model",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [
+      "Space",
+      "Vast"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "size",
+     "label": "Size",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 2.0,
+     "id": "decay",
+     "label": "Decay",
+     "max": 60.0,
+     "min": 0.10000000149011612,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "diffusion",
+     "label": "Diffusion",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "buildup",
+     "label": "Buildup",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.20000000298023224,
+     "id": "damping",
+     "label": "Damping",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "modulation",
+     "label": "Modulation",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "predelay",
+     "label": "Pre-delay",
+     "max": 2.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "width",
+     "label": "Width",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.5,
+     "id": "mix",
+     "label": "Mix",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "reverb",
+   "group": "Effects"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "copies": 0,
+     "id": "right",
+     "label": "Right"
+    },
+    {
+     "copies": -1,
+     "id": "sidechain",
+     "label": "Sidechain"
+    }
+   ],
+   "label": "Compressor",
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    },
+    {
+     "id": "envelope",
+     "label": "Envelope"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "bands",
+     "label": "Bands",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [
+      "1",
+      "3"
+     ],
+     "taper": "Linear",
+     "unit": "Choice",
+     "display_unit": "list",
+     "widget": "switcher",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": -20.0,
+     "id": "low_upper_threshold",
+     "label": "Low Upper Threshold",
+     "max": 12.0,
+     "min": -60.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 4.0,
+     "id": "low_upper_ratio",
+     "label": "Low Upper Ratio",
+     "max": 20.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": ": 1",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": -40.0,
+     "id": "low_lower_threshold",
+     "label": "Low Lower Threshold",
+     "max": 12.0,
+     "min": -60.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "low_lower_ratio",
+     "label": "Low Lower Ratio",
+     "max": 20.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": ": 1",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "low_gain",
+     "label": "Low Gain",
+     "max": 24.0,
+     "min": -24.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": -20.0,
+     "id": "mid_upper_threshold",
+     "label": "Mid Upper Threshold",
+     "max": 12.0,
+     "min": -60.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 4.0,
+     "id": "mid_upper_ratio",
+     "label": "Mid Upper Ratio",
+     "max": 20.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": ": 1",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": -40.0,
+     "id": "mid_lower_threshold",
+     "label": "Mid Lower Threshold",
+     "max": 12.0,
+     "min": -60.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "mid_lower_ratio",
+     "label": "Mid Lower Ratio",
+     "max": 20.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": ": 1",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "mid_gain",
+     "label": "Mid Gain",
+     "max": 24.0,
+     "min": -24.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": -20.0,
+     "id": "high_upper_threshold",
+     "label": "High Upper Threshold",
+     "max": 12.0,
+     "min": -60.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 4.0,
+     "id": "high_upper_ratio",
+     "label": "High Upper Ratio",
+     "max": 20.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": ": 1",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": -40.0,
+     "id": "high_lower_threshold",
+     "label": "High Lower Threshold",
+     "max": 12.0,
+     "min": -60.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "high_lower_ratio",
+     "label": "High Lower Ratio",
+     "max": 20.0,
+     "min": 1.0,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Plain",
+     "display_unit": ": 1",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "high_gain",
+     "label": "High Gain",
+     "max": 24.0,
+     "min": -24.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "table cell",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.009999999776482582,
+     "id": "attack",
+     "label": "Attack",
+     "max": 2.0,
+     "min": 0.0005000000237487257,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.10000000149011612,
+     "id": "release",
+     "label": "Release",
+     "max": 5.0,
+     "min": 0.0010000000474974513,
+     "options": [],
+     "taper": "Fine",
+     "unit": "Seconds",
+     "display_unit": "s / ms",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "input_gain",
+     "label": "Input Gain",
+     "max": 24.0,
+     "min": -24.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "output_gain",
+     "label": "Output Gain",
+     "max": 24.0,
+     "min": -24.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 1.0,
+     "id": "mix",
+     "label": "Mix",
+     "max": 1.0,
+     "min": 0.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "compressor",
+   "group": "Effects"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "in",
+     "label": "In"
+    }
+   ],
+   "label": "VCA",
+   "outlets": [
+    {
+     "id": "out",
+     "label": "Out"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "gain",
+     "label": "Gain",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob, centred",
+     "main": true,
+     "planned": false
+    }
+   ],
+   "type": "vca",
+   "group": "Utilities"
+  },
+  {
+   "inlets": [
+    {
+     "copies": -1,
+     "id": "in1_l",
+     "label": "In 1 L"
+    },
+    {
+     "copies": 0,
+     "id": "in1_r",
+     "label": "In 1 R"
+    },
+    {
+     "copies": -1,
+     "id": "in2_l",
+     "label": "In 2 L"
+    },
+    {
+     "copies": 2,
+     "id": "in2_r",
+     "label": "In 2 R"
+    },
+    {
+     "copies": -1,
+     "id": "in3_l",
+     "label": "In 3 L"
+    },
+    {
+     "copies": 4,
+     "id": "in3_r",
+     "label": "In 3 R"
+    },
+    {
+     "copies": -1,
+     "id": "in4_l",
+     "label": "In 4 L"
+    },
+    {
+     "copies": 6,
+     "id": "in4_r",
+     "label": "In 4 R"
+    }
+   ],
+   "label": "Mixer",
+   "outlets": [
+    {
+     "id": "left",
+     "label": "Left"
+    },
+    {
+     "id": "right",
+     "label": "Right"
+    }
+   ],
+   "parameters": [
+    {
+     "default": 0.0,
+     "id": "level1",
+     "label": "Level 1",
+     "max": 6.0,
+     "min": -60.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "fader",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "level2",
+     "label": "Level 2",
+     "max": 6.0,
+     "min": -60.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "fader",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "level3",
+     "label": "Level 3",
+     "max": 6.0,
+     "min": -60.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "fader",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "level4",
+     "label": "Level 4",
+     "max": 6.0,
+     "min": -60.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Decibels",
+     "display_unit": "dB",
+     "widget": "fader",
+     "main": true,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "pan1",
+     "label": "Pan 1",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "pan2",
+     "label": "Pan 2",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "pan3",
+     "label": "Pan 3",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "pan4",
+     "label": "Pan 4",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "knob, centred",
+     "main": false,
+     "planned": false
+    },
+    {
+     "default": 0.0,
+     "id": "offset",
+     "label": "Offset",
+     "max": 1.0,
+     "min": -1.0,
+     "options": [],
+     "taper": "Linear",
+     "unit": "Plain",
+     "display_unit": "-",
+     "widget": "tick slider, centred",
+     "main": false,
+     "planned": false
+    }
+   ],
+   "type": "mixer",
+   "group": "Utilities"
+  }
+ ]
+}

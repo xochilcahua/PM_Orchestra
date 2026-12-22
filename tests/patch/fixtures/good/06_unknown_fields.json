@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "x_top": {"nested": [1, {"deep": "kept"}], "none": null},
+  "settings": {"polyphony": 8, "mono": false, "legato": false, "glide_time": 0.0, "note_priority": "last",
+               "rate_class": "normal", "block_size": 16, "seed": 1, "safety_limiter": true, "x_tuning": {"a4": 442}},
+  "modules": [
+    {"id": 1, "type": "t9_osc", "params": {"pitch": 60.0, "shape": 0, "level": -6.0}, "pos": [0.0, 0.0], "x_note": "hello"},
+    {"id": 2, "type": "t9_filter", "params": {"cutoff": 100.0, "decay": 0.5, "mix": 0.25}, "pos": [200.0, 0.0], "x_collapsed": true}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "out", "x_from": 1.5}, "to": {"module": 2, "inlet": "in", "x_to": "t"}, "amount": 1.0, "x_colour": "red"}
+  ],
+  "exposed": [
+    {"module": 2, "param": "cutoff", "label": "Cutoff", "slot": 3, "x_curve": [0, 1]}
+  ],
+  "x_version": "9.9"
+}

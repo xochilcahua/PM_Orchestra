@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "mono": false, "legato": false, "glide_time": 0.0, "note_priority": "last",
+               "rate_class": "normal", "block_size": 16, "seed": 1, "safety_limiter": true},
+  "modules": [
+    {"id": 1, "type": "t9_table", "params": {"gain": 1.0}, "data": {"format": 1, "name": "Bar", "modes": [{"ratio": 1.0, "gain": 1.0}, {"ratio": 2.756, "gain": 0.5}], "fixed": true, "note": null}, "pos": [400.0, 0.0]},
+    {"id": 2, "type": "t9_table", "params": {"gain": 1.0}, "data": [1, 2.5, "three", false, [], {}], "pos": [400.0, 0.0]},
+    {"id": 3, "type": "t9_table", "params": {"gain": 1.0}, "data": "a plain string", "pos": [400.0, 0.0]},
+    {"id": 4, "type": "t9_table", "params": {"gain": 1.0}, "data": 0.1, "pos": [400.0, 0.0]},
+    {"id": 5, "type": "t9_table", "params": {"gain": 1.0}, "pos": [400.0, 0.0]}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "out"}, "to": {"module": 2, "inlet": "in"}, "amount": 1.0},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "in"}, "amount": 1.0},
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 4, "inlet": "in"}, "amount": 1.0},
+    {"from": {"module": 4, "outlet": "out"}, "to": {"module": 5, "inlet": "in"}, "amount": 1.0}
+  ],
+  "exposed": []
+}

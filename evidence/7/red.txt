@@ -1,0 +1,57 @@
+== arm64: configure, build, ctest (Release) ==
+host: Darwin 27.2.0 arm64
+CMake Error: The source directory "/src/pm-orchestra/.worktrees/7" does not appear to contain CMakeLists.txt.
+Specify --help for usage, or press the help button on the CMake GUI.
+FAIL: arm64 Release build + ctest (see evidence/7/ctest-arm64.txt)
+== x86_64 (Rosetta): configure, build, ctest (Release) ==
+host: Darwin 27.2.0 arm64
+CMake Error: The source directory "/src/pm-orchestra/.worktrees/7" does not appear to contain CMakeLists.txt.
+Specify --help for usage, or press the help button on the CMake GUI.
+FAIL: x86_64 Release build + ctest (see evidence/7/ctest-x86_64.txt)
+FAIL: THIRD_PARTY.md does not exist
+FAIL: third_party/simde/VENDORED.txt must exist with URL, commit 938298a5c7b05b5c216ad4b3bdb0dfae5faaaedd and licence
+FAIL: third_party/doctest/VENDORED.txt must exist with URL, commit d44d4f6e66232d716af82f00a063759e9d0e50d6 and licence
+FAIL: .github/workflows/ci.yml does not exist
+FAIL: folder core/ missing
+FAIL: folder modules/ missing
+FAIL: folder third_party/ missing
+FAIL: folder shell/ missing
+FAIL: folder tools/ missing
+PASS: folder tests/ exists
+PASS: folder evidence/ exists
+FAIL: modules/README.md missing
+FAIL: shell/README.md missing
+FAIL: tools/README.md missing
+FAIL: core/include/pmo/lanes.h missing
+FAIL: core/include/pmo/rng.h missing
+FAIL: core/include/pmo/denormals.h missing
+== contraction guard: lanes_filter built with -ffp-contract=on must FAIL ==
+CMake Error: The source directory "/src/pm-orchestra/.worktrees/7" does not appear to contain CMakeLists.txt.
+Specify --help for usage, or press the help button on the CMake GUI.
+FAIL: contraction guard: the contract-on configuration did not build (must build, then fail at test time)
+
+18 T7 CHECK(S) FAILED:
+  - arm64 Release build + ctest (see evidence/7/ctest-arm64.txt)
+  - x86_64 Release build + ctest (see evidence/7/ctest-x86_64.txt)
+  - THIRD_PARTY.md does not exist
+  - third_party/simde/VENDORED.txt must exist with URL, commit 938298a5c7b05b5c216ad4b3bdb0dfae5faaaedd and licence
+  - third_party/doctest/VENDORED.txt must exist with URL, commit d44d4f6e66232d716af82f00a063759e9d0e50d6 and licence
+  - .github/workflows/ci.yml does not exist
+  - folder core/ missing
+  - folder modules/ missing
+  - folder third_party/ missing
+  - folder shell/ missing
+  - folder tools/ missing
+  - modules/README.md missing
+  - shell/README.md missing
+  - tools/README.md missing
+  - core/include/pmo/lanes.h missing
+  - core/include/pmo/rng.h missing
+  - core/include/pmo/denormals.h missing
+  - contraction guard: the contract-on configuration did not build (must build, then fail at test time)
+
+== direct compile attempt of one test (shows the missing headers) ==
+tests/test_denormals.cpp:4:10: fatal error: 'doctest/doctest.h' file not found
+    4 | #include <doctest/doctest.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+1 error generated.

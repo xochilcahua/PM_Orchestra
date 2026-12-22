@@ -1,0 +1,19 @@
+== x86_64 (Rosetta): configure, build, ctest (Release) ==
+host: Darwin 27.2.0 arm64
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/7/build/t7-x86_64
+ninja: no work to do.
+Test project /src/pm-orchestra/.worktrees/7/build/t7-x86_64
+    Start 1: lanes
+1/4 Test #1: lanes ............................   Passed    0.02 sec
+    Start 2: lanes_filter
+2/4 Test #2: lanes_filter .....................   Passed    0.02 sec
+    Start 3: rng
+3/4 Test #3: rng ..............................   Passed    0.13 sec
+    Start 4: denormals
+4/4 Test #4: denormals ........................   Passed    0.02 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.19 sec

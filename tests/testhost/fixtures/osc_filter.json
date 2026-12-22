@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "note_in"},
+    {"id": 2, "type": "analog_osc", "params": {"shape": 0.35, "unison": 1, "detune": 4.0}},
+    {"id": 3, "type": "filter", "params": {"response": 0, "slope": 1, "cutoff": 89.0, "resonance": 0.4}},
+    {"id": 4, "type": "voice_mix", "params": {"max_tail": 0.2}},
+    {"id": 5, "type": "audio_out"}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "pitch"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "in"}},
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 4, "inlet": "left"}},
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 4, "inlet": "right"}},
+    {"from": {"module": 4, "outlet": "left"}, "to": {"module": 5, "inlet": "left"}},
+    {"from": {"module": 4, "outlet": "right"}, "to": {"module": 5, "inlet": "right"}}
+  ]
+}

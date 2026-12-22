@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "note_in"},
+    {"id": 2, "type": "analog_osc", "params": {"shape": 0.35, "unison": 1}},
+    {"id": 3, "type": "vca", "params": {"gain": 0.25}},
+    {"id": 4, "type": "voice_mix", "params": {"max_tail": 0.02}},
+    {"id": 5, "type": "audio_out"}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "pitch"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "in"}},
+    {"from": {"module": 1, "outlet": "pressure"}, "to": {"module": 3, "param": "gain"}, "amount": 0.75},
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 4, "inlet": "left"}},
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 4, "inlet": "right"}},
+    {"from": {"module": 4, "outlet": "left"}, "to": {"module": 5, "inlet": "left"}},
+    {"from": {"module": 4, "outlet": "right"}, "to": {"module": 5, "inlet": "right"}}
+  ]
+}

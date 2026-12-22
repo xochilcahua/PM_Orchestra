@@ -1,0 +1,7 @@
+resource /home/dev/Library/Application Support/REAPER
+fx 0
+set_chunk true
+get_chunk true 1476
+item true note true
+saved true
+ok true true

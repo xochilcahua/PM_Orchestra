@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "block_size": 16,
+    "seed": 3,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "wavetable",
+      "pos": [
+        20,
+        60
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}

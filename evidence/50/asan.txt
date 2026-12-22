@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/50-window/build/asan
+    Start 28: plugin_window
+1/1 Test #28: plugin_window ....................   Passed    4.30 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   4.30 sec

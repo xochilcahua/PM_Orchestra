@@ -1,0 +1,3 @@
+BENCH operator_1x ns_per_lane_second=374875.0 percent_one_core_per_voice=0.03749
+BENCH operator_2x ns_per_lane_second=640312.5 percent_one_core_per_voice=0.06403
+BENCH operator_4x ns_per_lane_second=1183187.5 percent_one_core_per_voice=0.11832

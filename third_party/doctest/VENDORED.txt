@@ -1,0 +1,5 @@
+doctest
+URL:     https://github.com/doctest/doctest
+Commit:  d44d4f6e66232d716af82f00a063759e9d0e50d6
+Licence: MIT (see LICENSE.txt)
+Vendored: doctest/doctest.h only, unmodified.

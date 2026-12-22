@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <span>
+
+namespace pmo {
+
+class Notes {
+ public:
+  enum class Mode : uint8_t { Poly, Mono, Legato };
+  enum class Priority : uint8_t { Last, Low, High };
+  enum class ActionKind : uint8_t {
+    StartVoice,
+    ReleaseVoice,
+    EndVoice,
+    MoveVoice,
+    RetriggerVoice,
+    NoteEnd,
+    Expression,
+    HoldVoice
+  };
+
+  static constexpr size_t kMaxNotes = 2049;
+  static constexpr size_t kMaxActions = kMaxNotes * 2 + 8;
+
+  struct Sound {
+    float pitch = 0.0f;
+    float velocity = 0.0f;
+  };
+
+  struct Action {
+    uint32_t token = 0;
+    int32_t id = -1;
+    int16_t port = 0;
+    int16_t channel = 0;
+    int16_t key = 0;
+    ActionKind kind = ActionKind::NoteEnd;
+    uint8_t which = 0;
+  };
+
+  struct Note {
+    uint64_t order = 0;
+    uint32_t token = 0;
+    int32_t id = -1;
+    int16_t port = 0;
+    int16_t channel = 0;
+    int16_t key = 0;
+    float velocity = 0.0f;
+    float retune = 0.0f;
+    float tuning = 0.0f;
+    float pressure = 0.0f;
+    float slide = 0.0f;
+    float release_velocity = 0.0f;
+    uint8_t key_down = 1;
+    uint8_t pedal_held = 0;
+    uint8_t ending = 0;
+    uint8_t voice = 0;
+  };
+
+  explicit Notes(Mode mode = Mode::Poly, Priority priority = Priority::Last);
+
+  void note_on(int port, int channel, int key, int id, float velocity, float retune = 0.0f,
+               float tuning = 0.0f, float pressure = 0.0f, float slide = 0.0f);
+  void note_off(int port, int channel, int key, int id, float release_velocity = 0.0f);
+  void choke(int port, int channel, int key, int id);
+  void expression(int port, int channel, int key, int id, int which, float value);
+  void sustain(int port, int channel, bool on);
+  void sustain(int channel, bool on) { sustain(0, channel, on); }
+  void configure(Mode mode, Priority priority, int max_polyphony = 0);
+  void set_mode(Mode mode);
+  void set_priority(Priority priority);
+  bool voice_ended(uint32_t token);
+  bool voice_stolen(uint32_t token);
+
+  void reset();
+  void end_all();
+  bool has_orphans() const { return orphans_; }
+  void copy_sustain_from(const Notes& other) { sustain_ = other.sustain_; }
+  size_t flush_orphans();
+
+  bool next_action(Action& out);
+  size_t sounding(Sound* out, size_t capacity) const;
+  size_t active_count() const { return count_; }
+  std::span<const Note> notes() const { return std::span<const Note>(notes_.data(), count_); }
+  const Note* find(uint32_t token) const;
+
+ private:
+  static constexpr size_t kLinearScan = 32;
+  static constexpr uint8_t kVoiceNone = 0;
+  static constexpr uint8_t kVoiceSounding = 1;
+  static constexpr uint8_t kVoiceReleasing = 2;
+  static constexpr size_t kTableSize = 4096;
+  static constexpr uint32_t kTombToken = 0xFFFFFFFEu;
+
+  struct TableEntry {
+    uint32_t token = 0;
+    uint16_t index = 0;
+    uint16_t padding = 0;
+  };
+
+  bool matches(const Note& note, int port, int channel, int key, int id) const;
+  void emit(ActionKind kind, const Note& note, uint8_t which = 0);
+  uint32_t next_token();
+  size_t find_index(uint32_t token) const;
+  void table_maintain_add(uint32_t token, size_t index);
+  void table_maintain_remove(uint32_t token, size_t index, uint32_t moved, bool has_moved);
+  void table_insert(uint32_t token, size_t index);
+  void table_erase(uint32_t token);
+  void table_rebuild();
+  void remove_at(size_t index);
+  void finish_note(size_t index, bool end_voice);
+  bool pedal_down(int port, int channel) const;
+  size_t best_candidate() const;
+  void reconcile_mono(uint32_t old_sounding, bool old_had_voice);
+  void release_if_sounding(Note& note);
+  void evict_oldest();
+
+  Mode mode_ = Mode::Poly;
+  Priority priority_ = Priority::Last;
+  size_t count_ = 0;
+  uint32_t next_token_ = 1;
+  uint64_t next_order_ = 1;
+  uint32_t sounding_token_ = 0;
+  std::array<std::array<bool, 16>, 16> sustain_{};
+  size_t action_count_ = 0;
+  size_t action_read_ = 0;
+  size_t tombstones_ = 0;
+  bool orphans_ = false;
+  bool table_stale_ = true;
+  std::array<Note, kMaxNotes> notes_{};
+  std::array<Action, kMaxActions> actions_{};
+  std::array<uint16_t, kMaxNotes> scratch_{};
+  std::array<uint16_t, kMaxNotes> scratch2_{};
+  std::array<uint32_t, kMaxNotes> kept_tokens_{};
+  std::array<uint8_t, kMaxNotes> victims_{};
+  std::array<TableEntry, kTableSize> table_{};
+};
+
+}

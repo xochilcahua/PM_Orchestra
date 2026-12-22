@@ -1,0 +1,2 @@
+BENCH analog_osc ns_per_lane_second=656125.0 percent_one_core_per_voice=0.06561
+BENCH analog_osc_unison7 ns_per_lane_second=2847437.5 percent_one_core_per_voice=0.28474

@@ -1,0 +1,81 @@
+== arm64: configure, build, ctest -R dsp_kit (Release) ==
+host: Darwin 27.2.0 arm64
+-- CLAP version: 1.2.10
+-- clap-wrapper: CLAP_WRAPPER_VERSION is 0.18.0
+-- clap-wrapper: Building with C++ standard 20
+-- cmake-wrapper: using std::filesystem as macOS deployment it 11.0; using std::filesystem
+-- clap-wrapper: using gcc/llvm-clang compile options
+-- clap-wrapper: Warnings are Errors
+-- clap-wrapper: Turning off char8_t c++20 changes
+-- clap-wrapper: source dir is /src/pm-orchestra/.worktrees/b-foundations/build/t12-arm64/_deps/clap_wrapper-src, platform is MAC
+-- clap-wrapper: using included fmt library since no fmt-header-only available
+-- clap-wrapper: ClapFirst is making a CLAP
+-- clap-wrapper: ClapFirst is making a VST3
+-- clap-wrapper: VST3 version: 3.8.0; VST3 Root /src/pm-orchestra/.worktrees/b-foundations/build/t12-arm64/_deps/vst3sdk-src
+-- clap-wrapper: Adding VST3 Wrapper to target pm_orchestra_vst3 generating 'PM Orchestra.vst3'
+-- clap-wrapper: ClapFirst is making a AUv2
+-- clap-wrapper: including CPM
+-- CPM: Adding package AudioUnitSDK@ (AudioUnitSDK-1.1.0)
+-- Populating audiounitsdk
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/b-foundations/build/t12-arm64/_deps/audiounitsdk-subbuild
+[0/7] Performing update step for 'audiounitsdk-populate'
+-- Already at requested tag: AudioUnitSDK-1.1.0
+[1/7] No patch step for 'audiounitsdk-populate'
+[3/7] No configure step for 'audiounitsdk-populate'
+[4/7] No build step for 'audiounitsdk-populate'
+[5/7] No install step for 'audiounitsdk-populate'
+[6/7] No test step for 'audiounitsdk-populate'
+[7/7] Completed 'audiounitsdk-populate'
+-- clap-wrapper: configuring auv2 sdk from /src/pm-orchestra/.worktrees/b-foundations/build/t12-arm64/shell/cpm/AudioUnitSDK
+-- clap-wrapper: using cmake configuration for auv2
+-- clap-wrapper: Adding AUV2 Wrapper to target pm_orchestra_auv2 generating 'PM Orchestra.component'
+-- 0 3 0 0
+-- standalone;PM Orchestra;org.pmorchestra.pm-orchestra
+-- clap-wrapper: clapfirst standalone generating pm_orchestra_standalone -> PM Orchestra
+-- cmake-wrapper: ejecting xib->nib rules manually for Ninja on pm_orchestra_standalone
+-- Configuring done (0.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/b-foundations/build/t12-arm64
+[1/18] Building CXX object tests/CMakeFiles/test_analyze_t60.dir/test_analyze_t60.cpp.o
+[2/18] Building CXX object tests/CMakeFiles/test_analyze_alias.dir/test_analyze_alias.cpp.o
+[3/18] Building CXX object tests/CMakeFiles/test_analyze_pitch_peaks.dir/test_analyze_pitch_peaks.cpp.o
+[4/18] Linking CXX executable tests/test_analyze_alias
+[5/18] Linking CXX executable tests/test_analyze_t60
+[6/18] Building CXX object tests/CMakeFiles/test_analyze_module_signals_api.dir/test_analyze_module_signals_api.cpp.o
+[7/18] Building CXX object tests/CMakeFiles/test_analyze_spectrogram.dir/test_analyze_spectrogram.cpp.o
+[8/18] Linking CXX executable tests/test_analyze_pitch_peaks
+[9/18] Linking CXX executable tests/test_analyze_module_signals_api
+[10/18] Linking CXX executable tests/test_analyze_spectrogram
+[11/18] Building CXX object tests/CMakeFiles/test_analyze_levels_scan.dir/test_analyze_levels_scan.cpp.o
+[12/18] Building CXX object tests/CMakeFiles/test_analyze_cli.dir/test_analyze_cli.cpp.o
+[13/18] Linking CXX executable tests/test_analyze_levels_scan
+[14/18] Linking CXX executable tests/test_analyze_cli
+[15/18] Building CXX object tests/CMakeFiles/test_analyze_module_signals.dir/test_analyze_module_signals.cpp.o
+[16/18] Building CXX object tests/CMakeFiles/test_analyze_wav.dir/test_analyze_wav.cpp.o
+[17/18] Linking CXX executable tests/test_analyze_module_signals
+[18/18] Linking CXX executable tests/test_analyze_wav
+Test project /src/pm-orchestra/.worktrees/b-foundations/build/t12-arm64
+    Start  5: dsp_kit_math
+1/9 Test  #5: dsp_kit_math .....................   Passed    0.07 sec
+    Start  6: dsp_kit_delay
+2/9 Test  #6: dsp_kit_delay ....................   Passed    0.05 sec
+    Start  7: dsp_kit_svf
+3/9 Test  #7: dsp_kit_svf ......................   Passed    2.80 sec
+    Start  8: dsp_kit_filters
+4/9 Test  #8: dsp_kit_filters ..................   Passed    0.01 sec
+    Start  9: dsp_kit_adaa
+5/9 Test  #9: dsp_kit_adaa .....................   Passed    0.31 sec
+    Start 10: dsp_kit_halfband
+6/9 Test #10: dsp_kit_halfband .................   Passed    0.03 sec
+    Start 11: dsp_kit_lanes
+7/9 Test #11: dsp_kit_lanes ....................   Passed    0.76 sec
+    Start 12: dsp_kit_golden
+8/9 Test #12: dsp_kit_golden ...................   Passed    0.02 sec
+    Start 13: dsp_kit_lane_reset
+9/9 Test #13: dsp_kit_lane_reset ...............   Passed    0.00 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =   4.05 sec

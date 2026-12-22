@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/15/build/oc
+    Start 42: module.lfo
+1/1 Test #42: module.lfo .......................   Passed   11.39 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =  11.39 sec

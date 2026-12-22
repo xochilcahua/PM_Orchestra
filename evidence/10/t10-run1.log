@@ -1,0 +1,525 @@
+== configure + build (Release) in build/t10; host: Darwin 27.2.0 arm64 ==
+-- The C compiler identification is AppleClang 21.0.0.21000503
+-- The CXX compiler identification is AppleClang 21.0.0.21000503
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The OBJC compiler identification is AppleClang 21.0.0.21000503
+-- The OBJCXX compiler identification is AppleClang 21.0.0.21000503
+-- Detecting OBJC compiler ABI info
+-- Detecting OBJC compiler ABI info - done
+-- Check for working OBJC compiler: /usr/bin/clang - skipped
+-- Detecting OBJCXX compiler ABI info
+-- Detecting OBJCXX compiler ABI info - done
+-- Check for working OBJCXX compiler: /usr/bin/clang++ - skipped
+-- CLAP version: 1.2.10
+-- clap-wrapper: CLAP_WRAPPER_VERSION is 0.18.0
+-- clap-wrapper: Building with C++ standard 20
+-- cmake-wrapper: using std::filesystem as macOS deployment it 11.0; using std::filesystem
+-- clap-wrapper: using gcc/llvm-clang compile options
+-- clap-wrapper: Warnings are Errors
+-- clap-wrapper: Turning off char8_t c++20 changes
+-- clap-wrapper: source dir is /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/clap_wrapper-src, platform is MAC
+-- clap-wrapper: using included fmt library since no fmt-header-only available
+-- clap-wrapper: ClapFirst is making a CLAP
+-- clap-wrapper: ClapFirst is making a VST3
+-- clap-wrapper: VST3 version: 3.8.0; VST3 Root /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/vst3sdk-src
+-- clap-wrapper: Adding VST3 Wrapper to target pm_orchestra_vst3 generating 'PM Orchestra.vst3'
+-- clap-wrapper: ClapFirst is making a AUv2
+-- clap-wrapper: including CPM
+-- CPM: Adding package AudioUnitSDK@ (AudioUnitSDK-1.1.0)
+-- Populating audiounitsdk
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/audiounitsdk-subbuild
+[1/9] Creating directories for 'audiounitsdk-populate'
+[1/9] Performing download step (git clone) for 'audiounitsdk-populate'
+Cloning into 'AudioUnitSDK'...
+HEAD is now at 53a9a20 AudioUnitSDK - version 1.1.0
+[2/9] Performing update step for 'audiounitsdk-populate'
+-- Already at requested tag: AudioUnitSDK-1.1.0
+[3/9] No patch step for 'audiounitsdk-populate'
+[5/9] No configure step for 'audiounitsdk-populate'
+[6/9] No build step for 'audiounitsdk-populate'
+[7/9] No install step for 'audiounitsdk-populate'
+[8/9] No test step for 'audiounitsdk-populate'
+[9/9] Completed 'audiounitsdk-populate'
+-- clap-wrapper: configuring auv2 sdk from /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/shell/cpm/AudioUnitSDK
+-- clap-wrapper: using cmake configuration for auv2
+-- clap-wrapper: Adding AUV2 Wrapper to target pm_orchestra_auv2 generating 'PM Orchestra.component'
+-- 0 3 0 0
+-- standalone;PM Orchestra;org.pmorchestra.pm-orchestra
+-- clap-wrapper: clapfirst standalone generating pm_orchestra_standalone -> PM Orchestra
+-- cmake-wrapper: ejecting xib->nib rules manually for Ninja on pm_orchestra_standalone
+-- Configuring done (45.8s)
+-- Generating done (0.1s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10
+[1/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_node_editor.dir/__/__/third_party/imgui-node-editor/imgui_canvas.cpp.o
+[2/308] Building CXX object tools/analyze/CMakeFiles/pmo_stb_image_write.dir/src/stb_impl.cpp.o
+[3/308] Linking CXX static library tools/analyze/libpmo_stb_image_write.a
+[4/308] Building CXX object CMakeFiles/pmo_core.dir/core/src/module_instance.cpp.o
+[5/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_imgui.dir/__/__/third_party/imgui/imgui_tables.cpp.o
+[6/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_node_editor.dir/__/__/third_party/imgui-node-editor/imgui_node_editor_api.cpp.o
+[7/308] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/wav.cpp.o
+[8/308] Building CXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/detail/shared/sha1.cpp.o
+[9/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_node_editor.dir/__/__/third_party/imgui-node-editor/crude_json.cpp.o
+[10/308] Building CXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/clap_proxy.cpp.o
+[11/308] Building CXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/detail/shared/util.cpp.o
+[12/308] Building CXX object CMakeFiles/pmo_core.dir/core/src/engine/schedule.cpp.o
+[13/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_imgui.dir/__/__/third_party/imgui/imgui_widgets.cpp.o
+[14/308] Building CXX object CMakeFiles/pmo_core.dir/core/src/engine/engine.cpp.o
+[15/308] Building CXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/detail/clap/fsutil.cpp.o
+[16/308] Building CXX object CMakeFiles/pmo_core.dir/core/src/registry.cpp.o
+[17/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/rasterizer.cpp.o
+[18/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/ui.cpp.o
+[19/308] Building OBJCXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/detail/clap/mac_helpers.mm.o
+[20/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/png_io.cpp.o
+[21/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/golden.cpp.o
+[22/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/patchbay_canvas.cpp.o
+[23/308] Building CXX object modules/CMakeFiles/pmo_modules_vca.dir/vca/vca.cpp.o
+[24/308] Building CXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/detail/clap/preset_discovery.cpp.o
+[25/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/stb_impl.cpp.o
+[26/308] Linking CXX static library _deps/clap_wrapper-build/libclap-wrapper-shared-detail.a
+[27/308] Building CXX object CMakeFiles/pmo_core.dir/core/src/engine/compile.cpp.o
+[28/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_imgui.dir/__/__/third_party/imgui/imgui_draw.cpp.o
+[29/308] Building CXX object modules/CMakeFiles/pmo_modules_mixer.dir/mixer/mixer.cpp.o
+[30/308] Building CXX object tools/render/CMakeFiles/pmo-render.dir/src/main.cpp.o
+[31/308] Building CXX object modules/CMakeFiles/pmo_modules_envelope.dir/envelope/envelope.cpp.o
+[32/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/baseiids.cpp.o
+[33/308] Building CXX object shell/CMakeFiles/pm_orchestra_auv2-build-helper.dir/__/_deps/clap_wrapper-src/src/detail/auv2/build-helper/build-helper.cpp.o
+[34/308] Building CXX object modules/CMakeFiles/pmo_modules_noise.dir/noise/noise.cpp.o
+[35/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fdebug.cpp.o
+[36/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fbuffer.cpp.o
+[37/308] Building CXX object modules/CMakeFiles/pmo_modules_lfo.dir/lfo/lfo.cpp.o
+[38/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_imgui.dir/__/__/third_party/imgui/imgui.cpp.o
+[39/308] Building CXX object shell/CMakeFiles/pmo_shell_impl.dir/plugin.cpp.o
+[40/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fdynlib.cpp.o
+[41/308] Linking CXX static library shell/gui_harness/libpmo_imgui.a
+[42/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fstreamer.cpp.o
+[43/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/thread/source/flock.cpp.o
+[44/308] Building CXX object tools/analyze/CMakeFiles/pmo-analyze.dir/src/main.cpp.o
+[45/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/pluginterfaces/base/coreiids.cpp.o
+[46/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/thread/source/fcondition.cpp.o
+[47/308] Building CXX object shell/gui_harness/CMakeFiles/pmo_node_editor.dir/__/__/third_party/imgui-node-editor/imgui_node_editor.cpp.o
+[48/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fobject.cpp.o
+[49/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/pluginterfaces/base/ustring.cpp.o
+[50/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/pluginterfaces/base/funknown.cpp.o
+[51/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/timer.cpp.o
+[52/308] Linking CXX static library shell/gui_harness/libpmo_node_editor.a
+[53/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/commoniids.cpp.o
+[54/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/memorystream.cpp.o
+[55/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/openurl.cpp.o
+[56/308] Linking CXX static library shell/gui_harness/libpmo_gui_harness.a
+[57/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/pluginview.cpp.o
+[58/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/pluginterfaces/base/conststringtable.cpp.o
+[59/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/threadchecker_linux.cpp.o
+[60/308] Building CXX object tools/render/CMakeFiles/pmo_render.dir/src/run.cpp.o
+[61/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/threadchecker_win32.cpp.o
+[62/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/systemclipboard_linux.cpp.o
+[63/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/systemclipboard_win32.cpp.o
+[64/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/updatehandler.cpp.o
+[65/308] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/palette_groups.cpp.o
+[66/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstinitiids.cpp.o
+[67/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/commonstringconvert.cpp.o
+[68/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fstring.cpp.o
+In file included from /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/vst3sdk-src/base/source/fstring.cpp:21:
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:51:31: warning: first argument in call to 'memset' is a pointer to non-trivially copyable type 'Steinberg::FVariant' [-Wnontrivial-memcall]
+   51 |         inline FVariant () { memset (this, 0, sizeof (FVariant)); }
+      |                                      ^
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:51:31: note: explicitly cast the pointer to silence this warning
+   51 |         inline FVariant () { memset (this, 0, sizeof (FVariant)); }
+      |                                      ^
+      |                                      (void*)
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:260:10: warning: first argument in call to 'memset' is a pointer to non-trivially copyable type 'Steinberg::FVariant' [-Wnontrivial-memcall]
+  260 |         memset (this, 0, sizeof (FVariant));
+      |                 ^
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:260:10: note: explicitly cast the pointer to silence this warning
+  260 |         memset (this, 0, sizeof (FVariant));
+      |                 ^
+      |                 (void*)
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/vst3sdk-src/base/source/fstring.cpp:3371:46: warning: implicit conversion from 'type' (aka 'long long') to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 3371 |         const bool withinInt64Boundaries = value <= std::numeric_limits<int64>::max () &&
+      |                                                  ~~ ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+[69/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/readfile.cpp.o
+[70/308] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/spectrogram.cpp.o
+[71/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstcomponentbase.cpp.o
+[72/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/main/pluginfactory.cpp.o
+[73/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/main/macmain.cpp.o
+[74/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstaudioeffect.cpp.o
+[75/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstnoteexpressiontypes.cpp.o
+[76/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstcomponent.cpp.o
+[77/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstbus.cpp.o
+[78/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/main/moduleinit.cpp.o
+[79/308] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/patchbay.cpp.o
+[80/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/utility/stringconvert.cpp.o
+[81/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstparameters.cpp.o
+[82/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUBuffer.cpp.o
+[83/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUBufferAllocator.cpp.o
+[84/308] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/measure.cpp.o
+[85/308] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/patch_editor.cpp.o
+[86/308] Building CXX object tests/engine/CMakeFiles/pmo-render-test.dir/render_test_main.cpp.o
+[87/308] Linking CXX executable shell/pm_orchestra_auv2-build-helper
+clap-wrapper: auv2 configuration output dir is /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/shell/pm_orchestra_auv2-build-helper-output
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/shell/pm_orchestra_auv2-build-helper: replacing existing signature
+clap-wrapper: auv2 configuration tool starting
+  - single plugin explicit mode: PM Orchestra (aumu/Pmor)
+  - generating auv2_Info.plist from auv2_infoplist_top
+    + PM Orchestra (aumu/Pmor) by PM Orchestra (PmOA)
+    + Using bundle version 0.0.1
+    + Calculating version from bundle version 0 0 1
+  - auv2_Info.plist generated
+  - generating generated_entrypoints.hxx
+    + PM Orchestra entry wrapAsAUV2_inst0 from WrapAsAUV2
+  - generated_entrypoints.hxx generated
+  - generating generated_cocoaclasses.hxx
+    + wrapAsAUV2_inst_cocoaUI_____rchestra_aumu__mor_____rchestra__m_A class 
+  - generated_cocoaclasses.hxx generated
+[88/308] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/partials.cpp.o
+[89/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUMIDIBase.cpp.o
+[90/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUInputElement.cpp.o
+[91/308] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstsinglecomponenteffect.cpp.o
+[92/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUEffectBase.cpp.o
+[93/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUMIDIEffectBase.cpp.o
+[94/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/ComponentBase.cpp.o
+[95/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUOutputElement.cpp.o
+[96/308] Linking CXX static library tools/analyze/libpmo_analyze.a
+[97/308] Linking CXX static library shell/libpmo_shell_impl.a
+[98/308] Linking CXX static library shell/libbase-sdk-vst3.a
+[99/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUPlugInDispatch.cpp.o
+[100/308] Linking CXX executable tools/pmo-analyze
+[101/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUBase.cpp.o
+[102/308] Building CXX object shell/CMakeFiles/pm_orchestra_auv2.dir/pmo_clap_entry.cpp.o
+[103/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/MusicDeviceBase.cpp.o
+[104/308] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUScopeElement.cpp.o
+[105/308] Building CXX object CMakeFiles/pmo_core.dir/core/src/patch.cpp.o
+[106/308] Linking CXX static library libpmo_core.a
+[107/308] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/vst3/parameter.cpp.o
+[108/308] Linking CXX static library tools/render/libpmo_render.a
+[109/308] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/vst3/channelmap.cpp.o
+[110/308] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/vst3/plugview.cpp.o
+[111/308] Linking CXX executable tools/pmo-render
+[112/308] Linking CXX static library shell/ui/libpmo_patchbay.a
+[113/308] Linking CXX static library shell/libbase-sdk-auv2.a
+[114/308] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/vst3/categories.cpp.o
+[115/308] Copying OS X Content 'pm_orchestra_assets/PM Orchestra.app/Contents/Resources/MainMenu.xib'
+[116/308] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/vst3/process.cpp.o
+[117/308] Building OBJCXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/os/macos.mm.o
+[118/308] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/wrapasvst3_entry.cpp.o
+[119/308] Building CXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/detail/auv2/parameter.cpp.o
+[120/308] Building CXX object shell/ui/CMakeFiles/pmo_controlbay.dir/controlbay/controlbay.cpp.o
+[121/308] Building OBJCXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/detail/os/macos.mm.o
+[122/308] Building OBJCXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/detail/auv2/auv2_shared.mm.o
+[123/308] Building CXX object tests/engine/CMakeFiles/t13_dump_schedule.dir/dump_schedule.cpp.o
+[124/308] Building CXX object tests/engine/CMakeFiles/t13_modules.dir/t13_modules.cpp.o
+[125/308] Building CXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/detail/auv2/process.cpp.o
+[126/308] Linking CXX executable tools/pmo-render-test
+[127/308] Linking CXX executable tests/engine/t13_dump_schedule
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[128/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/entry.cpp.o
+[129/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.cpp.o
+[130/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_audio.cpp.o
+[131/308] Building CXX object shell/CMakeFiles/pm_orchestra_clap.dir/pmo_clap_entry.cpp.o
+[132/308] Building OBJCXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/detail/auv2/wrappedview.mm.o
+[133/308] Building CXX object shell/CMakeFiles/pm_orchestra_vst3.dir/pmo_clap_entry.cpp.o
+[134/308] Linking CXX static library shell/ui/libpmo_controlbay.a
+[135/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone.dir/pmo_clap_entry.cpp.o
+[136/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_host_features.cpp.o
+[137/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_host_audio.cpp.o
+[138/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_backends.cpp.o
+[139/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_window_hints.cpp.o
+[140/308] Building CXX object shell/CMakeFiles/pm_orchestra_vst3.dir/__/_deps/clap_wrapper-src/src/wrapasvst3_export_entry.cpp.o
+[141/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_settings.cpp.o
+[142/308] Building CXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/wrapasauv2.cpp.o
+[143/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_host_midi.cpp.o
+[144/308] Linking CXX CFBundle shared module "pm_orchestra_assets/PM Orchestra.component/Contents/MacOS/PM Orchestra"
+[145/308] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/wrapasvst3.cpp.o
+[146/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/macos/coremidi_backend.cpp.o
+[147/308] Linking CXX static library shell/libpm_orchestra_vst3-clap-wrapper-vst3-lib.a
+[148/308] Building OBJCXX object shell/CMakeFiles/pm_orchestra_standalone.dir/__/_deps/clap_wrapper-src/src/wrapasstandalone.mm.o
+[149/308] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/macos/coreaudio_backend.cpp.o
+[150/308] Building CXX object CMakeFiles/pmo_testing.dir/core/testing/module_rig.cpp.o
+[151/308] Linking CXX static library shell/libpm_orchestra_standalone-clap-wrapper-standalone-lib.a
+[152/308] Building OBJCXX object shell/CMakeFiles/pm_orchestra_standalone.dir/__/_deps/clap_wrapper-src/src/detail/standalone/macos/StandaloneFunctions.mm.o
+[153/308] Linking CXX static library libpmo_testing.a
+[154/308] Building OBJCXX object shell/CMakeFiles/pm_orchestra_standalone.dir/__/_deps/clap_wrapper-src/src/detail/standalone/macos/AppDelegate.mm.o
+[155/308] Building CXX object tests/CMakeFiles/test_denormals.dir/test_denormals.cpp.o
+[156/308] Building CXX object tests/CMakeFiles/test_lanes_filter.dir/test_lanes_filter.cpp.o
+[157/308] Building CXX object tests/CMakeFiles/test_param_map.dir/test_param_map.cpp.o
+[158/308] Building CXX object tests/CMakeFiles/test_rng.dir/test_rng.cpp.o
+[159/308] Building CXX object tests/CMakeFiles/test_dsp_kit_math.dir/test_dsp_kit_math.cpp.o
+[160/308] Building CXX object tests/CMakeFiles/test_dsp_kit_delay.dir/test_dsp_kit_delay.cpp.o
+[161/308] Building CXX object tests/CMakeFiles/test_dsp_kit_filters.dir/test_dsp_kit_filters.cpp.o
+[162/308] Building CXX object tests/CMakeFiles/test_dsp_kit_svf.dir/test_dsp_kit_svf.cpp.o
+[163/308] Building CXX object tests/CMakeFiles/test_dsp_kit_adaa.dir/test_dsp_kit_adaa.cpp.o
+[164/308] Building CXX object tests/CMakeFiles/test_dsp_kit_halfband.dir/test_dsp_kit_halfband.cpp.o
+[165/308] Building CXX object tests/CMakeFiles/test_dsp_kit_lanes.dir/test_dsp_kit_lanes.cpp.o
+[166/308] Building CXX object tests/CMakeFiles/test_dsp_kit_golden.dir/test_dsp_kit_golden.cpp.o
+[167/308] Building CXX object tests/CMakeFiles/test_analyze_wav.dir/test_analyze_wav.cpp.o
+[168/308] Building CXX object tests/CMakeFiles/test_lanes.dir/test_lanes.cpp.o
+[169/308] Building CXX object tests/CMakeFiles/test_dsp_kit_lane_reset.dir/test_dsp_kit_lane_reset.cpp.o
+[170/308] Building CXX object tests/CMakeFiles/test_analyze_pitch_peaks.dir/test_analyze_pitch_peaks.cpp.o
+[171/308] Building CXX object tests/CMakeFiles/test_analyze_alias.dir/test_analyze_alias.cpp.o
+[172/308] Building CXX object tests/CMakeFiles/test_analyze_t60.dir/test_analyze_t60.cpp.o
+[173/308] Building CXX object tests/CMakeFiles/test_analyze_levels_scan.dir/test_analyze_levels_scan.cpp.o
+[174/308] Building CXX object tests/CMakeFiles/test_analyze_spectrogram.dir/test_analyze_spectrogram.cpp.o
+[175/308] Building CXX object tests/CMakeFiles/test_analyze_cli.dir/test_analyze_cli.cpp.o
+[176/308] Building CXX object tests/CMakeFiles/t9_fixture_a.dir/module/fixture_a.cpp.o
+[177/308] Building CXX object tests/CMakeFiles/test_analyze_module_signals_api.dir/test_analyze_module_signals_api.cpp.o
+[178/308] Building CXX object tests/CMakeFiles/t9_fixture_b.dir/module/fixture_b.cpp.o
+[179/308] Building CXX object tests/CMakeFiles/test_analyze_module_signals.dir/test_analyze_module_signals.cpp.o
+[180/308] Building CXX object tests/CMakeFiles/t9_fixture_dup.dir/module/fixture_dup.cpp.o
+[181/308] Building CXX object tests/CMakeFiles/test_module_api_choice_options.dir/module/test_choice_options.cpp.o
+[182/308] Building CXX object tests/CMakeFiles/t15_evidence_vca.dir/modules/evidence_vca.cpp.o
+[183/308] Building CXX object tests/CMakeFiles/test_module_api.dir/module/test_module_api.cpp.o
+[184/308] Building CXX object tests/CMakeFiles/test_shell_entry.dir/test_shell_entry.cpp.o
+[185/308] Building CXX object tests/CMakeFiles/test_module_api_gate.dir/module/test_gate.cpp.o
+[186/308] Building CXX object tests/CMakeFiles/test_rig_transport.dir/module/test_rig_transport.cpp.o
+[187/308] Building CXX object tests/CMakeFiles/test_module_api_round2_lanes.dir/module/test_round2_lanes.cpp.o
+[188/308] Building CXX object tests/CMakeFiles/test_rig_block_size.dir/module/test_rig_block_size.cpp.o
+[189/308] Building CXX object tests/CMakeFiles/t15_evidence_mixer.dir/modules/evidence_mixer.cpp.o
+[190/308] Building CXX object tests/CMakeFiles/t15_evidence_envelope.dir/modules/evidence_envelope.cpp.o
+[191/308] Building CXX object tests/CMakeFiles/t15_evidence_noise.dir/modules/evidence_noise.cpp.o
+[192/308] Building CXX object tests/CMakeFiles/t15_evidence_lfo.dir/modules/evidence_lfo.cpp.o
+[193/308] Building CXX object tests/CMakeFiles/test_module_api_round2.dir/module/test_round2.cpp.o
+[194/308] Building CXX object tests/CMakeFiles/test_rig.dir/module/test_rig.cpp.o
+[195/308] Building CXX object tests/CMakeFiles/test_module_api_registry_dup.dir/module/test_registry_dup.cpp.o
+[196/308] Building CXX object tests/CMakeFiles/test_patchbay_ui.dir/ui/ui_test_modules.cpp.o
+[197/308] Building CXX object tests/CMakeFiles/test_module_api_registry.dir/module/test_registry.cpp.o
+[198/308] Building CXX object tests/CMakeFiles/test_module_api_alloc.dir/module/test_alloc.cpp.o
+[199/308] Building CXX object tests/CMakeFiles/test_controlbay_ui.dir/ui/ui_test_modules.cpp.o
+[200/308] Building CXX object tests/CMakeFiles/t9_rig_evidence.dir/module/rig_evidence.cpp.o
+[201/308] Building CXX object tests/CMakeFiles/pmo_make_ui_fixtures.dir/ui/ui_test_modules.cpp.o
+[202/308] Building CXX object tests/CMakeFiles/test_module_vca.dir/modules/test_vca.cpp.o
+[203/308] Building CXX object tests/CMakeFiles/pmo_make_ui_fixtures.dir/ui/make_fixtures.cpp.o
+[204/308] Building CXX object tests/CMakeFiles/test_module_registry.dir/modules/test_all_modules.cpp.o
+[205/308] Building CXX object tests/CMakeFiles/test_module_mixer.dir/modules/test_mixer.cpp.o
+[206/308] Building CXX object tests/CMakeFiles/test_patch_json_edge.dir/patch/test_patch_edge.cpp.o
+[207/308] Building CXX object tests/gui/CMakeFiles/test_gui_harness_rasterizer.dir/test_rasterizer.cpp.o
+[208/308] Building CXX object tests/CMakeFiles/test_module_envelope.dir/modules/test_envelope.cpp.o
+[209/308] Building CXX object tests/gui/CMakeFiles/test_gui_harness_input.dir/test_input.cpp.o
+[210/308] Building CXX object tests/gui/CMakeFiles/test_gui_harness_golden.dir/test_golden.cpp.o
+[211/308] Building CXX object tests/gui/CMakeFiles/test_gui_harness_followups.dir/test_followups.cpp.o
+[212/308] Building CXX object tests/CMakeFiles/test_module_noise.dir/modules/test_noise.cpp.o
+[213/308] Building CXX object tests/CMakeFiles/test_module_lfo.dir/modules/test_lfo.cpp.o
+[214/308] Building CXX object tests/gui/CMakeFiles/test_gui_harness_patchbay.dir/test_patchbay.cpp.o
+[215/308] Building CXX object tests/CMakeFiles/test_patchbay_ui.dir/ui/test_patchbay_ui.cpp.o
+[216/308] Building CXX object tests/CMakeFiles/test_patch_json.dir/patch/test_patch_json.cpp.o
+[217/308] Building CXX object tests/CMakeFiles/test_controlbay_ui.dir/ui/test_controlbay_ui.cpp.o
+[218/308] Linking CXX CFBundle shared module "pm_orchestra_assets/PM Orchestra.clap/Contents/MacOS/PM Orchestra"
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.clap: replacing existing signature
+[219/308] Linking CXX CFBundle shared module "pm_orchestra_assets/PM Orchestra.vst3/Contents/MacOS/PM Orchestra"
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.vst3: replacing existing signature
+[220/308] Building CXX object tests/engine/CMakeFiles/test_engine_blocks.dir/test_engine_blocks.cpp.o
+[221/308] cd /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/shell && /opt/homebrew/bin/cmake -E copy /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/shell/pm_orchestra_auv2-build-helper-output/auv2_Info.plist "/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.component/Contents/Info.plist" && codesign --force --deep -s - "/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.component"
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.component: replacing existing signature
+[222/308] Linking CXX executable "pm_orchestra_assets/PM Orchestra.app/Contents/MacOS/PM Orchestra"
+/usr/bin/ibtool --compile /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.app/Contents/MacOS/../Resources/MainMenu.nib /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/generated_xib/pm_orchestra_standalone/MainMenu.xib
+[223/308] Linking CXX executable tests/test_lanes
+[224/308] Linking CXX executable tests/test_lanes_filter
+[225/308] Linking CXX executable tests/test_denormals
+[226/308] Linking CXX executable tests/test_rng
+[227/308] Linking CXX executable tests/test_param_map
+[228/308] Linking CXX executable tests/test_dsp_kit_math
+[229/308] Building CXX object tests/engine/CMakeFiles/test_engine_feedback.dir/test_engine_feedback.cpp.o
+[230/308] Linking CXX executable tests/test_dsp_kit_svf
+[231/308] Linking CXX executable tests/test_dsp_kit_delay
+[232/308] Linking CXX executable tests/test_dsp_kit_filters
+[233/308] Linking CXX executable tests/test_dsp_kit_adaa
+[234/308] Linking CXX executable tests/test_dsp_kit_halfband
+[235/308] Linking CXX executable tests/test_dsp_kit_lanes
+[236/308] Linking CXX executable tests/test_dsp_kit_golden
+[237/308] Linking CXX executable tests/test_dsp_kit_lane_reset
+[238/308] Linking CXX executable tests/test_analyze_wav
+[239/308] Linking CXX executable tests/test_analyze_pitch_peaks
+[240/308] Building CXX object tests/engine/CMakeFiles/test_engine_ramps.dir/test_engine_ramps.cpp.o
+[241/308] Linking CXX executable tests/test_analyze_t60
+[242/308] Linking CXX executable tests/test_analyze_levels_scan
+[243/308] Linking CXX executable tests/test_analyze_alias
+[244/308] Linking CXX executable tests/test_analyze_cli
+[245/308] Linking CXX executable tests/test_analyze_spectrogram
+[246/308] Linking CXX executable tests/test_analyze_module_signals
+[247/308] Linking CXX executable tests/test_module_api
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[248/308] Linking CXX executable tests/test_analyze_module_signals_api
+[249/308] Linking CXX executable tests/test_shell_entry
+[250/308] Linking CXX executable tests/test_module_api_gate
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[251/308] Linking CXX executable tests/test_rig
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[252/308] Linking CXX executable tests/test_rig_block_size
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[253/308] Linking CXX executable tests/test_rig_transport
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[254/308] Building CXX object tests/engine/CMakeFiles/test_engine_cables.dir/test_engine_cables.cpp.o
+[255/308] Linking CXX executable tests/test_module_api_choice_options
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[256/308] Linking CXX executable tests/test_module_api_alloc
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[257/308] Linking CXX executable tests/test_module_api_round2_lanes
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[258/308] Linking CXX executable tests/test_module_api_round2
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[259/308] Linking CXX executable tests/test_patch_json
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[260/308] Linking CXX executable tests/test_patch_json_edge
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[261/308] Linking CXX executable tests/test_module_api_registry
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[262/308] Linking CXX executable tests/test_module_api_registry_dup
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[263/308] Linking CXX executable tests/t15_evidence_vca
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[264/308] Linking CXX executable tests/test_module_vca
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[265/308] Linking CXX executable tests/t15_evidence_mixer
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[266/308] Linking CXX executable tests/test_module_mixer
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[267/308] Linking CXX executable tests/test_module_envelope
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[268/308] Linking CXX executable tests/t15_evidence_envelope
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[269/308] Linking CXX executable tests/t15_evidence_noise
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[270/308] Linking CXX executable tests/test_module_noise
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[271/308] Linking CXX executable tests/test_module_lfo
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[272/308] Building CXX object tests/engine/CMakeFiles/test_engine_schedule.dir/test_engine_schedule.cpp.o
+[273/308] Linking CXX executable tests/t15_evidence_lfo
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[274/308] Linking CXX executable tests/t9_rig_evidence
+[275/308] Linking CXX executable tests/test_module_registry
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[276/308] Linking CXX executable tests/test_patchbay_ui
+ld: warning: ignoring duplicate libraries: 'shell/ui/libpmo_patchbay.a'
+[277/308] Linking CXX executable tests/pmo_make_ui_fixtures
+[278/308] Linking CXX executable tests/test_controlbay_ui
+ld: warning: ignoring duplicate libraries: 'shell/ui/libpmo_patchbay.a'
+[279/308] Linking CXX executable tests/gui/test_gui_harness_rasterizer
+[280/308] Linking CXX executable tests/gui/test_gui_harness_golden
+[281/308] Linking CXX executable tests/gui/test_gui_harness_input
+[282/308] Linking CXX executable tests/gui/test_gui_harness_followups
+[283/308] Linking CXX executable tests/gui/test_gui_harness_patchbay
+[284/308] Linking CXX executable tests/engine/test_engine_feedback
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[285/308] Linking CXX executable tests/engine/test_engine_blocks
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[286/308] Linking CXX executable tests/engine/test_engine_cables
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[287/308] Linking CXX executable tests/engine/test_engine_schedule
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[288/308] Linking CXX executable tests/engine/test_engine_ramps
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[289/308] Building CXX object tests/engine/CMakeFiles/test_engine_host_input.dir/test_engine_host_input.cpp.o
+[290/308] Building CXX object tests/engine/CMakeFiles/test_engine_alloc.dir/test_engine_alloc.cpp.o
+[291/308] Linking CXX executable tests/engine/test_engine_host_input
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[292/308] Linking CXX executable tests/engine/test_engine_alloc
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[293/308] Building CXX object tests/engine/CMakeFiles/test_rate_class_audio.dir/test_rate_class_audio.cpp.o
+[294/308] Linking CXX executable tests/engine/test_rate_class_audio
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[295/308] Building CXX object tests/engine/CMakeFiles/test_safety_limiter.dir/test_safety_limiter.cpp.o
+[296/308] Linking CXX executable tests/engine/test_safety_limiter
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[297/308] Building CXX object tests/engine/CMakeFiles/test_rate_class_overflow.dir/test_rate_class_overflow.cpp.o
+[298/308] Linking CXX executable tests/engine/test_rate_class_overflow
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[299/308] Building CXX object tests/engine/CMakeFiles/test_engine_cli.dir/test_engine_cli.cpp.o
+[300/308] Linking CXX executable tests/engine/test_engine_cli
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[301/308] Building CXX object tests/engine/CMakeFiles/test_rate_class_settings.dir/test_rate_class_settings.cpp.o
+[302/308] Building CXX object tests/engine/CMakeFiles/test_rate_class_latency.dir/test_rate_class_latency.cpp.o
+[303/308] Linking CXX executable tests/engine/test_rate_class_latency
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[304/308] Linking CXX executable tests/engine/test_rate_class_settings
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[305/308] Building CXX object tests/engine/CMakeFiles/test_engine_real_modules.dir/test_real_modules.cpp.o
+[306/308] Linking CXX executable tests/engine/test_engine_real_modules
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[307/308] Building CXX object tests/engine/CMakeFiles/test_safety_patch.dir/test_safety_patch.cpp.o
+[308/308] Linking CXX executable tests/engine/test_safety_patch
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+PASS: full build succeeds (CLAP, VST3, AUv2 where applicable, standalone, tests)
+
+65: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_real_modules
+65: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+65: Test timeout computed to be: 900
+65: [doctest] doctest version is "2.5.0"
+65: [doctest] run with "--help" for options
+65: ===============================================================================
+65: [doctest] test cases:   5 |   5 passed | 0 failed | 0 skipped
+65: [doctest] assertions: 127 | 127 passed | 0 failed |
+65: [doctest] Status: SUCCESS!
+65/65 Test #65: engine_real_modules ..............   Passed    0.33 sec
+
+100% tests passed out of 65
+
+Total Test time (real) =  46.38 sec
+PASS: ctest passes, including shell_entry
+PASS: built build/t10/pm_orchestra_assets/PM Orchestra.clap
+PASS: built build/t10/pm_orchestra_assets/PM Orchestra.vst3
+PASS: built build/t10/pm_orchestra_assets/PM Orchestra.component
+PASS: standalone built: build/t10/pm_orchestra_assets/PM Orchestra.app/Contents/MacOS/PM Orchestra
+PASS: no AUv3 artifact
+===============================================================================
+[doctest] test cases:    7 |    7 passed | 0 failed | 0 skipped
+[doctest] assertions: 2866 | 2866 passed | 0 failed |
+[doctest] Status: SUCCESS!
+PASS: test_shell_entry passes against the dlopen'ed .clap
+PASS: clap-validator 0.4.1 available (.cache/clap-validator/0.4.1/clap-validator-0.4.1-127-g152b982-macos-15-aarch64.zip.d/clap-validator, SHA-256 verified)
+│ └── PASSED ─ 1ms
+└── 37 tests
+44 tests run, 34 passed, 0 failed, 2 warnings, 8 skipped
+PASS: clap-validator: 0 failures (44 tests run, 34 passed, 0 failed, 2 warnings, 8 skipped)
+PASS: VST3 validator built (build/t10/validator-build/bin/Debug/validator)
+-------------------------------------------------------------
+Result: 47 tests passed, 0 tests failed
+-------------------------------------------------------------
+PASS: VST3 validator: 0 failures (Result: 47 tests passed, 0 tests failed)
+PASS: shell/README.md records AU subtype 'Pmor' and manufacturer 'PmOA'
+PASS: manufacturer code has an uppercase letter
+PASS: component Info.plist: type aumu, subtype Pmor, manufacturer PmOA match shell/README.md
+* * PASS
+--------------------------------------------------
+AU VALIDATION SUCCEEDED.
+--------------------------------------------------
+PASS: auval -strict: AU VALIDATION SUCCEEDED
+cleanup: removed /home/dev/Library/Audio/Plug-Ins/Components/PM Orchestra.component
+PASS: installed component removed again
+PASS: signature verifies: build/t10/pm_orchestra_assets/PM Orchestra.clap
+PASS: signature verifies: build/t10/pm_orchestra_assets/PM Orchestra.vst3
+PASS: signature verifies: build/t10/pm_orchestra_assets/PM Orchestra.component
+PASS: THIRD_PARTY.md lists CLAP at 195b42a004144fab0b3cf95e9c067187d15365b7
+PASS: THIRD_PARTY.md lists clap-wrapper at c3a2531a5e66572b4246fc64271e2103d0de37bb
+PASS: THIRD_PARTY.md lists the VST3 SDK with an exact commit
+PASS: THIRD_PARTY.md lists the AudioUnitSDK
+PASS: THIRD_PARTY.md gives licences for them
+PASS: CMake pins CLAP at 195b42a004144fab0b3cf95e9c067187d15365b7
+PASS: CMake pins clap-wrapper at c3a2531a5e66572b4246fc64271e2103d0de37bb
+PASS: CMake uses make_clapfirst_plugins()
+PASS: AUv2 instrument type aumu configured
+PASS: ci.yml targets ubuntu-24.04
+PASS: ci.yml installs libx11-dev
+PASS: ci.yml installs libxext-dev
+PASS: ci.yml installs libxrandr-dev
+PASS: ci.yml installs libxcursor-dev
+PASS: ci.yml installs libgl-dev
+PASS: ci.yml installs libasound2-dev
+PASS: ci.yml checks the clap-validator Linux SHA-256
+PASS: ci.yml uses clap-validator 0.4.1
+PASS: ci.yml verifies the checksum
+PASS: ci.yml builds the VST3 validator
+PASS: ci.yml runs clap-validator validate
+PASS: ci.yml keeps ctest and workflow_dispatch
+
+ALL T10 CHECKS PASSED

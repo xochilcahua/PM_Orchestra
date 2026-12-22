@@ -1,0 +1,11 @@
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/37-live/tests/engine/test_live_edit.cpp:1866:
+TEST CASE:  live edit: 5000 random event and switch sequences match the reference without allocations
+
+/src/pm-orchestra/.worktrees/37-live/tests/engine/test_live_edit.cpp:2234: MESSAGE: random voice reference sequences checked: 5000
+
+===============================================================================
+[doctest] test cases:    1 |    1 passed | 0 failed | 21 skipped
+[doctest] assertions: 5000 | 5000 passed | 0 failed |
+[doctest] Status: SUCCESS!

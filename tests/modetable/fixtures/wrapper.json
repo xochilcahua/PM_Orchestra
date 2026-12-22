@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [{"id": 1, "type": "modal", "data": {"table_a": {"format": 1, "name": "A", "shape": "sin", "modes": [{"ratio": 1, "gain": 1, "t60": 1, "k": 1}]}, "table_b": {"format": 1, "name": "B", "shape": "sin", "modes": [{"ratio": 2, "gain": 0.5, "t60": 2, "k": 2}]}}, "pos": [20, 60]}],
+  "cables": [],
+  "exposed": []
+}

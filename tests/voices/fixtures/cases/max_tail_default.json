@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "note_in"},
+    {"id": 2, "type": "t37_osc", "params": {"level": 0.5}},
+    {"id": 3, "type": "voice_mix"},
+    {"id": 4, "type": "audio_out"}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "pitch"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "left"}},
+    {"from": {"module": 3, "outlet": "left"}, "to": {"module": 4, "inlet": "left"}},
+    {"from": {"module": 3, "outlet": "right"}, "to": {"module": 4, "inlet": "right"}}
+  ]
+}

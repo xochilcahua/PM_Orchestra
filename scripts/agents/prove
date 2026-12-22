@@ -1,0 +1,1667 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+import argparse
+import difflib
+import fnmatch
+import hashlib
+import json
+import os
+import random
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+import traceback
+from collections import defaultdict
+from pathlib import Path
+
+ASSERT_RE = re.compile(r"\b(?:CHECK|REQUIRE)[A-Z0-9_]*(?=\s*\()")
+NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_])(?:0[xX][0-9A-Fa-f']+|\d[\d']*(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)[fFlLuU]*")
+TOKEN_SUSPICIOUS_RE = re.compile(r"\b(?:skip|may_fail|should_fail|expected_failures)\b|WARN\s*\(|#\s*if\s+0\b")
+HASH40_RE = re.compile(r"(?<![0-9a-fA-F])[0-9a-fA-F]{40}(?![0-9a-fA-F])")
+URL_RE = re.compile(r"https://[^\s)]+")
+
+
+def run_cmd(cmd, cwd=None, timeout=None, env=None, check=False):
+    try:
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+        if check and p.returncode != 0:
+            raise RuntimeError(f"{' '.join(cmd)} failed: {p.stderr or p.stdout}")
+        return p
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+        err = e.stderr.decode() if isinstance(e.stderr, bytes) else (e.stderr or "")
+        return subprocess.CompletedProcess(cmd, 124, out, err + "\nTIMEOUT")
+
+
+def git_text(args, cwd, check=True):
+    p = subprocess.run(["git"] + args, cwd=cwd, capture_output=True, text=True)
+    if check and p.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {p.stderr.strip()}")
+    return p.stdout
+
+
+def git_bytes(args, cwd):
+    return subprocess.run(["git"] + args, cwd=cwd, capture_output=True)
+
+
+def repo_root(cwd):
+    p = run_cmd(["git", "rev-parse", "--show-toplevel"], cwd=cwd)
+    if p.returncode != 0:
+        raise RuntimeError(p.stderr.strip() or "not a git repository")
+    return p.stdout.strip()
+
+
+def git_show_text(cwd, rev, path):
+    p = git_bytes(["show", f"{rev}:{path}"], cwd)
+    if p.returncode != 0:
+        return None
+    data = p.stdout
+    if b"\x00" in data[:8192]:
+        return None
+    return data.decode("utf-8", errors="replace")
+
+
+def commit_parents(cwd, sha):
+    out = git_text(["rev-list", "--parents", "-n", "1", sha], cwd).strip()
+    parts = out.split()
+    return parts[1:]
+
+
+def commit_parent(cwd, sha):
+    parents = commit_parents(cwd, sha)
+    return parents[0] if parents else None
+
+
+def diff_name_status(cwd, parent, sha):
+    if parent:
+        out = git_text(["diff", "--no-renames", "--name-status", parent, sha], cwd)
+    else:
+        out = git_text(["diff-tree", "--root", "-r", "--no-renames", "--name-status", "--no-commit-id", sha], cwd)
+    changes = []
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        parts = line.split("\t")
+        status = parts[0][0]
+        path = parts[-1]
+        changes.append((status, path))
+    return changes
+
+
+def commit_effective_changes(cwd, sha):
+    parents = commit_parents(cwd, sha)
+    if not parents:
+        return [], diff_name_status(cwd, None, sha)
+    if len(parents) == 1:
+        return parents, diff_name_status(cwd, parents[0], sha)
+    maps = []
+    for parent in parents:
+        maps.append({path: status for status, path in diff_name_status(cwd, parent, sha)})
+    common = set(maps[0])
+    for m in maps[1:]:
+        common &= set(m)
+    changes = []
+    for path in sorted(common):
+        status = maps[0][path]
+        changes.append((status, path))
+    return parents, changes
+
+
+def commit_changes(cwd, sha):
+    parents, changes = commit_effective_changes(cwd, sha)
+    return (parents[0] if parents else None), changes
+
+
+def merge_added_lines(cwd, sha, path, old_text, new_text, parents):
+    added, removed, pairs = diff_added_removed(old_text, new_text)
+    if len(parents) <= 1:
+        return added, removed, pairs
+    other_line_sets = []
+    for parent in parents[1:]:
+        text = git_show_text(cwd, parent, path)
+        if text is not None:
+            other_line_sets.append(set(line.strip() for line in text.splitlines()))
+    if other_line_sets:
+        added = [(lineno, line) for lineno, line in added if all(line.strip() not in s for s in other_line_sets)]
+    return added, removed, pairs
+
+
+def is_ancestor(cwd, a, b):
+    if not a or not b:
+        return False
+    return run_cmd(["git", "merge-base", "--is-ancestor", a, b], cwd=cwd).returncode == 0
+
+
+def diff_added_removed(old_text, new_text):
+    old_lines = old_text.splitlines()
+    new_lines = new_text.splitlines()
+    added = []
+    removed = []
+    pairs = []
+    sm = difflib.SequenceMatcher(None, old_lines, new_lines, autojunk=False)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "insert":
+            for j in range(j1, j2):
+                added.append((j + 1, new_lines[j]))
+        elif tag == "delete":
+            for i in range(i1, i2):
+                removed.append((i + 1, old_lines[i]))
+        elif tag == "replace":
+            for i in range(i1, i2):
+                removed.append((i + 1, old_lines[i]))
+            for j in range(j1, j2):
+                added.append((j + 1, new_lines[j]))
+            pairs.append((old_lines[i1:i2], new_lines[j1:j2]))
+    return added, removed, pairs
+
+
+def line_assertion_count(line):
+    return len(ASSERT_RE.findall(line))
+
+
+def text_assertion_count(text):
+    if not text:
+        return 0
+    return sum(line_assertion_count(line) for line in text.splitlines())
+
+
+def is_test_file(path):
+    if not path.startswith("tests/"):
+        return False
+    if path.startswith("tests/CMakeLists.txt"):
+        return False
+    if os.path.basename(path).startswith("evidence_"):
+        return False
+    return True
+
+
+def is_code_path(path):
+    if path.startswith("third_party/"):
+        return False
+    base = os.path.basename(path)
+    ext = os.path.splitext(base)[1].lower()
+    if base == "CMakeLists.txt" or ext in (".cmake", ".cpp", ".cc", ".cxx", ".c", ".h", ".hh", ".hpp", ".hxx", ".py", ".sh", ".bash", ".zsh"):
+        return True
+    if path.startswith("tests/") and ext in (".txt", ".json", ".md"):
+        return False
+    return path.startswith("tests/") and ext == ""
+
+
+def classify_language(path, text):
+    if path.startswith("third_party/"):
+        return None
+    base = os.path.basename(path)
+    ext = os.path.splitext(base)[1].lower()
+    if ext in (".cpp", ".cc", ".cxx", ".c", ".h", ".hh", ".hpp", ".hxx", ".m", ".mm"):
+        return "cpp"
+    if base == "CMakeLists.txt" or ext == ".cmake":
+        return "cmake"
+    if ext == ".py":
+        return "python"
+    if ext in (".sh", ".bash", ".zsh"):
+        return "shell"
+    first = text.splitlines()[0] if text else ""
+    if first.startswith("#!"):
+        if "python" in first:
+            return "python"
+        if re.search(r"\b(?:sh|bash|zsh|dash|ksh)\b", first):
+            return "shell"
+    return None
+
+
+def strong_license_text(text):
+    t = text.lower()
+    markers = (
+        "copyright", "gnu general public license", "permission is hereby granted",
+        "redistribution and use", "apache license", "mozilla public license",
+        "free software", "mit license", "bsd-3", "bsd 3", "public domain",
+        "all rights reserved", "licensed under",
+    )
+    return any(m in t for m in markers)
+
+
+def spdx_text(text):
+    return "SPDX-License-Identifier" in text
+
+
+def attribution_text(text):
+    t = text.lower()
+    if not re.search(r"\b(?:ported|adapted|source)\b", t):
+        return False
+    return bool(re.search(r"\b[0-9a-f]{7,40}\b", t) or "https://" in t)
+
+
+def directive_text(text):
+    s = text.strip()
+    s = re.sub(r"^(?://+|#+|/\*+|\*+)", "", s).strip()
+    return bool(re.match(r"^(?:pragma|clang-format|clang-tidy|NOLINT|noqa|type:\s*ignore|shellcheck|GCC|MSVC)\b", s, re.I))
+
+
+def exempt_comment_segment(text, block_text=None):
+    check = block_text if block_text is not None else text
+    if spdx_text(check) or strong_license_text(check) or attribution_text(check):
+        return True
+    if text.strip().startswith("#!"):
+        return True
+    if directive_text(text):
+        return True
+    return False
+
+
+def scan_cpp_comments(lines):
+    segs = []
+    blocks = {}
+    cur_block = None
+    raw_delim = None
+    state = "code"
+    for li, line in enumerate(lines):
+        col = 0
+        n = len(line)
+        while col < n:
+            if raw_delim is not None:
+                end = line.find(")" + raw_delim + '"', col)
+                if end == -1:
+                    col = n
+                else:
+                    closed_delim = raw_delim
+                    raw_delim = None
+                    col = end + len(closed_delim) + 2
+                continue
+            if state == "block":
+                end = line.find("*/", col)
+                if end == -1:
+                    txt = line[col:]
+                    segs.append((li, col, txt, "block", cur_block))
+                    blocks[cur_block] += txt + "\n"
+                    col = n
+                else:
+                    txt = line[col:end + 2]
+                    segs.append((li, col, txt, "block", cur_block))
+                    blocks[cur_block] += txt + "\n"
+                    state = "code"
+                    cur_block = None
+                    col = end + 2
+                continue
+            ch = line[col]
+            if ch == "/" and col + 1 < n and line[col + 1] == "/":
+                txt = line[col:]
+                segs.append((li, col, txt, "line", None))
+                break
+            if ch == "/" and col + 1 < n and line[col + 1] == "*":
+                bid = len(blocks) + 1
+                blocks[bid] = ""
+                cur_block = bid
+                end = line.find("*/", col + 2)
+                if end == -1:
+                    txt = line[col:]
+                    segs.append((li, col, txt, "block", bid))
+                    blocks[bid] += txt + "\n"
+                    state = "block"
+                    col = n
+                else:
+                    txt = line[col:end + 2]
+                    segs.append((li, col, txt, "block", bid))
+                    blocks[bid] += txt + "\n"
+                    cur_block = None
+                    col = end + 2
+                continue
+            m = re.match(r'(?:u8|u|U|L)?R"([^\s()\\]*)\(', line[col:])
+            if m:
+                raw_delim = m.group(1)
+                col += m.end()
+                continue
+            if ch == '"' or ch == "'":
+                quote = ch
+                col += 1
+                while col < n:
+                    if line[col] == "\\":
+                        col += 2
+                        continue
+                    if line[col] == quote:
+                        col += 1
+                        break
+                    col += 1
+                continue
+            col += 1
+    return segs, blocks
+
+
+def scan_hash_comments(lines, lang):
+    segs = []
+    triple = None
+    for li, line in enumerate(lines):
+        col = 0
+        n = len(line)
+        while col < n:
+            if lang == "python" and triple is not None:
+                end = line.find(triple, col)
+                if end == -1:
+                    col = n
+                else:
+                    triple = None
+                    col = end + 3
+                continue
+            ch = line[col]
+            if lang == "python" and (line.startswith('"""', col) or line.startswith("'''", col)):
+                triple = line[col:col + 3]
+                col += 3
+                continue
+            if lang == "python" and ch in ('"', "'"):
+                quote = ch
+                col += 1
+                while col < n:
+                    if line[col] == "\\":
+                        col += 2
+                        continue
+                    if line[col] == quote:
+                        col += 1
+                        break
+                    col += 1
+                continue
+            if lang == "cmake" and ch == '"':
+                col += 1
+                while col < n:
+                    if line[col] == "\\":
+                        col += 2
+                        continue
+                    if line[col] == '"':
+                        col += 1
+                        break
+                    col += 1
+                continue
+            if lang == "shell" and ch == "\\":
+                col += 2
+                continue
+            if lang == "shell" and ch == "'":
+                end = line.find("'", col + 1)
+                col = n if end == -1 else end + 1
+                continue
+            if lang == "shell" and ch == '"':
+                col += 1
+                while col < n:
+                    if line[col] == "\\":
+                        col += 2
+                        continue
+                    if line[col] == '"':
+                        col += 1
+                        break
+                    col += 1
+                continue
+            if ch == "#":
+                if lang == "shell" and col > 0 and not line[col - 1].isspace() and line[col - 1] not in ";|&()":
+                    col += 1
+                    continue
+                txt = line[col:]
+                segs.append((li, col, txt, "line", None))
+                break
+            col += 1
+    return segs, {}
+
+
+def analyze_comments(lines, lang):
+    if lang == "cpp":
+        segs, blocks = scan_cpp_comments(lines)
+    else:
+        segs, blocks = scan_hash_comments(lines, lang)
+    info = []
+    for li, col, txt, kind, bid in segs:
+        block_text = blocks.get(bid) if bid is not None else None
+        if kind == "block":
+            exempt = exempt_comment_segment(txt, block_text)
+        else:
+            exempt = exempt_comment_segment(txt)
+        info.append({"line": li, "col": col, "text": txt, "kind": kind, "bid": bid, "exempt": exempt})
+    by_line = defaultdict(list)
+    for entry in info:
+        by_line[entry["line"]].append(entry)
+    comment_only_lines = set()
+    for li, entries in by_line.items():
+        line = lines[li] if li < len(lines) else ""
+        for e in entries:
+            if e["kind"] == "line" and line[:e["col"]].strip() == "":
+                comment_only_lines.add(li)
+    group = []
+    start = 1 if lines and lines[0].startswith("#!") else 0
+    li = start
+    while li < len(lines):
+        if li in comment_only_lines:
+            gj = li
+            while gj < len(lines) and gj in comment_only_lines:
+                gj += 1
+            combined = "\n".join(lines[k] for k in range(li, gj))
+            if strong_license_text(combined) or attribution_text(combined):
+                for k in range(li, gj):
+                    for e in by_line.get(k, []):
+                        e["exempt"] = True
+            li = gj
+        else:
+            li += 1
+    return by_line
+
+
+def strip_cpp_code_line(line):
+    out = []
+    i = 0
+    n = len(line)
+    while i < n:
+        if line.startswith("//", i):
+            break
+        if line.startswith("/*", i):
+            end = line.find("*/", i + 2)
+            if end == -1:
+                break
+            i = end + 2
+            continue
+        ch = line[i]
+        if ch in ('"', "'"):
+            quote = ch
+            i += 1
+            while i < n:
+                if line[i] == "\\":
+                    i += 2
+                    continue
+                if line[i] == quote:
+                    i += 1
+                    break
+                i += 1
+            out.append(" ")
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def test_case_ranges(lines):
+    ranges = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if re.search(r"\bTEST_CASE\s*\(\s*\"", line):
+            m = re.search(r"\bTEST_CASE\s*\(\s*\"((?:[^\"\\]|\\.)*)\"", line)
+            desc = m.group(1) if m else ""
+            brace = 0
+            started = False
+            end = i
+            for j in range(i, len(lines)):
+                code = strip_cpp_code_line(lines[j])
+                for ch in code:
+                    if ch == "{":
+                        brace += 1
+                        started = True
+                    elif ch == "}":
+                        brace -= 1
+                if started and brace <= 0:
+                    end = j
+                    break
+                end = j
+            ranges.append((i, end, desc))
+            i = end + 1
+        else:
+            i += 1
+    return ranges
+
+
+def first_assert_line_in_range(lines, start, end):
+    for j in range(start, end + 1):
+        code = strip_cpp_code_line(lines[j])
+        m = ASSERT_RE.search(code)
+        if m:
+            return j, m.start()
+    return end + 1, 0
+
+
+def scan_return_contexts(lines):
+    stack = []
+    header = ""
+    results = []
+    for li, line in enumerate(lines):
+        code = strip_cpp_code_line(line)
+        i = 0
+        n = len(code)
+        while i < n:
+            ch = code[i]
+            if code.startswith("return", i) and (i == 0 or not (code[i - 1].isalnum() or code[i - 1] == "_")) and (i + 6 >= n or not (code[i + 6].isalnum() or code[i + 6] == "_")):
+                results.append((li, i, any(entry for entry in stack)))
+                i += 6
+                continue
+            if ch == "{":
+                is_lambda = bool(re.search(r"\[[^\]]*\]\s*(?:\([^)]*\))?\s*(?:mutable\s*)?$", header.strip()))
+                stack.append(is_lambda)
+                header = ""
+            elif ch == "}":
+                if stack:
+                    stack.pop()
+                header = ""
+            elif ch == ";":
+                header = ""
+            elif ch not in (" ", "\t"):
+                header += ch
+            i += 1
+    return results
+
+
+def check_suspicious_commit(cwd, sha, branch, changes, cache):
+    findings = []
+    parents = commit_parents(cwd, sha)
+    parent = parents[0] if parents else None
+    for status, path in changes:
+        if status == "D":
+            if is_test_file(path) and parent:
+                old_text = git_show_text(cwd, parent, path)
+                if old_text is not None:
+                    old_c = text_assertion_count(old_text)
+                    if old_c > 0:
+                        findings.append(f"SUSPICIOUS FAIL {sha[:12]} {path} assertions lowered {old_c} -> 0")
+            continue
+        if not is_code_path(path) and not is_test_file(path):
+            continue
+        new_text = git_show_text(cwd, sha, path)
+        if new_text is None:
+            continue
+        old_text = git_show_text(cwd, parent, path) if parent else ""
+        if old_text is None:
+            old_text = ""
+        added, removed, pairs = merge_added_lines(cwd, sha, path, old_text, new_text, parents)
+        new_lines = new_text.splitlines()
+        for lineno, line in added:
+            for m in TOKEN_SUSPICIOUS_RE.finditer(line):
+                findings.append(f"SUSPICIOUS FAIL {sha[:12]} {path}:{lineno} {m.group(0)}")
+        if is_test_file(path) and path.lower().endswith((".cpp", ".cc", ".cxx", ".c", ".h", ".hpp")):
+            ranges = test_case_ranges(new_lines)
+            if ranges:
+                added_returns = set()
+                for lineno, line in added:
+                    code = strip_cpp_code_line(line)
+                    if re.search(r"\breturn\b", code):
+                        added_returns.add(lineno - 1)
+                if added_returns:
+                    contexts = scan_return_contexts(new_lines)
+                    for li, col, in_lambda in contexts:
+                        if li not in added_returns or in_lambda:
+                            continue
+                        for rs, re_, desc in ranges:
+                            if rs <= li <= re_:
+                                fa_line, fa_col = first_assert_line_in_range(new_lines, rs, re_)
+                                if li < fa_line or (li == fa_line and col < fa_col):
+                                    findings.append(f"SUSPICIOUS FAIL {sha[:12]} {path}:{li + 1} return before first assertion")
+                                break
+        if is_test_file(path):
+            old_c = text_assertion_count(old_text)
+            new_c = text_assertion_count(new_text)
+            if new_c < old_c:
+                findings.append(f"SUSPICIOUS FAIL {sha[:12]} {path} assertions lowered {old_c} -> {new_c}")
+    return findings
+
+
+def changed_test_files_in_commit(changes):
+    return [(s, p) for s, p in changes if is_test_file(p)]
+
+
+def history_comments(cwd, sha, changes):
+    violations = []
+    parents = commit_parents(cwd, sha)
+    parent = parents[0] if parents else None
+    for status, path in changes:
+        if status == "D" or path.startswith("third_party/"):
+            continue
+        new_text = git_show_text(cwd, sha, path)
+        if new_text is None:
+            continue
+        lang = classify_language(path, new_text)
+        if lang is None:
+            continue
+        old_text = git_show_text(cwd, parent, path) if parent else ""
+        if old_text is None:
+            old_text = ""
+        added, removed, pairs = merge_added_lines(cwd, sha, path, old_text, new_text, parents)
+        if not added:
+            continue
+        new_lines = new_text.splitlines()
+        by_line = analyze_comments(new_lines, lang)
+        for lineno, line in added:
+            entries = [e for e in by_line.get(lineno - 1, []) if not e["exempt"]]
+            if entries:
+                comment = entries[0]["text"].strip()
+                if len(comment) > 80:
+                    comment = comment[:77] + "..."
+                violations.append(f"COMMENTS FAIL {sha[:12]} {path}:{lineno} {comment}")
+    return violations
+
+
+def parse_numbers(line):
+    return NUMBER_RE.findall(line)
+
+
+def is_constant_line(line):
+    return bool(re.search(r"\b(?:const|constexpr|#\s*define)\b", line)) or bool(re.search(r"\bkonst\b", line))
+
+
+def frozen_entries_for_commit(cwd, sha, path, module_impl_cache, branch):
+    parent = commit_parent(cwd, sha)
+    new_text = git_show_text(cwd, sha, path) or ""
+    old_text = git_show_text(cwd, parent, path) if parent else ""
+    if old_text is None:
+        old_text = ""
+    old_lines = old_text.splitlines()
+    new_lines = new_text.splitlines()
+    added_assert = 0
+    removed_assert = 0
+    number_changes = []
+    sm = difflib.SequenceMatcher(None, old_lines, new_lines, autojunk=False)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "insert":
+            for j in range(j1, j2):
+                added_assert += line_assertion_count(new_lines[j])
+        elif tag == "delete":
+            for i in range(i1, i2):
+                removed_assert += line_assertion_count(old_lines[i])
+        elif tag == "replace":
+            for i in range(i1, i2):
+                removed_assert += line_assertion_count(old_lines[i])
+            for j in range(j1, j2):
+                added_assert += line_assertion_count(new_lines[j])
+            old_block = old_lines[i1:i2]
+            new_block = new_lines[j1:j2]
+            used = set()
+            for old_line in old_block:
+                old_qual = bool(ASSERT_RE.search(old_line)) or is_constant_line(old_line)
+                if not old_qual:
+                    continue
+                old_nums = parse_numbers(old_line)
+                best_idx = None
+                best_ratio = 0.0
+                for idx, new_line in enumerate(new_block):
+                    if idx in used:
+                        continue
+                    new_qual = bool(ASSERT_RE.search(new_line)) or is_constant_line(new_line)
+                    if not new_qual:
+                        continue
+                    ratio = difflib.SequenceMatcher(None, old_line, new_line, autojunk=False).ratio()
+                    if ratio > best_ratio:
+                        best_ratio = ratio
+                        best_idx = idx
+                if best_idx is None or best_ratio < 0.6:
+                    continue
+                new_line = new_block[best_idx]
+                new_nums = parse_numbers(new_line)
+                if old_nums != new_nums:
+                    used.add(best_idx)
+                    if len(old_nums) == len(new_nums):
+                        for a, b in zip(old_nums, new_nums):
+                            if a != b:
+                                number_changes.append(f"{a} -> {b}")
+                    elif old_nums or new_nums:
+                        number_changes.append(f"{','.join(old_nums)} -> {','.join(new_nums)}")
+    module = None
+    m = re.search(r"(?:^|/)test_([A-Za-z0-9_]+)\.", path)
+    if m:
+        module = m.group(1)
+    after_impl = False
+    if module:
+        if module not in module_impl_cache:
+            out = git_text(["log", "--reverse", "--no-merges", "--diff-filter=A", "--format=%H", branch, "--", f"modules/{module}"], cwd)
+            module_impl_cache[module] = out.splitlines()[0] if out.strip() else None
+        impl = module_impl_cache[module]
+        if impl and impl != sha and is_ancestor(cwd, impl, sha):
+            after_impl = True
+    parts = [f"FROZEN {sha[:12]} {path} assertions +{added_assert} -{removed_assert}"]
+    if number_changes:
+        parts.append("numbers " + ", ".join(number_changes))
+    if after_impl:
+        parts.append("AFTER-IMPL")
+    return " ".join(parts)
+
+
+def third_party_rows(text):
+    rows = []
+    header = None
+    for line in text.splitlines():
+        s = line.strip()
+        if not s.startswith("|"):
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if cells and all(re.fullmatch(r":?-{2,}:?", c.replace(" ", "")) for c in cells):
+            continue
+        if header is None:
+            header = [c.lower() for c in cells]
+            continue
+        rows.append(cells)
+    url_idx = 2
+    commit_idx = 3
+    name_idx = 0
+    if header:
+        for idx, h in enumerate(header):
+            if "url" in h:
+                url_idx = idx
+            if "commit" in h:
+                commit_idx = idx
+            if "name" in h:
+                name_idx = idx
+    return rows, url_idx, commit_idx, name_idx
+
+
+def third_party_key(url_cell, row_idx):
+    m = URL_RE.search(url_cell)
+    return m.group(0).rstrip("/").removesuffix(".git").lower() if m else f"row:{row_idx}"
+
+
+def parse_third_party(text, base_text=None):
+    rows, url_idx, commit_idx, name_idx = third_party_rows(text)
+    base_rows, b_url_idx, b_commit_idx, b_name_idx = third_party_rows(base_text or "")
+    base_by_key = {}
+    for row_idx, cells in enumerate(base_rows):
+        url_cell = cells[b_url_idx] if b_url_idx < len(cells) else ""
+        commit_cell = cells[b_commit_idx] if b_commit_idx < len(cells) else ""
+        base_by_key[third_party_key(url_cell, row_idx)] = (cells[b_name_idx] if b_name_idx < len(cells) else "", commit_cell)
+    issues = []
+    groups = defaultdict(list)
+    if not rows:
+        return ["THIRD-PARTY FAIL no rows"], 1, 0, 0
+    for row_idx, cells in enumerate(rows):
+        name = cells[name_idx] if name_idx < len(cells) else f"row {row_idx + 1}"
+        url_cell = cells[url_idx] if url_idx < len(cells) else ""
+        commit_cell = cells[commit_idx] if commit_idx < len(cells) else ""
+        url_ok = url_cell.strip().startswith("https://") and bool(URL_RE.search(url_cell))
+        commit_ok = bool(HASH40_RE.search(commit_cell))
+        if not url_ok:
+            issues.append(f"THIRD-PARTY FAIL {name} URL is not https")
+        key = third_party_key(url_cell, row_idx)
+        if not commit_ok:
+            base_row = base_by_key.get(key)
+            if base_row is not None and base_row[1] and not HASH40_RE.search(base_row[1]) and commit_cell.strip():
+                issues.append(f"THIRD-PARTY NOTE {name} pinned without commit: {commit_cell}")
+            else:
+                issues.append(f"THIRD-PARTY FAIL {name} commit is not 40 hex characters")
+        groups[key].append(name)
+    for key, names in groups.items():
+        if len(names) > 1:
+            issues.append(f"THIRD-PARTY FAIL duplicate repository {key} in {len(names)} rows")
+    fail_count = sum(1 for line in issues if "THIRD-PARTY FAIL " in line)
+    note_count = sum(1 for line in issues if "THIRD-PARTY NOTE " in line)
+    if not issues:
+        issues.append(f"THIRD-PARTY PASS {len(rows)} rows")
+    return issues, fail_count, note_count, len(rows)
+
+
+def cmd_history(args):
+    cwd = os.getcwd()
+    base = args.base
+    branch = args.branch
+    mb = git_text(["merge-base", base, branch], cwd).strip()
+    range_arg = f"{mb}..{branch}"
+    commits = git_text(["rev-list", "--reverse", "--topo-order", range_arg], cwd).splitlines()
+    changes_by_commit = {}
+    for sha in commits:
+        parents, changes = commit_effective_changes(cwd, sha)
+        changes_by_commit[sha] = (parents, changes)
+    output = []
+    failed = False
+    first_add_cache = {}
+
+    def first_add_commit(path):
+        if path in first_add_cache:
+            return first_add_cache[path]
+        exists_at_base = run_cmd(["git", "cat-file", "-e", f"{mb}:{path}"], cwd=cwd).returncode == 0
+        result = None
+        if not exists_at_base:
+            for sha in commits:
+                _, changes = changes_by_commit[sha]
+                if any(status == "A" and p == path for status, p in changes):
+                    result = sha
+                    break
+        if result is None:
+            out = git_text(["log", "--reverse", "--no-merges", "--diff-filter=A", "--format=%H", branch, "--", path], cwd)
+            lines = out.splitlines()
+            result = lines[0] if lines else None
+        first_add_cache[path] = result
+        return result
+
+    module_impl = {}
+    for sha in commits:
+        _, changes = changes_by_commit[sha]
+        for status, path in changes:
+            m = re.match(r"^modules/([^/]+)/", path)
+            if not m or status != "A":
+                continue
+            name = m.group(1)
+            if name not in module_impl:
+                exists_at_base = run_cmd(["git", "cat-file", "-e", f"{mb}:modules/{name}"], cwd=cwd).returncode == 0
+                if not exists_at_base:
+                    module_impl[name] = sha
+
+    commit_lines = []
+    commit_failures = 0
+    for name in sorted(module_impl):
+        impl_sha = module_impl[name]
+        test_path = f"tests/modules/test_{name}.cpp"
+        test_sha = first_add_commit(test_path)
+        if test_sha and test_sha != impl_sha and is_ancestor(cwd, test_sha, impl_sha):
+            commit_lines.append(f"COMMITS PASS {name} test {test_sha[:12]} before impl {impl_sha[:12]}")
+        else:
+            failed = True
+            commit_failures += 1
+            if not test_sha:
+                commit_lines.append(f"COMMITS FAIL {name} test missing impl {impl_sha[:12]}")
+            else:
+                commit_lines.append(f"COMMITS FAIL {name} test {test_sha[:12]} not before impl {impl_sha[:12]}")
+    if commit_lines:
+        output.extend(commit_lines)
+    else:
+        output.append("COMMITS PASS no new Module folders")
+
+    frozen_lines = []
+    module_impl_cache = dict(module_impl)
+    for sha in commits:
+        _, changes = changes_by_commit[sha]
+        for status, path in changed_test_files_in_commit(changes):
+            first_add = first_add_commit(path)
+            if first_add == sha:
+                continue
+            frozen_lines.append(frozen_entries_for_commit(cwd, sha, path, module_impl_cache, branch))
+    if frozen_lines:
+        output.extend(frozen_lines)
+    else:
+        output.append("FROZEN none")
+
+    suspicious = []
+    comment_failures = []
+    for sha in commits:
+        _, changes = changes_by_commit[sha]
+        suspicious.extend(check_suspicious_commit(cwd, sha, branch, changes, {}))
+        comment_failures.extend(history_comments(cwd, sha, changes))
+    if suspicious:
+        failed = True
+        output.extend(suspicious)
+    else:
+        output.append("SUSPICIOUS PASS none")
+    if comment_failures:
+        failed = True
+        output.extend(comment_failures)
+    else:
+        output.append("COMMENTS PASS none")
+
+    changed_files = git_text(["diff", "--name-only", "--no-renames", mb, branch], cwd).splitlines()
+    scope_status = "NOTE"
+    scope_count = 0
+    if args.allow:
+        outside = []
+        for path in changed_files:
+            if not any(fnmatch.fnmatchcase(path, g) for g in args.allow):
+                outside.append(path)
+        if outside:
+            failed = True
+            scope_status = "FAIL"
+            scope_count = len(outside)
+            for path in outside:
+                output.append(f"SCOPE FAIL {path}")
+        else:
+            scope_status = "PASS"
+            scope_count = len(changed_files)
+            output.append(f"SCOPE PASS {len(changed_files)} files")
+    else:
+        output.append("SCOPE SKIP no --allow glob")
+
+    tp = git_show_text(cwd, branch, "THIRD_PARTY.md")
+    if tp is None:
+        failed = True
+        tp_lines = ["THIRD-PARTY FAIL THIRD_PARTY.md missing"]
+        tp_fail, tp_note, tp_rows = 1, 0, 0
+    else:
+        base_tp = git_show_text(cwd, base, "THIRD_PARTY.md")
+        if base_tp is None:
+            base_tp = git_show_text(cwd, mb, "THIRD_PARTY.md")
+        tp_lines, tp_fail, tp_note, tp_rows = parse_third_party(tp, base_tp)
+        if tp_fail > 0:
+            failed = True
+    output.extend(tp_lines)
+
+    if commit_failures > 0:
+        commit_status = "FAIL"
+        commit_count = commit_failures
+    else:
+        commit_status = "PASS"
+        commit_count = len(commit_lines)
+    frozen_status = "PASS"
+    frozen_count = len(frozen_lines)
+    suspicious_status = "FAIL" if suspicious else "PASS"
+    suspicious_count = len(suspicious)
+    comments_status = "FAIL" if comment_failures else "PASS"
+    comments_count = len(comment_failures)
+    if tp_fail > 0:
+        tp_status = "FAIL"
+        tp_count = tp_fail + tp_note
+    elif tp_note > 0:
+        tp_status = "NOTE"
+        tp_count = tp_note
+    else:
+        tp_status = "PASS"
+        tp_count = tp_rows
+    output.append(f"CHECK COMMITS {commit_status} {commit_count}")
+    output.append(f"CHECK FROZEN {frozen_status} {frozen_count}")
+    output.append(f"CHECK SUSPICIOUS {suspicious_status} {suspicious_count}")
+    output.append(f"CHECK COMMENTS {comments_status} {comments_count}")
+    output.append(f"CHECK SCOPE {scope_status} {scope_count}")
+    output.append(f"CHECK THIRD-PARTY {tp_status} {tp_count}")
+
+    print("\n".join(output))
+    return 1 if failed else 0
+
+
+class Mutation:
+    def __init__(self, path, line, start, end, old, new, replacement, kind):
+        self.path = path
+        self.line = line
+        self.start = start
+        self.end = end
+        self.old = old
+        self.new = new
+        self.replacement = replacement
+        self.kind = kind
+
+
+def tokenize_cpp(text):
+    tokens = []
+    lines = text.splitlines(keepends=True)
+    line_starts = []
+    pos = 0
+    for line in lines:
+        line_starts.append(pos)
+        pos += len(line)
+    directive_lines = set()
+    for idx, line in enumerate(lines):
+        if line.lstrip().startswith("#"):
+            directive_lines.add(idx)
+    i = 0
+    n = len(text)
+    line_no = 0
+    line_starts_sorted = line_starts
+
+    def line_of(offset):
+        lo, hi = 0, len(line_starts_sorted)
+        while lo + 1 < hi:
+            mid = (lo + hi) // 2
+            if line_starts_sorted[mid] <= offset:
+                lo = mid
+            else:
+                hi = mid
+        return lo
+
+    while i < n:
+        ch = text[i]
+        if ch.isspace():
+            i += 1
+            continue
+        if text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j == -1 else j
+            continue
+        if text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            i = n if j == -1 else j + 2
+            continue
+        m = re.match(r'(?:u8|u|U|L)?R"([^\s()\\]*)\(', text[i:])
+        if m:
+            delim = m.group(1)
+            end = text.find(")" + delim + '"', i + m.end())
+            i = n if end == -1 else end + len(delim) + 2
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+            start = i
+            i += 1
+            while i < n:
+                if text[i] == "\\":
+                    i += 2
+                    continue
+                if text[i] == quote:
+                    i += 1
+                    break
+                i += 1
+            tokens.append(("string" if quote == '"' else "char", text[start:i], start, i))
+            continue
+        num = re.match(r"(?:0[xX][0-9A-Fa-f']+|0[bB][01']+|(?:\d[\d']*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)(?:[uU][lL]{0,2}|[lL]{1,2}[uU]?|[fF])?", text[i:])
+        if num:
+            s = num.group(0)
+            tokens.append(("number", s, i, i + len(s)))
+            i += len(s)
+            continue
+        ident = re.match(r"[A-Za-z_][A-Za-z0-9_]*", text[i:])
+        if ident:
+            s = ident.group(0)
+            tokens.append(("ident", s, i, i + len(s)))
+            i += len(s)
+            continue
+        matched_op = None
+        for op in ("<<=", ">>=", "->*", "...", "<=>", "::", "<=", ">=", "==", "!=", "&&", "||", "++", "--", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<", ">>", "->", ".*"):
+            if text.startswith(op, i):
+                matched_op = op
+                break
+        if matched_op:
+            tokens.append(("op", matched_op, i, i + len(matched_op)))
+            i += len(matched_op)
+            continue
+        kind = "op" if ch in "+-*/%<>=!&|^~?:" else "punct"
+        tokens.append((kind, ch, i, i + 1))
+        i += 1
+    result = []
+    for kind, s, start, end in tokens:
+        ln = line_of(start)
+        if ln in directive_lines:
+            continue
+        result.append({"kind": kind, "text": s, "start": start, "end": end, "line": ln + 1})
+    return result
+
+
+def format_float(value):
+    text = f"{value:.12g}"
+    if "e" not in text and "." not in text:
+        text += ".0"
+    return text
+
+
+def format_number_literal(core, suffix, new_value, is_float):
+    if is_float:
+        return format_float(new_value) + suffix
+    if new_value == 0:
+        return "0" + suffix
+    rounded = int(round(new_value))
+    if abs(round(new_value) - new_value) < 1e-9:
+        return str(rounded) + suffix
+    return format_float(new_value)
+
+
+def parse_numeric_token(token_text):
+    m = re.match(r"^((?:0[xX][0-9A-Fa-f']+|0[bB][01']+|(?:\d[\d']*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?))(.*)$", token_text)
+    if not m:
+        return None
+    core, suffix = m.group(1), m.group(2)
+    if suffix and not re.fullmatch(r"(?:[uU][lL]{0,2}|[lL]{1,2}[uU]?|[fF])?", suffix):
+        return None
+    is_float = any(c in core for c in ".eE") or suffix.lower().endswith("f")
+    clean = core.replace("'", "")
+    try:
+        if clean.lower().startswith("0x"):
+            value = float(int(clean, 16))
+        elif clean.lower().startswith("0b"):
+            value = float(int(clean, 2))
+        else:
+            value = float(clean)
+    except ValueError:
+        return None
+    return core, suffix, value, is_float
+
+
+def generate_mutations(text, path):
+    tokens = tokenize_cpp(text)
+    mutations = []
+    seen = set()
+
+    def add_at(start, end, old_disp, new_disp, replacement):
+        key = (start, end, replacement)
+        if key in seen:
+            return
+        seen.add(key)
+        line = text.count("\n", 0, start) + 1
+        mutations.append(Mutation(path, line, start, end, old_disp, new_disp, replacement, "op"))
+
+    swap_pairs = {
+        "+": "-", "-": "+", "++": "--", "--": "++",
+        "*": "/", "/": "*",
+        "<": "<=", "<=": "<",
+        "&&": "||", "||": "&&",
+    }
+    for idx, tok in enumerate(tokens):
+        t = tok["text"]
+        if tok["kind"] == "op" and t in swap_pairs:
+            if t == "<" and idx > 0 and tokens[idx - 1]["text"] == "template":
+                continue
+            new_t = swap_pairs[t]
+            add_at(tok["start"], tok["end"], t, new_t, new_t)
+        if tok["kind"] == "number":
+            parsed = parse_numeric_token(t)
+            if not parsed:
+                continue
+            core, suffix, value, is_float = parsed
+            start = tok["start"]
+            end = tok["end"]
+            old_disp = t
+            if idx > 0 and tokens[idx - 1]["kind"] == "op" and tokens[idx - 1]["text"] == "-" and tokens[idx - 1]["end"] == tok["start"]:
+                prevprev = tokens[idx - 2] if idx >= 2 else None
+                unary = prevprev is None or (prevprev["kind"] in ("op", "punct") and prevprev["text"] not in (")", "]", "}")) or (prevprev["kind"] == "ident" and prevprev["text"] in ("return", "case", "delete", "throw", "else", "co_await"))
+                if unary:
+                    start = tokens[idx - 1]["start"]
+                    old_disp = text[start:end]
+                    value = -value
+            for factor in (1.01, 0.99, 1.1, 0.9, 0.0):
+                new_val = value * factor if factor != 0.0 else 0.0
+                if new_val == value:
+                    continue
+                new_lit = format_number_literal(core, suffix, new_val, is_float)
+                if new_lit == old_disp:
+                    continue
+                add_at(start, end, old_disp, new_lit, new_lit)
+    for idx in range(len(tokens) - 2):
+        if tokens[idx]["kind"] == "ident" and tokens[idx]["text"] == "std" and tokens[idx + 1]["text"] == "::" and tokens[idx + 2]["text"] == "min":
+            start = tokens[idx]["start"]
+            end = tokens[idx + 2]["end"]
+            old_disp = text[start:end]
+            add_at(start, end, old_disp, "std::max", "std::max")
+
+    for idx, tok in enumerate(tokens):
+        if tok["kind"] != "ident" or tok["text"] not in ("if", "while", "for"):
+            continue
+        j = idx + 1
+        if j < len(tokens) and tokens[j]["text"] in ("constexpr", "consteval"):
+            j += 1
+        if j >= len(tokens) or tokens[j]["text"] != "(":
+            continue
+        open_idx = j
+        depth = 0
+        close_idx = None
+        for k in range(open_idx, len(tokens)):
+            if tokens[k]["text"] == "(":
+                depth += 1
+            elif tokens[k]["text"] == ")":
+                depth -= 1
+                if depth == 0:
+                    close_idx = k
+                    break
+        if close_idx is None:
+            continue
+        if tok["text"] == "for":
+            sep1 = sep2 = None
+            d = 0
+            for k in range(open_idx + 1, close_idx):
+                if tokens[k]["text"] == "(":
+                    d += 1
+                elif tokens[k]["text"] == ")":
+                    d -= 1
+                elif tokens[k]["text"] == ";" and d == 0:
+                    if sep1 is None:
+                        sep1 = k
+                    elif sep2 is None:
+                        sep2 = k
+                        break
+            if sep1 is None or sep2 is None or sep2 == sep1 + 1:
+                continue
+            first = tokens[sep1 + 1]
+            last = tokens[sep2 - 1]
+        else:
+            if close_idx == open_idx + 1:
+                continue
+            first = tokens[open_idx + 1]
+            last = tokens[close_idx - 1]
+        if first["start"] >= last["end"]:
+            continue
+        expr = text[first["start"]:last["end"]]
+        new_expr = "!(" + expr + ")"
+        add_at(first["start"], last["end"], expr, new_expr, new_expr)
+
+    paren_depth = []
+    brace_depth = []
+    pd = 0
+    bd = 0
+    for tok in tokens:
+        paren_depth.append(pd)
+        brace_depth.append(bd)
+        if tok["text"] == "(":
+            pd += 1
+        elif tok["text"] == ")":
+            pd -= 1
+        elif tok["text"] == "{":
+            bd += 1
+        elif tok["text"] == "}":
+            bd -= 1
+    for idx, tok in enumerate(tokens):
+        if tok["text"] != "=" or paren_depth[idx] != 0:
+            continue
+        prev_idx = idx - 1
+        while prev_idx >= 0 and tokens[prev_idx]["text"] not in (";", "{", "}"):
+            prev_idx -= 1
+        start_idx = prev_idx + 1
+        if start_idx >= idx:
+            continue
+        for k in range(idx - 1, start_idx - 1, -1):
+            if tokens[k]["text"] == ")":
+                d = 0
+                m = k
+                while m >= start_idx:
+                    if tokens[m]["text"] == ")":
+                        d += 1
+                    elif tokens[m]["text"] == "(":
+                        d -= 1
+                        if d == 0:
+                            break
+                    m -= 1
+                if m > start_idx and tokens[m - 1]["text"] in ("if", "for", "while", "switch"):
+                    start_idx = k + 1
+                    break
+        if start_idx >= idx:
+            continue
+        k = idx + 1
+        end_idx = None
+        d = 0
+        while k < len(tokens):
+            if tokens[k]["text"] == "(":
+                d += 1
+            elif tokens[k]["text"] == ")":
+                d -= 1
+            elif tokens[k]["text"] == ";" and d == 0:
+                end_idx = k
+                break
+            k += 1
+        if end_idx is None:
+            continue
+        lhs = tokens[start_idx:idx]
+        if not lhs:
+            continue
+        lhs_texts = [t["text"] for t in lhs]
+        if any(x in ("return", "if", "for", "while", "const", "constexpr", "auto", "static", "typedef", "using", "case") for x in lhs_texts):
+            continue
+        lvalue_like = any(x in ("[", "]", ".", "->") for x in lhs_texts) or len(lhs) == 1
+        if not lvalue_like:
+            continue
+        if any(t["kind"] == "ident" and t["text"] in ("const", "constexpr") for t in tokens[start_idx:end_idx + 1]):
+            continue
+        start = tokens[start_idx]["start"]
+        end = tokens[end_idx]["end"]
+        old_slice = text[start:end]
+        old_disp = re.sub(r"\s+", " ", old_slice).strip()
+        if len(old_disp) > 80:
+            old_disp = old_disp[:77] + "..."
+        add_at(start, end, old_disp, ";", ";")
+    return mutations
+
+
+def list_module_files(cwd, branch, name):
+    out = git_text(["ls-tree", "-r", "--name-only", branch, "--", f"modules/{name}"], cwd)
+    files = []
+    for path in out.splitlines():
+        if os.path.dirname(path) == f"modules/{name}" and path.endswith((".h", ".cpp")):
+            files.append(path)
+    return sorted(files)
+
+
+def timing_test_cases(source):
+    lines = source.splitlines()
+    ranges = test_case_ranges(lines)
+    names = []
+    for start, end, desc in ranges:
+        body = "\n".join(strip_cpp_code_line(lines[j]) for j in range(start, end + 1))
+        low = desc.lower()
+        if re.search(r"\b(?:cpu|bench|benchmark|timing|performance)\b", low) or "check_bench_budget" in body or re.search(r"\.bench\s*\(", body) or "chrono" in body:
+            names.append(desc)
+    return names
+
+
+def escape_doctest_filter(name):
+    return name.replace("\\", "\\\\").replace(",", "\\,")
+
+
+def find_test_executable(builddir, target):
+    out = run_cmd(["ctest", "--test-dir", str(builddir), "-R", f"^module\\.{re.escape(target)}$", "--show-only=json-v1"])
+    if out.returncode == 0 and out.stdout.strip():
+        try:
+            data = json.loads(out.stdout)
+            tests = data.get("tests", [])
+            if tests:
+                command = tests[0].get("command")
+                props = {p.get("name"): p.get("value") for p in tests[0].get("properties", []) if isinstance(p, dict)}
+                if command:
+                    exe = command[0]
+                    if not os.path.isabs(exe):
+                        exe = os.path.join(str(builddir), exe)
+                    cwd = props.get("WORKING_DIRECTORY")
+                    if not cwd:
+                        cwd = os.path.dirname(exe) if os.path.dirname(exe) else str(builddir)
+                    return exe, cwd
+        except Exception:
+            pass
+    for p in Path(builddir).rglob(f"test_module_{target}"):
+        if p.is_file() and os.access(p, os.X_OK):
+            return str(p), str(p.parent)
+    return None, None
+
+
+def object_digest(builddir, target):
+    root = Path(builddir)
+    parts = []
+    needle = f"CMakeFiles/{target}.dir"
+    for p in sorted(root.rglob("*.o")):
+        s = str(p)
+        if needle in s.replace("\\", "/"):
+            parts.append((os.path.relpath(s, root), hashlib.sha256(p.read_bytes()).hexdigest()))
+    if not parts:
+        return None
+    h = hashlib.sha256()
+    for rel, digest in parts:
+        h.update(rel.encode())
+        h.update(digest.encode())
+    return h.hexdigest()
+
+
+class WorkerContext:
+    def __init__(self, root, commit, branch, job_id, log_lock_map):
+        self.root = root
+        self.commit = commit
+        self.branch = branch
+        self.job_id = job_id
+        prove_dir = os.path.join(root, "build", "prove")
+        self.wt = os.path.join(prove_dir, f"worktree-{job_id}")
+        self.builddir = os.path.join(prove_dir, f"build-{job_id}")
+        self.module_cache = {}
+        self.lock = threading.Lock()
+
+    def ensure_worktree(self):
+        if os.path.isdir(os.path.join(self.wt, ".git")) or os.path.isfile(os.path.join(self.wt, ".git")):
+            run_cmd(["git", "-C", self.wt, "reset", "--hard", self.commit], cwd=self.root, check=True)
+            run_cmd(["git", "-C", self.wt, "clean", "-fdx"], cwd=self.root, check=True)
+            return
+        if os.path.exists(self.wt):
+            raise RuntimeError(f"worktree path exists but is not a worktree: {self.wt}")
+        os.makedirs(os.path.dirname(self.wt), exist_ok=True)
+        run_cmd(["git", "worktree", "add", "--detach", self.wt, self.commit], cwd=self.root, check=True)
+
+    def ensure_configured(self):
+        if os.path.exists(os.path.join(self.builddir, "CMakeCache.txt")):
+            return
+        os.makedirs(self.builddir, exist_ok=True)
+        p = run_cmd(["cmake", "-S", self.wt, "-B", self.builddir, "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release"], cwd=self.root)
+        if p.returncode != 0:
+            raise RuntimeError("cmake configure failed: " + (p.stderr or p.stdout)[-2000:])
+
+    def build_target(self, target):
+        return run_cmd(["cmake", "--build", self.builddir, "--target", target, "-j", "2"], cwd=self.wt)
+
+    def ensure_baseline(self, module, original_files, log):
+        with self.lock:
+            if module in self.module_cache:
+                return self.module_cache[module]
+            self.ensure_worktree()
+            self.ensure_configured()
+            target = f"test_module_{module}"
+            build = self.build_target(target)
+            if build.returncode != 0:
+                log(f"BASELINE worker {self.job_id} build FAILED\n{build.stdout}\n{build.stderr}")
+                raise RuntimeError(f"baseline build failed for {module}")
+            test_path = f"tests/modules/test_{module}.cpp"
+            source = git_show_text(self.root, self.branch, test_path)
+            if source is None:
+                for f in original_files:
+                    if os.path.basename(f) == f"test_{module}.cpp":
+                        source = original_files[f]
+                        break
+            excluded = timing_test_cases(source) if source else []
+            ctest_re = f"^module\\.{re.escape(module)}$"
+            test_run = run_cmd(["ctest", "--test-dir", self.builddir, "-R", ctest_re, "--output-on-failure"], cwd=self.wt)
+            if test_run.returncode != 0:
+                log(f"BASELINE worker {self.job_id} module.{module} FAILED\n{test_run.stdout}\n{test_run.stderr}")
+                raise RuntimeError(f"baseline test failed for {module}")
+            exe, run_cwd = find_test_executable(self.builddir, module)
+            if not exe:
+                log(f"BASELINE worker {self.job_id} test executable not found")
+                raise RuntimeError(f"test executable for {target} not found")
+            args = [exe]
+            if excluded:
+                filt = ",".join(escape_doctest_filter(n) for n in excluded)
+                args.append(f"--test-case-exclude={filt}")
+            t0 = time.monotonic()
+            normal = run_cmd(args, cwd=run_cwd, timeout=600)
+            elapsed = time.monotonic() - t0
+            if normal.returncode != 0:
+                log(f"BASELINE worker {self.job_id} filtered run FAILED\n{normal.stdout}\n{normal.stderr}")
+                raise RuntimeError(f"baseline filtered test failed for {module}")
+            timeout = max(5.0 * elapsed, 0.2)
+            digest = object_digest(self.builddir, target)
+            info = {
+                "exe": exe, "cwd": run_cwd, "excluded": excluded,
+                "normal": elapsed, "timeout": timeout, "digest": digest,
+            }
+            self.module_cache[module] = info
+            log(f"BASELINE worker {self.job_id} module.{module} PASS normal={elapsed:.3f}s timeout={timeout:.3f}s object={digest}")
+            for name in excluded:
+                log(f"EXCLUDED {module} {name}")
+            return info
+
+    def evaluate(self, module, mutation, original_text, baseline, log):
+        target = f"test_module_{module}"
+        mutated = original_text[:mutation.start] + mutation.replacement + original_text[mutation.end:]
+        full_path = os.path.join(self.wt, mutation.path)
+        with open(full_path, "w", encoding="utf-8") as f:
+            f.write(mutated)
+        try:
+            build = self.build_target(target)
+            if build.returncode != 0:
+                log(f"ATTEMPT {mutation.path}:{mutation.line} {mutation.old} -> {mutation.new} INVALID\n{build.stdout[-2000:]}\n{build.stderr[-4000:]}")
+                return "invalid", None, ""
+            digest = object_digest(self.builddir, target)
+            if baseline["digest"] is not None and digest == baseline["digest"]:
+                log(f"ATTEMPT {mutation.path}:{mutation.line} {mutation.old} -> {mutation.new} EQUIVALENT object={digest}")
+                return "equivalent", None, ""
+            p = subprocess.run([baseline["exe"]] + ([f"--test-case-exclude={','.join(escape_doctest_filter(n) for n in baseline['excluded'])}"] if baseline["excluded"] else []),
+                               cwd=baseline["cwd"], capture_output=True, text=True, timeout=baseline["timeout"])
+            log(f"ATTEMPT {mutation.path}:{mutation.line} {mutation.old} -> {mutation.new} {'SURVIVED' if p.returncode == 0 else 'KILLED'} rc={p.returncode}\n{p.stdout[-2000:]}\n{p.stderr[-2000:]}")
+            if p.returncode == 0:
+                return "survived", None, ""
+            return "killed", None, ""
+        except subprocess.TimeoutExpired:
+            log(f"ATTEMPT {mutation.path}:{mutation.line} {mutation.old} -> {mutation.new} KILLED timeout={baseline['timeout']:.3f}s")
+            return "killed", None, ""
+        finally:
+            with open(full_path, "w", encoding="utf-8") as f:
+                f.write(original_text)
+
+
+class ModuleState:
+    def __init__(self, name, branch, seed, count):
+        self.name = name
+        self.branch = branch
+        self.seed = seed
+        self.count = count
+        self.candidates = []
+        self.original = {}
+        self.next_index = 0
+        self.inflight = 0
+        self.counted = 0
+        self.killed = 0
+        self.attempts = 0
+        self.invalid = 0
+        self.equivalent = 0
+        self.survivors = []
+        self.done = False
+        self.abort = False
+        self.lock = threading.Lock()
+        self.log_path = None
+        self.log_fp = None
+
+    def log(self, text):
+        with self.lock:
+            if self.log_fp is not None:
+                self.log_fp.write(text + "\n")
+                self.log_fp.flush()
+
+
+def run_mutation_workers(module_states, jobs, root, commit, branch, logger):
+    batch = []
+    batch_size = max(1, jobs)
+    for idx in range(0, len(module_states), batch_size):
+        batch = module_states[idx:idx + batch_size]
+        total = len(batch)
+        base = jobs // total
+        rem = jobs % total
+        allocations = []
+        job_id = 0
+        for mi, state in enumerate(batch):
+            n = base + (1 if mi < rem else 0)
+            n = max(1, n)
+            ids = []
+            for _ in range(n):
+                ids.append(job_id)
+                job_id += 1
+            allocations.append((state, ids))
+        contexts = {}
+        for state, ids in allocations:
+            state.excluded = []
+            for jid in ids:
+                if jid not in contexts:
+                    contexts[jid] = WorkerContext(root, commit, branch, jid, {})
+        for state, ids in allocations:
+            first_ctx = contexts[ids[0]]
+            try:
+                info = first_ctx.ensure_baseline(state.name, state.original, state.log)
+            except Exception as e:
+                with state.lock:
+                    state.abort = True
+                    state.done = True
+                state.log(f"BASELINE FAILED {e}")
+                logger(state.name, f"MUTATE {state.name} FAILED baseline")
+                return 1
+            state.excluded = info["excluded"]
+        threads = []
+        errors = []
+
+        def worker(ctx, state):
+            while True:
+                with state.lock:
+                    if state.abort:
+                        return
+                    if state.counted >= state.count or state.next_index >= len(state.candidates):
+                        state.done = state.inflight == 0
+                        return
+                    if state.counted + state.inflight >= state.count:
+                        pass_wait = True
+                        cand = None
+                    else:
+                        pass_wait = False
+                        cand = state.candidates[state.next_index]
+                        state.next_index += 1
+                        state.inflight += 1
+                if pass_wait:
+                    time.sleep(0.02)
+                    continue
+                result = None
+                try:
+                    base_info = ctx.ensure_baseline(state.name, state.original, state.log)
+                    result, _, _ = ctx.evaluate(state.name, cand, state.original[cand.path], base_info, state.log)
+                except Exception as e:
+                    errors.append(e)
+                    with state.lock:
+                        state.abort = True
+                        state.done = True
+                    return
+                with state.lock:
+                    state.inflight -= 1
+                    state.attempts += 1
+                    if result == "invalid":
+                        state.invalid += 1
+                    elif result == "equivalent":
+                        state.equivalent += 1
+                    else:
+                        state.counted += 1
+                        if result == "killed":
+                            state.killed += 1
+                        else:
+                            state.survivors.append((cand.path, cand.line, cand.old, cand.new))
+                    if (state.counted >= state.count or state.next_index >= len(state.candidates)) and state.inflight == 0:
+                        state.done = True
+        for state, ids in allocations:
+            for jid in ids:
+                t = threading.Thread(target=worker, args=(contexts[jid], state))
+                threads.append(t)
+                t.start()
+        for t in threads:
+            t.join()
+        if errors:
+            for state, _ in allocations:
+                logger(state.name, f"MUTATE {state.name} FAILED {errors[0]}")
+            return 1
+    return 0
+
+
+def cmd_mutate(args):
+    cwd = os.getcwd()
+    root = repo_root(cwd)
+    branch = args.branch
+    commit = git_text(["rev-parse", branch + "^{commit}"], cwd).strip()
+    prove_dir = os.path.join(root, "build", "prove")
+    os.makedirs(prove_dir, exist_ok=True)
+    states = []
+    for name in args.module:
+        files = list_module_files(cwd, branch, name)
+        if not files:
+            print(f"MUTATE {name} FAILED no modules/{name}/*.h or *.cpp", flush=True)
+            return 1
+        state = ModuleState(name, branch, args.seed, args.count)
+        for path in files:
+            text = git_show_text(cwd, branch, path)
+            if text is None:
+                continue
+            state.original[path] = text
+            state.candidates.extend(generate_mutations(text, path))
+        rng = random.Random(f"{args.seed}:{name}")
+        rng.shuffle(state.candidates)
+        state.log_path = os.path.join(prove_dir, f"{name}.log")
+        state.log_fp = open(state.log_path, "w", encoding="utf-8")
+        state.log(f"MODULE {name} branch {branch} commit {commit} seed {args.seed} count {args.count} candidates {len(state.candidates)}")
+        states.append(state)
+    result_holder = {}
+
+    def logger(name, line):
+        result_holder.setdefault("finite", []).append(line)
+
+    rc = run_mutation_workers(states, args.jobs, root, commit, branch, logger)
+    for state in states:
+        state.log(f"SUMMARY counted={state.counted} killed={state.killed} survived={len(state.survivors)} invalid={state.invalid} equivalent={state.equivalent} candidates_used={state.next_index}/{len(state.candidates)}")
+        state.log_fp.close()
+    if rc != 0:
+        for line in result_holder.get("finite", []):
+            print(line)
+        return rc
+    for state in states:
+        total = state.counted
+        pct = (100.0 * state.killed / total) if total else 0.0
+        print(f"MUTATE {state.name} killed {state.killed} of {total} ({pct:.1f} %)")
+        for name in state.excluded:
+            print(f"EXCLUDED {state.name} {name}")
+        for path, line, old, new in sorted(state.survivors, key=lambda x: (x[0], x[1], x[2], x[3])):
+            print(f"{path}:{line} {old} -> {new}")
+    return 0
+
+
+def cmd_selftest(args):
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_prove.py")
+    p = subprocess.run([sys.executable, script])
+    return p.returncode
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(prog="prove")
+    sub = parser.add_subparsers(dest="command", required=True)
+    h = sub.add_parser("history")
+    h.add_argument("base")
+    h.add_argument("branch")
+    h.add_argument("--allow", action="append", default=[])
+    h.set_defaults(func=cmd_history)
+    m = sub.add_parser("mutate")
+    m.add_argument("branch")
+    m.add_argument("module", nargs="+")
+    m.add_argument("--count", type=int, default=40)
+    m.add_argument("--jobs", type=int, default=4)
+    m.add_argument("--seed", type=int, default=1)
+    m.set_defaults(func=cmd_mutate)
+    s = sub.add_parser("selftest")
+    s.set_defaults(func=cmd_selftest)
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except Exception:
+        traceback.print_exc()
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

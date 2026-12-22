@@ -1,0 +1,509 @@
+{
+  "FILES": {
+    "AIRWINDOWS_LICENSE": "MIT License Copyright c 2018 Chris Johnson Permission is hereby granted free of charge to any person obtaining a copy of this software and associated documentation files the Software to deal in the Software without restriction including without limitation the rights to use copy modify merge publish distribute sublicense and or sell copies of the Software and to permit persons to whom the Software is furnished to do so subject to the following conditions The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software THE SOFTWARE IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND EXPRESS OR IMPLIED INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM DAMAGES OR OTHER LIABILITY WHETHER IN AN ACTION OF CONTRACT TORT OR OTHERWISE ARISING FROM OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE",
+    "DAISYSP_LICENSE": "DaisySP copyright c 2020 Electrosmith Corp Published under the MIT license Permission is hereby granted free of charge to any person obtaining a copy of this software and associated documentation files the Software to deal in the Software without restriction including without limitation the rights to use copy modify merge publish distribute sublicense and or sell copies of the Software and to permit persons to whom the Software is furnished to do so subject to the following conditions The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software THE SOFTWARE IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND EXPRESS OR IMPLIED INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM DAMAGES OR OTHER LIABILITY WHETHER IN AN ACTION OF CONTRACT TORT OR OTHERWISE ARISING FROM OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE Plaits copyright 2016 Emilie Gillet emilie o gillet gmail com Published under the MIT license Permission is hereby granted free of charge to any person obtaining a copy of this software and associated documentation files the Software to deal in the Software without restriction including without limitation the rights to use copy modify merge publish distribute sublicense and or sell copies of the Software and to permit persons to whom the Software is furnished to do so subject to the following conditions The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software THE SOFTWARE IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND EXPRESS OR IMPLIED INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM DAMAGES OR OTHER LIABILITY WHETHER IN AN ACTION OF CONTRACT TORT OR OTHERWISE ARISING FROM OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE Soundpipe copyright 2015 Paul Batchelor Published under the MIT license Permission is hereby granted free of charge to any person obtaining a copy of this software and associated documentation files the Software to deal in the Software without restriction including without limitation the rights to use copy modify merge publish distribute sublicense and or sell copies of the Software and to permit persons to whom the Software is furnished to do so subject to the following conditions The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software THE SOFTWARE IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND EXPRESS OR IMPLIED INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM DAMAGES OR OTHER LIABILITY WHETHER IN AN ACTION OF CONTRACT TORT OR OTHERWISE ARISING FROM OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE",
+    "STK_LICENSE": "The Synthesis ToolKit in C STK Copyright c 1995 2023 Perry R Cook and Gary P Scavone Permission is hereby granted free of charge to any person obtaining a copy of this software and associated documentation files the Software to deal in the Software without restriction including without limitation the rights to use copy modify merge publish distribute sublicense and or sell copies of the Software and to permit persons to whom the Software is furnished to do so subject to the following conditions The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software Any person wishing to distribute modifications to the Software is asked to send the modifications to the original developer so that they can be incorporated into the canonical version This is however not a binding provision of this license THE SOFTWARE IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND EXPRESS OR IMPLIED INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM DAMAGES OR OTHER LIABILITY WHETHER IN AN ACTION OF CONTRACT TORT OR OTHERWISE ARISING FROM OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE"
+  },
+  "LICENSE_SHA256": {
+    "core/modetable/tables/STK_LICENSE": "342901da98ec7c044426f3d1c2e1b8dd2ac79001e0916b49c2cf71b158b13aa5",
+    "modules/analog_filter/DAISYSP_LICENSE": "ae36576d7394109775a8cc86c31c94f016de256526e86d11ee554ef25d429570",
+    "modules/blown/STK_LICENSE.txt": "342901da98ec7c044426f3d1c2e1b8dd2ac79001e0916b49c2cf71b158b13aa5",
+    "modules/chorus/DAISYSP_LICENSE": "ae36576d7394109775a8cc86c31c94f016de256526e86d11ee554ef25d429570",
+    "modules/particles/STK_LICENSE": "342901da98ec7c044426f3d1c2e1b8dd2ac79001e0916b49c2cf71b158b13aa5",
+    "modules/reverb/AIRWINDOWS_LICENSE": "b4f5719b00ba3fecf8c0ce651e843651bd80f08a10cf4cf1f00e673a5bcaf23b",
+    "third_party/akwf/LICENSE.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+    "third_party/doctest/LICENSE.txt": "0fe0b331fa1513dcce8604ff1fa925f32d1cea17d8aeb1c2471fad40d291adc5",
+    "third_party/imgui-node-editor/LICENSE": "2d176cd30f8dc07a5b8e922fb0de308ffea7b8f2d7ff5a5f2ee99b562ed05b0c",
+    "third_party/imgui/LICENSE.txt": "173506a2d6f7fb67990d257fb2507f188690eca39060c39469ae7bef43aae2a3",
+    "third_party/nlohmann_json/LICENSE.MIT": "d64d1b4d948aa7751cfb613c02dc246aab7b358d760053e6580f01affe946906",
+    "third_party/pocketfft/LICENSE.md": "a85ca13fdf90160b64a0698215868c13b74d835ad0a4e2ba44713b8c5058a056",
+    "third_party/pugl/COPYING": "b283b032353964214285ce2ed8ed0bbd2d445e8f0339a537e3873588638a94ce",
+    "third_party/pugl/LICENSES/ISC.txt": "1a85ead22a00f499f16b500050729dc8208ffdb7cdc125c43610e651dc2e8f7c",
+    "third_party/readerwriterqueue/LICENSE.md": "018fb474bdf10bc068f5e3f2c61e18df8326d60b46db3eb017b4411eda189afc",
+    "third_party/simde/COPYING": "75ce0a8c5a7bff42fbd6f8f3b469b518132132c4f4948fb8d02b1ccb5d0df9d8",
+    "third_party/sst-cpputils/LICENSE.md": "a8995bab79c290f4fa6eab0192694ba47fe31441027e9f74e9dc95da46ccd1c7",
+    "third_party/sst-voicemanager/LICENSE.md": "e50d0dc83cb2b20cd351d59b38502ed63a58d17bb63171da338d68471fbe58c9",
+    "third_party/stb_image_write/LICENSE": "eb36e45c704dd0b59730115523e089b051852625b4db0a6fe76c991900af20e7"
+  },
+  "MIT_BODY": "Permission is hereby granted free of charge to any person obtaining a copy of this software and associated documentation files the Software to deal in the Software without restriction including without limitation the rights to use copy modify merge publish distribute sublicense and or sell copies of the Software and to permit persons to whom the Software is furnished to do so subject to the following conditions The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software THE SOFTWARE IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND EXPRESS OR IMPLIED INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM DAMAGES OR OTHER LIABILITY WHETHER IN AN ACTION OF CONTRACT TORT OR OTHERWISE ARISING FROM OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE",
+  "NOTICES": {
+    "GPL_SST_BASIC_BLOCKS": "sst basic blocks an open source library of core audio utilities built by Surge Synth Team Provides a collection of tools useful on the audio thread for blocks modulation etc or useful for adapting code to multiple environments Copyright 2023 various authors as described in the GitHub transaction log Parts of this code are derived from similar functions original in Surge or ShortCircuit sst basic blocks is released under the GNU General Public Licence v3 or later GPL 3 0 or later The license is found in the LICENSE file in the root of this repository or at https www gnu org licenses gpl 3 0 en html A very small number of explicitly chosen header files can also be used in an MIT BSD context Please see the README md file in this repo or the comments in the individual files Only headers with an explicit mention that they are dual licensed may be copied and reused outside the GPL3 terms All source in sst basic blocks available at https github com surge synthesizer sst basic blocks",
+    "GPL_SST_EFFECTS": "sst effects an open source library of audio effects built by Surge Synth Team Copyright 2018 2023 various authors as described in the GitHub transaction log sst effects is released under the GNU General Public Licence v3 or later GPL 3 0 or later The license is found in the LICENSE file in the root of this repository or at https www gnu org licenses gpl 3 0 en html The majority of these effects at initiation were factored from Surge XT and so git history prior to April 2023 is found in the surge repo https github com surge synthesizer surge All source in sst effects available at https github com surge synthesizer sst effects",
+    "GPL_SST_FILTERS": "sst filters A header only collection of SIMD filter implementations by the Surge Synth Team Copyright 2019 2025 various authors as described in the GitHub transaction log sst filters is released under the Gnu General Public Licens version 3 or later Some of the filters in this package originated in the version of Surge open sourced in 2018 All source in sst filters available at https github com surge synthesizer sst filters",
+    "GPL_SST_WAVESHAPERS": "sst waveshaper an open source library of waveshaper algorithms by the Surge Synth Team Copyright 2018 2025 various authors as described in the GitHub transaction log sst jucegui is released under the GNU General Public License 3 or later as found in LICENSE md in this repository All source in sst waveshapers available at https github com surge synthesizer sst waveshapers",
+    "GPL_VITAL": "Copyright 2013 2019 Matt Tytel vital is free software you can redistribute it and or modify it under the terms of the GNU General Public License as published by the Free Software Foundation either version 3 of the License or at your option any later version vital is distributed in the hope that it will be useful but WITHOUT ANY WARRANTY without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE See the GNU General Public License for more details You should have received a copy of the GNU General Public License along with vital If not see http www gnu org licenses",
+    "MIT_AIRWINDOWS": "Galactic3 Galactic3 h Created 8 12 11 by SPIAdmin Copyright c Airwindows Airwindows uses the MIT license",
+    "MIT_ELECTROSMITH": "Copyright c 2020 Electrosmith Corp Use of this source code is governed by an MIT style license that can be found in the LICENSE file or at https opensource org licenses MIT",
+    "MIT_HILBERT_NOTE": "This file is available for use under the MIT license or the GPL3 license as described in README Thanks to Sean Costello for the conversation which led to BaconPaul understanding the hilbert transform in the context of pitch shifters and from sharing this serial biquad implementation with allpass coefficients The coefficients first appear in one of the Electronotes series papers by Bernie Hutchins The hilbert transform takes a real valued signal and returns a complex valued signal which allows you to create the analytic signal namely the signal with only positive frequencies That is take a real signal u t cos wt and imagine it as a complex signal U t 0 5 e iwt e iwt The modified signal v t H u t contains only the positive frequency Basically at this point go read wikipedia and stuff but that gives you loads of cool properties for modifying phase and pitch in the complex plane The actual calculation of the hilbert transform numerically is tricky which is why we are particularly grateful to Sean for sharing this implementation which he shared in float form and which is presented here both in mono float form and in stereo SSE form",
+    "MIT_SST_FILTERS_NOTE": "An important note on licensing sst filters is by and large GPL3 code but Andy kindly made his entire work on this filter available to everyone so this header file is available for you to copy in an MIT licensed context You will have to implement your own FastTan SSE or use tanh below but basically go ahead and use it however you want in the same spirit as Andy s sharing the work",
+    "MIT_TEENSY_LADDER": "Ported from Audio Library for Teensy Ladder Filter Copyright c 2021 Richard van Hoesel Copyright c 2024 Infrasonic Audio LLC Permission is hereby granted free of charge to any person obtaining a copy of this software and associated documentation files the Software to deal in the Software without restriction including without limitation the rights to use copy modify merge publish distribute sublicense and or sell copies of the Software and to permit persons to whom the Software is furnished to do so subject to the following conditions The above copyright notice development funding notice and this permission notice shall be included in all copies or substantial portions of the Software THE SOFTWARE IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND EXPRESS OR IMPLIED INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM DAMAGES OR OTHER LIABILITY WHETHER IN AN ACTION OF CONTRACT TORT OR OTHERWISE ARISING FROM OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE",
+    "PUBLIC_DOMAIN_STENZEL": "The pink noise algorithms in this header are A New Shade of Pink by Stefan Stenzel https github com Stenzel newshadeofpink released by the original author into the public domain This file is a single header C 20 reformulation of the float variants pink h and pink low h in that repo Algorithm details http www dspbricks com articles pink noise As such this file may be used outside a GPL context",
+    "STK_BRASS": "class Brass brief STK simple brass instrument class This class implements a simple brass instrument waveguide model a la Cook TBone HosePlayer This is a digital waveguide model making its use possibly subject to patents held by Stanford University Yamaha and others Control Change Numbers Lip Tension 2 Slide Length 4 Vibrato Frequency 11 Vibrato Gain 1 Volume 128 by Perry R Cook and Gary P Scavone 1995 2023",
+    "STK_CLARINET": "class Clarinet brief STK clarinet physical model class This class implements a simple clarinet physical model as discussed by Smith 1986 McIntyre Schumacher Woodhouse 1983 and others This is a digital waveguide model making its use possibly subject to patents held by Stanford University Yamaha and others Control Change Numbers Reed Stiffness 2 Noise Gain 4 Vibrato Frequency 11 Vibrato Gain 1 Breath Pressure 128 by Perry R Cook and Gary P Scavone 1995 2023",
+    "STK_FLUTE": "class Flute brief STK flute physical model class This class implements a simple flute physical model as discussed by Karjalainen Smith Waryznyk etc The jet model uses a polynomial a la Cook This is a digital waveguide model making its use possibly subject to patents held by Stanford University Yamaha and others Control Change Numbers Jet Delay 2 Noise Gain 4 Vibrato Frequency 11 Vibrato Gain 1 Breath Pressure 128 by Perry R Cook and Gary P Scavone 1995 2023",
+    "STK_JETTABLE": "class JetTable brief STK jet table class This class implements a flue jet non linear function computed by a polynomial calculation Contrary to the name this is not a table Consult Fletcher and Rossing Karjalainen Cook and others for more information by Perry R Cook and Gary P Scavone 1995 2023",
+    "STK_REEDTABLE": "class ReedTable brief STK reed table class This class implements a simple one breakpoint non linear reed function as described by Smith 1986 This function is based on a memoryless non linear spring model of the reed the reed mass is ignored which saturates when the reed collides with the mouthpiece facing See McIntyre Schumacher Woodhouse 1983 Smith 1986 Hirschman Cook Scavone and others for more information by Perry R Cook and Gary P Scavone 1995 2023",
+    "STK_SAXOFONY": "class Saxofony brief STK faux conical bore reed instrument class This class implements a hybrid digital waveguide instrument that can generate a variety of wind like sounds It has also been referred to as the blowed string model The waveguide section is essentially that of a string with one rigid and one lossy termination The non linear function is a reed table The string can be blown at any point between the terminations though just as with strings it is impossible to excite the system at either end If the excitation is placed at the string mid point the sound is that of a clarinet At points closer to the bridge the sound is closer to that of a saxophone See Scavone 2002 for more details This is a digital waveguide model making its use possibly subject to patents held by Stanford University Yamaha and others Control Change Numbers Reed Stiffness 2 Reed Aperture 26 Noise Gain 4 Blow Position 11 Vibrato Frequency 29 Vibrato Gain 1 Breath Pressure 128 by Perry R Cook and Gary P Scavone 1995 2023",
+    "STK_SHAKERS": "class Shakers brief PhISEM and PhOLIES class PhISEM Physically Informed Stochastic Event Modeling is an algorithmic approach for simulating collisions of multiple independent sound producing objects This class is a meta model that can simulate a Maraca Sekere Cabasa Bamboo Wind Chimes Water Drops Tambourine Sleighbells and a Guiro PhOLIES Physically Oriented Library of Imitated Environmental Sounds is a similar approach for the synthesis of environmental sounds This class implements simulations of breaking sticks crunchy snow or not a wrench sandpaper and more Control Change Numbers Shake Energy 2 System Decay 4 Number Of Objects 11 Resonance Frequency 1 Shake Energy 128 Instrument Selection 1071 Maraca 0 Cabasa 1 Sekere 2 Tambourine 3 Sleigh Bells 4 Bamboo Chimes 5 Sand Paper 6 Coke Can 7 Sticks 8 Crunch 9 Big Rocks 10 Little Rocks 11 Next Mug 12 Penny Mug 13 Nickle Mug 14 Dime Mug 15 Quarter Mug 16 Franc Mug 17 Peso Mug 18 Guiro 19 Wrench 20 Water Drops 21 Tuned Bamboo Chimes 22 by Perry R Cook with updates by Gary Scavone 1995 2023"
+  },
+  "PORTED": {
+    "core/include/pmo/dsp/halfband.h": {
+      "notices": [
+        "GPL_SST_FILTERS"
+      ],
+      "sources": [
+        "sst-filters/include/sst/filters/HalfRateFilter.h"
+      ]
+    },
+    "core/include/pmo/dsp/pink_noise4.h": {
+      "notices": [
+        "GPL_SST_BASIC_BLOCKS",
+        "PUBLIC_DOMAIN_STENZEL"
+      ],
+      "sources": [
+        "sst-basic-blocks/include/sst/basic-blocks/dsp/PinkNoise.h"
+      ]
+    },
+    "core/include/pmo/dsp/safety_limiter.h": {
+      "notices": [
+        "MIT",
+        "MIT"
+      ],
+      "sources": [
+        "stmlib/dsp/limiter.h",
+        "stmlib/dsp/dsp.h"
+      ]
+    },
+    "core/include/pmo/dsp/svf.h": {
+      "notices": [
+        "GPL_SST_FILTERS",
+        "MIT_SST_FILTERS_NOTE"
+      ],
+      "sources": [
+        "sst-filters/include/sst/filters/CytomicSVF.h"
+      ]
+    },
+    "modules/additive/additive.h": {
+      "notices": [
+        "MIT"
+      ],
+      "sources": [
+        "eurorack/plaits/dsp/oscillator/harmonic_oscillator.h",
+        "eurorack/plaits/dsp/engine/additive_engine.cc"
+      ]
+    },
+    "modules/analog_filter/analog_filter.h": {
+      "notices": [
+        "MIT_TEENSY_LADDER",
+        "GPL_VITAL",
+        "GPL_SST_FILTERS"
+      ],
+      "sources": [
+        "DaisySP/Source/Filters/ladder.h",
+        "DaisySP/Source/Filters/ladder.cpp",
+        "vital/src/synthesis/filters/diode_filter.h",
+        "vital/src/synthesis/filters/diode_filter.cpp",
+        "sst-filters/include/sst/filters/K35Filter.h",
+        "Odin 2/Source/audio/Filters/Korg35Filter.cpp"
+      ]
+    },
+    "modules/analog_osc/analog_osc.h": {
+      "notices": [
+        "MIT",
+        "MIT"
+      ],
+      "sources": [
+        "eurorack/plaits/dsp/oscillator/variable_shape_oscillator.h",
+        "eurorack/plaits/dsp/oscillator/oscillator.h",
+        "stmlib/dsp/polyblep.h"
+      ]
+    },
+    "modules/blown/blown.h": {
+      "notices": [
+        "STK_CLARINET",
+        "STK_SAXOFONY",
+        "STK_FLUTE",
+        "STK_BRASS",
+        "STK_REEDTABLE",
+        "STK_JETTABLE"
+      ],
+      "sources": [
+        "STK/src/Clarinet.cpp",
+        "STK/src/Saxofony.cpp",
+        "STK/src/Flute.cpp",
+        "STK/src/Brass.cpp",
+        "STK/include/Clarinet.h",
+        "STK/include/ReedTable.h",
+        "STK/include/Saxofony.h",
+        "STK/include/Flute.h",
+        "STK/include/JetTable.h",
+        "STK/include/Brass.h"
+      ]
+    },
+    "modules/chorus/chorus.h": {
+      "notices": [
+        "MIT_ELECTROSMITH",
+        "MIT"
+      ],
+      "sources": [
+        "DaisySP/Source/Effects/chorus.h",
+        "DaisySP/Source/Effects/chorus.cpp",
+        "DaisySP/Source/Effects/flanger.h",
+        "DaisySP/Source/Effects/flanger.cpp",
+        "eurorack/plaits/dsp/fx/ensemble.h"
+      ]
+    },
+    "modules/compressor/compressor.h": {
+      "notices": [
+        "GPL_VITAL"
+      ],
+      "sources": [
+        "vital/src/synthesis/effects/compressor.h",
+        "vital/src/synthesis/effects/compressor.cpp",
+        "vital/src/synthesis/filters/linkwitz_riley_filter.h",
+        "vital/src/synthesis/filters/linkwitz_riley_filter.cpp"
+      ]
+    },
+    "modules/delay/delay.h": {
+      "notices": [
+        "GPL_VITAL"
+      ],
+      "sources": [
+        "vital/src/synthesis/effects/delay.h",
+        "vital/src/synthesis/effects/delay.cpp",
+        "vital/src/synthesis/lookups/memory.h"
+      ]
+    },
+    "modules/drive/drive.h": {
+      "notices": [
+        "GPL_SST_WAVESHAPERS",
+        "GPL_VITAL"
+      ],
+      "sources": [
+        "sst-waveshapers/include/sst/waveshapers/ADAA.h",
+        "sst-waveshapers/include/sst/waveshapers/Wavefolders.h",
+        "sst-waveshapers/include/sst/waveshapers/Rectifiers.h",
+        "sst-waveshapers/include/sst/waveshapers/Saturators.h",
+        "sst-waveshapers/include/sst/waveshapers/DCBlocker.h",
+        "vital/src/synthesis/effects/distortion.h",
+        "vital/src/synthesis/effects/distortion.cpp"
+      ]
+    },
+    "modules/freq_shifter/freq_shifter.h": {
+      "notices": [
+        "GPL_SST_BASIC_BLOCKS",
+        "GPL_SST_EFFECTS",
+        "MIT_HILBERT_NOTE"
+      ],
+      "sources": [
+        "sst-basic-blocks/include/sst/basic-blocks/dsp/HilbertTransform.h",
+        "sst-basic-blocks/include/sst/basic-blocks/dsp/QuadratureOscillators.h",
+        "sst-effects/include/sst/voice-effects/modulation/FreqShiftMod.h"
+      ]
+    },
+    "modules/modal/modal.h": {
+      "notices": [
+        "MIT"
+      ],
+      "sources": [
+        "eurorack/plaits/dsp/physical_modelling/resonator.h"
+      ]
+    },
+    "modules/noise/noise.h": {
+      "notices": [
+        "MIT"
+      ],
+      "sources": [
+        "eurorack/plaits/dsp/noise/clocked_noise.h",
+        "eurorack/plaits/dsp/noise/dust.h"
+      ]
+    },
+    "modules/operator/operator.h": {
+      "notices": [
+        "MIT",
+        "MIT",
+        "GPL_VITAL"
+      ],
+      "sources": [
+        "eurorack/plaits/dsp/oscillator/sine_oscillator.h",
+        "eurorack/plaits/dsp/engine/fm_engine.cc",
+        "eurorack/plaits/dsp/fm/operator.h",
+        "eurorack/plaits/dsp/downsampler/4x_downsampler.h",
+        "eurorack/plaits/dsp/engine2/phase_distortion_engine.cc",
+        "vital/src/synthesis/producers/synth_oscillator.cpp"
+      ]
+    },
+    "modules/particles/particles.h": {
+      "notices": [
+        "STK_SHAKERS"
+      ],
+      "sources": [
+        "STK/include/Shakers.h",
+        "STK/src/Shakers.cpp"
+      ]
+    },
+    "modules/phaser/phaser.h": {
+      "notices": [
+        "GPL_VITAL"
+      ],
+      "sources": [
+        "vital/src/synthesis/filters/phaser_filter.h",
+        "vital/src/synthesis/filters/phaser_filter.cpp",
+        "vital/src/synthesis/effects/phaser.h",
+        "vital/src/synthesis/effects/phaser.cpp"
+      ]
+    },
+    "modules/reverb/reverb.h": {
+      "notices": [
+        "GPL_SST_EFFECTS",
+        "MIT_AIRWINDOWS"
+      ],
+      "sources": [
+        "sst-effects/include/sst/effects/Reverb2.h",
+        "airwindows/plugins/LinuxVST/src/Galactic3/Galactic3.h",
+        "airwindows/plugins/LinuxVST/src/Galactic3/Galactic3Proc.cpp"
+      ]
+    },
+    "modules/strike/strike.h": {
+      "notices": [
+        "MIT",
+        "MIT"
+      ],
+      "sources": [
+        "eurorack/elements/dsp/exciter.h",
+        "eurorack/elements/dsp/exciter.cc",
+        "eurorack/rings/dsp/plucker.h"
+      ]
+    },
+    "modules/wavetable/wavetable.h": {
+      "notices": [
+        "MIT",
+        "GPL_VITAL"
+      ],
+      "sources": [
+        "eurorack/plaits/dsp/oscillator/wavetable_oscillator.h",
+        "vital/src/synthesis/producers/synth_oscillator.cpp"
+      ]
+    }
+  },
+  "ROOT_LICENSE_SHA256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+  "SOURCES": [
+    {
+      "licence": "MIT",
+      "name": "SIMDe",
+      "pin": "`938298a5c7b05b5c216ad4b3bdb0dfae5faaaedd`",
+      "url": "https://github.com/simd-everywhere/simde"
+    },
+    {
+      "licence": "MIT",
+      "name": "doctest",
+      "pin": "`d44d4f6e66232d716af82f00a063759e9d0e50d6`",
+      "url": "https://github.com/doctest/doctest"
+    },
+    {
+      "licence": "BSD-3-Clause",
+      "name": "pocketfft (C++)",
+      "pin": "`2b80f5e8f323e5c5f5aa8f4f579265d9c364728d`",
+      "url": "https://github.com/mreineck/pocketfft"
+    },
+    {
+      "licence": "GPL-3.0-or-later",
+      "name": "vital",
+      "pin": "`636ca0ef517a4db087a6a08a6a8a5e704e21f836`",
+      "url": "https://github.com/mtytel/vital"
+    },
+    {
+      "licence": "GPL-3.0-or-later",
+      "name": "surge",
+      "pin": "`cd2962fefa93194be81684a3a281aeef0b29a390`",
+      "url": "https://github.com/surge-synthesizer/surge"
+    },
+    {
+      "licence": "CC0-1.0",
+      "name": "Adventure Kid Waveforms (AKWF-FREE)",
+      "pin": "`8de90bf94376670947369e69de0af6b9fbd19286`",
+      "url": "https://github.com/KristofferKarlAxelEkstrand/AKWF-FREE"
+    },
+    {
+      "licence": "MIT or public domain",
+      "name": "stb_image_write, stb_image",
+      "pin": "`21866938dc8288aec83f31bb02e655a0d3847cd7`",
+      "url": "https://github.com/nothings/stb"
+    },
+    {
+      "licence": "MIT",
+      "name": "Dear ImGui",
+      "pin": "`f1cc2ae15e53a861a874c3034aae6798fde194ab` (v1.92.9b)",
+      "url": "https://github.com/ocornut/imgui"
+    },
+    {
+      "licence": "ISC",
+      "name": "pugl",
+      "pin": "`a008cb5a53f9d89af02f8899ad76cb9d4635869d` (0.7.1)",
+      "url": "https://gitlab.com/lv2/pugl"
+    },
+    {
+      "licence": "MIT",
+      "name": "imgui-node-editor",
+      "pin": "`1e0e494f1a86885eb332ca518543108ccd88d13e` (v0.9.4)",
+      "url": "https://github.com/thedmd/imgui-node-editor"
+    },
+    {
+      "licence": "MIT",
+      "name": "CLAP headers",
+      "pin": "`195b42a004144fab0b3cf95e9c067187d15365b7` (1.2.10)",
+      "url": "https://github.com/free-audio/clap"
+    },
+    {
+      "licence": "MIT",
+      "name": "clap-wrapper",
+      "pin": "`c3a2531a5e66572b4246fc64271e2103d0de37bb` (v0.18.0)",
+      "url": "https://github.com/free-audio/clap-wrapper"
+    },
+    {
+      "licence": "MIT (3.8)",
+      "name": "VST3 SDK",
+      "pin": "`9fad9770f2ae8542ab1a548a68c1ad1ac690abe0` (`v3.8.0_build_66`)",
+      "url": "https://github.com/steinbergmedia/vst3sdk"
+    },
+    {
+      "licence": "Simplified BSD (zlib part in `atomicops.h`)",
+      "name": "ReaderWriterQueue",
+      "pin": "`07abad57d6dfb95926f29498318d566161603278`",
+      "url": "https://github.com/cameron314/readerwriterqueue"
+    },
+    {
+      "licence": "Apache-2.0",
+      "name": "AudioUnitSDK",
+      "pin": "`53a9a2008aae7fb1b0a9f093dd523b9b12f6c0d9` (`AudioUnitSDK-1.1.0`)",
+      "url": "https://github.com/apple/AudioUnitSDK"
+    },
+    {
+      "licence": "MIT-like",
+      "name": "RtAudio",
+      "pin": "`b4f04903312e0e0efffbe77655172e0f060dc085` (`6.0.1`)",
+      "url": "https://github.com/thestk/rtaudio"
+    },
+    {
+      "licence": "MIT-like",
+      "name": "RtMidi",
+      "pin": "`1e5b49925aa60065db52de44c366d446a902547b` (`6.0.0`)",
+      "url": "https://github.com/thestk/rtmidi"
+    },
+    {
+      "licence": "MIT",
+      "name": "fmt",
+      "pin": "11.1.4 (`FMT_VERSION 110104`; copy bundled in clap-wrapper `libs/fmt`)",
+      "url": "https://github.com/fmtlib/fmt"
+    },
+    {
+      "licence": "public domain (PreSonus Software Ltd.)",
+      "name": "PreSonus plugin extensions",
+      "pin": "header bundled in clap-wrapper `libs/psl`",
+      "url": "https://github.com/fenderdigital/presonus-plugin-extension"
+    },
+    {
+      "licence": "MIT",
+      "name": "nlohmann/json",
+      "pin": "`63cb52b1f142ff647d99042c0965cddb7fa6f1b7` (`develop` after 3.12.0)",
+      "url": "https://github.com/nlohmann/json"
+    },
+    {
+      "licence": "GPL-3.0-or-later (CytomicSVF.h also MIT)",
+      "name": "sst-filters",
+      "pin": "`67fcbae3888aabbd0dd52d4a6794d0d7faaa4038`",
+      "url": "https://github.com/surge-synthesizer/sst-filters"
+    },
+    {
+      "licence": "GPL-3.0-or-later",
+      "name": "sst-effects",
+      "pin": "`00ac1da5b18238f51a86dbbf4fe4a633510de0af`",
+      "url": "https://github.com/surge-synthesizer/sst-effects"
+    },
+    {
+      "licence": "GPL-3.0-or-later",
+      "name": "sst-waveshapers",
+      "pin": "`dd12f31a5a9016c9895e52d1a00eee0e1eebe6ce`",
+      "url": "https://github.com/surge-synthesizer/sst-waveshapers"
+    },
+    {
+      "licence": "MIT",
+      "name": "stmlib",
+      "pin": "`d18def816c51d1da0c108236928b2bbd25c17481` (limiter, delay_line, filter); `e3bd7c9cc00e4364166f9905c0509b6ffd0535ec` (polyblep)",
+      "url": "https://github.com/pichenettes/stmlib"
+    },
+    {
+      "licence": "GPL-3.0-or-later",
+      "name": "VCV Fundamental",
+      "pin": "`ce3326407eb49ba188509b07912d58772b22e284`",
+      "url": "https://github.com/VCVRack/Fundamental"
+    },
+    {
+      "licence": "GPL-3.0-or-later (HilbertTransform.h also MIT)",
+      "name": "sst-basic-blocks",
+      "pin": "`50cedabd79b863e530e1906da2826946f1039c15`",
+      "url": "https://github.com/surge-synthesizer/sst-basic-blocks"
+    },
+    {
+      "licence": "MIT",
+      "name": "sst-voicemanager",
+      "pin": "`c08f7fb4d91f6c7802acdff8b7ac1c17adba5955`",
+      "url": "https://github.com/surge-synthesizer/sst-voicemanager"
+    },
+    {
+      "licence": "MIT",
+      "name": "sst-cpputils",
+      "pin": "`67601c8d3cc7405569229b9618da55b6420633d7`",
+      "url": "https://github.com/surge-synthesizer/sst-cpputils"
+    },
+    {
+      "licence": "MIT",
+      "name": "eurorack (Plaits, Elements, Rings)",
+      "pin": "`f4cfa7697095a28d292bff758beb51deb49b5a86`",
+      "url": "https://github.com/pichenettes/eurorack"
+    },
+    {
+      "licence": "MIT-style",
+      "name": "STK",
+      "pin": "`6aacd357d76250bb7da2b1ddf675651828784bbc`",
+      "url": "https://github.com/thestk/stk"
+    },
+    {
+      "licence": "LGPL-2.1-or-later with the `physmodels.lib` exception",
+      "name": "Faust libraries",
+      "pin": "`c0af057525166fea01a83c8b86e2079a450edee2`",
+      "url": "https://github.com/grame-cncm/faustlibraries"
+    },
+    {
+      "licence": "GPL-3.0-only",
+      "name": "ripplerx",
+      "pin": "`8f526807917ce4818aa789cc762cc8b3f22dc370`",
+      "url": "https://github.com/tiagolr/ripplerx"
+    },
+    {
+      "licence": "MIT",
+      "name": "DaisySP",
+      "pin": "`2c72eaf9eac5fc0dca1919d65d606da907832618`",
+      "url": "https://github.com/electro-smith/DaisySP"
+    },
+    {
+      "licence": "GPL-3.0-or-later",
+      "name": "Odin 2",
+      "pin": "`265e9e227581357efb87ed7217381f8a40c5e2bf`",
+      "url": "https://github.com/TheWaveWarden/odin2"
+    },
+    {
+      "licence": "MIT",
+      "name": "airwindows",
+      "pin": "`6d87013e5091dbc907af7d62ab9451c0afb44b6e`",
+      "url": "https://github.com/airwindows/airwindows"
+    },
+    {
+      "licence": "GPL-3.0-or-later",
+      "name": "SDT",
+      "pin": "`0509de418e7bebc8b37866b3b4458e0acc8cf1f4`",
+      "url": "https://github.com/SkAT-VG/SDT"
+    }
+  ],
+  "STK_LICENSE": "The Synthesis ToolKit in C STK Copyright c 1995 2023 Perry R Cook and Gary P Scavone Permission is hereby granted free of charge to any person obtaining a copy of this software and associated documentation files the Software to deal in the Software without restriction including without limitation the rights to use copy modify merge publish distribute sublicense and or sell copies of the Software and to permit persons to whom the Software is furnished to do so subject to the following conditions The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software Any person wishing to distribute modifications to the Software is asked to send the modifications to the original developer so that they can be incorporated into the canonical version This is however not a binding provision of this license THE SOFTWARE IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND EXPRESS OR IMPLIED INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM DAMAGES OR OTHER LIABILITY WHETHER IN AN ACTION OF CONTRACT TORT OR OTHERWISE ARISING FROM OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE"
+}

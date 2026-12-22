@@ -1,0 +1,2 @@
+one-pole, scalar form: 78117.2 ns per Lane per second of audio (48000 Hz, block 16, 16 Lanes)
+one-pole, SIMD form: 11109.4 ns per Lane per second of audio (48000 Hz, block 16, 16 Lanes)

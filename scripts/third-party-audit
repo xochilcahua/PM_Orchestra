@@ -1,0 +1,703 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+import argparse
+import ast
+import glob
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import tokenize
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Optional
+
+SOURCE_EXTENSIONS = {".h", ".hpp", ".cpp", ".cc", ".c", ".inl", ".mm", ".py", ".js", ".json"}
+C_LIKE_EXTENSIONS = {".h", ".hpp", ".cpp", ".cc", ".c", ".inl", ".mm", ".js"}
+SOURCE_BASES = ("core", "modules", "shell", "tools", "tests", "scripts", "design")
+AUDIT_DATA = "scripts/licence-notices.json"
+COMMIT_RE = re.compile(r"\b(?:[0-9a-fA-F]{40}|(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{7,39})\b")
+FULL_COMMIT_RE = re.compile(r"\b[0-9a-fA-F]{40}\b")
+WORD_RE = re.compile(r"[A-Za-z0-9]+")
+NOTICE_MARKERS = (
+    "Permission is hereby granted",
+    "free software",
+    "available for use under",
+    "available for you to copy",
+    "MIT-style",
+    "Airwindows uses the MIT license",
+    "public domain",
+    "\\class",
+    "An important note on licensing",
+    "released under the",
+    "is released under",
+)
+CANONICAL_LICENCE_FILES = {
+    "core/modetable/tables/STK_LICENSE": "STK_LICENSE",
+    "modules/analog_filter/DAISYSP_LICENSE": "DAISYSP_LICENSE",
+    "modules/blown/STK_LICENSE.txt": "STK_LICENSE",
+    "modules/chorus/DAISYSP_LICENSE": "DAISYSP_LICENSE",
+    "modules/particles/STK_LICENSE": "STK_LICENSE",
+    "modules/reverb/AIRWINDOWS_LICENSE": "AIRWINDOWS_LICENSE",
+}
+
+
+@dataclass
+class Row:
+    line: int
+    name: str
+    licence: str
+    url: str
+    pin: str
+    use: str
+
+    @property
+    def raw(self) -> str:
+        return " | ".join((self.name, self.licence, self.url, self.pin, self.use))
+
+
+def normalize_url(value: str) -> str:
+    match = re.search(r"https?://[^\s)]+", value)
+    if not match:
+        return ""
+    url = match.group(0).rstrip("/")
+    if url.endswith(".git"):
+        url = url[:-4]
+    return url.lower()
+
+
+def compact(value: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", value.lower())
+
+
+def words(text: str) -> str:
+    return " ".join(WORD_RE.findall(text))
+
+
+def parse_rows(path: Path, problems: list[str]) -> list[Row]:
+    if not path.is_file():
+        problems.append("THIRD_PARTY.md is missing")
+        return []
+    rows = []
+    for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if all(cell and set(cell) <= set("-: ") for cell in cells):
+            continue
+        if cells and cells[0].lower() == "name":
+            continue
+        if len(cells) != 5:
+            problems.append(f"THIRD_PARTY.md line {number} has {len(cells)} columns, expected 5")
+            continue
+        row = Row(number, *cells)
+        for label, value in (
+            ("name", row.name),
+            ("licence", row.licence),
+            ("URL", row.url),
+            ("pinned commit", row.pin),
+            ("use", row.use),
+        ):
+            if not value:
+                problems.append(f"THIRD_PARTY.md line {number} has no {label}")
+        if row.url and not normalize_url(row.url):
+            problems.append(f"THIRD_PARTY.md line {number} has an invalid URL")
+        rows.append(row)
+    seen_names: dict[str, Row] = {}
+    seen_sources: dict[tuple[str, str], Row] = {}
+    for row in rows:
+        name = row.name.lower()
+        if name in seen_names:
+            problems.append(
+                f"THIRD_PARTY.md line {row.line} duplicates the entry on line {seen_names[name].line}"
+            )
+        else:
+            seen_names[name] = row
+        source = (normalize_url(row.url), row.pin.lower().strip())
+        if source[0] and source in seen_sources:
+            problems.append(
+                f"THIRD_PARTY.md line {row.line} duplicates the source on line {seen_sources[source].line}"
+            )
+        else:
+            seen_sources[source] = row
+    return rows
+
+
+def licence_kind(value: str) -> str:
+    compact_value = re.sub(r"\s+", " ", value.strip())
+    base = re.split(r"[;(]", compact_value, maxsplit=1)[0].strip().lower()
+    aliases = {
+        "cc0-1.0": "cc0-1.0",
+        "cc0 1.0": "cc0-1.0",
+        "gpl-3.0-or-later": "gpl-3.0-or-later",
+        "gpl-3.0-only": "gpl-3.0-only",
+        "mit or public domain": "mit-or-public-domain",
+        "mit-style": "mit",
+        "mit": "mit",
+        "isc": "isc",
+        "bsd-3-clause": "bsd-3-clause",
+        "simplified bsd": "simplified-bsd",
+        "apache-2.0": "apache-2.0",
+        "lgpl-2.1-or-later": "lgpl-2.1-or-later",
+    }
+    for key in sorted(aliases, key=len, reverse=True):
+        if base == key or base.startswith(key + " "):
+            return aliases[key]
+    return base
+
+
+def detect_licence_kind(text: str) -> str:
+    lower = text.lower()
+    if "cc0 1.0 universal" in lower or "creative commons legal code" in lower:
+        return "cc0-1.0"
+    if "public domain" in lower and "mit license" in lower:
+        return "mit-or-public-domain"
+    if "gnu general public licen" in lower:
+        return "gpl-3.0-or-later"
+    if "apache license" in lower:
+        return "apache-2.0"
+    if "permission is hereby granted, free of charge" in lower:
+        return "mit"
+    if "permission to use, copy, modify, and/or distribute this software" in lower:
+        return "isc"
+    if "redistribution and use in source and binary forms" in lower:
+        return "bsd-3-clause" if "neither the name" in lower else "simplified-bsd"
+    return ""
+
+
+def load_metadata(root: Path, problems: list[str]) -> dict:
+    path = root / AUDIT_DATA
+    if not path.is_file():
+        problems.append(f"{AUDIT_DATA} is missing")
+        return {"FILES": {}, "LICENSE_SHA256": {}, "MIT_BODY": "", "NOTICES": {}, "PORTED": {}, "ROOT_LICENSE_SHA256": "", "SOURCES": []}
+    return json.loads(path.read_text())
+
+
+def vendored_licence_paths(relative: str, folder: Path, fields: dict[str, str], problems: list[str]) -> list[Path]:
+    value = fields.get("licence", "")
+    lower = value.lower()
+    if "see " not in lower:
+        return []
+    after = value[lower.index("see ") + len("see ") :]
+    tail = re.split(r"[);]", after, maxsplit=1)[0].strip()
+    if "header of the vendored file" in tail.lower():
+        return [path for path in sorted(folder.rglob("*")) if path.is_file() and path.name != "VENDORED.txt"]
+    tail = re.sub(r"^end of\s+", "", tail, flags=re.I)
+    tokens = [
+        token.strip(",")
+        for token in re.split(r"[,\s]+", tail)
+        if token.strip(",")
+        and token.lower() not in {"and", "the", "of", "file"}
+    ]
+    paths = []
+    for token in tokens:
+        path = folder / token.rstrip("/")
+        if not path.exists():
+            problems.append(f"{relative}/VENDORED.txt references missing licence text {token}")
+        elif path.is_dir():
+            paths.extend(child for child in sorted(path.rglob("*")) if child.is_file())
+        else:
+            paths.append(path)
+    return paths
+
+
+def parse_vendored(path: Path) -> dict[str, str]:
+    fields: dict[str, str] = {}
+    lines = path.read_text(errors="replace").splitlines()
+    title = lines[0].strip() if lines else ""
+    fields["Title"] = title
+    title_commit = re.search(r"\bcommit\s+([0-9a-fA-F]{7,40})\b", title)
+    if title_commit:
+        fields["commit"] = title_commit.group(1)
+    for line in lines:
+        match = re.match(r"\s*(URL|Source|Commit|Pinned commit|Licence|License):\s*(.*)", line)
+        if not match:
+            continue
+        key = match.group(1).lower()
+        if key == "source":
+            key = "url"
+        if key == "pinned commit":
+            key = "commit"
+        if key == "license":
+            key = "licence"
+        fields[key] = match.group(2).strip()
+    return fields
+
+
+def expected_source(metadata: dict, url: str) -> Optional[dict]:
+    for source in metadata["SOURCES"]:
+        if normalize_url(source["url"]) == url:
+            return source
+    return None
+
+
+def audit_vendored(root: Path, rows: list[Row], metadata: dict, problems: list[str]) -> int:
+    directory = root / "third_party"
+    if not directory.is_dir():
+        problems.append("third_party/ is missing")
+        return 0
+    folders = sorted(child for child in directory.iterdir() if child.is_dir())
+    for child in sorted(directory.iterdir()):
+        if not child.is_dir():
+            problems.append(f"third_party/{child.name} is not a directory")
+    names = []
+    for folder in folders:
+        relative = f"third_party/{folder.name}"
+        vendored = folder / "VENDORED.txt"
+        if not vendored.is_file():
+            problems.append(f"{relative} has no VENDORED.txt")
+            continue
+        fields = parse_vendored(vendored)
+        url = normalize_url(fields.get("url", ""))
+        commit_match = re.search(r"\b[0-9a-fA-F]{7,40}\b", fields.get("commit", ""))
+        if not url:
+            problems.append(f"{relative}/VENDORED.txt has no URL")
+        if not commit_match:
+            problems.append(f"{relative}/VENDORED.txt has no pinned commit")
+        if not fields.get("licence"):
+            problems.append(f"{relative}/VENDORED.txt has no licence")
+        marker = compact(folder.name)
+        keyed = [row for row in rows if marker and marker in compact(row.raw)]
+        url_rows = [row for row in rows if url and normalize_url(row.url) == url]
+        matching = [row for row in url_rows if marker and marker in compact(row.raw)]
+        if not matching:
+            if keyed:
+                problems.append(f"{relative} has a THIRD_PARTY.md entry with a different URL")
+            else:
+                problems.append(f"{relative} has no entry in THIRD_PARTY.md")
+            continue
+        if commit_match:
+            commit = commit_match.group(0).lower()
+            if not any(commit_match.group(0).lower() in row.pin.lower() for row in matching):
+                problems.append(
+                    f"{relative} commit {commit_match.group(0)} does not match THIRD_PARTY.md"
+                )
+        row = matching[0]
+        row_kind = licence_kind(row.licence)
+        vendored_kind = licence_kind(fields.get("licence", ""))
+        if vendored_kind != row_kind:
+            problems.append(
+                f"{relative}/VENDORED.txt licence {fields.get('licence', '')} does not match THIRD_PARTY.md licence {row.licence}"
+            )
+        source = expected_source(metadata, url)
+        if source is not None and vendored_kind != licence_kind(source["licence"]):
+            problems.append(
+                f"{relative}/VENDORED.txt licence {fields.get('licence', '')} does not match expected licence {source['licence']}"
+            )
+        paths = vendored_licence_paths(relative, folder, fields, problems)
+        for child in sorted(folder.iterdir()):
+            if child.is_file() and child.name.lower().startswith(("license", "copying")):
+                if child not in paths:
+                    paths.append(child)
+        if not paths:
+            problems.append(f"{relative} has no licence text")
+            continue
+        detected = detect_licence_kind("\n".join(path.read_text(errors="replace") for path in paths))
+        if detected != row_kind:
+            problems.append(
+                f"{relative} licence text kind {detected or 'unknown'} does not match THIRD_PARTY.md licence {row.licence}"
+            )
+        names.append(folder.name)
+    if rows:
+        for match in re.finditer(r"third_party/([A-Za-z0-9_.-]+)", (root / "THIRD_PARTY.md").read_text(errors="replace")):
+            name = match.group(1)
+            if name == "name":
+                continue
+            if not (directory / name).is_dir():
+                problems.append(f"THIRD_PARTY.md references missing folder third_party/{name}")
+    return len(names)
+
+
+def audit_sources(rows: list[Row], metadata: dict, problems: list[str]) -> None:
+    for source in metadata["SOURCES"]:
+        url = normalize_url(source["url"])
+        matching = [row for row in rows if url and normalize_url(row.url) == url]
+        if not matching:
+            matching = [row for row in rows if row.name.lower() == source["name"].lower()]
+        if not matching:
+            problems.append(f"THIRD_PARTY.md is missing row for {source['name']}")
+            continue
+        want = licence_kind(source["licence"])
+        if not any(licence_kind(row.licence) == want for row in matching):
+            problems.append(
+                f"THIRD_PARTY.md licence for {source['name']} is {matching[0].licence}, expected {source['licence']}"
+            )
+
+
+def audit_hashes(root: Path, metadata: dict, problems: list[str]) -> None:
+    licence = root / "LICENSE"
+    if not licence.is_file():
+        problems.append("root LICENSE is missing")
+    elif hashlib.sha256(licence.read_bytes()).hexdigest() != metadata["ROOT_LICENSE_SHA256"]:
+        problems.append("root LICENSE SHA-256 differs from the stored hash")
+    for relative, expected in sorted(metadata["LICENSE_SHA256"].items()):
+        path = root / relative
+        if not path.is_file():
+            problems.append(f"{relative} licence text is missing")
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            problems.append(f"{relative} licence text SHA-256 differs from the stored hash")
+
+
+def source_files(root: Path):
+    for base in SOURCE_BASES:
+        directory = root / base
+        if not directory.is_dir():
+            continue
+        for path in sorted(directory.rglob("*")):
+            if not path.is_file() or path.suffix not in SOURCE_EXTENSIONS:
+                continue
+            relative = path.relative_to(root).as_posix()
+            if relative == AUDIT_DATA:
+                continue
+            yield path
+
+
+def line_comment_blocks(text: str, prefix: str):
+    lines = text.splitlines()
+    index = 0
+    while index < len(lines):
+        if not lines[index].lstrip().startswith(prefix):
+            index += 1
+            continue
+        run_start = index
+        run = []
+        while index < len(lines) and lines[index].lstrip().startswith(prefix):
+            run.append(lines[index].lstrip()[len(prefix) :])
+            index += 1
+        chunks = []
+        current = []
+        current_start = run_start
+        for offset, line in enumerate(run):
+            if prefix == "//" and re.fullmatch(r"\s*-{5,}\s*", line):
+                if current:
+                    chunks.append((current_start, current))
+                current = []
+                current_start = run_start + offset + 1
+            else:
+                if not current:
+                    current_start = run_start + offset
+                current.append(line)
+        if current:
+            chunks.append((current_start, current))
+        for start_line, chunk in chunks:
+            first = None
+            for row, line in enumerate(chunk):
+                stripped = line.strip()
+                if re.match(
+                    r"^(Copyright\s|Permission is hereby granted|This file is available|An important note)",
+                    stripped,
+                ):
+                    first = row
+                    break
+            if first is None:
+                continue
+            block = "\n".join(chunk[first:])
+            if any(marker in block for marker in NOTICE_MARKERS):
+                yield start_line + first + 1, block
+
+
+def python_docstrings(text: str):
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            body = getattr(node, "body", [])
+            if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+                value = body[0].value.value
+                if isinstance(value, str):
+                    yield getattr(body[0], "lineno", 1), value
+
+
+def python_comments(text: str):
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(text).readline):
+            if token.type == tokenize.COMMENT:
+                yield token.start[0], token.string[1:]
+    except (tokenize.TokenError, IndentationError):
+        return
+
+
+def json_strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from json_strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from json_strings(item)
+
+
+def notice_blocks(path: Path, text: str):
+    suffix = path.suffix
+    if suffix in C_LIKE_EXTENSIONS:
+        for match in re.finditer(r"/\*.*?\*/", text, re.S):
+            block = match.group(0)
+            if words(block) and any(marker in block for marker in NOTICE_MARKERS):
+                yield text[: match.start()].count("\n") + 1, block
+        yield from line_comment_blocks(text, "//")
+    elif suffix == ".py":
+        for line, block in python_comments(text):
+            if any(marker in block for marker in NOTICE_MARKERS):
+                yield line, block
+        for line, block in python_docstrings(text):
+            if any(marker in block for marker in NOTICE_MARKERS):
+                yield line, block
+    elif suffix == ".json":
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return
+        for item in json_strings(data):
+            if any(marker in item for marker in NOTICE_MARKERS):
+                yield 1, item
+
+
+def marker_text(path: Path, text: str) -> str:
+    suffix = path.suffix
+    if suffix in C_LIKE_EXTENSIONS:
+        parts = [match.group(0) for match in re.finditer(r"/\*.*?\*/", text, re.S)]
+        parts.extend(match.group(0) for match in re.finditer(r"//[^\n]*", text))
+        return "\n".join(parts)
+    if suffix == ".py":
+        parts = [block for _, block in python_comments(text)]
+        parts.extend(block for _, block in python_docstrings(text))
+        return "\n".join(parts)
+    if suffix == ".json":
+        try:
+            data = json.loads(text)
+        except ValueError:
+            return ""
+        return "\n".join(json_strings(data))
+    return ""
+
+
+def has_ported_marker(text: str) -> bool:
+    return bool(re.search(r"\b(?:ported|adapted|based on)\b", text, re.I) or COMMIT_RE.search(text))
+
+
+def classify_notice(block: str, metadata: dict) -> Optional[str]:
+    normalized = words(block)
+    for key, text in metadata["NOTICES"].items():
+        if normalized == text:
+            return key
+    if "Permission is hereby granted" not in block:
+        return None
+    tokens = normalized.split()
+    lower = [token.lower() for token in tokens]
+    try:
+        start = lower.index("permission")
+    except ValueError:
+        return None
+    if " ".join(lower[start : start + 4]) != "permission is hereby granted":
+        return None
+    try:
+        end = lower.index("dealings", start)
+    except ValueError:
+        return None
+    if " ".join(lower[end : end + 4]) != "dealings in the software":
+        return None
+    if " ".join(tokens[start : end + 4]) != metadata["MIT_BODY"]:
+        return None
+    prefix = " ".join(tokens[:start])
+    suffix = " ".join(tokens[end + 4 :])
+    if not re.fullmatch(
+        r"Copyright \d{4}(?: \d{4})? Emilie Gillet Author Emilie Gillet emilie o gillet gmail com",
+        prefix,
+    ):
+        return None
+    if suffix != words("See http://creativecommons.org/licenses/MIT/ for more information."):
+        return None
+    return "MIT"
+
+
+def audit_notices(root: Path, metadata: dict, problems: list[str]) -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
+    for path in source_files(root):
+        relative = path.relative_to(root).as_posix()
+        text = path.read_text(errors="replace")
+        for line, block in notice_blocks(path, text):
+            key = classify_notice(block, metadata)
+            if key is None:
+                problems.append(f"{relative}:{line} notice is missing or damaged")
+            else:
+                found.setdefault(relative, []).append(key)
+    for relative, key in CANONICAL_LICENCE_FILES.items():
+        path = root / relative
+        if path.is_file() and words(path.read_text(errors="replace")) != metadata["FILES"][key]:
+            problems.append(f"{relative} licence text does not match the canonical text")
+    return found
+
+
+def audit_table(root: Path, metadata: dict, found: dict[str, list[str]], problems: list[str]) -> int:
+    table = metadata.get("PORTED", {})
+    if not isinstance(table, dict):
+        problems.append("licence table PORTED is missing")
+        return 0
+    for relative, entry in sorted(table.items()):
+        path = root / relative
+        if not path.is_file():
+            problems.append(f"licence table row {relative} has no file")
+            continue
+        if not isinstance(entry, dict):
+            problems.append(f"licence table row {relative} is malformed")
+            continue
+        sources = entry.get("sources", [])
+        notices = entry.get("notices", [])
+        if not isinstance(sources, list) or not sources:
+            problems.append(f"licence table row {relative} has no sources")
+        if not isinstance(notices, list) or not notices:
+            problems.append(f"licence table row {relative} has no notices")
+            continue
+        expected = Counter(notices)
+        actual = Counter(found.get(relative, []))
+        for key, count in expected.items():
+            if key != "MIT" and key not in metadata["NOTICES"]:
+                problems.append(f"licence table row {relative} names unknown notice {key}")
+            if actual[key] < count:
+                problems.append(f"{relative} is missing required notice {key}")
+        for key, count in actual.items():
+            if count > expected.get(key, 0):
+                problems.append(f"{relative} has notice {key} not listed in the licence table")
+    doc = (root / "THIRD_PARTY.md").read_text(errors="replace") if (root / "THIRD_PARTY.md").is_file() else ""
+    documented = [value.lower() for value in re.findall(r"\b[0-9a-fA-F]{7,40}\b", doc)]
+    for path in source_files(root):
+        relative = path.relative_to(root).as_posix()
+        text = path.read_text(errors="replace")
+        markers = marker_text(path, text)
+        if relative not in table and has_ported_marker(markers):
+            problems.append(f"{relative} is ported or names a source commit but is not in the licence table")
+        for value in sorted(set(COMMIT_RE.findall(markers))):
+            lower = value.lower()
+            if not any(
+                lower == commit
+                or (len(lower) >= 7 and len(commit) >= 7 and (lower.startswith(commit) or commit.startswith(lower)))
+                for commit in documented
+            ):
+                problems.append(f"{relative} ported source commit {lower} is missing from THIRD_PARTY.md")
+    return len(table)
+
+
+def audit_paths(root: Path, problems: list[str]) -> None:
+    document = root / "THIRD_PARTY.md"
+    if not document.is_file():
+        return
+    text = document.read_text(errors="replace")
+    for token in sorted(set(re.findall(r"`([^`]+)`", text))):
+        if "<" in token or not re.match(
+            r"^(?:modules|core|tools|shell|tests|docs|scripts|third_party|evidence)/", token
+        ):
+            continue
+        clean = token.rstrip("/")
+        if "*" in clean:
+            if not glob.glob(str(root / clean)):
+                problems.append(f"THIRD_PARTY.md references missing path {token}")
+        elif not (root / clean).exists():
+            problems.append(f"THIRD_PARTY.md references missing path {token}")
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 5 or cells[0].lower() == "name":
+            continue
+        row_kind = licence_kind(cells[1])
+        for token in re.findall(r"`([^`]+)`", line):
+            if "/" not in token or "<" in token or "*" in token:
+                continue
+            name = Path(token).name.upper()
+            if "LICEN" not in name and not name.startswith("COPYING"):
+                continue
+            path = root / token.rstrip("/")
+            if not path.is_file():
+                continue
+            detected = detect_licence_kind(path.read_text(errors="replace"))
+            if detected != row_kind:
+                problems.append(
+                    f"THIRD_PARTY.md line {number} licence text {token} kind {detected or 'unknown'} does not match licence {cells[1]}"
+                )
+
+
+def cmake_files(root: Path) -> list[Path]:
+    files = []
+    for current, dirs, names in os.walk(root):
+        dirs[:] = sorted(
+            name
+            for name in dirs
+            if name not in {".git", ".scratch", "third_party", ".cache", ".worktrees"}
+            and not name.startswith("build")
+            and not name.startswith(".")
+        )
+        for name in sorted(names):
+            if name == "CMakeLists.txt" or name.endswith(".cmake"):
+                files.append(Path(current) / name)
+    return files
+
+
+def audit_cmake(root: Path, rows: list[Row], problems: list[str]) -> tuple[int, int]:
+    fetch_count = 0
+    pin_count = 0
+    for path in cmake_files(root):
+        text = path.read_text(errors="replace")
+        relative = path.relative_to(root).as_posix()
+        for match in re.finditer(r"FetchContent_Declare\s*\(\s*([A-Za-z0-9_]+)(.*?)\)", text, re.S):
+            name = match.group(1)
+            body = match.group(2)
+            repository = re.search(r"GIT_REPOSITORY\s+(\S+)", body)
+            tag = re.search(r"GIT_TAG\s+(\S+)", body)
+            if not tag:
+                problems.append(f"{relative} FetchContent {name} has no pinned GIT_TAG")
+                continue
+            fetch_count += 1
+            if not repository:
+                problems.append(f"{relative} FetchContent {name} has no GIT_REPOSITORY")
+                continue
+            url_text = repository.group(1).strip("\"'")
+            url = normalize_url(url_text)
+            pinned = tag.group(1).strip("\"'")
+            candidates = [row for row in rows if normalize_url(row.url) == url]
+            if not candidates:
+                problems.append(f"{relative} FetchContent {name} ({url_text}) has no THIRD_PARTY.md entry")
+                continue
+            if not any(pinned.lower() in row.pin.lower() for row in candidates):
+                problems.append(f"{relative} FetchContent {name} pin {pinned} does not match THIRD_PARTY.md")
+        for loop in re.finditer(r"foreach\s*\(\s*_pin\s+([^)]*)\)", text):
+            for pin in re.findall(r"\"([^\"]+)\"", loop.group(1)):
+                pin_count += 1
+                if not any(pin.lower() in row.pin.lower() for row in rows):
+                    problems.append(f"{relative} pinned dependency {pin} is missing from THIRD_PARTY.md")
+    return fetch_count, pin_count
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    problems: list[str] = []
+    metadata = load_metadata(root, problems)
+    rows = parse_rows(root / "THIRD_PARTY.md", problems)
+    folders = audit_vendored(root, rows, metadata, problems)
+    found = audit_notices(root, metadata, problems)
+    ported = audit_table(root, metadata, found, problems)
+    audit_sources(rows, metadata, problems)
+    audit_hashes(root, metadata, problems)
+    audit_paths(root, problems)
+    fetches, pins = audit_cmake(root, rows, problems)
+    if problems:
+        for problem in problems:
+            print(f"problem: {problem}")
+        return 1
+    print(
+        f"third-party audit: ok ({folders} vendored folders, {ported} ported headers, "
+        f"{fetches} fetched dependencies, {pins} clap-wrapper pins, {len(rows)} THIRD_PARTY.md entries)"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

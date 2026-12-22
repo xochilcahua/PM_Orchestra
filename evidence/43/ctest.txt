@@ -1,0 +1,9 @@
+Test project /src/pm-orchestra/.worktrees/50-window/build/oc
+    Start 73: wavetable_assets
+1/2 Test #73: wavetable_assets .................   Passed    3.43 sec
+    Start 74: wavetable_picker
+2/2 Test #74: wavetable_picker .................   Passed    2.09 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   5.52 sec

@@ -1,0 +1,116 @@
+name: Windows
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Set up clang-cl and Visual Studio environment
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $vs) { throw "Visual Studio C++ tools are missing" }
+          $candidates = @(
+            "$vs\VC\Tools\Llvm\x64\bin\clang-cl.exe",
+            "$vs\VC\Tools\Llvm\bin\clang-cl.exe",
+            "C:\Program Files\LLVM\bin\clang-cl.exe"
+          )
+          $clang = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $clang) {
+            $found = Get-Command clang-cl.exe -ErrorAction SilentlyContinue
+            if ($found) { $clang = $found.Source }
+          }
+          if (-not $clang) {
+            $clang = (Get-ChildItem "${env:ProgramFiles}\Microsoft Visual Studio" -Recurse -Filter clang-cl.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+          }
+          if (-not $clang) { throw "clang-cl not found" }
+          Split-Path $clang | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          "call `"$vs\VC\Auxiliary\Build\vcvars64.bat`"" | Set-Content -Path "$env:GITHUB_WORKSPACE\dev-env.cmd" -Encoding ascii
+          & $clang --version
+          cmake --version
+          ninja --version
+      - name: Configure
+        shell: cmd
+        run: call dev-env.cmd && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DFETCHCONTENT_BASE_DIR=%GITHUB_WORKSPACE%\.fetchcontent > configure.log 2>&1 || (type configure.log & exit /b 1)
+      - name: Build
+        shell: cmd
+        run: call dev-env.cmd && cmake --build build > build.log 2>&1 || (type build.log & exit /b 1)
+      - name: Build plugin formats
+        shell: cmd
+        run: call dev-env.cmd && cmake --build build --target pm_orchestra_clap pm_orchestra_vst3 pm_orchestra_standalone >> build.log 2>&1 || (type build.log & exit /b 1)
+      - name: Check CLAP, VST3 and standalone were built
+        shell: pwsh
+        run: |
+          $root = "build\pm_orchestra_assets"
+          if (-not (Test-Path "$root\CLAP\PM Orchestra.clap")) { throw "CLAP missing" }
+          if (-not (Test-Path "$root\VST3\PM Orchestra.vst3\Contents\x86_64-win\PM Orchestra.vst3")) { throw "VST3 missing" }
+          if (-not (Test-Path "$root\Standalone-pm_orchestra_standalone\PM Orchestra.exe")) { throw "standalone missing" }
+      - name: Test
+        shell: cmd
+        run: call dev-env.cmd && ctest --test-dir build -j 2 --output-on-failure --output-junit build/junit.xml > ctest.log 2>&1 || (type ctest.log & exit /b 1)
+      - name: Check tests leave tracked files clean
+        shell: cmd
+        run: git diff --exit-code
+      - name: clap-validator 0.4.1
+        if: always()
+        shell: pwsh
+        run: |
+          $asset = "clap-validator-0.4.1-127-g152b982-windows.zip"
+          curl.exe -fsSL "https://github.com/free-audio/clap-validator/releases/download/0.4.1/$asset" -o $asset
+          if ($LASTEXITCODE -ne 0) { throw "cannot download $asset" }
+          $hash = (Get-FileHash -Algorithm SHA256 $asset).Hash.ToLowerInvariant()
+          if ($hash -ne "d935c3af0a45c3911ea2e900f4aa5d6709dac82bb485f0c4ce28648ab2cd0c10") { throw "clap-validator SHA-256 mismatch: $hash" }
+          Expand-Archive -Path $asset -DestinationPath cv -Force
+          $exe = Get-ChildItem cv -Recurse -Filter clap-validator.exe | Select-Object -First 1
+          if (-not $exe) { throw "clap-validator.exe missing from archive" }
+          $clap = "build\pm_orchestra_assets\CLAP\PM Orchestra.clap"
+          if (-not (Test-Path $clap)) { throw "CLAP binary missing for clap-validator" }
+          & $exe.FullName --version 2>&1 | Tee-Object -FilePath clap-validator.log
+          & $exe.FullName validate $clap 2>&1 | Tee-Object -FilePath clap-validator.log -Append
+          if ($LASTEXITCODE -ne 0) { throw "clap-validator failed with exit code $LASTEXITCODE" }
+      - name: Build VST3 validator
+        if: always()
+        shell: cmd
+        run: call dev-env.cmd && cmake --build build --target vst3_validator >> build.log 2>&1 || (type build.log & exit /b 1)
+      - name: VST3 validator
+        if: always()
+        shell: pwsh
+        run: |
+          $validator = Get-ChildItem build\validator-build -Recurse -Filter validator.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $validator) { throw "validator.exe not built" }
+          $vst3 = "build\pm_orchestra_assets\VST3\PM Orchestra.vst3"
+          if (-not (Test-Path $vst3)) { throw "VST3 binary missing for validator" }
+          & $validator.FullName $vst3 2>&1 | Tee-Object -FilePath vst3-validator.log
+          if ($LASTEXITCODE -ne 0) { throw "VST3 validator failed with exit code $LASTEXITCODE" }
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-logs
+          path: |
+            configure.log
+            build.log
+            ctest.log
+            junit.xml
+            clap-validator.log
+            vst3-validator.log
+            build/tests/evidence/**
+          if-no-files-found: ignore
+      - name: Upload binaries
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-binaries
+          path: build/pm_orchestra_assets/**
+          if-no-files-found: ignore

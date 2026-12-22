@@ -1,0 +1,5 @@
+Pressure step ramps over 5 ms (240 samples).
+Patch: tests/data/mpe/performance.patch.json
+Pressure step at script sample 10000 appears at output frame 10016.
+VCA gain changes from 0.426772 to 0.650000; gain ratio 1.5231.
+Step/control sample ratio at output frame 10016 = 1.0022 (expected 1.0022) and at frame 10256 = 1.5231 (expected 1.5231).

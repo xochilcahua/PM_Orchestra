@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "settings": {
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 7,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "analog_osc",
+      "params": {
+        "coarse": 57,
+        "fine": 0,
+        "shape": 0.5,
+        "pulse_width": 0.5,
+        "fm_amount": 1,
+        "unison": 0,
+        "detune": 10
+      }
+    },
+    {
+      "id": 2,
+      "type": "filter",
+      "params": {
+        "response": 0,
+        "slope": 0,
+        "cutoff": 69,
+        "resonance": 0.25,
+        "gain": 0
+      }
+    },
+    {
+      "id": 3,
+      "type": "delay",
+      "params": {
+        "model": 0,
+        "time": 0.05,
+        "sync": 0,
+        "feedback": 0.3,
+        "mix": 0.5
+      }
+    },
+    {
+      "id": 4,
+      "type": "audio_out"
+    }
+  ],
+  "cables": [
+    {
+      "from": {"module": 1, "outlet": "out"},
+      "to": {"module": 2, "inlet": "in"}
+    },
+    {
+      "from": {"module": 2, "outlet": "out"},
+      "to": {"module": 3, "inlet": "left"}
+    },
+    {
+      "from": {"module": 3, "outlet": "left"},
+      "to": {"module": 4, "inlet": "left"}
+    },
+    {
+      "from": {"module": 3, "outlet": "right"},
+      "to": {"module": 4, "inlet": "right"}
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Note In
+
+Per-Voice note signals from the note script and, in the plugin, CLAP notes, MPE and note expressions. The Engine owns the notes and Voice allocation; the Module carries the ports and a neutral standalone process for the Module interface.
+
+Outlets, in order: `pitch` (Pitch), `gate` (Gate), `velocity` (Velocity), `pressure` (Pressure), `slide` (Slide), `release_velocity` (Release Velocity). Pitch is a MIDI note number in semitones (60 is middle C); Gate is 0 or 1; Velocity, Pressure, Slide and Release Velocity are 0 to 1. There are no Inlets or Parameters.
+
+A note-on steps Pitch to key plus retune plus Tuning and Velocity for the whole block, and Gate steps from 0 to 1 on the note-on sample. Vibrato is not applied here. A note-off lowers Gate on its exact sample and sets Release Velocity from that sample. Note expressions are sample-accurate: Tuning adds semitones to Pitch at the event frame; Pressure replaces Pressure (clamped to 0..1) and Brightness replaces Slide (clamped to 0..1), each ramping linearly over 5 ms (`round(0.005 × rate)` frames) from the event frame separately in that Voice. A new note starts at its own first Pressure and Slide values without ramping from the last note; values sent in the same block as the note-on, before or at its frame, are its first values. Pitch stays a step: 7-bit and 14-bit bend updates at 5 and 10 ms spacing measured at most 3.15 cents per step with zero delay. In mono and legato a sounding note change glides Pitch in semitones over `glide_time` from the value reached at the event frame, with Tuning added on top; a new note during a glide starts from the pitch reached so far, and poly never glides. A choke that returns the Voice to a held note glides to that fallback note. A new Voice starts with its note's Pressure and Slide (zero for a fresh note) and zero Release Velocity, with its Lane reset and its per-Lane random generators reseeded from the Patch seed, Module id and Lane.
+
+The standalone Module process writes neutral values (Pitch 60, Gate and the rest 0) on every frame of every Outlet; the Engine never calls it for a Note In node because the `NoteIn` schedule operation writes those Outlets from the Voice table. `max_silent_frames()` is 0.
+
+The note script format is in `tools/render/NOTES.md`.

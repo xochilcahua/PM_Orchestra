@@ -1,0 +1,2 @@
+BENCH vca ns_per_lane_second=6297.4 percent_one_core_per_voice=0.00063
+BENCH mixer ns_per_lane_second=110304.7 percent_one_core_per_voice=0.01103

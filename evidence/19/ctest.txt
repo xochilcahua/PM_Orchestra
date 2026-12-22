@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/w4-osc2/build/oc
+    Start 44: module.analog_osc
+1/1 Test #44: module.analog_osc ................   Passed    9.05 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   9.05 sec

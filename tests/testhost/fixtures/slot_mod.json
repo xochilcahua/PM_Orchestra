@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "note_in"},
+    {"id": 2, "type": "vca", "params": {"gain": 0.5}},
+    {"id": 3, "type": "audio_out"}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "gate"}, "to": {"module": 2, "inlet": "in"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "left"}}
+  ],
+  "exposed": [{"module": 2, "param": "gain", "slot": 0}]
+}

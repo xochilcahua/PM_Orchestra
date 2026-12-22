@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in"
+    },
+    {
+      "id": 2,
+      "type": "audio_out"
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "right"
+      }
+    }
+  ]
+}

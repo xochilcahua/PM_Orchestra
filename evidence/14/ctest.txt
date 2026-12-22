@@ -1,0 +1,56 @@
+== Release build, ctest -R patchbay ==
+host: Darwin 27.2.0 arm64
+-- CLAP version: 1.2.10
+-- clap-wrapper: CLAP_WRAPPER_VERSION is 0.18.0
+-- clap-wrapper: Building with C++ standard 20
+-- cmake-wrapper: using std::filesystem as macOS deployment it 11.0; using std::filesystem
+-- clap-wrapper: using gcc/llvm-clang compile options
+-- clap-wrapper: Warnings are Errors
+-- clap-wrapper: Turning off char8_t c++20 changes
+-- clap-wrapper: source dir is /src/pm-orchestra/.worktrees/14/build/t14/_deps/clap_wrapper-src, platform is MAC
+-- clap-wrapper: using included fmt library since no fmt-header-only available
+-- clap-wrapper: ClapFirst is making a CLAP
+-- clap-wrapper: ClapFirst is making a VST3
+-- clap-wrapper: VST3 version: 3.8.0; VST3 Root /src/pm-orchestra/.worktrees/14/build/t14/_deps/vst3sdk-src
+-- clap-wrapper: Adding VST3 Wrapper to target pm_orchestra_vst3 generating 'PM Orchestra.vst3'
+-- clap-wrapper: ClapFirst is making a AUv2
+-- clap-wrapper: including CPM
+-- CPM: Adding package AudioUnitSDK@ (AudioUnitSDK-1.1.0)
+-- Populating audiounitsdk
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/14/build/t14/_deps/audiounitsdk-subbuild
+[0/7] Performing update step for 'audiounitsdk-populate'
+-- Already at requested tag: AudioUnitSDK-1.1.0
+[1/7] No patch step for 'audiounitsdk-populate'
+[3/7] No configure step for 'audiounitsdk-populate'
+[4/7] No build step for 'audiounitsdk-populate'
+[5/7] No install step for 'audiounitsdk-populate'
+[6/7] No test step for 'audiounitsdk-populate'
+[7/7] Completed 'audiounitsdk-populate'
+-- clap-wrapper: configuring auv2 sdk from /src/pm-orchestra/.worktrees/14/build/t14/shell/cpm/AudioUnitSDK
+-- clap-wrapper: using cmake configuration for auv2
+-- clap-wrapper: Adding AUV2 Wrapper to target pm_orchestra_auv2 generating 'PM Orchestra.component'
+-- 0 3 0 0
+-- standalone;PM Orchestra;org.pmorchestra.pm-orchestra
+-- clap-wrapper: clapfirst standalone generating pm_orchestra_standalone -> PM Orchestra
+-- cmake-wrapper: ejecting xib->nib rules manually for Ninja on pm_orchestra_standalone
+-- Configuring done (0.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/14/build/t14
+[1/5] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/patchbay.cpp.o
+[2/5] Linking CXX static library shell/ui/libpmo_patchbay.a
+[3/5] Linking CXX executable tests/pmo_make_ui_fixtures
+[4/5] Linking CXX executable tests/test_controlbay_ui
+ld: warning: ignoring duplicate libraries: 'shell/ui/libpmo_patchbay.a'
+[5/5] Linking CXX executable tests/test_patchbay_ui
+ld: warning: ignoring duplicate libraries: 'shell/ui/libpmo_patchbay.a'
+Test project /src/pm-orchestra/.worktrees/14/build/t14
+    Start 38: patchbay_ui
+1/2 Test #38: patchbay_ui ......................   Passed    2.54 sec
+    Start 43: gui_harness_patchbay
+2/2 Test #43: gui_harness_patchbay .............   Passed    0.35 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =   2.89 sec

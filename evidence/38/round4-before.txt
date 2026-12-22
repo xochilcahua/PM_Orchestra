@@ -1,0 +1,10 @@
+Tests added in 5c77790 fail on 4bfd497+main 81fbddf before the Engine fix:
+rules: a new mono or legato note steals a releasing lane and always sounds
+  FATAL ERROR: compare_tail_state error.empty() false (no gated 62/64 at Polyphony 1/2)
+rules: a note without a Voice sends NOTE_END in its ending block
+  FATAL ERROR: NOTE_END expected {0/0/64/2=1} observed {}
+rules: tails random chunk 0
+  FATAL ERROR: seed=2047995917 mode=mono priority=last polyphony=2 max_tail=0.15 step=14
+  NOTE_END expected {0/1/55/-1=1, 0/2/36/-1=1, 0/3/67/-1=1} observed {...55, ...67}
+live edit: held notes follow strict CLAP note ids
+  REQUIRE(notes.ends.size() == ends_before + 1) failed: 0 == 1

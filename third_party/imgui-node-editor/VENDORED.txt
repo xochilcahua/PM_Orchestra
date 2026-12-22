@@ -1,0 +1,5 @@
+imgui-node-editor v0.9.4
+URL:     https://github.com/thedmd/imgui-node-editor
+Commit:  1e0e494f1a86885eb332ca518543108ccd88d13e
+Licence: MIT (see LICENSE)
+Vendored: imgui_node_editor.cpp, imgui_node_editor_api.cpp, imgui_canvas.cpp, crude_json.cpp and their headers/.inl files, unmodified.

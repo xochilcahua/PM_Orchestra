@@ -1,0 +1,7 @@
+sst-voicemanager (Surge Synth Team)
+URL:     https://github.com/surge-synthesizer/sst-voicemanager
+Commit:  c08f7fb4d91f6c7802acdff8b7ac1c17adba5955
+Licence: MIT (see LICENSE.md)
+Vendored: include/sst/voicemanager/voicemanager.h, voicemanager_impl.h,
+voicemanager_constraints.h only, verbatim. Used in poly mode only for Voice
+allocation and stealing.

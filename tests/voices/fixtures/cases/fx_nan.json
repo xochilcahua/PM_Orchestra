@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "note_in"},
+    {"id": 2, "type": "t37_osc", "params": {"level": 0.5}},
+    {"id": 3, "type": "t37_nan", "params": {"key": 60.0, "at": 0.1}},
+    {"id": 4, "type": "t37_pan", "params": {"split": 62.0}},
+    {"id": 5, "type": "voice_mix"},
+    {"id": 6, "type": "audio_out"}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "pitch"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "in"}},
+    {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 3, "inlet": "pitch"}},
+    {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 4, "inlet": "pitch"}},
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 5, "inlet": "left"}},
+    {"from": {"module": 4, "outlet": "out"}, "to": {"module": 5, "inlet": "pan"}},
+    {"from": {"module": 5, "outlet": "left"}, "to": {"module": 6, "inlet": "left"}},
+    {"from": {"module": 5, "outlet": "right"}, "to": {"module": 6, "inlet": "right"}}
+  ]
+}

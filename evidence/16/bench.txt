@@ -1,0 +1,1 @@
+BENCH envelope ns_per_lane_second=186218.8 percent_one_core_per_voice=0.01862

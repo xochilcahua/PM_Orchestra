@@ -1,0 +1,9 @@
+Analog Filter Diode
+metric                                      before          after
+self-oscillation range within 10 cents      notes 41-108    notes 0-112 (8.18 Hz-5.27 kHz)
+                                            (87 Hz-4.19 kHz) at 44.1, 48, 88.2, 96, 192 kHz
+notes 0-36 max Resonance                    rms < 1e-8      rms >= 0.02
+note 117, 48 kHz pitch                      -36.8 cents     outside documented range
+low-Resonance 20 Hz-18 kHz response         +5 to +11.7 dB  matches base within 0.5 dB
+CPU 1 Voice / 64 Voices                     0.30310 / 0.07577 %  0.30420 / 0.07654 %  (+0.4 / +1.0 %)
+Golden evidence/24 analog_diode_*           RMS +0.015 / +0.019 / +0.003 dB (maxdrive/noise/saw)

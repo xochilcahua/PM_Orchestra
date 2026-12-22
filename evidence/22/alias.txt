@@ -1,0 +1,15 @@
+alias measurements (pmo-analyze definition)
+steady_2003_clean f0=2003.000 alias_db=-97.718
+steady_2003_raw f0=2003.000 alias_db=-16.321
+steady_5003_clean f0=5003.000 alias_db=-92.903
+steady_5003_raw f0=5003.000 alias_db=-8.787
+steady_10003_clean f0=10003.000 alias_db=-86.533
+steady_10003_raw f0=10003.000 alias_db=-6.293
+fm_clean f0=1997.000 alias_db=-93.176
+fm_raw f0=1997.000 alias_db=-16.746
+warp_none f0=1003.000 alias_db=-101.540
+warp_bend f0=1003.000 alias_db=-58.842
+warp_squeeze f0=1003.000 alias_db=-59.175
+warp_quantize f0=1003.000 alias_db=-42.404
+warp_sync f0=1003.000 alias_db=-60.708
+warp_pulse_width f0=1003.000 alias_db=-54.208

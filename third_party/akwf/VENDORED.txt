@@ -1,0 +1,39 @@
+Adventure Kid Waveforms (AKWF-FREE)
+Source: https://github.com/KristofferKarlAxelEkstrand/AKWF-FREE
+Pinned commit: 8de90bf94376670947369e69de0af6b9fbd19286
+Licence: CC0 1.0 Universal (see LICENSE.txt); author Kristoffer Ekstrand
+
+Vendored unmodified WAV files from AKWF--Akai-MPC/. Each source WAV is 600 samples, 16-bit PCM, 44.1 kHz, mono.
+Subset by category:
+- classic/perfectwaves: AKWF--Akai-MPC/AKWF_bw_perfectwaves/ (4 of 4 files)
+- classic/saw: AKWF--Akai-MPC/AKWF_bw_saw/ (16 of 50 files)
+- classic/sawbright: AKWF--Akai-MPC/AKWF_bw_sawbright/ (10 of 10 files)
+- classic/sawgap: AKWF--Akai-MPC/AKWF_bw_sawgap/ (16 of 42 files)
+- classic/sawrounded: AKWF--Akai-MPC/AKWF_bw_sawrounded/ (16 of 52 files)
+- classic/sin: AKWF--Akai-MPC/AKWF_bw_sin/ (12 of 12 files)
+- classic/squ: AKWF--Akai-MPC/AKWF_bw_squ/ (16 of 100 files)
+- classic/squrounded: AKWF--Akai-MPC/AKWF_bw_squrounded/ (16 of 52 files)
+- classic/tri: AKWF--Akai-MPC/AKWF_bw_tri/ (16 of 25 files)
+- keys/epiano: AKWF--Akai-MPC/AKWF_epiano/ (16 of 73 files)
+- keys/eorgan: AKWF--Akai-MPC/AKWF_eorgan/ (16 of 154 files)
+- keys/piano: AKWF--Akai-MPC/AKWF_piano/ (16 of 30 files)
+- keys/clavinet: AKWF--Akai-MPC/AKWF_clavinet/ (16 of 33 files)
+- bass/dbass: AKWF--Akai-MPC/AKWF_dbass/ (16 of 69 files)
+- bass/ebass: AKWF--Akai-MPC/AKWF_ebass/ (16 of 70 files)
+- winds/altosax: AKWF--Akai-MPC/AKWF_altosax/ (16 of 26 files)
+- winds/clarinett: AKWF--Akai-MPC/AKWF_clarinett/ (16 of 25 files)
+- winds/flute: AKWF--Akai-MPC/AKWF_flute/ (16 of 17 files)
+- winds/oboe: AKWF--Akai-MPC/AKWF_oboe/ (13 of 13 files)
+- strings/cello: AKWF--Akai-MPC/AKWF_cello/ (16 of 19 files)
+- strings/violin: AKWF--Akai-MPC/AKWF_violin/ (14 of 14 files)
+- strings/aguitar: AKWF--Akai-MPC/AKWF_aguitar/ (16 of 38 files)
+- synth/fmsynth: AKWF--Akai-MPC/AKWF_fmsynth/ (16 of 122 files)
+- synth/oscchip: AKWF--Akai-MPC/AKWF_oscchip/ (16 of 158 files)
+- synth/bitreduced: AKWF--Akai-MPC/AKWF_bitreduced/ (16 of 68 files)
+- synth/blended: AKWF--Akai-MPC/AKWF_bw_blended/ (16 of 73 files)
+- synth/vgame: AKWF--Akai-MPC/AKWF_vgame/ (16 of 137 files)
+- synth/distorted: AKWF--Akai-MPC/AKWF_distorted/ (16 of 45 files)
+- textures/birds: AKWF--Akai-MPC/AKWF_birds/ (14 of 14 files)
+- textures/theremin: AKWF--Akai-MPC/AKWF_theremin/ (16 of 26 files)
+
+The build tool tools/wavetables reads these folders, resamples each Frame to 2048 samples with the Wavetable importer, scales each table to peak 0.8, and quantizes to 16-bit PCM for the compiled factory tables.

@@ -1,0 +1,10 @@
+[0/2] Re-checking globbed directories...
+[1/10] Building CXX object shell/ui/CMakeFiles/pmo_wavetable_picker.dir/wavetable/wavetable_picker.cpp.o
+[2/10] Linking CXX static library shell/ui/libpmo_wavetable_picker.a
+[3/10] Building CXX object tools/wavetables/CMakeFiles/pmo-build-wavetables.dir/__/__/modules/wavetable/wavetable.cpp.o
+[4/10] Linking CXX executable tools/pmo-build-wavetables
+[5/10] Generating wavetable_factory.cpp
+[6/10] Building CXX object modules/CMakeFiles/pmo_modules_wavetable.dir/wavetable_factory.cpp.o
+[7/10] Building CXX object tests/CMakeFiles/test_wavetable_picker.dir/wavetable/test_wavetable_picker.cpp.o
+[8/10] Building CXX object modules/CMakeFiles/pmo_modules_wavetable.dir/wavetable/wavetable.cpp.o
+[9/10] Linking CXX executable tests/test_wavetable_picker

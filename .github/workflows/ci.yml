@@ -1,0 +1,70 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build ccache
+      - name: Restore compiler and dependency caches
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cache/ccache
+            .fetchcontent
+          key: linux-${{ hashFiles('CMakeLists.txt', '**/CMakeLists.txt', 'cmake/**') }}-${{ github.sha }}
+          restore-keys: |
+            linux-${{ hashFiles('CMakeLists.txt', '**/CMakeLists.txt', 'cmake/**') }}-
+            linux-
+      - name: Install plugin shell build packages
+        run: sudo apt-get install -y libx11-dev libxext-dev libxrandr-dev libxcursor-dev libgl-dev libasound2-dev
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DFETCHCONTENT_BASE_DIR=$GITHUB_WORKSPACE/.fetchcontent
+      - name: Build
+        run: cmake --build build && ccache -s
+      - name: Save compiler and dependency caches
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cache/ccache
+            .fetchcontent
+          key: linux-${{ hashFiles('CMakeLists.txt', '**/CMakeLists.txt', 'cmake/**') }}-${{ github.sha }}
+      - name: Check CLAP, VST3 and standalone were built
+        run: |
+          test -f "build/pm_orchestra_assets/PM Orchestra.clap" || { echo "CLAP missing"; exit 1; }
+          test -d "build/pm_orchestra_assets/PM Orchestra.vst3" || { echo "VST3 missing"; exit 1; }
+          cmake --build build --target pm_orchestra_standalone
+          test -x "build/pm_orchestra_assets/PM Orchestra" || { echo "standalone missing"; exit 1; }
+      - name: Test
+        run: ctest --test-dir build -j 4 --output-on-failure --output-junit junit.xml
+      - name: Test host bit-identical
+        run: ctest --test-dir build -R testhost --output-on-failure
+      - name: Check tests leave tracked files clean
+        run: git diff --exit-code
+      - name: Module CPU
+        if: always()
+        run: grep -o 'BENCH [^&<]*' build/junit.xml
+      - name: clap-validator 0.4.1
+        run: |
+          asset=clap-validator-0.4.1-127-g152b982-ubuntu-22.04.zip
+          curl -fsSL -o "$asset" "https://github.com/free-audio/clap-validator/releases/download/0.4.1/$asset"
+          echo "49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90  $asset" | sha256sum -c -
+          mkdir cv && unzip -q "$asset" -d cv && tar xzf cv/*.tar.gz -C cv
+          chmod +x cv/clap-validator
+          cv/clap-validator --version
+          cv/clap-validator validate "build/pm_orchestra_assets/PM Orchestra.clap"
+      - name: VST3 validator
+        run: |
+          cmake --build build --target vst3_validator
+          v=$(find build/validator-build -name validator -type f -perm -u+x | head -n 1)
+          "$v" "build/pm_orchestra_assets/PM Orchestra.vst3"

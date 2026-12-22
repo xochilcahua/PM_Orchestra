@@ -1,0 +1,9 @@
+Test project /src/pm-orchestra/.worktrees/50-window/build/asan
+    Start 28: plugin_window
+1/2 Test #28: plugin_window ....................   Passed    4.62 sec
+    Start 72: modetable_editor
+2/2 Test #72: modetable_editor .................   Passed   19.41 sec
+
+100% tests passed out of 2
+
+Total Test time (real) =  24.04 sec

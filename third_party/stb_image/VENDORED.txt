@@ -1,0 +1,5 @@
+stb_image v2.34 (PNG loading for golden comparison)
+URL:     https://github.com/nothings/stb
+Commit:  21866938dc8288aec83f31bb02e655a0d3847cd7
+Licence: MIT or public domain (choice, see end of stb_image.h)
+Vendored: stb_image.h only, unmodified.

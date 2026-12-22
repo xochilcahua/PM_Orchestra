@@ -1,0 +1,8 @@
+{
+  "sample_rate": 48000,
+  "num_channels": 1,
+  "num_frames": 480000,
+  "channels": [
+    {"index": 0, "rms": 0.536239006, "peak": 0.9158755541, "dc_mean": 0.000452088397, "nan_count": 0, "pos_inf_count": 0, "neg_inf_count": 0, "denormal_count": 0, "first_nan": null, "first_pos_inf": null, "first_neg_inf": null, "first_denormal": null, "silent": false, "onset_sample": 2, "f0_hz": null, "alias_db": null, "peaks": [{"freq_hz": 59.72498805, "level_db": null, "onset_db": null, "t60_s": null}, {"freq_hz": 180.6258181, "level_db": -20.32612745, "onset_db": null, "t60_s": null}]}
+  ]
+}

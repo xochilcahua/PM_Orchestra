@@ -1,0 +1,8 @@
+{
+  "sample_rate": 44100,
+  "num_channels": 1,
+  "num_frames": 88208,
+  "channels": [
+    {"index": 0, "rms": 0.04628753653, "peak": 0.892789185, "dc_mean": 0.0003709018549, "nan_count": 0, "pos_inf_count": 0, "neg_inf_count": 0, "denormal_count": 0, "first_nan": null, "first_pos_inf": null, "first_neg_inf": null, "first_denormal": null, "silent": false, "onset_sample": 75, "f0_hz": null, "alias_db": null, "peaks": []}
+  ]
+}

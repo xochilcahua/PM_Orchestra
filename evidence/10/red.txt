@@ -1,0 +1,90 @@
+# RED: tests/acceptance/t10_check.sh on this branch before any implementation (shell/ is empty)
+== configure + build (Release) in build/t10; host: Darwin 27.2.0 arm64 ==
+-- The CXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+CMake Error at tests/CMakeLists.txt:47 (message):
+  Ticket #10: target pmo_shell_impl (static library of the CLAP shell) is
+  missing; add_subdirectory(shell) must come before add_subdirectory(tests)
+
+
+-- Configuring incomplete, errors occurred!
+FAIL: configure failed (see evidence/10/build.txt)
+== ctest in build/t10 ==
+UpdateCTestConfiguration  from :/src/pm-orchestra/.worktrees/10/build/t10/DartConfiguration.tcl
+Test project /src/pm-orchestra/.worktrees/10/build/t10
+Constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+No tests were found!!!
+FAIL: ctest failed or shell_entry did not run (see evidence/10/ctest.txt)
+FAIL: no 'PM Orchestra.clap' under build/t10
+FAIL: no 'PM Orchestra.vst3' under build/t10
+FAIL: no 'PM Orchestra.component' under build/t10
+FAIL: standalone target did not produce an executable (on macOS: 'PM Orchestra.app'; ibtool needs Xcode)
+PASS: no AUv3 artifact
+PASS: clap-validator 0.4.1 available (.cache/clap-validator/0.4.1/clap-validator-0.4.1-127-g152b982-macos-15-aarch64.zip.d/clap-validator, SHA-256 verified)
+FAIL: clap-validator not run: no .clap built
+FAIL: VST3 validator not run: no .vst3 built
+FAIL: shell/README.md must record 'AU subtype: `Xxxx`' and 'AU manufacturer: `Xxxx`' (4 characters each)
+FAIL: manufacturer code must contain an uppercase letter
+FAIL: auval not run: component or AU codes missing
+FAIL: THIRD_PARTY.md must list CLAP at 195b42a004144fab0b3cf95e9c067187d15365b7
+FAIL: THIRD_PARTY.md must list clap-wrapper at c3a2531a5e66572b4246fc64271e2103d0de37bb
+FAIL: THIRD_PARTY.md must list the VST3 SDK with the exact 40-hex commit clap-wrapper fetches
+FAIL: THIRD_PARTY.md must list the AudioUnitSDK (fetched by clap-wrapper)
+FAIL: THIRD_PARTY.md must give licences (MIT / Apache-2.0)
+FAIL: CMake must pin CLAP at 195b42a004144fab0b3cf95e9c067187d15365b7 (FetchContent GIT_TAG)
+FAIL: CMake must pin clap-wrapper at c3a2531a5e66572b4246fc64271e2103d0de37bb (FetchContent GIT_TAG)
+PASS: CMake uses make_clapfirst_plugins()
+FAIL: AUV2_INSTRUMENT_TYPE must be aumu
+PASS: ci.yml targets ubuntu-24.04
+FAIL: ci.yml must install libx11-dev
+FAIL: ci.yml must install libxext-dev
+FAIL: ci.yml must install libxrandr-dev
+FAIL: ci.yml must install libxcursor-dev
+FAIL: ci.yml must install libgl-dev
+FAIL: ci.yml must install libasound2-dev
+FAIL: ci.yml must check SHA-256 49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90
+FAIL: ci.yml must download clap-validator 0.4.1
+FAIL: ci.yml must verify the checksum
+FAIL: ci.yml must build vst3_validator
+FAIL: ci.yml must run 'clap-validator validate'
+PASS: ci.yml keeps ctest and workflow_dispatch
+
+30 T10 CHECK(S) FAILED:
+  - configure failed (see evidence/10/build.txt)
+  - ctest failed or shell_entry did not run (see evidence/10/ctest.txt)
+  - no 'PM Orchestra.clap' under build/t10
+  - no 'PM Orchestra.vst3' under build/t10
+  - no 'PM Orchestra.component' under build/t10
+  - standalone target did not produce an executable (on macOS: 'PM Orchestra.app'; ibtool needs Xcode)
+  - clap-validator not run: no .clap built
+  - VST3 validator not run: no .vst3 built
+  - shell/README.md must record 'AU subtype: `Xxxx`' and 'AU manufacturer: `Xxxx`' (4 characters each)
+  - manufacturer code must contain an uppercase letter
+  - auval not run: component or AU codes missing
+  - THIRD_PARTY.md must list CLAP at 195b42a004144fab0b3cf95e9c067187d15365b7
+  - THIRD_PARTY.md must list clap-wrapper at c3a2531a5e66572b4246fc64271e2103d0de37bb
+  - THIRD_PARTY.md must list the VST3 SDK with the exact 40-hex commit clap-wrapper fetches
+  - THIRD_PARTY.md must list the AudioUnitSDK (fetched by clap-wrapper)
+  - THIRD_PARTY.md must give licences (MIT / Apache-2.0)
+  - CMake must pin CLAP at 195b42a004144fab0b3cf95e9c067187d15365b7 (FetchContent GIT_TAG)
+  - CMake must pin clap-wrapper at c3a2531a5e66572b4246fc64271e2103d0de37bb (FetchContent GIT_TAG)
+  - AUV2_INSTRUMENT_TYPE must be aumu
+  - ci.yml must install libx11-dev
+  - ci.yml must install libxext-dev
+  - ci.yml must install libxrandr-dev
+  - ci.yml must install libxcursor-dev
+  - ci.yml must install libgl-dev
+  - ci.yml must install libasound2-dev
+  - ci.yml must check SHA-256 49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90
+  - ci.yml must download clap-validator 0.4.1
+  - ci.yml must verify the checksum
+  - ci.yml must build vst3_validator
+  - ci.yml must run 'clap-validator validate'

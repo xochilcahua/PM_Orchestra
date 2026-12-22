@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/50-window/build/asan
+    Start 74: wavetable_picker
+1/1 Test #74: wavetable_picker .................   Passed    4.68 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   4.68 sec

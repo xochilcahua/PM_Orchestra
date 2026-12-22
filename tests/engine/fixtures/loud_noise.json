@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "modules": [
+    {"id": 1, "type": "t13_noise", "params": {"level": 1}},
+    {"id": 2, "type": "t13_gain", "params": {"gain": 100}},
+    {"id": 3, "type": "audio_out"}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "out"}, "to": {"module": 2, "inlet": "in"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "left"}}
+  ]
+}

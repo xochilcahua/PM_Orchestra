@@ -1,0 +1,9 @@
+Engine's own cost, Apple silicon, Release, block 16 at 48 kHz (3000 blocks per second).
+Patch: Audio In -> 20 t13_gain in a chain -> Audio Out (twenty_gains.json).
+pmo-render-test twenty_gains.json --seconds 300 --bench
+
+20 gains, Safety Limiter off                      406 ns per block  (bench 0.00121722)
+ of which the 20 ModuleInstance::process calls    327 ns per block  (the same chain called directly)
+ the rest, the Engine's own cost                  about 80 ns per block: 45 fixed, under 2 per Module
+No Modules, Safety Limiter off                     45 ns per block  (bench 0.00013545)
+No Modules, Safety Limiter on                     104 ns per block  (bench 0.00031)

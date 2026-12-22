@@ -1,0 +1,1010 @@
+== ctest in build/t10 ==
+UpdateCTestConfiguration  from :/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/DartConfiguration.tcl
+Test project /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: lanes
+
+1: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_lanes
+1: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+1: Test timeout computed to be: 10000000
+1: [doctest] doctest version is "2.5.0"
+1: [doctest] run with "--help" for options
+1: ===============================================================================
+1: [doctest] test cases:   13 |   13 passed | 0 failed | 0 skipped
+1: [doctest] assertions: 3046 | 3046 passed | 0 failed |
+1: [doctest] Status: SUCCESS!
+ 1/65 Test  #1: lanes ............................   Passed    0.00 sec
+test 2
+      Start  2: lanes_filter
+
+2: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_lanes_filter
+2: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+2: Test timeout computed to be: 10000000
+2: [doctest] doctest version is "2.5.0"
+2: [doctest] run with "--help" for options
+2: ===============================================================================
+2: [doctest] test cases:     1 |     1 passed | 0 failed | 0 skipped
+2: [doctest] assertions: 16389 | 16389 passed | 0 failed |
+2: [doctest] Status: SUCCESS!
+ 2/65 Test  #2: lanes_filter .....................   Passed    0.00 sec
+test 3
+      Start  3: rng
+
+3: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_rng
+3: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+3: Test timeout computed to be: 10000000
+3: [doctest] doctest version is "2.5.0"
+3: [doctest] run with "--help" for options
+3: ===============================================================================
+3: [doctest] test cases:       9 |       9 passed | 0 failed | 0 skipped
+3: [doctest] assertions: 8479945 | 8479945 passed | 0 failed |
+3: [doctest] Status: SUCCESS!
+ 3/65 Test  #3: rng ..............................   Passed    0.07 sec
+test 4
+      Start  4: denormals
+
+4: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_denormals
+4: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+4: Test timeout computed to be: 10000000
+4: [doctest] doctest version is "2.5.0"
+4: [doctest] run with "--help" for options
+4: ===============================================================================
+4: [doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
+4: [doctest] assertions: 14 | 14 passed | 0 failed |
+4: [doctest] Status: SUCCESS!
+ 4/65 Test  #4: denormals ........................   Passed    0.00 sec
+test 5
+      Start  5: param_map
+
+5: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_param_map
+5: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+5: Test timeout computed to be: 10000000
+5: [doctest] doctest version is "2.5.0"
+5: [doctest] run with "--help" for options
+5: ===============================================================================
+5: [doctest] test cases:    6 |    6 passed | 0 failed | 0 skipped
+5: [doctest] assertions: 4053 | 4053 passed | 0 failed |
+5: [doctest] Status: SUCCESS!
+ 5/65 Test  #5: param_map ........................   Passed    0.00 sec
+test 6
+      Start  6: dsp_kit_math
+
+6: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_dsp_kit_math
+6: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+6: Test timeout computed to be: 900
+6: [doctest] doctest version is "2.5.0"
+6: [doctest] run with "--help" for options
+6: pmo::math maximum errors over 1000000 points per function, against long double libm
+6: exp2     max relative error 9.324e-08 at x=-1.49853754 (bound 1e-06)
+6: log2     max absolute error 9.553e-07 at x=3.34178566e-07 (bound 1e-06)
+6: sin      max absolute error 1.533e-07 at x=-1.65831959 (bound 1e-06)
+6: cos      max absolute error 1.566e-07 at x=-0.0231755525 (bound 1e-06)
+6: tan_pi   max relative error 2.893e-07 at x=0.25358212 (bound 1e-05)
+6: tanh     max absolute error 1.091e-07 at x=-0.016660016 (bound 1e-06)
+6: ===============================================================================
+6: [doctest] test cases:    5 |    5 passed | 0 failed | 0 skipped
+6: [doctest] assertions: 4046 | 4046 passed | 0 failed |
+6: [doctest] Status: SUCCESS!
+ 6/65 Test  #6: dsp_kit_math .....................   Passed    0.06 sec
+test 7
+      Start  7: dsp_kit_delay
+
+7: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_dsp_kit_delay
+7: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+7: Test timeout computed to be: 900
+7: [doctest] doctest version is "2.5.0"
+7: [doctest] run with "--help" for options
+7: ===============================================================================
+7: [doctest] test cases:     10 |     10 passed | 0 failed | 0 skipped
+7: [doctest] assertions: 774560 | 774560 passed | 0 failed |
+7: [doctest] Status: SUCCESS!
+ 7/65 Test  #7: dsp_kit_delay ....................   Passed    0.05 sec
+test 8
+      Start  8: dsp_kit_svf
+
+8: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_dsp_kit_svf
+8: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+8: Test timeout computed to be: 900
+8: [doctest] doctest version is "2.5.0"
+8: [doctest] run with "--help" for options
+8: ===============================================================================
+8: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_svf.cpp:156:
+8: TEST CASE:  svf: magnitude within 0.1 dB of the pre-warped bilinear response<float>
+8: 
+8: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_svf.cpp:159: MESSAGE: worst magnitude error 0.00607532 dB, worst allpass deviation 0.00607532 dB
+8: 
+8: ===============================================================================
+8: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_svf.cpp:156:
+8: TEST CASE:  svf: magnitude within 0.1 dB of the pre-warped bilinear response<pmo::f4>
+8: 
+8: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_svf.cpp:159: MESSAGE: worst magnitude error 0.00607532 dB, worst allpass deviation 0.00607532 dB
+8: 
+8: ===============================================================================
+8: [doctest] test cases:    6 |    6 passed | 0 failed | 0 skipped
+8: [doctest] assertions: 7982 | 7982 passed | 0 failed |
+8: [doctest] Status: SUCCESS!
+ 8/65 Test  #8: dsp_kit_svf ......................   Passed    2.66 sec
+test 9
+      Start  9: dsp_kit_filters
+
+9: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_dsp_kit_filters
+9: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+9: Test timeout computed to be: 900
+9: [doctest] doctest version is "2.5.0"
+9: [doctest] run with "--help" for options
+9: ===============================================================================
+9: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_filters.cpp:20:
+9: TEST CASE:  one-pole: gain at the cutoff is -3.01 dB +- 0.1 dB<float>
+9: 
+9: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_filters.cpp:54: MESSAGE: worst deviation from -3.01 dB: 0.000305401 dB
+9: 
+9: ===============================================================================
+9: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_filters.cpp:20:
+9: TEST CASE:  one-pole: gain at the cutoff is -3.01 dB +- 0.1 dB<pmo::f4>
+9: 
+9: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_filters.cpp:54: MESSAGE: worst deviation from -3.01 dB: 0.000305401 dB
+9: 
+9: ===============================================================================
+9: [doctest] test cases:   10 |   10 passed | 0 failed | 0 skipped
+9: [doctest] assertions: 1692 | 1692 passed | 0 failed |
+9: [doctest] Status: SUCCESS!
+ 9/65 Test  #9: dsp_kit_filters ..................   Passed    0.01 sec
+test 10
+      Start 10: dsp_kit_adaa
+
+10: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_dsp_kit_adaa
+10: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+10: Test timeout computed to be: 900
+10: [doctest] doctest version is "2.5.0"
+10: [doctest] run with "--help" for options
+10: ===============================================================================
+10: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_adaa.cpp:49:
+10: TEST CASE:  adaa: hard clip lowers alias level by >= 10 dB (5 kHz sine, gain 10, 48 kHz)<float>
+10: 
+10: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_adaa.cpp:57: MESSAGE: hard clip alias: naive -15.1376 dB, ADAA -28.0621 dB
+10: 
+10: ===============================================================================
+10: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_adaa.cpp:49:
+10: TEST CASE:  adaa: hard clip lowers alias level by >= 10 dB (5 kHz sine, gain 10, 48 kHz)<pmo::f4>
+10: 
+10: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_adaa.cpp:57: MESSAGE: hard clip alias: naive -15.1376 dB, ADAA -28.0621 dB
+10: 
+10: ===============================================================================
+10: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_adaa.cpp:62:
+10: TEST CASE:  adaa: tanh lowers alias level by >= 10 dB (5 kHz sine, gain 10, 48 kHz)<float>
+10: 
+10: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_adaa.cpp:70: MESSAGE: tanh alias: naive -16.8349 dB, ADAA -29.2689 dB
+10: 
+10: ===============================================================================
+10: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_adaa.cpp:62:
+10: TEST CASE:  adaa: tanh lowers alias level by >= 10 dB (5 kHz sine, gain 10, 48 kHz)<pmo::f4>
+10: 
+10: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_adaa.cpp:70: MESSAGE: tanh alias: naive -16.8349 dB, ADAA -29.2689 dB
+10: 
+10: ===============================================================================
+10: [doctest] test cases:   10 |   10 passed | 0 failed | 0 skipped
+10: [doctest] assertions: 2230 | 2230 passed | 0 failed |
+10: [doctest] Status: SUCCESS!
+10/65 Test #10: dsp_kit_adaa .....................   Passed    0.30 sec
+test 11
+      Start 11: dsp_kit_halfband
+
+11: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_dsp_kit_halfband
+11: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+11: Test timeout computed to be: 900
+11: [doctest] doctest version is "2.5.0"
+11: [doctest] run with "--help" for options
+11: ===============================================================================
+11: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_halfband.cpp:126:
+11: TEST CASE:  halfband: group delay 2.0 samples for most of the band, <= 7.3 at 20 kHz<float>
+11: 
+11: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_halfband.cpp:135: MESSAGE: kind 0 group delay at 10 kHz 2.49061, at 20 kHz 7.276
+11: 
+11: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_halfband.cpp:135: MESSAGE: kind 1 group delay at 10 kHz 2.4906, at 20 kHz 7.27599
+11: 
+11: ===============================================================================
+11: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_halfband.cpp:126:
+11: TEST CASE:  halfband: group delay 2.0 samples for most of the band, <= 7.3 at 20 kHz<pmo::f4>
+11: 
+11: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_halfband.cpp:135: MESSAGE: kind 0 group delay at 10 kHz 2.49061, at 20 kHz 7.276
+11: 
+11: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/test_dsp_kit_halfband.cpp:135: MESSAGE: kind 1 group delay at 10 kHz 2.4906, at 20 kHz 7.27599
+11: 
+11: ===============================================================================
+11: [doctest] test cases:  10 |  10 passed | 0 failed | 0 skipped
+11: [doctest] assertions: 252 | 252 passed | 0 failed |
+11: [doctest] Status: SUCCESS!
+11/65 Test #11: dsp_kit_halfband .................   Passed    0.03 sec
+test 12
+      Start 12: dsp_kit_lanes
+
+12: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_dsp_kit_lanes
+12: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+12: Test timeout computed to be: 900
+12: [doctest] doctest version is "2.5.0"
+12: [doctest] run with "--help" for options
+12: ===============================================================================
+12: [doctest] test cases:   2 |   2 passed | 0 failed | 0 skipped
+12: [doctest] assertions: 720 | 720 passed | 0 failed |
+12: [doctest] Status: SUCCESS!
+12/65 Test #12: dsp_kit_lanes ....................   Passed    0.70 sec
+test 13
+      Start 13: dsp_kit_golden
+
+13: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_dsp_kit_golden
+13: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+13: Test timeout computed to be: 900
+13: [doctest] doctest version is "2.5.0"
+13: [doctest] run with "--help" for options
+13: ===============================================================================
+13: [doctest] test cases: 1 | 1 passed | 0 failed | 0 skipped
+13: [doctest] assertions: 2 | 2 passed | 0 failed |
+13: [doctest] Status: SUCCESS!
+13/65 Test #13: dsp_kit_golden ...................   Passed    0.01 sec
+test 14
+      Start 14: dsp_kit_lane_reset
+
+14: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_dsp_kit_lane_reset
+14: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+14: Test timeout computed to be: 900
+14: [doctest] doctest version is "2.5.0"
+14: [doctest] run with "--help" for options
+14: ===============================================================================
+14: [doctest] test cases:   8 |   8 passed | 0 failed | 0 skipped
+14: [doctest] assertions: 280 | 280 passed | 0 failed |
+14: [doctest] Status: SUCCESS!
+14/65 Test #14: dsp_kit_lane_reset ...............   Passed    0.00 sec
+test 15
+      Start 15: analyze_wav
+
+15: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_analyze_wav
+15: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+15: Test timeout computed to be: 10000000
+15: [doctest] doctest version is "2.5.0"
+15: [doctest] run with "--help" for options
+15: ===============================================================================
+15: [doctest] test cases:   8 |   8 passed | 0 failed | 0 skipped
+15: [doctest] assertions: 123 | 123 passed | 0 failed |
+15: [doctest] Status: SUCCESS!
+15/65 Test #15: analyze_wav ......................   Passed    0.00 sec
+test 16
+      Start 16: analyze_pitch_peaks
+
+16: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_analyze_pitch_peaks
+16: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+16: Test timeout computed to be: 10000000
+16: [doctest] doctest version is "2.5.0"
+16: [doctest] run with "--help" for options
+16: ===============================================================================
+16: [doctest] test cases:  6 |  6 passed | 0 failed | 0 skipped
+16: [doctest] assertions: 78 | 78 passed | 0 failed |
+16: [doctest] Status: SUCCESS!
+16/65 Test #16: analyze_pitch_peaks ..............   Passed    1.55 sec
+test 17
+      Start 17: analyze_t60
+
+17: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_analyze_t60
+17: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+17: Test timeout computed to be: 10000000
+17: [doctest] doctest version is "2.5.0"
+17: [doctest] run with "--help" for options
+17: ===============================================================================
+17: [doctest] test cases:  3 |  3 passed | 0 failed | 0 skipped
+17: [doctest] assertions: 46 | 46 passed | 0 failed |
+17: [doctest] Status: SUCCESS!
+17/65 Test #17: analyze_t60 ......................   Passed    2.33 sec
+test 18
+      Start 18: analyze_levels_scan
+
+18: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_analyze_levels_scan
+18: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+18: Test timeout computed to be: 10000000
+18: [doctest] doctest version is "2.5.0"
+18: [doctest] run with "--help" for options
+18: ===============================================================================
+18: [doctest] test cases: 10 | 10 passed | 0 failed | 0 skipped
+18: [doctest] assertions: 62 | 62 passed | 0 failed |
+18: [doctest] Status: SUCCESS!
+18/65 Test #18: analyze_levels_scan ..............   Passed    0.01 sec
+test 19
+      Start 19: analyze_alias
+
+19: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_analyze_alias
+19: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+19: Test timeout computed to be: 10000000
+19: [doctest] doctest version is "2.5.0"
+19: [doctest] run with "--help" for options
+19: ===============================================================================
+19: [doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
+19: [doctest] assertions: 11 | 11 passed | 0 failed |
+19: [doctest] Status: SUCCESS!
+19/65 Test #19: analyze_alias ....................   Passed    0.48 sec
+test 20
+      Start 20: analyze_spectrogram
+
+20: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_analyze_spectrogram
+20: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+20: Test timeout computed to be: 10000000
+20: [doctest] doctest version is "2.5.0"
+20: [doctest] run with "--help" for options
+20: ===============================================================================
+20: [doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
+20: [doctest] assertions: 32 | 32 passed | 0 failed |
+20: [doctest] Status: SUCCESS!
+20/65 Test #20: analyze_spectrogram ..............   Passed    0.17 sec
+test 21
+      Start 21: analyze_cli
+
+21: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_analyze_cli
+21: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+21: Test timeout computed to be: 10000000
+21: [doctest] doctest version is "2.5.0"
+21: [doctest] run with "--help" for options
+21: ===============================================================================
+21: [doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
+21: [doctest] assertions: 40 | 40 passed | 0 failed |
+21: [doctest] Status: SUCCESS!
+21/65 Test #21: analyze_cli ......................   Passed    0.50 sec
+test 22
+      Start 22: analyze_module_signals
+
+22: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_analyze_module_signals
+22: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+22: Test timeout computed to be: 10000000
+22: [doctest] doctest version is "2.5.0"
+22: [doctest] run with "--help" for options
+22: ===============================================================================
+22: [doctest] test cases:  11 |  11 passed | 0 failed | 0 skipped
+22: [doctest] assertions: 149 | 149 passed | 0 failed |
+22: [doctest] Status: SUCCESS!
+22/65 Test #22: analyze_module_signals ...........   Passed    5.07 sec
+test 23
+      Start 23: analyze_module_signals_api
+
+23: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_analyze_module_signals_api
+23: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+23: Test timeout computed to be: 10000000
+23: [doctest] doctest version is "2.5.0"
+23: [doctest] run with "--help" for options
+23: ===============================================================================
+23: [doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
+23: [doctest] assertions: 26 | 26 passed | 0 failed |
+23: [doctest] Status: SUCCESS!
+23/65 Test #23: analyze_module_signals_api .......   Passed    0.63 sec
+test 24
+      Start 24: shell_entry
+
+24: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_shell_entry
+24: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+24: Test timeout computed to be: 10000000
+24: [doctest] doctest version is "2.5.0"
+24: [doctest] run with "--help" for options
+24: ===============================================================================
+24: [doctest] test cases:    7 |    7 passed | 0 failed | 0 skipped
+24: [doctest] assertions: 2850 | 2850 passed | 0 failed |
+24: [doctest] Status: SUCCESS!
+24/65 Test #24: shell_entry ......................   Passed    0.00 sec
+test 25
+      Start 25: module_api
+
+25: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_api
+25: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+25: Test timeout computed to be: 10000000
+25: [doctest] doctest version is "2.5.0"
+25: [doctest] run with "--help" for options
+25: ===============================================================================
+25: [doctest] test cases:   5 |   5 passed | 0 failed | 0 skipped
+25: [doctest] assertions: 109 | 109 passed | 0 failed |
+25: [doctest] Status: SUCCESS!
+25/65 Test #25: module_api .......................   Passed    0.00 sec
+test 26
+      Start 26: module_api_gate
+
+26: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_api_gate
+26: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+26: Test timeout computed to be: 10000000
+26: [doctest] doctest version is "2.5.0"
+26: [doctest] run with "--help" for options
+26: ===============================================================================
+26: [doctest] test cases:      2 |      2 passed | 0 failed | 0 skipped
+26: [doctest] assertions: 172284 | 172284 passed | 0 failed |
+26: [doctest] Status: SUCCESS!
+26/65 Test #26: module_api_gate ..................   Passed    0.00 sec
+test 27
+      Start 27: rig
+
+27: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_rig
+27: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+27: Test timeout computed to be: 10000000
+27: [doctest] doctest version is "2.5.0"
+27: [doctest] run with "--help" for options
+27: ===============================================================================
+27: [doctest] test cases:     9 |     9 passed | 0 failed | 0 skipped
+27: [doctest] assertions: 16400 | 16400 passed | 0 failed |
+27: [doctest] Status: SUCCESS!
+27/65 Test #27: rig ..............................   Passed    0.19 sec
+test 28
+      Start 28: rig_block_size
+
+28: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_rig_block_size
+28: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+28: Test timeout computed to be: 10000000
+28: [doctest] doctest version is "2.5.0"
+28: [doctest] run with "--help" for options
+28: ===============================================================================
+28: [doctest] test cases:        2 |        2 passed | 0 failed | 0 skipped
+28: [doctest] assertions: 33600172 | 33600172 passed | 0 failed |
+28: [doctest] Status: SUCCESS!
+28/65 Test #28: rig_block_size ...................   Passed    0.43 sec
+test 29
+      Start 29: rig_transport
+
+29: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_rig_transport
+29: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+29: Test timeout computed to be: 10000000
+29: [doctest] doctest version is "2.5.0"
+29: [doctest] run with "--help" for options
+29: ===============================================================================
+29: [doctest] test cases:      2 |      2 passed | 0 failed | 0 skipped
+29: [doctest] assertions: 107534 | 107534 passed | 0 failed |
+29: [doctest] Status: SUCCESS!
+29/65 Test #29: rig_transport ....................   Passed    0.01 sec
+test 30
+      Start 30: module_api_choice_options
+
+30: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_api_choice_options
+30: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+30: Test timeout computed to be: 10000000
+30: [doctest] doctest version is "2.5.0"
+30: [doctest] run with "--help" for options
+30: ===============================================================================
+30: [doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
+30: [doctest] assertions: 22 | 22 passed | 0 failed |
+30: [doctest] Status: SUCCESS!
+30/65 Test #30: module_api_choice_options ........   Passed    0.00 sec
+test 31
+      Start 31: module_api_alloc
+
+31: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_api_alloc
+31: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+31: Test timeout computed to be: 10000000
+31: [doctest] doctest version is "2.5.0"
+31: [doctest] run with "--help" for options
+31: ===============================================================================
+31: [doctest] test cases:  2 |  2 passed | 0 failed | 0 skipped
+31: [doctest] assertions: 82 | 82 passed | 0 failed |
+31: [doctest] Status: SUCCESS!
+31/65 Test #31: module_api_alloc .................   Passed    0.01 sec
+test 32
+      Start 32: module_api_round2
+
+32: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_api_round2
+32: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+32: Test timeout computed to be: 10000000
+32: [doctest] doctest version is "2.5.0"
+32: [doctest] run with "--help" for options
+32: ===============================================================================
+32: [doctest] test cases:   3 |   3 passed | 0 failed | 0 skipped
+32: [doctest] assertions: 294 | 294 passed | 0 failed |
+32: [doctest] Status: SUCCESS!
+32/65 Test #32: module_api_round2 ................   Passed    0.00 sec
+test 33
+      Start 33: module_api_round2_lanes
+
+33: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_api_round2_lanes
+33: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+33: Test timeout computed to be: 10000000
+33: [doctest] doctest version is "2.5.0"
+33: [doctest] run with "--help" for options
+33: ===============================================================================
+33: [doctest] test cases:  1 |  1 passed | 0 failed | 0 skipped
+33: [doctest] assertions: 33 | 33 passed | 0 failed |
+33: [doctest] Status: SUCCESS!
+33/65 Test #33: module_api_round2_lanes ..........   Passed    0.00 sec
+test 34
+      Start 34: patch_json
+
+34: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_patch_json
+34: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+34: Test timeout computed to be: 10000000
+34: [doctest] doctest version is "2.5.0"
+34: [doctest] run with "--help" for options
+34: ===============================================================================
+34: [doctest] test cases:   7 |   7 passed | 0 failed | 0 skipped
+34: [doctest] assertions: 257 | 257 passed | 0 failed |
+34: [doctest] Status: SUCCESS!
+34/65 Test #34: patch_json .......................   Passed    0.01 sec
+test 35
+      Start 35: patch_json_edge
+
+35: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_patch_json_edge
+35: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+35: Test timeout computed to be: 10000000
+35: [doctest] doctest version is "2.5.0"
+35: [doctest] run with "--help" for options
+35: ===============================================================================
+35: [doctest] test cases:  7 |  7 passed | 0 failed | 0 skipped
+35: [doctest] assertions: 90 | 90 passed | 0 failed |
+35: [doctest] Status: SUCCESS!
+35/65 Test #35: patch_json_edge ..................   Passed    0.00 sec
+test 36
+      Start 36: module_api_registry
+
+36: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_api_registry
+36: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+36: Test timeout computed to be: 10000000
+36: [doctest] doctest version is "2.5.0"
+36: [doctest] run with "--help" for options
+36: ===============================================================================
+36: [doctest] test cases:  2 |  2 passed | 0 failed | 0 skipped
+36: [doctest] assertions: 30 | 30 passed | 0 failed |
+36: [doctest] Status: SUCCESS!
+36/65 Test #36: module_api_registry ..............   Passed    0.00 sec
+test 37
+      Start 37: module_api_registry_dup
+
+37: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_api_registry_dup
+37: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+37: Test timeout computed to be: 10000000
+37: [doctest] doctest version is "2.5.0"
+37: [doctest] run with "--help" for options
+37: ===============================================================================
+37: [doctest] test cases: 1 | 1 passed | 0 failed | 0 skipped
+37: [doctest] assertions: 2 | 2 passed | 0 failed |
+37: [doctest] Status: SUCCESS!
+37/65 Test #37: module_api_registry_dup ..........   Passed    0.00 sec
+test 38
+      Start 38: module.vca
+
+38: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_vca
+38: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+38: Test timeout computed to be: 600
+38: [doctest] doctest version is "2.5.0"
+38: [doctest] run with "--help" for options
+38: BENCH vca ns_per_lane_second=6387.2 percent_one_core_per_voice=0.00064
+38: ===============================================================================
+38: [doctest] test cases:      6 |      6 passed | 0 failed | 0 skipped
+38: [doctest] assertions: 314469 | 314469 passed | 0 failed |
+38: [doctest] Status: SUCCESS!
+38/65 Test #38: module.vca .......................   Passed    0.50 sec
+test 39
+      Start 39: module.mixer
+
+39: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_mixer
+39: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+39: Test timeout computed to be: 600
+39: [doctest] doctest version is "2.5.0"
+39: [doctest] run with "--help" for options
+39: BENCH mixer ns_per_lane_second=107929.7 percent_one_core_per_voice=0.01079
+39: ===============================================================================
+39: [doctest] test cases:      8 |      8 passed | 0 failed | 0 skipped
+39: [doctest] assertions: 227306 | 227306 passed | 0 failed |
+39: [doctest] Status: SUCCESS!
+39/65 Test #39: module.mixer .....................   Passed    0.79 sec
+test 40
+      Start 40: module.envelope
+
+40: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_envelope
+40: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+40: Test timeout computed to be: 600
+40: [doctest] doctest version is "2.5.0"
+40: [doctest] run with "--help" for options
+40: BENCH envelope ns_per_lane_second=182828.1 percent_one_core_per_voice=0.01828
+40: ===============================================================================
+40: [doctest] test cases:       12 |       12 passed | 0 failed | 0 skipped
+40: [doctest] assertions: 14616603 | 14616603 passed | 0 failed |
+40: [doctest] Status: SUCCESS!
+40/65 Test #40: module.envelope ..................   Passed    1.01 sec
+test 41
+      Start 41: module.noise
+
+41: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_noise
+41: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+41: Test timeout computed to be: 600
+41: [doctest] doctest version is "2.5.0"
+41: [doctest] run with "--help" for options
+41: ===============================================================================
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:193:
+41: TEST CASE:  noise: spectral slopes are within 1 dB per octave at 44.1, 48 and 96 kHz
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=44100 colour=0 slope=5.98213
+41:   logged: sr := 44100
+41:           colour := 0
+41:           expected := 6
+41:           slope := 5.98213
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=44100 colour=1 slope=0.00852765
+41:   logged: sr := 44100
+41:           colour := 1
+41:           expected := 0
+41:           slope := 0.00852765
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=44100 colour=2 slope=-3.00319
+41:   logged: sr := 44100
+41:           colour := 2
+41:           expected := -3
+41:           slope := -3.00319
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=44100 colour=3 slope=-5.95578
+41:   logged: sr := 44100
+41:           colour := 3
+41:           expected := -6
+41:           slope := -5.95578
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=48000 colour=0 slope=5.98888
+41:   logged: sr := 48000
+41:           colour := 0
+41:           expected := 6
+41:           slope := 5.98888
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=48000 colour=1 slope=0.00831375
+41:   logged: sr := 48000
+41:           colour := 1
+41:           expected := 0
+41:           slope := 0.00831375
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=48000 colour=2 slope=-2.99864
+41:   logged: sr := 48000
+41:           colour := 2
+41:           expected := -3
+41:           slope := -2.99864
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=48000 colour=3 slope=-5.96011
+41:   logged: sr := 48000
+41:           colour := 3
+41:           expected := -6
+41:           slope := -5.96011
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=96000 colour=0 slope=6.01384
+41:   logged: sr := 96000
+41:           colour := 0
+41:           expected := 6
+41:           slope := 6.01384
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=96000 colour=1 slope=0.00754955
+41:   logged: sr := 96000
+41:           colour := 1
+41:           expected := 0
+41:           slope := 0.00754955
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=96000 colour=2 slope=-3.00619
+41:   logged: sr := 96000
+41:           colour := 2
+41:           expected := -3
+41:           slope := -3.00619
+41: 
+41: /src/pm-orchestra/.worktrees/55-au-rebuild/tests/modules/test_noise.cpp:205: MESSAGE: slope sr=96000 colour=3 slope=-5.98742
+41:   logged: sr := 96000
+41:           colour := 3
+41:           expected := -6
+41:           slope := -5.98742
+41: 
+41: BENCH noise ns_per_lane_second=108296.9 percent_one_core_per_voice=0.01083
+41: ===============================================================================
+41: [doctest] test cases:     18 |     18 passed | 0 failed | 0 skipped
+41: [doctest] assertions: 929479 | 929479 passed | 0 failed |
+41: [doctest] Status: SUCCESS!
+41/65 Test #41: module.noise .....................   Passed    2.16 sec
+test 42
+      Start 42: module.lfo
+
+42: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_lfo
+42: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+42: Test timeout computed to be: 600
+42: [doctest] doctest version is "2.5.0"
+42: [doctest] run with "--help" for options
+42: BENCH lfo ns_per_lane_second=192609.4 percent_one_core_per_voice=0.01926
+42: ===============================================================================
+42: [doctest] test cases:       23 |       23 passed | 0 failed | 0 skipped
+42: [doctest] assertions: 88077961 | 88077961 passed | 0 failed |
+42: [doctest] Status: SUCCESS!
+42/65 Test #42: module.lfo .......................   Passed   11.10 sec
+test 43
+      Start 43: module.registry
+
+43: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_module_registry
+43: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+43: Test timeout computed to be: 120
+43: [doctest] doctest version is "2.5.0"
+43: [doctest] run with "--help" for options
+43: ===============================================================================
+43: [doctest] test cases: 1 | 1 passed | 0 failed | 0 skipped
+43: [doctest] assertions: 7 | 7 passed | 0 failed |
+43: [doctest] Status: SUCCESS!
+43/65 Test #43: module.registry ..................   Passed    0.08 sec
+test 44
+      Start 44: patchbay_ui
+
+44: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_patchbay_ui
+44: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+44: Test timeout computed to be: 300
+44: [doctest] doctest version is "2.5.0"
+44: [doctest] run with "--help" for options
+44: ===============================================================================
+44: [doctest] test cases:   9 |   9 passed | 0 failed | 0 skipped
+44: [doctest] assertions: 191 | 191 passed | 0 failed |
+44: [doctest] Status: SUCCESS!
+44/65 Test #44: patchbay_ui ......................   Passed    2.39 sec
+test 45
+      Start 45: controlbay_ui
+
+45: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/test_controlbay_ui
+45: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests
+45: Test timeout computed to be: 300
+45: [doctest] doctest version is "2.5.0"
+45: [doctest] run with "--help" for options
+45: ===============================================================================
+45: [doctest] test cases:   4 |   4 passed | 0 failed | 0 skipped
+45: [doctest] assertions: 167 | 167 passed | 0 failed |
+45: [doctest] Status: SUCCESS!
+45/65 Test #45: controlbay_ui ....................   Passed    0.73 sec
+test 46
+      Start 46: gui_harness_rasterizer
+
+46: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/gui/test_gui_harness_rasterizer
+46: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/gui
+46: Test timeout computed to be: 10000000
+46: [doctest] doctest version is "2.5.0"
+46: [doctest] run with "--help" for options
+46: ===============================================================================
+46: [doctest] test cases:     5 |     5 passed | 0 failed | 0 skipped
+46: [doctest] assertions: 94828 | 94828 passed | 0 failed |
+46: [doctest] Status: SUCCESS!
+46/65 Test #46: gui_harness_rasterizer ...........   Passed    0.01 sec
+test 47
+      Start 47: gui_harness_input
+
+47: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/gui/test_gui_harness_input
+47: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/gui
+47: Test timeout computed to be: 10000000
+47: [doctest] doctest version is "2.5.0"
+47: [doctest] run with "--help" for options
+47: ===============================================================================
+47: [doctest] test cases:  6 |  6 passed | 0 failed | 0 skipped
+47: [doctest] assertions: 34 | 34 passed | 0 failed |
+47: [doctest] Status: SUCCESS!
+47/65 Test #47: gui_harness_input ................   Passed    0.02 sec
+test 48
+      Start 48: gui_harness_golden
+
+48: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/gui/test_gui_harness_golden
+48: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/gui
+48: Test timeout computed to be: 10000000
+48: [doctest] doctest version is "2.5.0"
+48: [doctest] run with "--help" for options
+48: ===============================================================================
+48: [doctest] test cases:  2 |  2 passed | 0 failed | 0 skipped
+48: [doctest] assertions: 25 | 25 passed | 0 failed |
+48: [doctest] Status: SUCCESS!
+48/65 Test #48: gui_harness_golden ...............   Passed    0.00 sec
+test 49
+      Start 49: gui_harness_patchbay
+
+49: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/gui/test_gui_harness_patchbay
+49: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/gui
+49: Test timeout computed to be: 10000000
+49: [doctest] doctest version is "2.5.0"
+49: [doctest] run with "--help" for options
+49: ===============================================================================
+49: [doctest] test cases:   6 |   6 passed | 0 failed | 0 skipped
+49: [doctest] assertions: 106 | 106 passed | 0 failed |
+49: [doctest] Status: SUCCESS!
+49/65 Test #49: gui_harness_patchbay .............   Passed    0.34 sec
+test 50
+      Start 50: gui_harness_followups
+
+50: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/gui/test_gui_harness_followups
+50: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/gui
+50: Test timeout computed to be: 10000000
+50: [doctest] doctest version is "2.5.0"
+50: [doctest] run with "--help" for options
+50: ===============================================================================
+50: [doctest] test cases: 4 | 4 passed | 0 failed | 0 skipped
+50: [doctest] assertions: 8 | 8 passed | 0 failed |
+50: [doctest] Status: SUCCESS!
+50/65 Test #50: gui_harness_followups ............   Passed    0.05 sec
+test 51
+      Start 51: engine_blocks
+
+51: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_blocks
+51: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+51: Test timeout computed to be: 900
+51: [doctest] doctest version is "2.5.0"
+51: [doctest] run with "--help" for options
+51: ===============================================================================
+51: [doctest] test cases:     6 |     6 passed | 0 failed | 0 skipped
+51: [doctest] assertions: 33829 | 33829 passed | 0 failed |
+51: [doctest] Status: SUCCESS!
+51/65 Test #51: engine_blocks ....................   Passed    0.34 sec
+test 52
+      Start 52: engine_feedback
+
+52: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_feedback
+52: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+52: Test timeout computed to be: 900
+52: [doctest] doctest version is "2.5.0"
+52: [doctest] run with "--help" for options
+52: ===============================================================================
+52: [doctest] test cases:   6 |   6 passed | 0 failed | 0 skipped
+52: [doctest] assertions: 666 | 666 passed | 0 failed |
+52: [doctest] Status: SUCCESS!
+52/65 Test #52: engine_feedback ..................   Passed    0.01 sec
+test 53
+      Start 53: engine_cables
+
+53: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_cables
+53: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+53: Test timeout computed to be: 900
+53: [doctest] doctest version is "2.5.0"
+53: [doctest] run with "--help" for options
+53: ===============================================================================
+53: [doctest] test cases:   13 |   13 passed | 0 failed | 0 skipped
+53: [doctest] assertions: 5125 | 5125 passed | 0 failed |
+53: [doctest] Status: SUCCESS!
+53/65 Test #53: engine_cables ....................   Passed    0.01 sec
+test 54
+      Start 54: engine_ramps
+
+54: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_ramps
+54: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+54: Test timeout computed to be: 900
+54: [doctest] doctest version is "2.5.0"
+54: [doctest] run with "--help" for options
+54: ===============================================================================
+54: [doctest] test cases:      8 |      8 passed | 0 failed | 0 skipped
+54: [doctest] assertions: 170867 | 170867 passed | 0 failed |
+54: [doctest] Status: SUCCESS!
+54/65 Test #54: engine_ramps .....................   Passed    0.01 sec
+test 55
+      Start 55: engine_schedule
+
+55: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_schedule
+55: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+55: Test timeout computed to be: 900
+55: [doctest] doctest version is "2.5.0"
+55: [doctest] run with "--help" for options
+55: ===============================================================================
+55: [doctest] test cases:  3 |  3 passed | 0 failed | 0 skipped
+55: [doctest] assertions: 19 | 19 passed | 0 failed |
+55: [doctest] Status: SUCCESS!
+55/65 Test #55: engine_schedule ..................   Passed    0.01 sec
+test 56
+      Start 56: engine_alloc
+
+56: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_alloc
+56: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+56: Test timeout computed to be: 900
+56: [doctest] doctest version is "2.5.0"
+56: [doctest] run with "--help" for options
+56: ===============================================================================
+56: [doctest] test cases:   2 |   2 passed | 0 failed | 0 skipped
+56: [doctest] assertions: 110 | 110 passed | 0 failed |
+56: [doctest] Status: SUCCESS!
+56/65 Test #56: engine_alloc .....................   Passed    0.04 sec
+test 57
+      Start 57: engine_cli
+
+57: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_cli
+57: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+57: Test timeout computed to be: 900
+57: [doctest] doctest version is "2.5.0"
+57: [doctest] run with "--help" for options
+57: ===============================================================================
+57: [doctest] test cases:  5 |  5 passed | 0 failed | 0 skipped
+57: [doctest] assertions: 44 | 44 passed | 0 failed |
+57: [doctest] Status: SUCCESS!
+57/65 Test #57: engine_cli .......................   Passed    0.23 sec
+test 58
+      Start 58: engine_host_input
+
+58: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_host_input
+58: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+58: Test timeout computed to be: 900
+58: [doctest] doctest version is "2.5.0"
+58: [doctest] run with "--help" for options
+58: ===============================================================================
+58: [doctest] test cases:  1 |  1 passed | 0 failed | 0 skipped
+58: [doctest] assertions: 36 | 36 passed | 0 failed |
+58: [doctest] Status: SUCCESS!
+58/65 Test #58: engine_host_input ................   Passed    0.01 sec
+test 59
+      Start 59: rate_class_latency
+
+59: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_rate_class_latency
+59: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+59: Test timeout computed to be: 900
+59: [doctest] doctest version is "2.5.0"
+59: [doctest] run with "--help" for options
+59: ===============================================================================
+59: [doctest] test cases:    5 |    5 passed | 0 failed | 0 skipped
+59: [doctest] assertions: 1748 | 1748 passed | 0 failed |
+59: [doctest] Status: SUCCESS!
+59/65 Test #59: rate_class_latency ...............   Passed    0.40 sec
+test 60
+      Start 60: rate_class_audio
+
+60: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_rate_class_audio
+60: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+60: Test timeout computed to be: 900
+60: [doctest] doctest version is "2.5.0"
+60: [doctest] run with "--help" for options
+60: ===============================================================================
+60: [doctest] test cases:   6 |   6 passed | 0 failed | 0 skipped
+60: [doctest] assertions: 434 | 434 passed | 0 failed |
+60: [doctest] Status: SUCCESS!
+60/65 Test #60: rate_class_audio .................   Passed    0.39 sec
+test 61
+      Start 61: rate_class_settings
+
+61: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_rate_class_settings
+61: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+61: Test timeout computed to be: 900
+61: [doctest] doctest version is "2.5.0"
+61: [doctest] run with "--help" for options
+61: ===============================================================================
+61: [doctest] test cases:  3 |  3 passed | 0 failed | 0 skipped
+61: [doctest] assertions: 45 | 45 passed | 0 failed |
+61: [doctest] Status: SUCCESS!
+61/65 Test #61: rate_class_settings ..............   Passed    0.02 sec
+test 62
+      Start 62: rate_class_overflow
+
+62: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_rate_class_overflow
+62: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+62: Test timeout computed to be: 900
+62: [doctest] doctest version is "2.5.0"
+62: [doctest] run with "--help" for options
+62: ===============================================================================
+62: [doctest] test cases:  2 |  2 passed | 0 failed | 0 skipped
+62: [doctest] assertions: 24 | 24 passed | 0 failed |
+62: [doctest] Status: SUCCESS!
+62/65 Test #62: rate_class_overflow ..............   Passed    0.01 sec
+test 63
+      Start 63: safety_limiter
+
+63: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_safety_limiter
+63: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+63: Test timeout computed to be: 900
+63: [doctest] doctest version is "2.5.0"
+63: [doctest] run with "--help" for options
+63: ===============================================================================
+63: [doctest] test cases:      8 |      8 passed | 0 failed | 0 skipped
+63: [doctest] assertions: 207984 | 207984 passed | 0 failed |
+63: [doctest] Status: SUCCESS!
+63/65 Test #63: safety_limiter ...................   Passed    0.05 sec
+test 64
+      Start 64: safety_patch
+
+64: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_safety_patch
+64: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+64: Test timeout computed to be: 900
+64: [doctest] doctest version is "2.5.0"
+64: [doctest] run with "--help" for options
+64: ===============================================================================
+64: [doctest] test cases:    9 |    9 passed | 0 failed | 0 skipped
+64: [doctest] assertions: 7459 | 7459 passed | 0 failed |
+64: [doctest] Status: SUCCESS!
+64/65 Test #64: safety_patch .....................   Passed    0.48 sec
+test 65
+      Start 65: engine_real_modules
+
+65: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_real_modules
+65: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+65: Test timeout computed to be: 900
+65: [doctest] doctest version is "2.5.0"
+65: [doctest] run with "--help" for options
+65: ===============================================================================
+65: [doctest] test cases:   5 |   5 passed | 0 failed | 0 skipped
+65: [doctest] assertions: 127 | 127 passed | 0 failed |
+65: [doctest] Status: SUCCESS!
+65/65 Test #65: engine_real_modules ..............   Passed    0.18 sec
+
+100% tests passed out of 65
+
+Total Test time (real) =  36.70 sec

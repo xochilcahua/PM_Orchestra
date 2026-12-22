@@ -1,0 +1,14 @@
+Darwin 27.2.0 arm64
+Test project /src/pm-orchestra/.worktrees/13/build/t13
+    Start 50: rate_class_latency
+1/4 Test #50: rate_class_latency ...............   Passed    0.62 sec
+    Start 51: rate_class_audio
+2/4 Test #51: rate_class_audio .................   Passed    0.66 sec
+    Start 52: rate_class_settings
+3/4 Test #52: rate_class_settings ..............   Passed    0.20 sec
+    Start 53: rate_class_overflow
+4/4 Test #53: rate_class_overflow ..............   Passed    0.08 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   1.56 sec

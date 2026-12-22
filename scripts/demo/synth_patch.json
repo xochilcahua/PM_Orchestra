@@ -1,0 +1,23 @@
+{"format": 1,
+ "settings": {"rate_class": "normal", "block_size": 16, "seed": 7, "safety_limiter": true},
+ "modules": [
+  {"id": 1, "type": "lfo", "params": {"shape": 3, "rate": 3}},
+  {"id": 2, "type": "envelope", "params": {"attack": 0.005, "decay": 0.25, "sustain": 0.2, "release": 0.3}},
+  {"id": 3, "type": "analog_osc", "params": {"pitch": 45, "unison": 3, "detune": 0.3}},
+  {"id": 4, "type": "analog_filter", "params": {"cutoff": 60, "resonance": 0.6}},
+  {"id": 5, "type": "vca", "params": {"gain": 0}},
+  {"id": 6, "type": "delay", "params": {"time": 0.375, "feedback": 0.45, "mix": 0.3}},
+  {"id": 7, "type": "reverb", "params": {"model": 1, "size": 0.6, "decay": 3, "mix": 0.3}},
+  {"id": 8, "type": "audio_out"}],
+ "cables": [
+  {"from": {"module": 1, "outlet": "out"}, "to": {"module": 2, "inlet": "gate"}},
+  {"from": {"module": 3, "outlet": "out"}, "to": {"module": 4, "inlet": "in"}},
+  {"from": {"module": 2, "outlet": "out"}, "to": {"module": 4, "param": "cutoff"}, "amount": 0.4},
+  {"from": {"module": 4, "outlet": "out"}, "to": {"module": 5, "inlet": "in"}},
+  {"from": {"module": 2, "outlet": "out"}, "to": {"module": 5, "param": "gain"}, "amount": 1},
+  {"from": {"module": 5, "outlet": "out"}, "to": {"module": 6, "inlet": "left"}},
+  {"from": {"module": 5, "outlet": "out"}, "to": {"module": 6, "inlet": "right"}},
+  {"from": {"module": 6, "outlet": "left"}, "to": {"module": 7, "inlet": "left"}},
+  {"from": {"module": 6, "outlet": "right"}, "to": {"module": 7, "inlet": "right"}},
+  {"from": {"module": 7, "outlet": "left"}, "to": {"module": 8, "inlet": "left"}},
+  {"from": {"module": 7, "outlet": "right"}, "to": {"module": 8, "inlet": "right"}}]}

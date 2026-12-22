@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/w4h-tones/build/oc
+    Start 45: module.operator
+1/1 Test #45: module.operator ..................   Passed    6.52 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   6.53 sec

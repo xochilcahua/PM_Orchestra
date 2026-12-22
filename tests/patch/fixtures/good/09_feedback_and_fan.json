@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "mono": false, "legato": false, "glide_time": 0.0, "note_priority": "last",
+               "rate_class": "normal", "block_size": 4, "seed": 1, "safety_limiter": true},
+  "modules": [
+    {"id": 1, "type": "t9_osc", "params": {"pitch": 60.0, "shape": 0, "level": -6.0}, "pos": [0.0, 0.0]},
+    {"id": 2, "type": "t9_filter", "params": {"cutoff": 100.0, "decay": 0.5, "mix": 0.25}, "pos": [200.0, 0.0]},
+    {"id": 3, "type": "t9_filter", "params": {"cutoff": 100.0, "decay": 0.5, "mix": 0.25}, "pos": [200.0, 0.0]},
+    {"id": 4, "type": "t9_table", "params": {"gain": 1.0}, "pos": [400.0, 0.0]}
+  ],
+  "cables": [
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 2, "inlet": "in"}, "amount": 0.9},
+    {"from": {"module": 1, "outlet": "out"}, "to": {"module": 2, "inlet": "in"}, "amount": 1.0},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "in"}, "amount": 1.0},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 4, "inlet": "in"}, "amount": 0.5},
+    {"from": {"module": 1, "outlet": "out"}, "to": {"module": 4, "inlet": "in"}, "amount": 0.25},
+    {"from": {"module": 4, "outlet": "out"}, "to": {"module": 4, "param": "gain"}, "amount": 0.125},
+    {"from": {"module": 1, "outlet": "out"}, "to": {"module": 2, "inlet": "in"}, "amount": 1.0}
+  ],
+  "exposed": []
+}

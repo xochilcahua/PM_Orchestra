@@ -1,0 +1,41 @@
+tests commit d343121 before fixes:
+live_edit: voice-mode settings keep held notes sounding without NOTE_END failed at kind 0, i 16 (after.l[i] == 0, expected 1).
+live_edit: a Polyphony change ends every held Voice with NOTE_END and click correction failed (notes.ends.size() == 0, expected 3).
+live_edit: PatchEditor reports block-size and sample-rate changes that need a restart failed (flush returned true, dirty false, live_count 2).
+plugin: latency follows rate class and block size and requests restart failed (latency.changed fired during active state loads).
+plugin: a glide-time state load keeps held notes sounding failed (after.out_l[i] == 0, expected 1).
+Mutation confirmations after fixes:
+removing the old-to-new Outlet copy in take_graph_from makes live_edit Feedback Cable continuity fail.
+replacing the save exchange with load/read/store(0) makes plugin a save during a Control Slot write fail (saved gain 0.5, expected -0.5).
+live_edit live edits across host buffers 1, 37, 512 and random pass with one SHA-256.
+
+Second audit round tests commit 855a59e:
+live_edit: voice-mode switches match playing held keys in the target mode failed after poly->mono: expected 67, got 124, NOTE_END count 0 instead of 2.
+live_edit: a Polyphony change stamps NOTE_END with the swap frame failed: frame 0 instead of 12.
+plugin: the save-race tests no longer use a shell hook; restoring the old two-read slot sync makes the concurrent save test fail with saved parameter and saved slot off by 0.002.
+Mutation confirmations after second-round fixes:
+removing the apply_voice_settings call makes the voice-mode switch table fail (expected 67, got 124; NOTE_END count 0 instead of 2).
+
+Third audit round tests commit 14a6f96:
+live_edit: sustained keys survive mode switches and end on pedal release failed for sustained switches: after poly->mono actual [] expected [0/60] or after pedal up actual [0/60] expected [].
+live_edit: more than 256 held keys stay trackable and safe failed on the late held key after 300 presses and switch to mono low priority.
+live_edit: a voice-mode switch corrects endings and gives a stolen winner its pitch and velocity failed max_step 2 vs 0.2 because graph swap reset Boundary correction state.
+live_edit: 5000 random event and switch sequences match the reference without allocations failed on early seeds with missing sustain tracking and choke key-state.
+Random sequences fixed:
+0x5eed0017 sustain_off ch=1 after mono switch, gated actual [1/60] expected [].
+0x5eed0215 note off with unmatched note id left a gated Voice.
+0x5eed07df legato note_on moving a sustain-held Voice left the pedal-up release wrong.
+0x5eed0826 choke after legato move did not end the Voice because the Voice note id stayed old.
+0x5eed0e69 mono replay moved a sustained Voice and left the target key wrong; fixed by disowning a replay voice before a winning press.
+Final random test output is evidence/38/random.txt (5000 fixed seeds, no audio-thread allocation).
+
+Mutation confirmations after third-round fixes:
+setting kMaxHeldKeys back to 256 makes more than 256 held keys fail on the switch winner.
+
+Fourth audit round tests commits 0b3842d and 50f2c5e before fixes:
+live_edit held notes follow strict CLAP note ids failed on mono and legato: after off id 1 of 60 id 1 and 60 id 2 the id 2 Voice was gone, and a wrong id off or choke ended the sounding id.
+live_edit voice-mode switch cost failed: 10 held keys 20125 ns (> 20000 ns), 2048 held keys 13.95 ms (> 1 ms).
+After fixes: perf.txt shows 10-key switch 6625 ns, 2048-key switch 682792 ns, zero alloc/free, normal legato note_on 469 ns; perf-main.txt records main normal legato note_on 470-474 ns on the same Mac.
+Random strict-id sequences found and fixed: 0x5eed0000 sustain cleanup skipped forwarding wildcard off, 0x5eed0066 rejected legato id 3 was not on the old Voice Manager note-id stack so its off did not release, plus strict off/choke no-match now changes nothing.
+take_graph_from keeps Boundary state only when both output signatures match so ending Voices still contributes to the 2 ms click correction; changing output wiring gets Engine crossfade and live_edit output wiring test passes.
+Strict id tests pass without merging #58 because the held list filters strict ids and retries wildcard only after a rejected-id fallback; third_party is untouched.

@@ -1,0 +1,8 @@
+{
+  "sample_rate": 48000,
+  "num_channels": 1,
+  "num_frames": 144000,
+  "channels": [
+    {"index": 0, "rms": 1.601100747e-05, "peak": 0.0007807053044, "dc_mean": 5.508629471e-14, "nan_count": 0, "pos_inf_count": 0, "neg_inf_count": 0, "denormal_count": 0, "first_nan": null, "first_pos_inf": null, "first_neg_inf": null, "first_denormal": null, "silent": false, "onset_sample": 0, "f0_hz": 350.0002236, "alias_db": null, "peaks": [{"freq_hz": 350.0002236, "level_db": -92.98395896, "onset_db": -64.22420213, "t60_s": 0.0549999657}, {"freq_hz": 599.9929173, "level_db": -109.9796115, "onset_db": -78.20247339, "t60_s": 0.02750566253}, {"freq_hz": 2400.050385, "level_db": -121.3649557, "onset_db": -88.61667188, "t60_s": 0.02200102501}, {"freq_hz": 2675.059568, "level_db": -116.6549353, "onset_db": -83.1131185, "t60_s": 0.01833269736}, {"freq_hz": 2950.161118, "level_db": -124.7572843, "onset_db": -91.2158879, "t60_s": 0.01833145836}]}
+  ]
+}

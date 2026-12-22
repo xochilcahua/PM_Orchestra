@@ -1,0 +1,117 @@
+Test project /src/pm-orchestra/.worktrees/37-live/build/asan
+      Start  27: plugin
+      Start  28: plugin_alloc
+      Start  85: engine_blocks
+ 1/56 Test  #28: plugin_alloc .....................   Passed    0.38 sec
+      Start  86: engine_feedback
+ 2/56 Test  #86: engine_feedback ..................   Passed    0.17 sec
+      Start  87: engine_cables
+ 3/56 Test  #87: engine_cables ....................   Passed    0.18 sec
+      Start  88: engine_ramps
+ 4/56 Test  #88: engine_ramps .....................   Passed    0.19 sec
+      Start  89: engine_schedule
+ 5/56 Test  #89: engine_schedule ..................   Passed    0.30 sec
+      Start  90: engine_alloc
+ 6/56 Test  #90: engine_alloc .....................   Passed    0.52 sec
+      Start  92: engine_host_input
+ 7/56 Test  #92: engine_host_input ................   Passed    0.19 sec
+      Start  93: engine_structural
+ 8/56 Test  #93: engine_structural ................   Passed    0.45 sec
+      Start  94: live_edit
+ 9/56 Test  #85: engine_blocks ....................   Passed    3.50 sec
+      Start  96: rate_class_latency
+10/56 Test  #27: plugin ...........................   Passed    5.59 sec
+      Start  97: rate_class_audio
+11/56 Test  #96: rate_class_latency ...............   Passed    3.11 sec
+      Start  98: rate_class_settings
+12/56 Test  #98: rate_class_settings ..............   Passed    0.25 sec
+      Start  99: rate_class_overflow
+13/56 Test  #99: rate_class_overflow ..............   Passed    0.22 sec
+      Start 100: safety_limiter
+14/56 Test #100: safety_limiter ...................   Passed    0.26 sec
+      Start 101: safety_patch
+15/56 Test  #97: rate_class_audio .................   Passed    3.31 sec
+      Start 102: engine_master
+16/56 Test #102: engine_master ....................   Passed    0.17 sec
+      Start 103: engine_real_modules
+17/56 Test #101: safety_patch .....................   Passed    4.88 sec
+      Start 104: engine_notes
+18/56 Test #104: engine_notes .....................   Passed    0.20 sec
+      Start 105: voices_inference
+19/56 Test #105: voices_inference .................   Passed    0.38 sec
+      Start 106: voices_lifetime
+20/56 Test  #94: live_edit ........................   Passed   11.33 sec
+      Start 107: voices_guard
+21/56 Test #107: voices_guard .....................   Passed    0.58 sec
+      Start 108: voices_lanes
+22/56 Test #108: voices_lanes .....................   Passed    0.37 sec
+      Start 109: voices_note_in
+23/56 Test #109: voices_note_in ...................   Passed    0.24 sec
+      Start 110: voices_voice_mix
+24/56 Test #110: voices_voice_mix .................   Passed    0.26 sec
+      Start 111: voices_script
+25/56 Test #111: voices_script ....................   Passed    0.31 sec
+      Start 112: voices_determinism
+26/56 Test #112: voices_determinism ...............   Passed    0.36 sec
+      Start 114: voices_cpu_sound
+27/56 Test #114: voices_cpu_sound .................   Passed    0.31 sec
+      Start 115: voices_cpu_audit
+28/56 Test #115: voices_cpu_audit .................   Passed    0.49 sec
+      Start 116: voices_alloc
+29/56 Test #116: voices_alloc .....................   Passed    0.20 sec
+      Start 117: voices_rules
+30/56 Test #106: voices_lifetime ..................   Passed    5.00 sec
+      Start 118: voices_rules_tails_0
+31/56 Test #118: voices_rules_tails_0 .............   Passed    0.47 sec
+      Start 119: voices_rules_tails_1
+32/56 Test #119: voices_rules_tails_1 .............   Passed    0.47 sec
+      Start 120: voices_rules_tails_2
+33/56 Test #120: voices_rules_tails_2 .............   Passed    0.47 sec
+      Start 121: voices_rules_tails_3
+34/56 Test #121: voices_rules_tails_3 .............   Passed    0.46 sec
+      Start 122: voices_rules_tails_4
+35/56 Test #122: voices_rules_tails_4 .............   Passed    0.46 sec
+      Start 123: voices_rules_tails_5
+36/56 Test #123: voices_rules_tails_5 .............   Passed    0.47 sec
+      Start 124: voices_rules_tails_6
+37/56 Test #124: voices_rules_tails_6 .............   Passed    0.46 sec
+      Start 125: voices_rules_tails_7
+38/56 Test #125: voices_rules_tails_7 .............   Passed    0.47 sec
+      Start 126: voices_rules_tails_8
+39/56 Test #126: voices_rules_tails_8 .............   Passed    0.48 sec
+      Start 127: voices_rules_tails_9
+40/56 Test #127: voices_rules_tails_9 .............   Passed    0.47 sec
+      Start 128: voices_rules_tails_10
+41/56 Test #128: voices_rules_tails_10 ............   Passed    0.47 sec
+      Start 129: voices_rules_tails_11
+42/56 Test #129: voices_rules_tails_11 ............   Passed    0.47 sec
+      Start 130: voices_rules_tails_12
+43/56 Test #130: voices_rules_tails_12 ............   Passed    0.47 sec
+      Start 131: voices_rules_tails_13
+44/56 Test #131: voices_rules_tails_13 ............   Passed    0.47 sec
+      Start 132: voices_rules_tails_14
+45/56 Test #132: voices_rules_tails_14 ............   Passed    0.45 sec
+      Start 133: voices_rules_tails_15
+46/56 Test #133: voices_rules_tails_15 ............   Passed    0.46 sec
+      Start 134: voices_rules_tails_16
+47/56 Test #134: voices_rules_tails_16 ............   Passed    0.48 sec
+      Start 135: voices_rules_tails_17
+48/56 Test #135: voices_rules_tails_17 ............   Passed    0.46 sec
+      Start 136: voices_rules_tails_18
+49/56 Test #136: voices_rules_tails_18 ............   Passed    0.46 sec
+      Start 137: voices_rules_tails_19
+50/56 Test #137: voices_rules_tails_19 ............   Passed    0.45 sec
+51/56 Test #103: engine_real_modules ..............   Passed   18.04 sec
+52/56 Test #117: voices_rules .....................   Passed   40.05 sec
+      Start  33: rig
+53/56 Test  #33: rig ..............................   Passed    0.75 sec
+      Start  91: engine_cli
+54/56 Test  #91: engine_cli .......................   Passed    0.66 sec
+      Start  95: live_edit_perf
+55/56 Test  #95: live_edit_perf ...................   Passed    0.74 sec
+      Start 113: voices_cpu
+56/56 Test #113: voices_cpu .......................   Passed    0.36 sec
+
+100% tests passed out of 56
+
+Total Test time (real) =  59.39 sec

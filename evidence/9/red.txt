@@ -1,0 +1,55 @@
+Red run for ticket #9: tests committed, nothing implemented.
+== 1. The test build stops at the first missing target
+CMake Error at tests/CMakeLists.txt:45 (message):
+  Ticket #9 tests need the CMake target pmo_testing, which does not exist
+
+
+-- Configuring incomplete, errors occurred!
+
+== 2. Each test source stops at the first missing header
+tests/module/registry_fixtures.h:5:10: fatal error: 'pmo/module.h' file not found
+tests/module/registry_fixtures.h:5:10: fatal error: 'pmo/module.h' file not found
+tests/module/registry_fixtures.h:5:10: fatal error: 'pmo/module.h' file not found
+tests/module/rig_evidence.cpp:5:10: fatal error: 'pmo/testing/module_rig.h' file not found
+tests/module/test_gate.cpp:8:10: fatal error: 'pmo/testing/module_rig.h' file not found
+tests/module/test_module_api.cpp:8:10: fatal error: 'pmo/module.h' file not found
+tests/module/test_registry.cpp:6:10: fatal error: 'pmo/registry.h' file not found
+tests/module/test_registry_dup.cpp:7:10: fatal error: 'pmo/registry.h' file not found
+tests/module/test_rig.cpp:12:10: fatal error: 'pmo/module.h' file not found
+tests/module/test_rig_block_size.cpp:6:10: fatal error: 'pmo/testing/module_rig.h' file not found
+tests/module/test_rig_transport.cpp:6:10: fatal error: 'pmo/testing/module_rig.h' file not found
+tests/patch/test_patch_json.cpp:36:10: fatal error: 'pmo/module.h' file not found
+
+== 3. tests/acceptance/t9_check.sh
+CMake Error at tests/CMakeLists.txt:45 (message):
+-- Configuring incomplete, errors occurred!
+CMake Error at tests/CMakeLists.txt:45 (message):
+  Ticket #9 tests need the CMake target pmo_testing, which does not exist
+
+
+-- Configuring incomplete, errors occurred!
+FAIL: Release build and ctest -R "module_api|rig|patch_json"
+CMake Error at tests/CMakeLists.txt:45 (message):
+-- Configuring incomplete, errors occurred!
+CMake Error at tests/CMakeLists.txt:45 (message):
+  Ticket #9 tests need the CMake target pmo_testing, which does not exist
+
+
+-- Configuring incomplete, errors occurred!
+FAIL: x86_64 (Rosetta) build and ctest
+FAIL: t9_rig_evidence did not run
+FAIL: evidence/9/one_pole.wav holds 1 s of audio
+FAIL: evidence/9/bench.txt has both forms
+PASS: ten good Patch fixtures
+PASS: at least 12 broken Patch fixtures
+FAIL: THIRD_PARTY.md lists nlohmann/json with licence, URL and commit
+FAIL: nlohmann/json is vendored with VENDORED.txt and its licence file
+
+7 T9 CHECK(S) FAILED:
+  - Release build and ctest -R "module_api|rig|patch_json"
+  - x86_64 (Rosetta) build and ctest
+  - t9_rig_evidence did not run
+  - evidence/9/one_pole.wav holds 1 s of audio
+  - evidence/9/bench.txt has both forms
+  - THIRD_PARTY.md lists nlohmann/json with licence, URL and commit
+  - nlohmann/json is vendored with VENDORED.txt and its licence file

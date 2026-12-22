@@ -1,0 +1,31 @@
+meter: left_changed=0 right_changed=0
+meter: left_changed=2546 right_changed=2546
+window: frames=62 size=1800x1200
+edit: note_block=672 edit_block=721 first_diff=722 pre_peak=0.699090 blocks=1825 gain=0.250000
+liveparam: edit_block=16 gain=0.500000 blocks=37
+modetable: edit_block=16 first_diff=17 peak=0.000199 max_step=0.000002 step_db=-41.807949
+modetable_b: preserved table_b
+wavetable: edit_block=11 first_diff=12 factory=formants
+alloc: blocks=90000 edits=60 audio_thread_allocs=0
+files: render_bit_identical=1 save_roundtrip=1 error_shown=modules[0].type: unknown Module type "no_such_module"
+idle: extra_frames=0 budget: 60_modules best_us=246.500000 median_us=247.083000 limit_us=2000
+meter: left_changed=2546 right_changed=2546
+two: class=PMO_pmorchestra a=1800x1200 b=1800x1200
+recipe: swap=0 scale=2.000000 fb_scale=2.000000 class=PMO_pmorchestra
+edit: note_block=672 edit_block=721 first_diff=722 pre_peak=0.699090 blocks=1825 gain=0.250000
+controlbay: gain 0.250000 -> 0.712000 edit_block=25 diff=0.371784
+edit: note_block=672 edit_block=721 first_diff=722 pre_peak=0.699090 blocks=1825 gain=0.250000
+controlbay: gain 0.250000 -> 0.712000 edit_block=25 diff=0.371784
+window: frames=62 size=1800x1200
+edit: note_block=672 edit_block=721 first_diff=722 pre_peak=0.699090 blocks=1825 gain=0.250000
+controlbay: gain 0.250000 -> 0.712000 edit_block=25 diff=0.371784
+liveparam: edit_block=16 gain=0.500000 blocks=37
+modetable: edit_block=16 first_diff=17 peak=0.000199 max_step=0.000002 step_db=-41.807949
+modetable_b: preserved table_b
+wavetable: edit_block=11 first_diff=12 factory=formants
+alloc: blocks=90000 edits=60 audio_thread_allocs=0
+files: render_bit_identical=1 save_roundtrip=1 error_shown=modules[0].type: unknown Module type "no_such_module"
+idle: extra_frames=0 budget: 60_modules best_us=246.209000 median_us=248.917000 limit_us=2000
+meter: left_changed=2546 right_changed=2546
+two: class=PMO_pmorchestra a=1800x1200 b=1800x1200
+recipe: swap=0 scale=2.000000 fb_scale=2.000000 class=PMO_pmorchestra

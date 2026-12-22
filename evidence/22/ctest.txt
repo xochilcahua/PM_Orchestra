@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/54-wavetable/build/oc
+    Start 50: module.wavetable
+1/1 Test #50: module.wavetable .................   Passed    9.84 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   9.84 sec

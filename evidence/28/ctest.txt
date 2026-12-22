@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/w4h-time/build/oc
+    Start 55: module.freq_shifter
+1/1 Test #55: module.freq_shifter ..............   Passed    2.20 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   2.20 sec

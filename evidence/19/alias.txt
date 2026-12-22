@@ -1,0 +1,8 @@
+alias measurements (pmo-analyze definition)
+saw_2003hz f0=2003.000 alias_db=-82.167
+saw_4997hz f0=4997.000 alias_db=-30.941
+saw_10007hz f0=10007.000 alias_db=-33.424
+square_2003hz f0=2003.000 alias_db=-85.011
+square_4997hz f0=4997.000 alias_db=-30.650
+square_10007hz f0=10007.000 alias_db=-33.260
+sync_slave3691_master997 f0=997.000 alias_db=-35.385

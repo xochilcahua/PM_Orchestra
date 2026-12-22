@@ -1,0 +1,31 @@
+== contraction guard: lanes_filter built with -ffp-contract=on must FAIL ==
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/7/build/t7-contract-on
+ninja: no work to do.
+Test project /src/pm-orchestra/.worktrees/7/build/t7-contract-on
+    Start 2: lanes_filter
+1/1 Test #2: lanes_filter .....................***Failed    0.00 sec
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/7/tests/test_lanes_filter.cpp:44:
+TEST CASE:  two-pole filter: f4 Lanes are bit-identical to four scalar runs
+
+/src/pm-orchestra/.worktrees/7/tests/test_lanes_filter.cpp:89: ERROR: CHECK( bad == 0 ) is NOT correct!
+  values: CHECK( 13750 == 0 )
+  logged: 13750 of 16384 samples differ (is -ffp-contract=off in effect?)
+
+===============================================================================
+[doctest] test cases:     1 |     0 passed | 1 failed | 0 skipped
+[doctest] assertions: 16389 | 16388 passed | 1 failed |
+[doctest] Status: FAILURE!
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+
+The following tests FAILED:
+	  2 - lanes_filter (Failed)
+Errors while running CTest

@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 7, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "note_in"},
+    {"id": 2, "type": "t13_gain", "params": {"gain": 1.0}},
+    {"id": 3, "type": "t13_gain", "params": {"gain": 1.0}},
+    {"id": 4, "type": "audio_out"}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "gate"}, "to": {"module": 2, "inlet": "in"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "in"}},
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 4, "inlet": "left"}}
+  ]
+}

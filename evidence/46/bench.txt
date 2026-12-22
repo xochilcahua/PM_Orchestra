@@ -1,0 +1,8 @@
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+BENCH modal-32-steady ns_per_lane_second=714000.0 percent_one_core_per_voice=0.07140
+BENCH modal-coupled-64-steady ns_per_lane_second=4627437.5 percent_one_core_per_voice=0.46274
+===============================================================================
+[doctest] test cases: 2 | 2 passed | 0 failed | 44 skipped
+[doctest] assertions: 6 | 6 passed | 0 failed |
+[doctest] Status: SUCCESS!

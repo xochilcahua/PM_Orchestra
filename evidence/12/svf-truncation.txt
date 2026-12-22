@@ -1,0 +1,13 @@
+# dsp_kit_svf diagnosis (#12): fc = 0.45 fs probes fail because the test's impulse response is too short
+# 1. double-precision reference implementation of the same SVF algorithm, allpass Q=20 fc=0.45 fs=48k, DTFT at fc, response length = test's response_length() x mult:
+variant 0 len 944 mult 1 allpass dB -0.01172
+variant 0 len 3779 mult 4 allpass dB -0.00000
+variant 0 len 18898 mult 20 allpass dB 0.00000
+# 2. tests/test_dsp_kit_svf.cpp with only the length factor changed (18 tau -> 80 tau), same Svf code:
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+/tmp/work/scratchpad/svf_long.cpp:169: MESSAGE: worst magnitude error 0.00607532 dB, worst allpass deviation 0.00607532 dB
+/tmp/work/scratchpad/svf_long.cpp:169: MESSAGE: worst magnitude error 0.00607532 dB, worst allpass deviation 0.00607532 dB
+[doctest] test cases:    6 |    6 passed | 0 failed | 0 skipped
+[doctest] assertions: 7982 | 7982 passed | 0 failed |
+[doctest] Status: SUCCESS!

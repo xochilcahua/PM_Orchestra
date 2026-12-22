@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 37, "mono": false, "legato": false, "glide_time": 0.0, "note_priority": "last",
+               "rate_class": "normal", "block_size": 16, "seed": 123456789, "safety_limiter": true},
+  "modules": [
+    {"id": 1000, "type": "t9_filter", "params": {"cutoff": 0.1, "decay": 0.001, "mix": 1e-07}, "pos": [-12.5, 1024.75]},
+    {"id": 3, "type": "t9_osc", "params": {"pitch": 69.01955000865387, "shape": 1, "level": -59.999}, "pos": [0.1, -0.2]},
+    {"id": 42, "type": "t9_table", "params": {"gain": 1.9999999}, "data": {"z": 1, "a": 0.30000000000000004}, "pos": [3e5, 0.0]}
+  ],
+  "cables": [
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 1000, "inlet": "in"}, "amount": 0.3333333333333333},
+    {"from": {"module": 1000, "outlet": "out"}, "to": {"module": 42, "inlet": "in"}, "amount": -123.456}
+  ],
+  "exposed": [
+    {"module": 42, "param": "gain", "label": "Gain", "slot": 12}
+  ]
+}

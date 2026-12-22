@@ -1,0 +1,22 @@
+== RED: configure with no implementation ==
+-- The CXX compiler identification is AppleClang 21.0.0.21000401
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+CMake Error at tests/CMakeLists.txt:41 (message):
+  Ticket #8: target 'pmo_analyze' is missing.  tools/analyze/CMakeLists.txt
+  must define pmo_analyze (static lib) and pmo-analyze (CLI) and be added
+  before add_subdirectory(tests).
+
+
+-- Configuring incomplete, errors occurred!
+exit: 1
+
+== RED: compiling a test directly (no pmo_analyze headers exist) ==
+tests/test_analyze_t60.cpp:7:10: fatal error: 'pmo/analyze/measure.h' file not found
+    7 | #include <pmo/analyze/measure.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+(note: no reference implementation was built; tests have not been proven against a stub)

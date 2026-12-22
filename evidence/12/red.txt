@@ -1,0 +1,40 @@
+## RED 1: build against the repo (no implementation)
+/src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_filters.cpp:18:10: fatal error: 'pmo/dsp/dc_blocker.h' file not found
+/src/pm-orchestra/.worktrees/12/tests/support/dsp_render.h:8:10: fatal error: 'pmo/dsp/adaa.h' file not found
+/src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_delay.cpp:15:10: fatal error: 'pmo/dsp/delay_line.h' file not found
+/src/pm-orchestra/.worktrees/12/tests/support/dsp_render.h:8:10: fatal error: 'pmo/dsp/adaa.h' file not found
+/src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_svf.cpp:28:10: fatal error: 'pmo/dsp/svf.h' file not found
+/src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_halfband.cpp:22:10: fatal error: 'pmo/dsp/halfband.h' file not found
+/src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_math.cpp:15:10: fatal error: 'pmo/math.h' file not found
+/src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_adaa.cpp:14:10: fatal error: 'pmo/dsp/adaa.h' file not found
+
+## RED 2: against a throwaway stub (not committed) - remaining failures
+-- math
+   1 [doctest] Status: SUCCESS!
+-- delay
+   1 [doctest] Status: SUCCESS!
+-- filters
+   1 [doctest] Status: SUCCESS!
+-- adaa
+      [doctest] Status: SUCCESS! (after test tolerance fixes)
+-- halfband
+   1 [doctest] Status: SUCCESS!
+-- lanes
+   1 [doctest] Status: SUCCESS!
+-- golden
+   1 /src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_golden.cpp:37: ERROR: adaa_hard_clip: golden hash not recorded yet (actual 0xd34201a5a939a7cdULL)
+   1 /src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_golden.cpp:37: ERROR: adaa_tanh: golden hash not recorded yet (actual 0x71ef5f205a3cafefULL)
+   1 /src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_golden.cpp:37: ERROR: dc_blocker: golden hash not recorded yet (actual 0x2e092ab5206f4bebULL)
+   1 /src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_golden.cpp:37: ERROR: delay_int: golden hash not recorded yet (actual 0xc4367d1e5789d1faULL)
+   1 /src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_golden.cpp:37: ERROR: delay_lagrange3: golden hash not recorded yet (actual 0xd7f7862d88878046ULL)
+   1 /src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_golden.cpp:37: ERROR: halfband_down: golden hash not recorded yet (actual 0x6c21aa91a63be6bfULL)
+-- svf
+  10 /src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_svf.cpp:148: ERROR: CHECK( std::abs(pmot::to_db(meas_mag)) <= 0.01 ) is NOT correct!
+  12 /src/pm-orchestra/.worktrees/12/tests/test_dsp_kit_svf.cpp:155: ERROR: CHECK( err_db <= 0.1 ) is NOT correct!
+   1 [doctest] Status: FAILURE!
+
+Notes: against the stub (a plain float port, not committed) all suites pass except
+ - golden: hashes are unrecorded (0) by design, the implementer pastes them;
+ - svf: Allpass magnitude is 0.0124 dB off at Q 20 (fc 20 Hz and 0.45 fs) vs the 0.01 dB ticket limit,
+   and a few -40..-30 dB probes; this float port is the sst-filters algorithm, so the 0.01 dB
+   all-pass criterion at Q 20 may need double-precision coefficients or a smarter implementation.

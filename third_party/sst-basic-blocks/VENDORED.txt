@@ -1,0 +1,8 @@
+sst-basic-blocks (Surge Synth Team)
+URL:     https://github.com/surge-synthesizer/sst-basic-blocks
+Commit:  50cedabd79b863e530e1906da2826946f1039c15
+Licence: GPL-3.0-or-later (see the header of the vendored file). The header
+states a very small number of explicitly chosen files may be used outside
+the GPL; PinkNoise.h is one, and its pink noise algorithm is by Stefan
+Stenzel (public domain, as stated in the header).
+Vendored: include/sst/basic-blocks/dsp/PinkNoise.h only, verbatim.

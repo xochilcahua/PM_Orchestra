@@ -1,0 +1,5 @@
+ReaderWriterQueue (Cameron Desrochers)
+URL:     https://github.com/cameron314/readerwriterqueue
+Commit:  07abad57d6dfb95926f29498318d566161603278
+Licence: Simplified BSD (see LICENSE.md); atomicops.h also carries the zlib licence text for its embedded semaphore
+Vendored: atomicops.h and readerwriterqueue.h only, verbatim.

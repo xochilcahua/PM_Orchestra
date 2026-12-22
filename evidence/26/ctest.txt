@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/w4h-time/build/oc
+    Start 53: module.chorus
+1/1 Test #53: module.chorus ....................   Passed    3.38 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   3.39 sec

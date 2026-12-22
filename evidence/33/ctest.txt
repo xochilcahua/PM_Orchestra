@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/32-particles/build/oc
+    Start 58: module.particles
+1/1 Test #58: module.particles .................   Passed    0.87 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   0.88 sec

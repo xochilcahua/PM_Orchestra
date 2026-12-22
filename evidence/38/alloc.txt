@@ -1,0 +1,5 @@
+audio_thread_allocs=0
+audio_thread_frees=0
+edits=10000
+render_seconds=60
+blocks=45000

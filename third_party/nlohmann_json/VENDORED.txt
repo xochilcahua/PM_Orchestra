@@ -1,0 +1,5 @@
+nlohmann/json (JSON for Modern C++), `develop` after release 3.12.0 (its version macros still say 3.12.0)
+URL:     https://github.com/nlohmann/json
+Commit:  63cb52b1f142ff647d99042c0965cddb7fa6f1b7
+Licence: MIT (see LICENSE.MIT)
+Vendored: single_include/nlohmann/json.hpp and json_fwd.hpp only, unmodified.

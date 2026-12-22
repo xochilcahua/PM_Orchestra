@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/15/build/oc
+    Start 40: module.envelope
+1/1 Test #40: module.envelope ..................   Passed    1.03 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   1.04 sec

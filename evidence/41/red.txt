@@ -1,0 +1,8 @@
+-- standalone;PM Orchestra;org.pmorchestra.pm-orchestra
+-- clap-wrapper: clapfirst standalone generating pm_orchestra_standalone -> PM Orchestra
+-- cmake-wrapper: ejecting xib->nib rules manually for Ninja on pm_orchestra_standalone
+CMake Error at tests/CMakeLists.txt:154 (message):
+  Ticket #14: target pmo_patchbay is missing (shell/ui)
+
+
+-- Configuring incomplete, errors occurred!

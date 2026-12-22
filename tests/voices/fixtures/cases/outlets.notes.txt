@@ -1,0 +1,5 @@
+0 note_on 60 0.8
+100 expr 60 tuning 2.5
+200 expr 60 pressure 0.25
+300 expr 60 brightness 0.75
+400 note_off 60 0.5

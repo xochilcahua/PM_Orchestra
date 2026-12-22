@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "name": "Bell, simple",
+  "shape": "none",
+  "modes": [
+    { "ratio": 0.5, "gain": 1.0, "t60": 1.0 },
+    { "ratio": 1, "gain": 1.0, "t60": 1.0 },
+    { "ratio": 1.2, "gain": 1.0, "t60": 1.0 },
+    { "ratio": 1.5, "gain": 1.0, "t60": 1.0 },
+    { "ratio": 2, "gain": 1.0, "t60": 1.0 }
+  ]
+}

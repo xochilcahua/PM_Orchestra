@@ -1,0 +1,30 @@
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/14/tests/gui/test_followups.cpp:46:
+TEST CASE:  a screenshot straight after drag() shows the new Cable
+
+/src/pm-orchestra/.worktrees/14/tests/gui/test_followups.cpp:57: ERROR: CHECK( changed > 4 ) is NOT correct!
+  values: CHECK( 0 >  4 )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/14/tests/gui/test_followups.cpp:61:
+TEST CASE:  settle() waits for a result that needs several frames
+
+/src/pm-orchestra/.worktrees/14/tests/gui/test_followups.cpp:71: ERROR: CHECK( ui.draw_hash() == ui.previous_draw_hash() ) is NOT correct!
+  values: CHECK( 5330469478239821768 == 18395503312995524176 )
+
+/src/pm-orchestra/.worktrees/14/tests/gui/test_followups.cpp:72: ERROR: CHECK( x == doctest::Approx(90.0f) ) is NOT correct!
+  values: CHECK( 50 == Approx( 90 ) )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/14/tests/gui/test_followups.cpp:75:
+TEST CASE:  Cables are anti-aliased
+
+/src/pm-orchestra/.worktrees/14/tests/gui/test_followups.cpp:89: ERROR: CHECK( levels.size() >= 8 ) is NOT correct!
+  values: CHECK( 4 >= 8 )
+
+===============================================================================
+[doctest] test cases: 4 | 1 passed | 3 failed | 0 skipped
+[doctest] assertions: 8 | 4 passed | 4 failed |
+[doctest] Status: FAILURE!

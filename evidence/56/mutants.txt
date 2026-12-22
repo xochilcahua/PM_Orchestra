@@ -1,0 +1,33 @@
+mutant m1: read_meters exchange -> load (peak/sum/frames)
+TEST CASE:  live mcp: load, set Parameter, window edits and play notes match pmo-render
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:823: ERROR: CHECK( meters.payload["peak"][c].get<double>() == 0.0 ) is NOT correct!
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:824: ERROR: CHECK( meters.payload["rms"][c].get<double>() == 0.0 ) is NOT correct!
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:823: ERROR: CHECK( meters.payload["peak"][c].get<double>() == 0.0 ) is NOT correct!
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:824: ERROR: CHECK( meters.payload["rms"][c].get<double>() == 0.0 ) is NOT correct!
+[doctest] Status: FAILURE!
+
+mutant m2: drop sync_patch_from_slots in live_set_parameter
+TEST CASE:  live mcp: set_parameter syncs host Control Slots
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:894: ERROR: CHECK( pulse_width > 0.79 ) is NOT correct!
+[doctest] Status: FAILURE!
+
+mutant m3: disable path_within in resolve_write_path
+TEST CASE:  live mcp: live writes keep the Part 1 write-root rules
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:918: ERROR: CHECK( host->call_error("save_patch", {{"path", dots}, {"patch", patch_text}})["code"] == -32602 ) THREW exception: "tools/call save_patch unexpectedly succeeded: {"id":3,"jsonrpc":"2.0","result":{"content":[{"text":"{\"ok\":true,\"path\":\"../pmo_live_mcp_test_6242_6/dots.json\"}","type":"text"}]}}"
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:919: ERROR: CHECK_FALSE( std::filesystem::exists(outside + "/dots.json") ) is NOT correct!
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:922: ERROR: CHECK( host->call_error("save_patch", {{"path", "escape_dir/symlink.json"}, {"patch", patch_text}})["code"] == -32602 ) THREW exception: "tools/call save_patch unexpectedly succeeded: {"id":4,"jsonrpc":"2.0","result":{"content":[{"text":"{\"ok\":true,\"path\":\"escape_dir/symlink.json\"}","type":"text"}]}}"
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:923: ERROR: CHECK_FALSE( std::filesystem::exists(outside + "/symlink.json") ) is NOT correct!
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:938: ERROR: CHECK( host->call_error("render_patch", {{"patch", patch_text}, {"seconds", 0.01}, {"out", "../" + outside_name + "/escape.wav"}})["code"] == -32602 ) THREW exception: "tools/call render_patch unexpectedly succeeded: {"id":8,"jsonrpc":"2.0","result":{"content":[{"text":"{\"path\":\"../pmo_live_mcp_test_6242_6/escape.wav\",\"sha256\":\"8cfbf53fc7907f5ebb803a56e51fa248f0ae45fa40313d924aa2d0451182b73e\"}","type":"text"}]}}"
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:939: ERROR: CHECK_FALSE( std::filesystem::exists(outside + "/escape.wav") ) is NOT correct!
+[doctest] Status: FAILURE!
+
+mutant m4: Engine guard_total = delta instead of +=
+TEST CASE:  live mcp: Engine Voice Guard count survives a schedule swap
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:1021: ERROR: CHECK( engine.voice_guard_events() == 1 ) is NOT correct!
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:1024: ERROR: CHECK( engine.voice_guard_events() == 2 ) is NOT correct!
+[doctest] Status: FAILURE!
+
+mutant m5: load_patch_state resets Shell guard_total on schedule swap
+TEST CASE:  live mcp: Voice Guard count survives a schedule swap
+/src/pm-orchestra/.worktrees/56-live/tests/mcp/test_live_mcp.cpp:990: ERROR: CHECK( meters.payload["voice_guard_events"].get<uint64_t>() == 2 ) is NOT correct!
+[doctest] Status: FAILURE!

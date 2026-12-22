@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "settings": {
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 7,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "noise",
+      "params": {
+        "color": 1,
+        "density": 0,
+        "rate": 0,
+        "seed": 11111
+      }
+    },
+    {
+      "id": 2,
+      "type": "noise",
+      "params": {
+        "color": 1,
+        "density": 0,
+        "rate": 0,
+        "seed": 22222
+      }
+    },
+    {
+      "id": 3,
+      "type": "mixer",
+      "params": {
+        "level1": 0,
+        "level2": -6,
+        "level3": 0,
+        "level4": 0,
+        "pan1": -1,
+        "pan2": 1,
+        "pan3": 0,
+        "pan4": 0,
+        "offset": 0
+      }
+    },
+    {
+      "id": 4,
+      "type": "audio_out"
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in1_l"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in1_r"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in2_l"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in2_r"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "right"
+      }
+    }
+  ]
+}

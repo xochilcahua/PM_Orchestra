@@ -1,0 +1,115 @@
+== configure + build (Release) in build/t10; host: Darwin 27.2.0 arm64 ==
+-- CLAP version: 1.2.10
+-- clap-wrapper: CLAP_WRAPPER_VERSION is 0.18.0
+-- clap-wrapper: Building with C++ standard 20
+-- cmake-wrapper: using std::filesystem as macOS deployment it 11.0; using std::filesystem
+-- clap-wrapper: using gcc/llvm-clang compile options
+-- clap-wrapper: Warnings are Errors
+-- clap-wrapper: Turning off char8_t c++20 changes
+-- clap-wrapper: source dir is /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/clap_wrapper-src, platform is MAC
+-- clap-wrapper: using included fmt library since no fmt-header-only available
+-- clap-wrapper: ClapFirst is making a CLAP
+-- clap-wrapper: ClapFirst is making a VST3
+-- clap-wrapper: VST3 version: 3.8.0; VST3 Root /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/vst3sdk-src
+-- clap-wrapper: Adding VST3 Wrapper to target pm_orchestra_vst3 generating 'PM Orchestra.vst3'
+-- clap-wrapper: ClapFirst is making a AUv2
+-- clap-wrapper: including CPM
+-- CPM: Adding package AudioUnitSDK@ (AudioUnitSDK-1.1.0)
+-- Populating audiounitsdk
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/_deps/audiounitsdk-subbuild
+[0/7] Performing update step for 'audiounitsdk-populate'
+-- Already at requested tag: AudioUnitSDK-1.1.0
+[1/7] No patch step for 'audiounitsdk-populate'
+[3/7] No configure step for 'audiounitsdk-populate'
+[4/7] No build step for 'audiounitsdk-populate'
+[5/7] No install step for 'audiounitsdk-populate'
+[6/7] No test step for 'audiounitsdk-populate'
+[7/7] Completed 'audiounitsdk-populate'
+-- clap-wrapper: configuring auv2 sdk from /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/shell/cpm/AudioUnitSDK
+-- clap-wrapper: using cmake configuration for auv2
+-- clap-wrapper: Adding AUV2 Wrapper to target pm_orchestra_auv2 generating 'PM Orchestra.component'
+-- 0 3 0 0
+-- standalone;PM Orchestra;org.pmorchestra.pm-orchestra
+-- clap-wrapper: clapfirst standalone generating pm_orchestra_standalone -> PM Orchestra
+-- cmake-wrapper: ejecting xib->nib rules manually for Ninja on pm_orchestra_standalone
+-- Configuring done (0.7s)
+-- Generating done (0.1s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10
+[1/1] cd /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/shell && /opt/homebrew/bin/cmake -E copy /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/shell/pm_orchestra_auv2-build-helper-output/auv2_Info.plist "/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.component/Contents/Info.plist" && codesign --force --deep -s - "/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.component"
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.component: replacing existing signature
+PASS: full build succeeds (CLAP, VST3, AUv2 where applicable, standalone, tests)
+
+65: Test command: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine/test_engine_real_modules
+65: Working Directory: /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/tests/engine
+65: Test timeout computed to be: 900
+65: [doctest] doctest version is "2.5.0"
+65: [doctest] run with "--help" for options
+65: ===============================================================================
+65: [doctest] test cases:   5 |   5 passed | 0 failed | 0 skipped
+65: [doctest] assertions: 127 | 127 passed | 0 failed |
+65: [doctest] Status: SUCCESS!
+65/65 Test #65: engine_real_modules ..............   Passed    0.19 sec
+
+100% tests passed out of 65
+
+Total Test time (real) =  36.48 sec
+PASS: ctest passes, including shell_entry
+PASS: built build/t10/pm_orchestra_assets/PM Orchestra.clap
+PASS: built build/t10/pm_orchestra_assets/PM Orchestra.vst3
+PASS: built build/t10/pm_orchestra_assets/PM Orchestra.component
+PASS: standalone built: build/t10/pm_orchestra_assets/PM Orchestra.app/Contents/MacOS/PM Orchestra
+PASS: no AUv3 artifact
+===============================================================================
+[doctest] test cases:    7 |    7 passed | 0 failed | 0 skipped
+[doctest] assertions: 2866 | 2866 passed | 0 failed |
+[doctest] Status: SUCCESS!
+PASS: test_shell_entry passes against the dlopen'ed .clap
+PASS: clap-validator 0.4.1 available (.cache/clap-validator/0.4.1/clap-validator-0.4.1-127-g152b982-macos-15-aarch64.zip.d/clap-validator, SHA-256 verified)
+│ └── PASSED ─ 1ms
+└── 37 tests
+44 tests run, 34 passed, 0 failed, 2 warnings, 8 skipped
+PASS: clap-validator: 0 failures (44 tests run, 34 passed, 0 failed, 2 warnings, 8 skipped)
+PASS: VST3 validator built (build/t10/validator-build/bin/Debug/validator)
+-------------------------------------------------------------
+Result: 47 tests passed, 0 tests failed
+-------------------------------------------------------------
+PASS: VST3 validator: 0 failures (Result: 47 tests passed, 0 tests failed)
+PASS: shell/README.md records AU subtype 'Pmor' and manufacturer 'PmOA'
+PASS: manufacturer code has an uppercase letter
+PASS: component Info.plist: type aumu, subtype Pmor, manufacturer PmOA match shell/README.md
+* * PASS
+--------------------------------------------------
+AU VALIDATION SUCCEEDED.
+--------------------------------------------------
+PASS: auval -strict: AU VALIDATION SUCCEEDED
+cleanup: removed /home/dev/Library/Audio/Plug-Ins/Components/PM Orchestra.component
+PASS: installed component removed again
+PASS: signature verifies: build/t10/pm_orchestra_assets/PM Orchestra.clap
+PASS: signature verifies: build/t10/pm_orchestra_assets/PM Orchestra.vst3
+PASS: signature verifies: build/t10/pm_orchestra_assets/PM Orchestra.component
+PASS: THIRD_PARTY.md lists CLAP at 195b42a004144fab0b3cf95e9c067187d15365b7
+PASS: THIRD_PARTY.md lists clap-wrapper at c3a2531a5e66572b4246fc64271e2103d0de37bb
+PASS: THIRD_PARTY.md lists the VST3 SDK with an exact commit
+PASS: THIRD_PARTY.md lists the AudioUnitSDK
+PASS: THIRD_PARTY.md gives licences for them
+PASS: CMake pins CLAP at 195b42a004144fab0b3cf95e9c067187d15365b7
+PASS: CMake pins clap-wrapper at c3a2531a5e66572b4246fc64271e2103d0de37bb
+PASS: CMake uses make_clapfirst_plugins()
+PASS: AUv2 instrument type aumu configured
+PASS: ci.yml targets ubuntu-24.04
+PASS: ci.yml installs libx11-dev
+PASS: ci.yml installs libxext-dev
+PASS: ci.yml installs libxrandr-dev
+PASS: ci.yml installs libxcursor-dev
+PASS: ci.yml installs libgl-dev
+PASS: ci.yml installs libasound2-dev
+PASS: ci.yml checks the clap-validator Linux SHA-256
+PASS: ci.yml uses clap-validator 0.4.1
+PASS: ci.yml verifies the checksum
+PASS: ci.yml builds the VST3 validator
+PASS: ci.yml runs clap-validator validate
+PASS: ci.yml keeps ctest and workflow_dispatch
+
+ALL T10 CHECKS PASSED

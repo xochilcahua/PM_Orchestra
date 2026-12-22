@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Run a long command detached, and wake the OpenCode session that started it when it ends.
+
+  scripts/agents/bg run <label> -- <command...>   # start; end your turn, a message wakes you
+  scripts/agents/bg status [label]                # running or finished, exit code, log path
+  scripts/agents/bg log <label> [lines]           # tail of the job's log
+
+The session is found from the working directory, which oc-task registered at start. The
+wake-up message names the label, the exit code, the duration and the last lines of the log.
+"""
+import json, os, shlex, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+COMMON = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                        cwd=HERE, capture_output=True, text=True, check=True).stdout.strip()
+STATE = os.path.join(os.path.dirname(COMMON), ".scratch", "oc-tasks.json")
+TOP = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip() or os.getcwd()
+JOBS = os.path.join(TOP, "build", "bg")
+TAIL = 30
+
+
+def session_for(directory):
+    tasks = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    real = os.path.realpath(directory)
+    matches = []
+    for name, t in tasks.items():
+        d = os.path.realpath(t["dir"] if os.path.isabs(t["dir"]) else os.path.join(os.path.dirname(COMMON), t["dir"]))
+        if real == d or real.startswith(d + os.sep):
+            matches.append((name, t["id"], d))
+    if not matches:
+        return None
+    longest = max(len(m[2]) for m in matches)
+    matches = [m for m in matches if len(m[2]) == longest]
+    active = active_sessions()
+    running = [m for m in matches if m[1] in active]
+    return (running or matches)[-1]
+
+
+def active_sessions():
+    p = subprocess.run(["opencode", "api", "GET", "/api/session/active"], capture_output=True, text=True)
+    try:
+        out = json.loads(p.stdout)
+    except ValueError:
+        return set()
+    out = out.get("data", out) if isinstance(out, dict) else out
+    return set(out if isinstance(out, list) else out.keys() if isinstance(out, dict) else [])
+
+
+def tail(path, n):
+    try:
+        return "".join(open(path, errors="replace").readlines()[-n:])
+    except OSError:
+        return ""
+
+
+def wake(sid, text, label):
+    p = subprocess.run(["opencode", "api", "POST", f"/api/session/{sid}/prompt", "-d", json.dumps(dict(text=text))],
+                       capture_output=True, text=True)
+    with open(os.path.join(JOBS, label + ".wake.log"), "w") as w:
+        w.write(f"rc={p.returncode}\nstdout:\n{p.stdout[-2000:]}\nstderr:\n{p.stderr[-2000:]}\n"
+                + "".join(f"{k}={v}\n" for k, v in sorted(os.environ.items()) if "OPENCODE" in k.upper()))
+
+
+def supervise(label, sid, command):
+    log, meta = os.path.join(JOBS, label + ".log"), os.path.join(JOBS, label + ".json")
+    start = time.time()
+    with open(log, "w") as out:
+        rc = subprocess.run(command, shell=True, stdout=out, stderr=subprocess.STDOUT, cwd=TOP).returncode
+    took = time.time() - start
+    if sid:
+        wake(sid, f"Background job '{label}' finished: exit code {rc}, {took:.0f} s. Log: {log}\n"
+                  f"Last {TAIL} lines:\n{tail(log, TAIL)}\nContinue your task from here.", label)
+        time.sleep(30)
+    info = json.load(open(meta))
+    info.update(state="finished", rc=rc, seconds=round(took, 1))
+    json.dump(info, open(meta, "w"), indent=1)
+
+
+def main(a):
+    os.makedirs(JOBS, exist_ok=True)
+    if a[:1] == ["run"] and len(a) >= 4 and a[2] == "--":
+        label, command = a[1], " ".join(shlex.quote(x) for x in a[3:]) if len(a) > 4 else a[3]
+        if not label.replace("-", "").replace("_", "").isalnum():
+            sys.exit("label: letters, digits, - and _ only")
+        meta = os.path.join(JOBS, label + ".json")
+        if os.path.exists(meta) and json.load(open(meta)).get("state") == "running":
+            sys.exit(f"job '{label}' is already running")
+        found = session_for(os.getcwd())
+        json.dump(dict(label=label, command=command, state="running", started=time.time(),
+                       session=found[0] if found else None), open(meta, "w"), indent=1)
+        subprocess.Popen([sys.executable, os.path.abspath(__file__), "_supervise", label, found[1] if found else "", command],
+                         start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, cwd=TOP)
+        who = f"session '{found[0]}'" if found else "no registered session (nobody will be woken)"
+        print(f"started '{label}'; log {os.path.join(JOBS, label + '.log')}; wakes {who}.")
+        if found:
+            print("End your turn now if you have nothing else to do; a message will continue it when the job ends.")
+    elif a[:1] == ["_supervise"] and len(a) == 4:
+        supervise(a[1], a[2], a[3])
+    elif a[:1] == ["status"] and len(a) <= 2:
+        for f in sorted(os.listdir(JOBS)):
+            if f.endswith(".json") and (len(a) == 1 or f == a[1] + ".json"):
+                i = json.load(open(os.path.join(JOBS, f)))
+                print(f"{i['label']}: {i['state']}" + (f" rc={i['rc']} {i['seconds']} s" if i["state"] == "finished" else "")
+                      + f"  {i['command']}")
+    elif a[:1] == ["log"] and len(a) in (2, 3):
+        print(tail(os.path.join(JOBS, a[1] + ".log"), int(a[2]) if len(a) == 3 else TAIL), end="")
+    else:
+        sys.exit(__doc__)
+
+
+main(sys.argv[1:])

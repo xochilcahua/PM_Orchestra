@@ -1,0 +1,1 @@
+BENCH noise ns_per_lane_second=110414.1 percent_one_core_per_voice=0.01104

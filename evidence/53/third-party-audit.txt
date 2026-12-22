@@ -1,0 +1,1 @@
+third-party audit: ok (14 vendored folders, 21 ported headers, 3 fetched dependencies, 3 clap-wrapper pins, 36 THIRD_PARTY.md entries)

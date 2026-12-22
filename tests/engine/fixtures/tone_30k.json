@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "modules": [
+    {
+      "id": 1,
+      "type": "t13_sine",
+      "params": {
+        "note": 142.095782,
+        "amp": 1
+      }
+    },
+    {
+      "id": 2,
+      "type": "audio_out"
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "left"
+      }
+    }
+  ]
+}

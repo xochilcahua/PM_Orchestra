@@ -1,0 +1,4 @@
+BENCH chorus ns_per_lane_second=692062.5 percent_one_core=0.06921
+BENCH chorus ns_per_lane_second=2937250.0 percent_one_core=0.29373
+BENCH chorus ns_per_lane_second=1094687.5 percent_one_core=0.10947
+BENCH chorus ns_per_lane_second=687375.0 percent_one_core=0.06874

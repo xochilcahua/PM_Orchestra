@@ -1,0 +1,9 @@
+== RED: ticket #11 tests before any implementation ==
+$ cmake -S . -B build/red -G Ninja
+CMake Error at tests/gui/CMakeLists.txt:87 (message):
+  Ticket #11: target pmo_gui_harness is missing.  The implementer must
+  provide it (see the expectations at the top of tests/gui/CMakeLists.txt).
+
+
+
+== sanity: the four test sources compile (-fsyntax-only) against declaration-only stubs of the API sketch + real Dear ImGui v1.92.9b headers: 0 errors, 0 warnings ==

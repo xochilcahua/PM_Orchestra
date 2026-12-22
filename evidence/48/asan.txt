@@ -1,0 +1,15 @@
+Test project /src/pm-orchestra/.worktrees/48-plugin/build/asan
+    Start  25: shell_entry
+1/5 Test  #25: shell_entry ......................   Passed    0.38 sec
+    Start  26: plugin
+2/5 Test  #26: plugin ...........................   Passed    0.53 sec
+    Start  27: plugin_alloc
+3/5 Test  #27: plugin_alloc .....................   Passed    0.28 sec
+    Start  28: testhost
+4/5 Test  #28: testhost .........................   Passed    9.41 sec
+    Start 100: voices_script
+5/5 Test #100: voices_script ....................   Passed    0.25 sec
+
+100% tests passed out of 5
+
+Total Test time (real) =  10.85 sec

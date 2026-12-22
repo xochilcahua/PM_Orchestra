@@ -1,0 +1,7 @@
+# Particles
+
+PhISEM Exciter ported from STK `include/Shakers.h` and `src/Shakers.cpp`: a collision has probability `1 - exp(-Density / fs)` each sample, replacing STK's rate-dependent `N/1024` test. Every collision sets `Random` to a fresh `io.rng().uniform_signed()` value and adds the present energy to a short noise burst; `Random` holds that value between collisions. STK's fixed resonances and its `rand()`-based `Noise` are not used; the resonances belong to Modal Mode Tables.
+
+The per-sample energy is `E = max(E * 10^(-3 / (Decay * fs)), |Shake|)`, so the energy envelope's T60 is exactly Decay. A collision injects `E * noise` into a leaky burst state decaying by `10^(-3 / (GrainDecay * fs))` per sample; Grain linearly blends a one-sample impulse at the collision with that noise burst. Output is scaled by `Level / sqrt(1 + Density * GrainDecay)`, where Grain Decay is the grain time, so the peak stays within twice Level across the Density range. Grain Decay 1 to 50 ms and the Density range 1 to 40 000 keep the normalised grain energy bounded.
+
+The Module is scalar only, one Lane at a time. `max_silent_frames()` returns five times the mean collision gap, `5 / (1 - exp(-Density / fs))`, from the last processed Density. The STK presets use Densities converted at 44.1 kHz: maraca 1090.37 (1077/s, Decay 157 ms), cabasa 30568 (22 050/s, Decay 52 ms), tambourine and sleigh bells 1400 (1378/s, Decay 104 and 261 ms), bamboo 52 (52/s, Decay 1.57 s).

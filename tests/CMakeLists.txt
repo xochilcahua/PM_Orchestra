@@ -1,0 +1,324 @@
+option(PMO_TEST_CONTRACT_ON "Build the two-pole filter test with -ffp-contract=on (must make it fail)" OFF)
+
+add_library(t57_modules OBJECT engine/t57_modules.cpp)
+target_link_libraries(t57_modules PRIVATE pmo_core)
+target_include_directories(t57_modules PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+function(pmo_add_test name source)
+  add_executable(test_${name} ${source})
+  target_link_libraries(test_${name} PRIVATE pmo_core doctest::doctest)
+  target_include_directories(test_${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  add_test(NAME ${name} COMMAND test_${name})
+endfunction()
+
+pmo_add_test(lanes test_lanes.cpp)
+pmo_add_test(lanes_filter test_lanes_filter.cpp)
+pmo_add_test(rng test_rng.cpp)
+pmo_add_test(denormals test_denormals.cpp)
+pmo_add_test(param_map test_param_map.cpp)
+pmo_add_test(midi_mpe test_midi_mpe.cpp)
+
+foreach(_dsp math delay svf filters adaa halfband lanes golden lane_reset blep)
+  pmo_add_test(dsp_kit_${_dsp} test_dsp_kit_${_dsp}.cpp)
+  set_tests_properties(dsp_kit_${_dsp} PROPERTIES TIMEOUT 900)
+endforeach()
+
+foreach(_t pmo_analyze pmo-analyze)
+  if(NOT TARGET ${_t})
+    message(FATAL_ERROR "Ticket #8: target '${_t}' is missing. tools/analyze/CMakeLists.txt must "
+                        "define pmo_analyze (static lib) and pmo-analyze (CLI) and be added "
+                        "before add_subdirectory(tests).")
+  endif()
+endforeach()
+
+function(pmo_add_analyze_test name source)
+  pmo_add_test(${name} ${source})
+  target_link_libraries(test_${name} PRIVATE pmo_analyze)
+endfunction()
+
+pmo_add_analyze_test(analyze_wav test_analyze_wav.cpp)
+pmo_add_analyze_test(analyze_pitch_peaks test_analyze_pitch_peaks.cpp)
+pmo_add_analyze_test(analyze_t60 test_analyze_t60.cpp)
+pmo_add_analyze_test(analyze_levels_scan test_analyze_levels_scan.cpp)
+pmo_add_analyze_test(analyze_alias test_analyze_alias.cpp)
+pmo_add_analyze_test(analyze_spectrogram test_analyze_spectrogram.cpp)
+pmo_add_analyze_test(analyze_cli test_analyze_cli.cpp)
+pmo_add_analyze_test(analyze_module_signals test_analyze_module_signals.cpp)
+pmo_add_analyze_test(analyze_module_signals_api test_analyze_module_signals_api.cpp)
+target_compile_definitions(test_analyze_cli PRIVATE PMO_ANALYZE_EXE="$<TARGET_FILE:pmo-analyze>")
+add_dependencies(test_analyze_cli pmo-analyze)
+add_executable(test_stb_image_write_once test_stb_image_write_once.cpp)
+target_link_libraries(test_stb_image_write_once PRIVATE pmo_analyze
+  "$<LINK_LIBRARY:WHOLE_ARCHIVE,pmo_stb_image_write,pmo_gui_harness>" doctest::doctest)
+add_test(NAME stb_image_write_once COMMAND test_stb_image_write_once)
+
+if(PMO_TEST_CONTRACT_ON)
+  set_source_files_properties(test_lanes_filter.cpp PROPERTIES COMPILE_OPTIONS "-ffp-contract=on")
+endif()
+
+add_subdirectory(gui)
+if(NOT TARGET pmo_shell_impl)
+  message(FATAL_ERROR "Ticket #10: target pmo_shell_impl (static library of the CLAP shell) is missing; "
+                      "add_subdirectory(shell) must come before add_subdirectory(tests)")
+endif()
+add_executable(test_shell_entry test_shell_entry.cpp)
+target_link_libraries(test_shell_entry PRIVATE pmo_shell_impl doctest::doctest ${CMAKE_DL_LIBS})
+pmo_link_modules(test_shell_entry)
+add_test(NAME shell_entry COMMAND test_shell_entry)
+find_package(Threads REQUIRED)
+add_executable(test_plugin test_plugin.cpp)
+target_link_libraries(test_plugin PRIVATE pmo_shell_impl pmo_core pmo_analyze nlohmann_json::nlohmann_json doctest::doctest t57_modules Threads::Threads ${CMAKE_DL_LIBS})
+target_include_directories(test_plugin PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+pmo_link_modules(test_plugin)
+add_test(NAME plugin COMMAND test_plugin)
+set_tests_properties(plugin PROPERTIES TIMEOUT 600)
+add_executable(test_plugin_alloc test_plugin_alloc.cpp)
+target_link_libraries(test_plugin_alloc PRIVATE pmo_shell_impl doctest::doctest t57_modules ${CMAKE_DL_LIBS})
+target_include_directories(test_plugin_alloc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+pmo_link_modules(test_plugin_alloc)
+add_test(NAME plugin_alloc COMMAND test_plugin_alloc)
+set_tests_properties(plugin_alloc PROPERTIES TIMEOUT 600)
+if(APPLE)
+  add_executable(test_plugin_window
+    test_plugin_window.cpp
+    window/window_host.mm
+    window/window_test_modules.cpp)
+  target_link_libraries(test_plugin_window PRIVATE
+    pmo_shell_impl pmo_core pmo_patchbay pmo_controlbay pmo_analyze
+    nlohmann_json::nlohmann_json doctest::doctest stb_image_write)
+  find_library(PMO_COCOA_FRAMEWORK Cocoa REQUIRED)
+  find_library(PMO_OPENGL_FRAMEWORK OpenGL REQUIRED)
+  target_link_libraries(test_plugin_window PRIVATE ${PMO_COCOA_FRAMEWORK} ${PMO_OPENGL_FRAMEWORK})
+  set_source_files_properties(window/window_host.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+  pmo_link_modules(test_plugin_window)
+  target_include_directories(test_plugin_window PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui ${CMAKE_CURRENT_SOURCE_DIR}/window)
+  target_compile_definitions(test_plugin_window PRIVATE
+    PMO_WINDOW_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/50"
+    PMO_WINDOW_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/window/fixtures"
+    PMO_WINDOW_EXPECTED="${CMAKE_CURRENT_SOURCE_DIR}/window/expected_edit_patch.json"
+    PMO_METER_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/59"
+    PMO_RENDER_EXE="$<TARGET_FILE:pmo-render>")
+  add_dependencies(test_plugin_window pmo-render)
+  add_test(NAME plugin_window COMMAND test_plugin_window)
+  set_tests_properties(plugin_window PROPERTIES TIMEOUT 600)
+endif()
+
+add_executable(testhost testhost.cpp)
+target_link_libraries(testhost PRIVATE doctest::doctest pmo_core)
+target_compile_definitions(testhost PRIVATE
+  PMO_RENDER_EXE="$<TARGET_FILE:pmo-render>"
+  PMO_TESTHOST_EXE="$<TARGET_FILE:pmo-testhost>"
+  PMO_CLAP_ASSET="${CMAKE_BINARY_DIR}/pm_orchestra_assets/PM Orchestra.clap"
+  PMO_TESTHOST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/testhost/fixtures"
+  PMO_EVIDENCE_DIR="${CMAKE_SOURCE_DIR}/evidence/48")
+add_test(NAME testhost COMMAND testhost)
+set_tests_properties(testhost PROPERTIES TIMEOUT 600)
+if(TARGET pm_orchestra_clap)
+  add_dependencies(testhost pm_orchestra_clap)
+endif()
+if(TARGET pm_orchestra)
+  add_dependencies(testhost pm_orchestra)
+endif()
+foreach(_target pmo_testing nlohmann_json::nlohmann_json)
+  if(NOT TARGET ${_target})
+    message(FATAL_ERROR "Ticket #9 tests need the CMake target ${_target}, which does not exist")
+  endif()
+endforeach()
+
+function(pmo_add_t9_test name)
+  pmo_add_test(${name} ${ARGN})
+  target_link_libraries(test_${name} PRIVATE pmo_testing nlohmann_json::nlohmann_json)
+endfunction()
+
+pmo_add_t9_test(module_api module/test_module_api.cpp)
+pmo_add_t9_test(module_api_gate module/test_gate.cpp)
+pmo_add_t9_test(rig module/test_rig.cpp)
+set_tests_properties(rig PROPERTIES RUN_SERIAL TRUE)
+pmo_add_t9_test(rig_block_size module/test_rig_block_size.cpp)
+pmo_add_t9_test(rig_transport module/test_rig_transport.cpp)
+pmo_add_t9_test(module_api_choice_options module/test_choice_options.cpp)
+pmo_add_t9_test(module_api_alloc module/test_alloc.cpp)
+pmo_add_t9_test(module_api_round2 module/test_round2.cpp)
+pmo_add_t9_test(module_api_round2_lanes module/test_round2_lanes.cpp)
+pmo_add_t9_test(modetable modules/test_modetable.cpp)
+target_compile_definitions(test_modetable PRIVATE PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables")
+pmo_add_t9_test(patch_json patch/test_patch_json.cpp)
+pmo_add_t9_test(patch_json_edge patch/test_patch_edge.cpp)
+target_compile_definitions(test_patch_json PRIVATE
+  PMO_PATCH_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/patch/fixtures")
+
+foreach(_fixture a b dup)
+  add_library(t9_fixture_${_fixture} OBJECT module/fixture_${_fixture}.cpp)
+  target_link_libraries(t9_fixture_${_fixture} PRIVATE pmo_core nlohmann_json::nlohmann_json)
+  target_include_directories(t9_fixture_${_fixture} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+endforeach()
+pmo_add_t9_test(module_api_registry module/test_registry.cpp)
+target_link_libraries(test_module_api_registry PRIVATE t9_fixture_a t9_fixture_b)
+pmo_add_t9_test(module_api_registry_dup module/test_registry_dup.cpp)
+target_link_libraries(test_module_api_registry_dup PRIVATE t9_fixture_a t9_fixture_dup)
+
+get_property(_t15_modules GLOBAL PROPERTY PMO_MODULE_NAMES)
+foreach(_m IN LISTS _t15_modules)
+  add_executable(test_module_${_m} modules/test_${_m}.cpp)
+  target_link_libraries(test_module_${_m} PRIVATE pmo_core pmo_analyze pmo_testing nlohmann_json::nlohmann_json doctest::doctest)
+  target_include_directories(test_module_${_m} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+  add_test(NAME module.${_m} COMMAND test_module_${_m})
+  set_tests_properties(module.${_m} PROPERTIES TIMEOUT 600 RUN_SERIAL TRUE)
+  add_executable(t15_evidence_${_m} modules/evidence_${_m}.cpp)
+  target_link_libraries(t15_evidence_${_m} PRIVATE pmo_core pmo_analyze pmo_testing nlohmann_json::nlohmann_json)
+  target_include_directories(t15_evidence_${_m} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+endforeach()
+target_link_libraries(test_module_envelope PRIVATE pmo_modules_envelope pmo_modules_note_in)
+target_link_libraries(test_module_noise PRIVATE pmo_modules_noise pmo_modules_note_in)
+target_compile_definitions(test_module_modal PRIVATE PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables")
+target_link_libraries(test_module_modal PRIVATE pmo_modules_modal pmo_modules_note_in)
+target_compile_definitions(t15_evidence_modal PRIVATE PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables")
+target_link_libraries(test_module_wavetable PRIVATE pmo_modules_wavetable)
+target_link_libraries(t15_evidence_wavetable PRIVATE pmo_modules_wavetable)
+target_compile_definitions(test_module_wavetable PRIVATE PMO_MAKE_WAVETABLES_EXE="$<TARGET_FILE:pmo-make-wavetables>")
+add_dependencies(test_module_wavetable pmo-make-wavetables)
+string(JOIN "," _t15_expected ${_t15_modules})
+add_executable(test_module_registry modules/test_all_modules.cpp)
+target_compile_definitions(test_module_registry PRIVATE PMO_EXPECTED_MODULES="${_t15_expected}")
+target_link_libraries(test_module_registry PRIVATE pmo_core pmo_analyze pmo_modules pmo_testing nlohmann_json::nlohmann_json doctest::doctest)
+pmo_link_modules(test_module_registry)
+target_include_directories(test_module_registry PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_test(NAME module.registry COMMAND test_module_registry)
+set_tests_properties(module.registry PROPERTIES TIMEOUT 120)
+
+add_executable(t9_rig_evidence module/rig_evidence.cpp)
+target_link_libraries(t9_rig_evidence PRIVATE pmo_testing nlohmann_json::nlohmann_json)
+target_include_directories(t9_rig_evidence PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+add_subdirectory(engine)
+add_subdirectory(voices)
+
+foreach(_t pmo_patchbay pmo_controlbay)
+  if(NOT TARGET ${_t})
+    message(FATAL_ERROR "Ticket #14: target ${_t} is missing (shell/ui)")
+  endif()
+endforeach()
+function(pmo_add_ui_test name source)
+  add_executable(test_${name} ${source} ui/ui_test_modules.cpp)
+  target_link_libraries(test_${name} PRIVATE pmo_patchbay pmo_controlbay doctest::doctest)
+  target_include_directories(test_${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/ui)
+  target_compile_definitions(test_${name} PRIVATE
+    PMO_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/ui/golden"
+    PMO_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/ui/fixtures"
+    PMO_EVIDENCE_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/${ARGV2}"
+    PMO_TEST_TMP_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+  add_test(NAME ${name} COMMAND test_${name})
+  set_tests_properties(${name} PROPERTIES TIMEOUT 300)
+endfunction()
+pmo_add_ui_test(patchbay_ui ui/test_patchbay_ui.cpp 14)
+pmo_add_ui_test(controlbay_ui ui/test_controlbay_ui.cpp 41)
+add_executable(test_palette_groups ui/test_palette_groups.cpp)
+target_link_libraries(test_palette_groups PRIVATE pmo_patchbay doctest::doctest)
+pmo_link_modules(test_palette_groups)
+add_test(NAME palette_groups COMMAND test_palette_groups)
+set_tests_properties(palette_groups PROPERTIES TIMEOUT 120)
+add_executable(pmo_make_ui_fixtures ui/make_fixtures.cpp ui/ui_test_modules.cpp)
+target_link_libraries(pmo_make_ui_fixtures PRIVATE pmo_patchbay)
+add_executable(test_meter ui/test_meter.cpp)
+target_link_libraries(test_meter PRIVATE pmo_meter doctest::doctest)
+target_compile_definitions(test_meter PRIVATE PMO_EVIDENCE_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/59")
+add_test(NAME meter COMMAND test_meter)
+set_tests_properties(meter PROPERTIES TIMEOUT 120)
+
+if(NOT TARGET pmo_modetable_editor)
+  message(FATAL_ERROR "Part 2: target pmo_modetable_editor is missing")
+endif()
+add_executable(test_modetable_editor modetable/test_modetable_editor.cpp)
+target_link_libraries(test_modetable_editor PRIVATE pmo_modetable_editor pmo_patchbay doctest::doctest)
+pmo_link_modules(test_modetable_editor)
+target_include_directories(test_modetable_editor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/modetable)
+target_compile_definitions(test_modetable_editor PRIVATE
+  PMO_MODETABLE_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/modetable/golden"
+  PMO_MODETABLE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/modetable/fixtures"
+  PMO_MODETABLE_EXPECTED="${CMAKE_CURRENT_SOURCE_DIR}/modetable/expected_session_patch.json"
+  PMO_MODETABLE_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/42"
+  PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables")
+add_test(NAME modetable_editor COMMAND test_modetable_editor)
+set_tests_properties(modetable_editor PROPERTIES TIMEOUT 300)
+
+if(NOT TARGET pmo_wavetable_picker)
+  message(FATAL_ERROR "Part 3: target pmo_wavetable_picker is missing")
+endif()
+add_executable(test_wavetable_assets wavetable/test_wavetable_assets.cpp)
+target_link_libraries(test_wavetable_assets PRIVATE
+  pmo_core pmo_analyze pmo_testing pmo_modules_wavetable nlohmann_json::nlohmann_json doctest::doctest)
+target_include_directories(test_wavetable_assets PRIVATE ${CMAKE_SOURCE_DIR}/modules)
+target_compile_definitions(test_wavetable_assets PRIVATE
+  PMO_WAVETABLE_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/43"
+  PMO_WAVETABLE_EXPECTED_NAMES="${CMAKE_CURRENT_SOURCE_DIR}/wavetable/expected_factory_names.txt"
+  PMO_ANALYZE_EXE="$<TARGET_FILE:pmo-analyze>")
+add_dependencies(test_wavetable_assets pmo-analyze)
+add_test(NAME wavetable_assets COMMAND test_wavetable_assets)
+set_tests_properties(wavetable_assets PROPERTIES TIMEOUT 600)
+
+add_executable(test_wavetable_picker wavetable/test_wavetable_picker.cpp)
+target_link_libraries(test_wavetable_picker PRIVATE
+  pmo_wavetable_picker pmo_patchbay pmo_testing doctest::doctest)
+pmo_link_modules(test_wavetable_picker)
+target_include_directories(test_wavetable_picker PRIVATE ${CMAKE_SOURCE_DIR}/modules)
+target_compile_definitions(test_wavetable_picker PRIVATE
+  PMO_WAVETABLE_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/wavetable/golden"
+  PMO_WAVETABLE_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/wavetable/fixtures"
+  PMO_WAVETABLE_EXPECTED="${CMAKE_CURRENT_SOURCE_DIR}/wavetable/expected_picker_patch.json"
+  PMO_WAVETABLE_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/43")
+add_test(NAME wavetable_picker COMMAND test_wavetable_picker)
+set_tests_properties(wavetable_picker PROPERTIES TIMEOUT 600)
+
+add_executable(test_module_conformance modules/test_conformance.cpp)
+target_link_libraries(test_module_conformance PRIVATE pmo_core pmo_analyze pmo_modules pmo_testing nlohmann_json::nlohmann_json doctest::doctest)
+pmo_link_modules(test_module_conformance)
+target_include_directories(test_module_conformance PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_test(NAME module.conformance COMMAND test_module_conformance)
+set_tests_properties(module.conformance PROPERTIES TIMEOUT 600)
+
+add_executable(test_modal_targets modules/test_modal_targets.cpp)
+target_link_libraries(test_modal_targets PRIVATE pmo_core nlohmann_json::nlohmann_json doctest::doctest)
+pmo_link_modules(test_modal_targets)
+target_include_directories(test_modal_targets PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_test(NAME module.modal_targets COMMAND test_modal_targets)
+set_tests_properties(module.modal_targets PROPERTIES TIMEOUT 600)
+
+add_executable(test_parameter_settle modules/test_parameter_settle.cpp)
+target_link_libraries(test_parameter_settle PRIVATE pmo_core pmo_analyze pmo_modules pmo_testing nlohmann_json::nlohmann_json doctest::doctest)
+pmo_link_modules(test_parameter_settle)
+target_include_directories(test_parameter_settle PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_test(NAME module.parameter_settle COMMAND test_parameter_settle)
+set_tests_properties(module.parameter_settle PROPERTIES TIMEOUT 300)
+
+add_executable(test_module_conformance_faults modules/test_conformance_faults.cpp)
+target_link_libraries(test_module_conformance_faults PRIVATE pmo_core pmo_analyze pmo_testing nlohmann_json::nlohmann_json doctest::doctest)
+target_include_directories(test_module_conformance_faults PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_test(NAME module.conformance_faults COMMAND test_module_conformance_faults)
+set_tests_properties(module.conformance_faults PROPERTIES TIMEOUT 120)
+
+add_executable(test_module_scaling modules/test_scaling.cpp)
+target_link_libraries(test_module_scaling PRIVATE pmo_core pmo_analyze pmo_modules pmo_testing nlohmann_json::nlohmann_json doctest::doctest)
+pmo_link_modules(test_module_scaling)
+target_include_directories(test_module_scaling PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_test(NAME module.scaling COMMAND test_module_scaling)
+set_tests_properties(module.scaling PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE)
+
+if(NOT TARGET pmo_moduleref OR NOT TARGET pmo-moduleref)
+  message(FATAL_ERROR "tools/moduleref targets pmo_moduleref and pmo-moduleref are missing")
+endif()
+add_executable(test_moduleref_format test_moduleref.cpp)
+target_link_libraries(test_moduleref_format PRIVATE pmo_moduleref doctest::doctest)
+add_test(NAME moduleref_format COMMAND test_moduleref_format)
+add_test(NAME moduleref COMMAND ${CMAKE_COMMAND}
+  -DMODULEREF=$<TARGET_FILE:pmo-moduleref>
+  -DOUT=${CMAKE_CURRENT_BINARY_DIR}/modules.md
+  -DEXPECTED=${CMAKE_SOURCE_DIR}/docs/modules.md
+  -P ${CMAKE_CURRENT_SOURCE_DIR}/moduleref/check.cmake)
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME third_party_audit COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/scripts/third-party-audit)
+set_tests_properties(third_party_audit PROPERTIES WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME third_party_audit_test COMMAND ${Python3_EXECUTABLE}
+  ${CMAKE_CURRENT_SOURCE_DIR}/third_party_audit_test.py ${CMAKE_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
+set_tests_properties(third_party_audit_test PROPERTIES TIMEOUT 120)
+
+add_subdirectory(mcp)

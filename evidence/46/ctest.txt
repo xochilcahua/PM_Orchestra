@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/34-modal2/build/oc
+    Start 61: module.modal
+1/1 Test #61: module.modal .....................   Passed   14.17 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =  14.18 sec

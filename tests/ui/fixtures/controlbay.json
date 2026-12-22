@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "t_osc",
+      "params": {
+        "detune": 0,
+        "freq": 60
+      },
+      "pos": [
+        190,
+        40
+      ]
+    },
+    {
+      "id": 2,
+      "type": "t_filter",
+      "params": {
+        "cutoff": 100,
+        "drive": 0,
+        "model": 0,
+        "res": 0.2
+      },
+      "pos": [
+        430,
+        40
+      ]
+    },
+    {
+      "id": 3,
+      "type": "t_amp",
+      "params": {
+        "level": 1,
+        "release": 0.5
+      },
+      "pos": [
+        670,
+        40
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}

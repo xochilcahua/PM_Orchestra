@@ -1,0 +1,11 @@
+Mutations run against final tests:
+- no stealing of a releasing Lane (early return in start_mono_voice):
+  rules: a new mono or legato note steals a releasing lane and always sounds FAILED (compare_tail_state false)
+- failed start not reported (remove voice_stolen guard in start_voice_action):
+  live edit: a failed Voice start is reported to Notes FAILED (active_count 1 != 0, NOTE_END 0 != 1)
+- orphan flush delayed again (flush only when no Voice in use):
+  rules: a note without a Voice sends NOTE_END in its ending block FAILED (compare_tail_state false)
+- NOTE_END sent twice (duplicate NoteEnd emit in flush_orphans):
+  rules: a note without a Voice sends NOTE_END in its ending block FAILED (compare_tail_state false)
+- legato note after all keys up not gated (suppress StartVoice in Legato):
+  rules: a new mono or legato note steals a releasing lane and always sounds FAILED (compare_tail_state false)

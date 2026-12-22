@@ -1,0 +1,6 @@
+sst-cpputils (Surge Synth Team)
+URL:     https://github.com/surge-synthesizer/sst-cpputils
+Commit:  67601c8d3cc7405569229b9618da55b6420633d7
+Licence: MIT (see LICENSE.md)
+Vendored: include/sst/cpputils/small_hash_map.h and rtsan_support.h only, the
+headers sst-voicemanager needs, verbatim.

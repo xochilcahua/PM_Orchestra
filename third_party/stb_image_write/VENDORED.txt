@@ -1,0 +1,5 @@
+stb_image_write v1.19
+URL:     https://github.com/nothings/stb
+Commit:  21866938dc8288aec83f31bb02e655a0d3847cd7
+Licence: MIT or public domain (choice, see end of stb_image_write.h)
+Vendored: stb_image_write.h only, unmodified.

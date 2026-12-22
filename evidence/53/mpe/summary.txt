@@ -1,0 +1,15 @@
+Scripted MPE performance evidence, 4 s, 48 kHz, block 16, Polyphony 4, safety limiter off
+Patch: Note In -> Analog Osc triangle -> VCA; Envelope 0.20 + Pressure 0.45 on VCA gain; Voice Mix -> Audio Out
+MPE Lower Zone: notes on MIDI channels 2, 3, 4 at keys 60, 72, 76; member bend range 48 semitones
+f0 ch2 bend 0 to +2 semitones: 524 solo windows max 0.0008 cents; together max 0.0008 cents (limit 5.000)
+f0 ch3 bend 0 to -7 semitones: 524 solo windows max 0.0003 cents; together max 0.0003 cents (limit 5.000)
+f0 ch4 vibrato 0.5 semitone at 5 Hz: 524 solo windows max 0.0004 cents; together max 0.0004 cents (limit 5.000)
+Level ch2: 68 solo windows max 0.067 dB; together max 0.067 dB (limit 0.500)
+Level ch3: 68 solo windows max 0.046 dB; together max 0.046 dB (limit 0.500)
+Level ch4: 68 solo windows max 0.038 dB; together max 0.038 dB (limit 0.500)
+PARAM_MOD slot 0 Analog Osc coarse +0.05 addressed to MIDI ch2 key 60: target shift 8.750 semitones; ch3 and ch4 renders bit-identical; combined change within 1.04308128e-07
+Linear sum: max |sum(solo) - together| 5.96046448e-08 (-144.49 dBFS, limit -100.000)
+Host buffers 1, 17, 512, random: pmo-render and pmo-testhost bit-identical, SHA-256 18428d971132c05e0fd7eb545831c5054891aacaaf32ac7c8a6b3e145b86fde1
+Direct-event conversion equals the raw MPE render bit for bit and pmo-testhost equals pmo-render on it
+pmo-testhost plays the raw MPE note script bit-identically to pmo-render
+Note In Pressure step at output frame 10016 ramps over 5 ms: first-sample ratio 1.0022 reaches 1.5231 at frame 10256 (pressure_step.txt)

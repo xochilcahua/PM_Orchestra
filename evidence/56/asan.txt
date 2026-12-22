@@ -1,0 +1,29 @@
+Test project /src/pm-orchestra/.worktrees/56-live/build/asan-live
+      Start  25: shell_entry
+      Start  26: plugin
+ 1/12 Test  #25: shell_entry ......................   Passed    0.36 sec
+      Start  27: plugin_alloc
+ 2/12 Test  #26: plugin ...........................   Passed    0.42 sec
+      Start  28: plugin_window
+ 3/12 Test  #27: plugin_alloc .....................   Passed    0.34 sec
+      Start  29: testhost
+ 4/12 Test  #29: testhost .........................   Passed    2.23 sec
+      Start  88: engine_alloc
+ 5/12 Test  #88: engine_alloc .....................   Passed    0.61 sec
+      Start  91: engine_structural
+ 6/12 Test  #91: engine_structural ................   Passed    0.57 sec
+      Start  97: safety_patch
+ 7/12 Test  #28: plugin_window ....................   Passed    8.05 sec
+      Start  98: engine_real_modules
+ 8/12 Test  #97: safety_patch .....................   Passed    5.50 sec
+      Start 105: voices_script
+ 9/12 Test #105: voices_script ....................   Passed    0.46 sec
+10/12 Test  #98: engine_real_modules ..............   Passed    2.53 sec
+      Start 111: mcp
+11/12 Test #111: mcp ..............................   Passed    7.88 sec
+      Start 112: mcp_live
+12/12 Test #112: mcp_live .........................   Passed    2.53 sec
+
+100% tests passed out of 12
+
+Total Test time (real) =  21.43 sec

@@ -1,0 +1,3 @@
+# Append-only files: parallel tickets each add lines at the end, keep both sides.
+THIRD_PARTY.md merge=union
+tests/CMakeLists.txt merge=union

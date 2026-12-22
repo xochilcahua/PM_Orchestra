@@ -1,0 +1,69 @@
+== configure, build, ctest -R analyze (Release) ==
+host: Darwin 27.2.0 arm64
+-- The CXX compiler identification is AppleClang 21.0.0.21000503
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /src/pm-orchestra/.worktrees/8/build/t8
+[1/35] Building CXX object tools/analyze/CMakeFiles/pmo_stb_image_write.dir/src/stb_impl.cpp.o
+[2/35] Linking CXX static library tools/analyze/libpmo_stb_image_write.a
+[3/35] Building CXX object tools/analyze/CMakeFiles/pmo-analyze.dir/src/main.cpp.o
+[4/35] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/wav.cpp.o
+[5/35] Building CXX object tests/CMakeFiles/test_denormals.dir/test_denormals.cpp.o
+[6/35] Linking CXX executable tests/test_denormals
+[7/35] Building CXX object tests/CMakeFiles/test_analyze_alias.dir/test_analyze_alias.cpp.o
+[8/35] Building CXX object tests/CMakeFiles/test_lanes_filter.dir/test_lanes_filter.cpp.o
+[9/35] Building CXX object tests/CMakeFiles/test_analyze_t60.dir/test_analyze_t60.cpp.o
+[10/35] Building CXX object tests/CMakeFiles/test_analyze_pitch_peaks.dir/test_analyze_pitch_peaks.cpp.o
+[11/35] Building CXX object tests/CMakeFiles/test_analyze_spectrogram.dir/test_analyze_spectrogram.cpp.o
+[12/35] Building CXX object tests/CMakeFiles/test_rng.dir/test_rng.cpp.o
+[13/35] Linking CXX executable tests/test_lanes_filter
+[14/35] Linking CXX executable tests/test_rng
+[15/35] Building CXX object tests/CMakeFiles/test_analyze_levels_scan.dir/test_analyze_levels_scan.cpp.o
+[16/35] Building CXX object tests/CMakeFiles/test_analyze_wav.dir/test_analyze_wav.cpp.o
+[17/35] Building CXX object tests/CMakeFiles/test_analyze_module_signals_api.dir/test_analyze_module_signals_api.cpp.o
+[18/35] Building CXX object tests/CMakeFiles/test_analyze_module_signals.dir/test_analyze_module_signals.cpp.o
+[19/35] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/spectrogram.cpp.o
+[20/35] Building CXX object tests/CMakeFiles/test_lanes.dir/test_lanes.cpp.o
+[21/35] Linking CXX executable tests/test_lanes
+[22/35] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/partials.cpp.o
+[23/35] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/measure.cpp.o
+[24/35] Linking CXX static library tools/analyze/libpmo_analyze.a
+[25/35] Linking CXX executable tests/test_analyze_module_signals_api
+[26/35] Linking CXX executable tests/test_analyze_wav
+[27/35] Linking CXX executable tools/pmo-analyze
+[28/35] Linking CXX executable tests/test_analyze_t60
+[29/35] Linking CXX executable tests/test_analyze_levels_scan
+[30/35] Linking CXX executable tests/test_analyze_spectrogram
+[31/35] Linking CXX executable tests/test_analyze_module_signals
+[32/35] Linking CXX executable tests/test_analyze_pitch_peaks
+[33/35] Linking CXX executable tests/test_analyze_alias
+[34/35] Building CXX object tests/CMakeFiles/test_analyze_cli.dir/test_analyze_cli.cpp.o
+[35/35] Linking CXX executable tests/test_analyze_cli
+Test project /src/pm-orchestra/.worktrees/8/build/t8
+    Start  5: analyze_wav
+1/9 Test  #5: analyze_wav ......................   Passed    0.09 sec
+    Start  6: analyze_pitch_peaks
+2/9 Test  #6: analyze_pitch_peaks ..............   Passed    1.70 sec
+    Start  7: analyze_t60
+3/9 Test  #7: analyze_t60 ......................   Passed    2.42 sec
+    Start  8: analyze_levels_scan
+4/9 Test  #8: analyze_levels_scan ..............   Passed    0.10 sec
+    Start  9: analyze_alias
+5/9 Test  #9: analyze_alias ....................   Passed    0.61 sec
+    Start 10: analyze_spectrogram
+6/9 Test #10: analyze_spectrogram ..............   Passed    0.27 sec
+    Start 11: analyze_cli
+7/9 Test #11: analyze_cli ......................   Passed    0.71 sec
+    Start 12: analyze_module_signals
+8/9 Test #12: analyze_module_signals ...........   Passed    5.38 sec
+    Start 13: analyze_module_signals_api
+9/9 Test #13: analyze_module_signals_api .......   Passed    0.74 sec
+
+100% tests passed out of 9
+
+Total Test time (real) =  12.03 sec

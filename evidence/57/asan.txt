@@ -1,0 +1,13 @@
+Test project /src/pm-orchestra/.worktrees/57-structural/build/asan57
+    Start 26: plugin
+1/4 Test #26: plugin ...........................   Passed    0.80 sec
+    Start 27: plugin_alloc
+2/4 Test #27: plugin_alloc .....................   Passed    0.57 sec
+    Start 84: engine_alloc
+3/4 Test #84: engine_alloc .....................   Passed    6.73 sec
+    Start 87: engine_structural
+4/4 Test #87: engine_structural ................   Passed    0.99 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   9.09 sec

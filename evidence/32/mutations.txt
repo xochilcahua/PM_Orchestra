@@ -1,0 +1,5 @@
+Strike fixed make-up gain mutations, module.strike:
+gain removed (kMalletGain/kPluckGain/kBurstGain set to 1): KILLED by waveform equivalence and amplitude tests.
+wrong Model's gain (Burst uses kMalletGain): KILLED by the Burst peak/equivalence tests.
+gain applied twice (squared output gain): KILLED by waveform equivalence and amplitude tests.
+Hardness compensation put back (440/fc on the output): KILLED by the Mallet hit area test.

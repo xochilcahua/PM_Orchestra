@@ -1,0 +1,31 @@
+Test project /src/pm-orchestra/.worktrees/b-foundations/build/t9-x86_64
+      Start 24: module_api
+ 1/13 Test #24: module_api .......................   Passed    0.23 sec
+      Start 25: module_api_gate
+ 2/13 Test #25: module_api_gate ..................   Passed    0.23 sec
+      Start 26: rig
+ 3/13 Test #26: rig ..............................   Passed    0.45 sec
+      Start 27: rig_block_size
+ 4/13 Test #27: rig_block_size ...................   Passed    0.98 sec
+      Start 28: rig_transport
+ 5/13 Test #28: rig_transport ....................   Passed    0.23 sec
+      Start 29: module_api_choice_options
+ 6/13 Test #29: module_api_choice_options ........   Passed    0.20 sec
+      Start 30: module_api_alloc
+ 7/13 Test #30: module_api_alloc .................   Passed    0.45 sec
+      Start 31: module_api_round2
+ 8/13 Test #31: module_api_round2 ................   Passed    0.22 sec
+      Start 32: module_api_round2_lanes
+ 9/13 Test #32: module_api_round2_lanes ..........   Passed    0.20 sec
+      Start 33: patch_json
+10/13 Test #33: patch_json .......................   Passed    0.29 sec
+      Start 34: patch_json_edge
+11/13 Test #34: patch_json_edge ..................   Passed    0.24 sec
+      Start 35: module_api_registry
+12/13 Test #35: module_api_registry ..............   Passed    0.21 sec
+      Start 36: module_api_registry_dup
+13/13 Test #36: module_api_registry_dup ..........   Passed    0.20 sec
+
+100% tests passed out of 13
+
+Total Test time (real) =   4.15 sec

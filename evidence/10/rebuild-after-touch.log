@@ -1,0 +1,12 @@
+[1/8] cd /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/shell && /opt/homebrew/bin/cmake -E copy /src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/shell/pm_orchestra_auv2-build-helper-output/auv2_Info.plist "/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.component/Contents/Info.plist" && codesign --force --deep -s - "/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.component"
+/src/pm-orchestra/.worktrees/55-au-rebuild/build/t10/pm_orchestra_assets/PM Orchestra.component: replacing existing signature
+[2/8] Building CXX object modules/CMakeFiles/pmo_modules_vca.dir/vca/vca.cpp.o
+[3/8] Linking CXX executable tools/pmo-render
+[4/8] Linking CXX executable tests/test_module_registry
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[5/8] Building CXX object tests/CMakeFiles/t15_evidence_vca.dir/modules/evidence_vca.cpp.o
+[6/8] Linking CXX executable tests/t15_evidence_vca
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[7/8] Building CXX object tests/CMakeFiles/test_module_vca.dir/modules/test_vca.cpp.o
+[8/8] Linking CXX executable tests/test_module_vca
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
