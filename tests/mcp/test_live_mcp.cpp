@@ -18,31 +18,32 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <fcntl.h>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <memory>
-#include <poll.h>
 #include <set>
 #include <stdexcept>
 #include <string>
-#include <sys/types.h>
-#include <sys/wait.h>
 #include <thread>
-#include <unistd.h>
 #include <vector>
+
+#include "child_process.h"
+#include "support/process.h"
 
 #if defined(__APPLE__)
 #include <libproc.h>
 #include <sys/proc_info.h>
 #elif defined(__linux__)
 #include <limits.h>
+#include <sys/types.h>
+#include <unistd.h>
 #endif
 
 namespace {
 
 using Json = nlohmann::json;
+using pmo_test::ChildProcess;
 
 struct TestFailure : std::runtime_error {
   using std::runtime_error::runtime_error;
@@ -67,18 +68,8 @@ void spit(const std::string& path, std::string_view data) {
   require(file.good(), "cannot write " + path);
 }
 
-std::string shell_quote(const std::string& text) {
-  std::string out = "'";
-  for (char c : text) {
-    if (c == '\'') out += "'\\''";
-    else out.push_back(c);
-  }
-  out.push_back('\'');
-  return out;
-}
-
 void require_command(int status, const std::string& err_path, const std::string& what) {
-  if (status == -1 || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+  if (status != 0) {
     std::string err;
     try {
       err = slurp(err_path);
@@ -89,22 +80,22 @@ void require_command(int status, const std::string& err_path, const std::string&
   }
 }
 
-int run_shell(const std::string& command) { return std::system(command.c_str()); }
-
 std::string make_temp_dir() {
   static int counter = 0;
   const auto dir = std::filesystem::temp_directory_path() /
-                   ("pmo_live_mcp_test_" + std::to_string(::getpid()) + "_" + std::to_string(counter++));
+                   ("pmo_live_mcp_test_" + std::to_string(pmo_test::current_process_id()) + "_" + std::to_string(counter++));
   std::filesystem::create_directories(dir);
   return dir.string();
 }
 
 void ignore_sigpipe() {
+#if !defined(_WIN32)
   static const bool done = []() {
     std::signal(SIGPIPE, SIG_IGN);
     return true;
   }();
   (void)done;
+#endif
 }
 
 std::string field_string(const Json& object, const char* key) {
@@ -122,46 +113,11 @@ class HostProcess {
     ignore_sigpipe();
     err_path_ = dir_ + "/host_stderr.txt";
     control_path_ = dir_ + "/control";
-    int in_pipe[2] = {-1, -1};
-    int out_pipe[2] = {-1, -1};
-    require(::pipe(in_pipe) == 0, "cannot create stdin pipe");
-    require(::pipe(out_pipe) == 0, "cannot create stdout pipe");
-    pid_ = ::fork();
-    require(pid_ >= 0, "cannot fork live test host");
-    if (pid_ == 0) {
-      ::dup2(in_pipe[0], STDIN_FILENO);
-      ::dup2(out_pipe[1], STDOUT_FILENO);
-      const int err_fd = ::open(err_path_.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
-      if (err_fd >= 0) ::dup2(err_fd, STDERR_FILENO);
-      ::close(in_pipe[0]);
-      ::close(in_pipe[1]);
-      ::close(out_pipe[0]);
-      ::close(out_pipe[1]);
-      if (err_fd >= 0) ::close(err_fd);
-      long max_fd = ::sysconf(_SC_OPEN_MAX);
-      if (max_fd < 0 || max_fd > 65536) max_fd = 65536;
-      for (int fd = 3; fd < int(max_fd); ++fd) ::close(fd);
-      ::unsetenv("PMO_MCP_ROOT");
-      if (::chdir(dir_.c_str()) != 0) {
-        std::perror("chdir");
-        ::_exit(127);
-      }
-      std::vector<std::string> argv_storage = {live_host_exe()};
-      for (const std::string& arg : args) argv_storage.push_back(arg);
-      std::vector<char*> argv;
-      argv.reserve(argv_storage.size() + 1);
-      for (std::string& arg : argv_storage) argv.push_back(arg.data());
-      argv.push_back(nullptr);
-      ::execv(live_host_exe(), argv.data());
-      std::perror("test_live_host");
-      ::_exit(127);
-    }
-    ::close(in_pipe[0]);
-    ::close(out_pipe[1]);
-    in_fd_ = in_pipe[1];
-    out_fd_ = out_pipe[0];
-    const int flags = ::fcntl(out_fd_, F_GETFL, 0);
-    if (flags >= 0) ::fcntl(out_fd_, F_SETFL, flags | O_NONBLOCK);
+    std::vector<std::string> full = {live_host_exe()};
+    for (const std::string& arg : args) full.push_back(arg);
+    std::string error;
+    if (!child_.start(full, dir_, err_path_, {}, error))
+      throw TestFailure(error.empty() ? "cannot start live test host" : error);
   }
 
   HostProcess(const HostProcess&) = delete;
@@ -171,21 +127,14 @@ class HostProcess {
 
   const std::string& dir() const { return dir_; }
   std::string path(const std::string& name) const { return dir_ + "/" + name; }
-  pid_t pid() const { return pid_; }
+  uint64_t pid() const { return child_.process_id(); }
 
   void send_raw(const std::string& line) {
     std::string data = line;
     data.push_back('\n');
-    size_t offset = 0;
-    while (offset < data.size()) {
-      const ssize_t n = ::write(in_fd_, data.data() + offset, data.size() - offset);
-      if (n > 0) {
-        offset += size_t(n);
-        continue;
-      }
-      if (n < 0 && errno == EINTR) continue;
-      throw TestFailure("cannot write to live host: " + std::string(std::strerror(errno)) + stderr_suffix());
-    }
+    std::string error;
+    if (!child_.write_all(data.data(), data.size(), error))
+      throw TestFailure("cannot write to live host: " + error + stderr_suffix());
   }
 
   void send_json(const Json& value) { send_raw(value.dump()); }
@@ -204,37 +153,43 @@ class HostProcess {
         throw TestFailure("live host response timed out" + stderr_suffix());
       const int remaining = int(std::chrono::duration_cast<std::chrono::milliseconds>(
                                     deadline - std::chrono::steady_clock::now()).count());
-      pollfd pfd{out_fd_, POLLIN, 0};
-      const int ready = ::poll(&pfd, 1, std::max(remaining, 0));
-      if (ready < 0) {
-        if (errno == EINTR) continue;
-        throw TestFailure("poll on live host failed: " + std::string(std::strerror(errno)));
-      }
-      if (ready == 0) continue;
+      std::string wait_error;
+      const bool ready = child_.wait_readable(std::max(remaining, 0), wait_error);
+      if (!wait_error.empty()) throw TestFailure("poll on live host failed: " + wait_error);
+      if (!ready) continue;
       char chunk[8192];
-      const ssize_t n = ::read(out_fd_, chunk, sizeof chunk);
-      if (n > 0) {
-        buffer_.append(chunk, size_t(n));
+      size_t n = 0;
+      std::string read_error;
+      const auto status = child_.read_some(chunk, sizeof chunk, n, read_error);
+      if (status == ChildProcess::ReadStatus::Data) {
+        buffer_.append(chunk, n);
         continue;
       }
-      if (n == 0) throw TestFailure("live host closed stdout before a response" + stderr_suffix());
-      if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) continue;
-      throw TestFailure("read from live host failed: " + std::string(std::strerror(errno)));
+      if (status == ChildProcess::ReadStatus::WouldBlock) continue;
+      if (status == ChildProcess::ReadStatus::Closed)
+        throw TestFailure("live host closed stdout before a response" + stderr_suffix());
+      throw TestFailure("read from live host failed: " + read_error);
     }
   }
 
   bool expect_no_output(int timeout_ms) {
     if (buffer_.find('\n') != std::string::npos) return false;
-    pollfd pfd{out_fd_, POLLIN, 0};
-    const int ready = ::poll(&pfd, 1, timeout_ms);
-    if (ready <= 0) return ready == 0;
+    std::string wait_error;
+    const bool ready = child_.wait_readable(timeout_ms, wait_error);
+    if (!wait_error.empty()) throw TestFailure("poll on live host failed: " + wait_error);
+    if (!ready) return true;
     char chunk[256];
-    const ssize_t n = ::read(out_fd_, chunk, sizeof chunk);
-    if (n > 0) {
-      buffer_.append(chunk, size_t(n));
+    size_t n = 0;
+    std::string read_error;
+    const auto status = child_.read_some(chunk, sizeof chunk, n, read_error);
+    if (status == ChildProcess::ReadStatus::WouldBlock) return true;
+    if (status == ChildProcess::ReadStatus::Data) {
+      buffer_.append(chunk, n);
       return false;
     }
-    return n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK);
+    if (status == ChildProcess::ReadStatus::Error)
+      throw TestFailure("read from live host failed: " + read_error);
+    return false;
   }
 
   Json read_json() {
@@ -339,6 +294,7 @@ class HostProcess {
       require(file.is_open(), "cannot write control file");
       file << command << "\n";
     }
+    std::filesystem::remove(control_path_, ec);
     std::filesystem::rename(temporary, control_path_, ec);
     require(!ec, "cannot publish control file");
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
@@ -372,40 +328,25 @@ class HostProcess {
   }
 
   int stop() {
-    if (pid_ > 0 && !reaped_) {
-      ::kill(pid_, SIGTERM);
-      int status = 0;
-      const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-      for (;;) {
-        const pid_t done = ::waitpid(pid_, &status, WNOHANG);
-        if (done == pid_) {
-          reaped_ = true;
-          last_status_ = status;
-          break;
-        }
-        if (done < 0) {
-          if (errno == EINTR) continue;
-          throw TestFailure("waitpid failed: " + std::string(std::strerror(errno)));
-        }
-        if (std::chrono::steady_clock::now() >= deadline) {
-          ::kill(pid_, SIGKILL);
-          while (::waitpid(pid_, &status, 0) < 0 && errno == EINTR) {}
-          reaped_ = true;
-          last_status_ = status;
-          throw TestFailure("live host did not exit after SIGTERM" + stderr_suffix());
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    if (!child_.reaped() && child_.process_id() != 0) {
+#if defined(_WIN32)
+      try {
+        control("stop");
+      } catch (const std::exception&) {
       }
+#else
+      child_.terminate(true);
+#endif
+      std::string wait_error;
+      if (!child_.wait_exit(5000, wait_error)) {
+        child_.terminate_force();
+        throw TestFailure("live host did not exit after stop" + stderr_suffix());
+      }
+      if (!wait_error.empty()) throw TestFailure(wait_error);
     }
-    if (in_fd_ >= 0) {
-      ::close(in_fd_);
-      in_fd_ = -1;
-    }
-    if (out_fd_ >= 0) {
-      ::close(out_fd_);
-      out_fd_ = -1;
-    }
-    return reaped_ && WIFEXITED(last_status_) ? WEXITSTATUS(last_status_) : -1;
+    child_.close_stdin();
+    child_.close_stdout();
+    return child_.reaped() ? child_.exit_status() : -1;
   }
 
  private:
@@ -418,49 +359,14 @@ class HostProcess {
     return " (stderr: " + err + ")";
   }
 
-  void cleanup() {
-    if (in_fd_ >= 0) {
-      ::close(in_fd_);
-      in_fd_ = -1;
-    }
-    if (pid_ > 0 && !reaped_) {
-      const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
-      int status = 0;
-      for (;;) {
-        const pid_t done = ::waitpid(pid_, &status, WNOHANG);
-        if (done == pid_) {
-          reaped_ = true;
-          break;
-        }
-        if (done < 0) {
-          reaped_ = true;
-          break;
-        }
-        if (std::chrono::steady_clock::now() >= deadline) {
-          ::kill(pid_, SIGKILL);
-          while (::waitpid(pid_, &status, 0) < 0 && errno == EINTR) {}
-          reaped_ = true;
-          break;
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(2));
-      }
-    }
-    if (out_fd_ >= 0) {
-      ::close(out_fd_);
-      out_fd_ = -1;
-    }
-  }
+  void cleanup() { child_.cleanup(); }
 
-  pid_t pid_ = -1;
-  int in_fd_ = -1;
-  int out_fd_ = -1;
+  ChildProcess child_;
   std::string buffer_;
   std::string dir_;
   std::string err_path_;
   std::string control_path_;
   int next_id_ = 1;
-  bool reaped_ = false;
-  int last_status_ = 0;
 };
 
 std::string live_patch_text() {
@@ -561,9 +467,10 @@ double param_value(const Json& patch, uint32_t id, const std::string& param, boo
   return at->get<double>();
 }
 
-bool has_socket_fd(pid_t pid) {
+bool has_socket_fd(uint64_t pid) {
 #if defined(__linux__)
-  const std::string dir = "/proc/" + std::to_string(pid) + "/fd";
+  const pid_t native = static_cast<pid_t>(pid);
+  const std::string dir = "/proc/" + std::to_string(native) + "/fd";
   std::error_code ec;
   std::filesystem::directory_iterator it(dir, ec);
   require(!ec, "cannot inspect " + dir + ": " + ec.message());
@@ -577,10 +484,11 @@ bool has_socket_fd(pid_t pid) {
   }
   return false;
 #elif defined(__APPLE__)
-  const int size = ::proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nullptr, 0);
+  const pid_t native = static_cast<pid_t>(pid);
+  const int size = ::proc_pidinfo(native, PROC_PIDLISTFDS, 0, nullptr, 0);
   require(size > 0, "cannot list live host file descriptors");
   std::vector<proc_fdinfo> fds(size_t(size) / sizeof(proc_fdinfo) + 4);
-  const int got = ::proc_pidinfo(pid, PROC_PIDLISTFDS, 0, fds.data(), int(fds.size() * sizeof(proc_fdinfo)));
+  const int got = ::proc_pidinfo(native, PROC_PIDLISTFDS, 0, fds.data(), int(fds.size() * sizeof(proc_fdinfo)));
   require(got > 0, "cannot list live host file descriptors");
   const size_t count = size_t(got) / sizeof(proc_fdinfo);
   for (size_t i = 0; i < count; ++i)
@@ -840,11 +748,10 @@ TEST_CASE("live mcp: load, set Parameter, window edits and play notes match pmo-
   const std::string render_err = dir + "/render.err";
   spit(patch_file, final_patch_text);
   spit(notes_file, notes);
-  const std::string render_command = shell_quote(PMO_RENDER_EXE) + " " + shell_quote(patch_file) + " " +
-                                     shell_quote(notes_file) +
-                                     " --seconds 0.4 --rate 48000 --seed 7 --tempo 120 --host-buffer 512 --out " +
-                                     shell_quote(reference_wav) + " >/dev/null 2> " + shell_quote(render_err);
-  require_command(run_shell(render_command), render_err, "pmo-render");
+  const std::vector<std::string> render_argv = {PMO_RENDER_EXE, patch_file, notes_file, "--seconds", "0.4",
+                                                "--rate", "48000", "--seed", "7", "--tempo", "120",
+                                                "--host-buffer", "512", "--out", reference_wav};
+  require_command(pmo_test::run_process(render_argv, "/dev/null", render_err), render_err, "pmo-render");
 
   pmo::analyze::Audio live_audio, reference_audio;
   std::string error;

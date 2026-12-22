@@ -13,7 +13,7 @@ target_compile_definitions(pmo_pugl PRIVATE
   PuglOpenGLView=${PMO_PUGL_PREFIX}PuglOpenGLView
   PuglApplicationDelegate=${PMO_PUGL_PREFIX}PuglApplicationDelegate
   PuglWindowDelegate=${PMO_PUGL_PREFIX}PuglWindowDelegate)
-target_compile_options(pmo_pugl PRIVATE -fvisibility=hidden)
+target_compile_options(pmo_pugl PRIVATE ${PMO_HIDE_VISIBILITY})
 if(APPLE)
   target_sources(pmo_pugl PRIVATE
     ${PROJECT_SOURCE_DIR}/third_party/pugl/src/mac.m
@@ -44,7 +44,7 @@ target_include_directories(pmo_imgui_opengl3 SYSTEM PUBLIC
 target_link_libraries(pmo_imgui_opengl3 PUBLIC pmo_imgui)
 target_compile_definitions(pmo_imgui_opengl3 PRIVATE GL_SILENCE_DEPRECATION)
 target_compile_options(pmo_imgui_opengl3 PRIVATE
-  -ffp-contract=off -fno-fast-math -w -fvisibility=hidden -fvisibility-inlines-hidden)
+  ${PMO_FP_FLAGS} ${PMO_SILENT_WARNINGS} ${PMO_HIDE_VISIBILITY})
 
 add_library(pmo_plugin_gui STATIC
   plugin_gui.cpp pmo_imgui_pugl.cpp pmo_gl_tracker.cpp)
@@ -52,4 +52,4 @@ target_include_directories(pmo_plugin_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(pmo_plugin_gui PUBLIC
   clap pmo_pugl pmo_imgui_opengl3 pmo_patchbay pmo_controlbay pmo_modetable_editor pmo_wavetable_picker pmo_meter pmo_gui_harness pmo_build_flags)
 target_compile_definitions(pmo_plugin_gui PRIVATE PMO_PUGL_CLASS_NAME="PMO_pmorchestra" PUGL_API= GL_SILENCE_DEPRECATION)
-target_compile_options(pmo_plugin_gui PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
+target_compile_options(pmo_plugin_gui PRIVATE ${PMO_HIDE_VISIBILITY})

@@ -86,7 +86,7 @@ bool write_magnitude(const std::string& dir) {
     const char* name;
     float low_gain, bell1_gain, bell2_gain, high_gain;
   } settings[] = {{"boost", 9.0f, -7.0f, 8.0f, -6.0f}, {"cut", -10.0f, 11.0f, -11.0f, 7.0f}};
-  std::FILE* fp = std::fopen((dir + "/eq_magnitude.txt").c_str(), "w");
+  std::FILE* fp = std::fopen((dir + "/eq_magnitude.txt").c_str(), "wb");
   if (!fp) return false;
   bool ok = true;
   for (const auto& s : settings) {

@@ -109,7 +109,7 @@ int main(int argc, char** argv) {
       std::snprintf(buf, sizeof(buf), "input_db=%.1f output_db=%.3f\n", double(level_db), rms_db);
       lines.push_back(buf);
     }
-    std::FILE* f = std::fopen((dir + "/static_curve.txt").c_str(), "w");
+    std::FILE* f = std::fopen((dir + "/static_curve.txt").c_str(), "wb");
     if (!f) return 1;
     for (const std::string& line : lines) std::fputs(line.c_str(), f);
     std::fclose(f);

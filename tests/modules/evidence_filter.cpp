@@ -82,7 +82,7 @@ bool write_magnitude(const std::string& dir) {
   constexpr float kSr = 48000.0f;
   const char* names[9] = {"lowpass", "highpass", "bandpass", "notch", "peak",
                           "allpass", "bell", "lowshelf", "highshelf"};
-  std::FILE* fp = std::fopen((dir + "/filter_magnitude.txt").c_str(), "w");
+  std::FILE* fp = std::fopen((dir + "/filter_magnitude.txt").c_str(), "wb");
   if (!fp) return false;
   bool ok = true;
   for (int response = 0; response < 9 && ok; ++response) {

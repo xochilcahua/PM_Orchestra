@@ -12,7 +12,12 @@
 #include <string>
 #include <vector>
 
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
 #include <dlfcn.h>
 #endif
 
@@ -39,15 +44,18 @@ const clap_plugin_entry_t* get_entry() {
   };
   const char* bin = std::getenv("PMO_CLAP_BINARY");
   if (bin == nullptr || *bin == '\0') return &in_process;
-#if !defined(_WIN32)
+#if defined(_WIN32)
+  static HMODULE handle = LoadLibraryA(bin);
+  REQUIRE_MESSAGE(handle != nullptr, "LoadLibrary failed for ", bin, ": error ", GetLastError());
+  static const void* sym = reinterpret_cast<const void*>(GetProcAddress(handle, "clap_entry"));
+  REQUIRE_MESSAGE(sym != nullptr, "no clap_entry symbol in ", bin);
+  return static_cast<const clap_plugin_entry_t*>(sym);
+#else
   static void* handle = dlopen(bin, RTLD_NOW | RTLD_LOCAL);
   REQUIRE_MESSAGE(handle != nullptr, "dlopen failed for ", bin, ": ", dlerror());
   static const void* sym = dlsym(handle, "clap_entry");
   REQUIRE_MESSAGE(sym != nullptr, "no clap_entry symbol in ", bin);
   return static_cast<const clap_plugin_entry_t*>(sym);
-#else
-  FAIL("PMO_CLAP_BINARY is not supported on Windows");
-  return nullptr;
 #endif
 }
 

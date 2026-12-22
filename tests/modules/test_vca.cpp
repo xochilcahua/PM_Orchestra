@@ -70,20 +70,20 @@ TEST_CASE("vca: as a ring modulator, 1 kHz x 100 Hz gives equal 900/1100 Hz peak
   pmo::analyze::PeakOptions opt;
   opt.min_level_db = -140.0;
   const std::vector<pmo::analyze::Peak> peaks = pmo::analyze::find_peaks(x, kSr, opt);
-  auto near = [&](double hz) {
+  auto peak_near = [&](double hz) {
     const pmo::analyze::Peak* best = nullptr;
     for (const auto& p : peaks)
       if (std::fabs(p.freq_hz - hz) < 10.0 && (!best || p.level_db > best->level_db)) best = &p;
     return best;
   };
-  const auto* lo = near(900.0);
-  const auto* hi = near(1100.0);
+  const auto* lo = peak_near(900.0);
+  const auto* hi = peak_near(1100.0);
   REQUIRE(lo != nullptr);
   REQUIRE(hi != nullptr);
   CHECK(std::fabs(lo->level_db - hi->level_db) <= 0.01);
   CHECK(lo->level_db > -7.0);
   CHECK(hi->level_db > -7.0);
-  const auto* at1k = near(1000.0);
+  const auto* at1k = peak_near(1000.0);
   CHECK((at1k == nullptr || at1k->level_db <= -120.0));
 }
 

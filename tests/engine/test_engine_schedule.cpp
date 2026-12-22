@@ -19,7 +19,7 @@ TEST_CASE("engine: two processes print the same schedule, whatever the order of 
   spit(tmp("a.json"), tangle().json());
   spit(tmp("b.json"), tangle().reverse_modules().json());
   for (const char* n : {"a", "b"})
-    REQUIRE(std::system((quoted(PMO_DUMP_EXE) + " " + quoted(tmp(std::string(n) + ".json")) + " > " + quoted(tmp(std::string(n) + ".txt"))).c_str()) == 0);
+    REQUIRE(run_cli(quoted(PMO_DUMP_EXE) + " " + quoted(tmp(std::string(n) + ".json")), tmp(std::string(n) + ".txt")) == 0);
   const std::string a = slurp(tmp("a.txt"));
   CHECK(a.size() > 100);
   CHECK(std::count(a.begin(), a.end(), '\n') >= 9);

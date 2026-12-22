@@ -4,6 +4,7 @@
 #include "engine/t38.h"
 #include "engine/t57.h"
 #include "voices/sha256.h"
+#include "support/global_alloc.h"
 
 #include <pmo/analyze/measure.h>
 #include <pmo/analyze/wav.h>
@@ -29,51 +30,6 @@
 #ifdef __SANITIZE_ADDRESS__
 #define PMO_LIVE_TIMING_SANITIZED 1
 #endif
-
-namespace {
-
-std::atomic<long> g_audio_allocs{0};
-std::atomic<long> g_audio_frees{0};
-thread_local bool g_on_audio_thread = false;
-
-void* counted_alloc(std::size_t n) {
-  if (g_on_audio_thread) g_audio_allocs.fetch_add(1, std::memory_order_relaxed);
-  std::size_t size = n == 0 ? 1 : n;
-  void* p = std::malloc(size);
-  if (p == nullptr) throw std::bad_alloc();
-  return p;
-}
-
-void* counted_alloc(std::size_t n, std::size_t align) {
-  if (n == 0) n = 1;
-  const std::size_t a = align < sizeof(void*) ? sizeof(void*) : align;
-  if (a <= alignof(std::max_align_t)) return counted_alloc(n);
-  if (g_on_audio_thread) g_audio_allocs.fetch_add(1, std::memory_order_relaxed);
-  const std::size_t rounded = (n + a - 1) / a * a;
-  void* p = std::aligned_alloc(a, rounded);
-  if (p == nullptr) throw std::bad_alloc();
-  return p;
-}
-
-void counted_free(void* p) {
-  if (g_on_audio_thread) g_audio_frees.fetch_add(1, std::memory_order_relaxed);
-  std::free(p);
-}
-
-}
-
-void* operator new(std::size_t n) { return counted_alloc(n); }
-void* operator new[](std::size_t n) { return counted_alloc(n); }
-void* operator new(std::size_t n, std::align_val_t a) { return counted_alloc(n, std::size_t(a)); }
-void* operator new[](std::size_t n, std::align_val_t a) { return counted_alloc(n, std::size_t(a)); }
-void operator delete(void* p) noexcept { counted_free(p); }
-void operator delete[](void* p) noexcept { counted_free(p); }
-void operator delete(void* p, std::size_t) noexcept { counted_free(p); }
-void operator delete[](void* p, std::size_t) noexcept { counted_free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { counted_free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { counted_free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { counted_free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { counted_free(p); }
 
 using namespace t13;
 
@@ -648,11 +604,11 @@ TEST_CASE("live edit: zero audio-thread allocations over 10000 random edits duri
   std::atomic<int64_t> progress{0};
   std::atomic<int> applied{0};
   std::atomic<bool> stop_audio{false};
-  g_audio_allocs.store(0);
-  g_audio_frees.store(0);
-  g_on_audio_thread = false;
+  pmo_test::g_audio_news.store(0);
+  pmo_test::g_audio_deletes.store(0);
+  pmo_test::g_on_audio_thread = false;
   std::thread audio([&] {
-    g_on_audio_thread = true;
+    pmo_test::g_on_audio_thread = true;
     std::array<float, kBlock> in_l{}, in_r{}, out_l{}, out_r{};
     const float* in[2] = {in_l.data(), in_r.data()};
     float* out[2] = {out_l.data(), out_r.data()};
@@ -664,7 +620,7 @@ TEST_CASE("live edit: zero audio-thread allocations over 10000 random edits duri
       engine.process(in, out, kBlock, transport, {});
       progress.store(b + 1, std::memory_order_release);
     }
-    g_on_audio_thread = false;
+    pmo_test::g_on_audio_thread = false;
   });
   std::mt19937 rng(12345);
   int open_cables = 0;
@@ -715,9 +671,9 @@ TEST_CASE("live edit: zero audio-thread allocations over 10000 random edits duri
     applied.store(i + 1, std::memory_order_release);
   }
   audio.join();
-  g_on_audio_thread = false;
-  const long allocs = g_audio_allocs.load();
-  const long frees = g_audio_frees.load();
+  pmo_test::g_on_audio_thread = false;
+  const long allocs = pmo_test::g_audio_news.load();
+  const long frees = pmo_test::g_audio_deletes.load();
   CHECK(allocs == 0);
   CHECK(frees == 0);
   while (engine.poll_replaced()) {
@@ -725,7 +681,7 @@ TEST_CASE("live edit: zero audio-thread allocations over 10000 random edits duri
   editor.idle(engine);
   const std::filesystem::path dir = PMO_EVIDENCE_DIR;
   std::filesystem::create_directories(dir);
-  std::ofstream log(dir / "alloc.txt", std::ios::trunc);
+  std::ofstream log(dir / "alloc.txt", std::ios::binary | std::ios::trunc);
   log << "audio_thread_allocs=" << allocs << "\n"
       << "audio_thread_frees=" << frees << "\n"
       << "edits=" << kEdits << "\n"
@@ -1839,13 +1795,13 @@ TEST_CASE("live edit: 5000 random event and switch sequences match the reference
     float* out[2] = {out_l.data(), out_r.data()};
     pmo::Transport transport{};
     auto call = [&](int frames, const pmo::Event* events, int event_count) {
-      const long allocs = g_audio_allocs.load();
-      const long frees = g_audio_frees.load();
-      g_on_audio_thread = true;
+      const long allocs = pmo_test::g_audio_news.load();
+      const long frees = pmo_test::g_audio_deletes.load();
+      pmo_test::g_on_audio_thread = true;
       engine->process(in, out, frames, transport,
                       std::span<const pmo::Event>(events, size_t(event_count)));
-      g_on_audio_thread = false;
-      if (g_audio_allocs.load() != allocs || g_audio_frees.load() != frees)
+      pmo_test::g_on_audio_thread = false;
+      if (pmo_test::g_audio_news.load() != allocs || pmo_test::g_audio_deletes.load() != frees)
         return fail("audio-thread allocation during process");
       return true;
     };

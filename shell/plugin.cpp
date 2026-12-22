@@ -51,6 +51,11 @@
 #if defined(__APPLE__)
 #include <crt_externs.h>
 #elif defined(_WIN32)
+#include <fcntl.h>
+#include <io.h>
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #endif
 #if !defined(_WIN32)
@@ -609,11 +614,11 @@ const clap_plugin_as_vst3_t kVst3Info = {vst3_midi_channels, vst3_note_expressio
 void note_end_callback(void* context, const pmo::NoteEnd& note) {
   Shell* s = static_cast<Shell*>(context);
   if (s->out_events == nullptr || s->out_events->try_push == nullptr) return;
-  long time = long(s->callback_offset) + long(note.frame);
+  int64_t time = int64_t(s->callback_offset) + int64_t(note.frame);
   if (s->callback_frames > 0)
-    time = std::clamp(time, 0L, long(s->callback_offset + s->callback_frames - 1));
+    time = std::clamp(time, int64_t(0), int64_t(s->callback_offset + s->callback_frames - 1));
   else
-    time = std::max(time, 0L);
+    time = std::max(time, int64_t(0));
   clap_event_note_t event{};
   event.header.size = sizeof(event);
   event.header.time = uint32_t(time);
@@ -956,6 +961,21 @@ class LiveInputBuffer : public std::streambuf {
     while (!stop_.load(std::memory_order_relaxed)) {
 #if defined(_WIN32)
       HANDLE handle = GetStdHandle(STD_INPUT_HANDLE);
+      DWORD available = 0;
+      if (PeekNamedPipe(handle, nullptr, 0, nullptr, &available, nullptr)) {
+        if (available == 0) {
+          Sleep(10);
+          continue;
+        }
+        const DWORD want = available < sizeof(buffer_) ? available : DWORD(sizeof(buffer_));
+        DWORD count = 0;
+        if (!ReadFile(handle, buffer_, want, &count, nullptr) || count == 0)
+          return traits_type::eof();
+        setg(buffer_, buffer_, buffer_ + count);
+        return traits_type::to_int_type(*gptr());
+      }
+      if (GetLastError() == ERROR_BROKEN_PIPE || GetLastError() == ERROR_PIPE_NOT_CONNECTED)
+        return traits_type::eof();
       const DWORD wait = WaitForSingleObject(handle, 10);
       if (wait == WAIT_TIMEOUT) continue;
       if (wait != WAIT_OBJECT_0) return traits_type::eof();
@@ -1193,6 +1213,10 @@ void start_live_mcp(Shell* s) {
   if (controller == nullptr) return;
   s->live = controller;
   s->live_enabled.store(true, std::memory_order_release);
+#if defined(_WIN32)
+  _setmode(_fileno(stdin), _O_BINARY);
+  _setmode(_fileno(stdout), _O_BINARY);
+#endif
   try {
     controller->thread = std::thread([controller]() { controller->run_thread(); });
   } catch (...) {

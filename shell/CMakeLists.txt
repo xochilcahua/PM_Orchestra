@@ -36,7 +36,7 @@ add_subdirectory(gui)
 add_library(pmo_shell_impl STATIC plugin.cpp)
 target_include_directories(pmo_shell_impl PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/gui)
 target_link_libraries(pmo_shell_impl PUBLIC clap clap-wrapper-extensions pmo_core pmo_plugin_gui PRIVATE pmo_build_flags pmo_mcp pmo_notes)
-target_compile_options(pmo_shell_impl PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
+target_compile_options(pmo_shell_impl PRIVATE ${PMO_HIDE_VISIBILITY})
 
 set(PMO_AU_TYPE "aumu")
 set(PMO_AU_SUBTYPE "Pmor")
@@ -60,6 +60,7 @@ make_clapfirst_plugins(
   BUNDLE_VERSION ${PROJECT_VERSION}
   COPY_AFTER_BUILD FALSE
   PLUGIN_FORMATS ${_pmo_formats}
+  WINDOWS_FOLDER_VST3 ON
   ASSET_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/pm_orchestra_assets
   AUV2_MANUFACTURER_NAME "${PMO_AU_MANUFACTURER_NAME}"
   AUV2_MANUFACTURER_CODE "${PMO_AU_MANUFACTURER_CODE}"

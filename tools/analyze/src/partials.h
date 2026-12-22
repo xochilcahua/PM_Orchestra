@@ -29,16 +29,16 @@ struct Lines {
 };
 
 template <class T, class Db, class Hz>
-void keep_loudest(std::vector<T>& v, size_t max, Db db, Hz hz) {
-  if (v.size() > max) {
+void keep_loudest(std::vector<T>& v, size_t limit, Db db, Hz hz) {
+  if (v.size() > limit) {
     std::stable_sort(v.begin(), v.end(), [&](const T& a, const T& b) { return db(a) > db(b); });
-    const double cut = max ? db(v[max - 1]) : 0.0;
+    const double cut = limit ? db(v[limit - 1]) : 0.0;
     auto rank = [&](const T& a) { return db(a) > cut + 0.1 ? 0 : db(a) >= cut - 0.1 ? 1 : 2; };
     std::stable_sort(v.begin(), v.end(), [&](const T& a, const T& b) {
       const int ra = rank(a), rb = rank(b);
       return ra != rb ? ra < rb : ra == 1 && hz(a) < hz(b);
     });
-    v.erase(v.begin() + std::ptrdiff_t(max), v.end());
+    v.erase(v.begin() + std::ptrdiff_t(limit), v.end());
   }
   std::sort(v.begin(), v.end(), [&](const T& a, const T& b) { return hz(a) < hz(b); });
 }

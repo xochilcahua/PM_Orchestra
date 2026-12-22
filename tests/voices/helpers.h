@@ -2,6 +2,7 @@
 #pragma once
 #include "engine/t13.h"
 #include "sha256.h"
+#include "support/process.h"
 
 #include <nlohmann/json.hpp>
 
@@ -33,23 +34,24 @@ inline std::string fixture(const std::string& rel) {
 
 inline std::string fq(const std::string& path) { return "\"" + path + "\""; }
 
+inline int run_command(const std::string& exe, const std::string& args, const std::string& out,
+                       const std::string& err) {
+  return pmo_test::run_process(pmo_test::split_args(fq(exe) + " " + args), out, err);
+}
+
 inline int run_render_test(const std::string& args, const std::string& out = "/dev/null",
                            const std::string& err = "/dev/null") {
-  const std::string cmd = fq(PMO_RENDER_TEST_EXE) + " " + args + " > " + fq(out) + " 2> " + fq(err);
-  return std::system(cmd.c_str());
+  return run_command(PMO_RENDER_TEST_EXE, args, out, err);
 }
 
 inline int run_render_real(const std::string& args, const std::string& out = "/dev/null",
                            const std::string& err = "/dev/null") {
-  const std::string cmd = fq(PMO_RENDER_EXE) + " " + args + " > " + fq(out) + " 2> " + fq(err);
-  return std::system(cmd.c_str());
+  return run_command(PMO_RENDER_EXE, args, out, err);
 }
 
 inline int run_analyze(const std::string& wav, const std::string& out, const std::string& err,
                        const std::string& extra = "") {
-  const std::string cmd = fq(PMO_ANALYZE_EXE) + " " + fq(wav) + " " + extra + " > " + fq(out) +
-                          " 2> " + fq(err);
-  return std::system(cmd.c_str());
+  return run_command(PMO_ANALYZE_EXE, fq(wav) + " " + extra, out, err);
 }
 
 inline std::string render_case(const Scratch& tmp, const std::string& name, double seconds,

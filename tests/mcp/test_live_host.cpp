@@ -3,6 +3,7 @@
 #include <pmo/analyze/wav.h>
 
 #include "pmo_live_probe.h"
+#include "support/alloc.h"
 
 #include <array>
 #include <atomic>
@@ -34,10 +35,7 @@ thread_local bool g_audio_hook = false;
 
 void* allocate_audio(std::size_t n, std::size_t align) {
   if (g_audio_hook) g_audio_allocs.fetch_add(1, std::memory_order_relaxed);
-  if (n == 0) n = 1;
-  void* p = align <= alignof(std::max_align_t)
-                ? std::malloc(n)
-                : std::aligned_alloc(align, (n + align - 1) / align * align);
+  void* p = pmo_test::aligned_new_allocate(n, align);
   if (!p) throw std::bad_alloc();
   return p;
 }
@@ -48,14 +46,14 @@ void* operator new(std::size_t n) { return allocate_audio(n, 1); }
 void* operator new[](std::size_t n) { return allocate_audio(n, 1); }
 void* operator new(std::size_t n, std::align_val_t a) { return allocate_audio(n, std::size_t(a)); }
 void* operator new[](std::size_t n, std::align_val_t a) { return allocate_audio(n, std::size_t(a)); }
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
+void operator delete(void* p) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete[](void* p) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete(void* p, std::size_t) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete[](void* p, std::size_t) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete(void* p, std::align_val_t) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete[](void* p, std::align_val_t) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete(void* p, std::size_t, std::align_val_t) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { pmo_test::aligned_new_free(p); }
 
 namespace {
 
@@ -123,6 +121,7 @@ void write_text(const std::string& path, const std::string& text) {
     file << text;
   }
   std::error_code ec;
+  std::filesystem::remove(path, ec);
   std::filesystem::rename(temporary, path, ec);
 }
 
@@ -198,6 +197,9 @@ void handle_control(const std::string& path, const clap_plugin_t* plugin, const 
     response = "value " + std::to_string(frame) + "\n";
   } else if (command == "allocs") {
     response = "value " + std::to_string(g_audio_allocs.load(std::memory_order_relaxed)) + "\n";
+  } else if (command == "stop") {
+    g_stop.store(true, std::memory_order_relaxed);
+    response = "ok\n";
   }
   write_text(path + ".out", response);
 }
@@ -226,7 +228,9 @@ int main(int argc, char** argv) {
   }
   std::signal(SIGTERM, on_signal);
   std::signal(SIGINT, on_signal);
+#if !defined(_WIN32)
   std::signal(SIGPIPE, SIG_IGN);
+#endif
 
   Host host;
   host.flavor = flavor;

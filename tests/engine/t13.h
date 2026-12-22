@@ -4,6 +4,8 @@
 #include <pmo/engine.h>
 #include <pmo/patch.h>
 
+#include "support/process.h"
+
 #include <doctest/doctest.h>
 
 #include <algorithm>
@@ -80,8 +82,8 @@ inline std::unique_ptr<pmo::Engine> make_engine(const pmo::Patch& p, double rate
 
 using NextSize = std::function<int()>;
 inline NextSize fixed(int n) { return [n] { return n; }; }
-inline NextSize random_sizes(unsigned seed, int max) {
-  return [rng = std::mt19937(seed), max]() mutable { return 1 + int(rng() % unsigned(max)); };
+inline NextSize random_sizes(unsigned seed, int limit) {
+  return [rng = std::mt19937(seed), limit]() mutable { return 1 + int(rng() % unsigned(limit)); };
 }
 
 struct Options {
@@ -166,7 +168,9 @@ inline double centroid(const std::vector<float>& x) {
 
 class Scratch {
  public:
-  Scratch() : dir_(std::filesystem::temp_directory_path() / ("pmo_t13_" + std::to_string(std::random_device{}()))) {
+  Scratch() : dir_(std::filesystem::temp_directory_path() /
+                   ("pmo_t13_" + std::to_string(pmo_test::current_process_id()) + "_" +
+                    std::to_string(std::random_device{}()))) {
     std::filesystem::create_directories(dir_);
   }
   ~Scratch() { std::error_code ec; std::filesystem::remove_all(dir_, ec); }
@@ -181,6 +185,10 @@ inline std::string slurp(const std::string& path) {
 }
 inline void spit(const std::string& path, const std::string& text) { std::ofstream(path, std::ios::binary) << text; }
 inline std::string quoted(const std::string& s) { return "\"" + s + "\""; }
+inline int run_cli(const std::string& command, const std::string& out = "/dev/null",
+                   const std::string& err = "/dev/null") {
+  return pmo_test::run_process(pmo_test::split_args(command), out, err);
+}
 inline pmo::analyze::Audio read_audio(const std::string& path) {
   pmo::analyze::Audio a;
   std::string err;

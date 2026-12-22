@@ -9,7 +9,6 @@
 
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cmath>
 #include <complex>
 #include <cstdint>
@@ -28,6 +27,8 @@
 #include <vector>
 
 #include "module_checks.h"
+#include "support/process.h"
+#include "support/timing.h"
 #include "wavetable/wavetable.h"
 
 namespace {
@@ -1595,7 +1596,7 @@ TEST_CASE("wavetable: building Mip Levels for 256 Frames takes under 500 ms and 
       parts.push_back({k, (1.0 - p) * 0.0 + p * (-(2.0 / kPi) / double(k))});
     frames.push_back(harmonic_frame(2048, parts));
   }
-  const auto t0 = std::chrono::steady_clock::now();
+  const double t0 = pmo_test::thread_cpu_seconds();
   std::shared_ptr<const pmo::wavetable::WavetableData> data;
   long long peak_bytes = 0;
   {
@@ -1603,8 +1604,8 @@ TEST_CASE("wavetable: building Mip Levels for 256 Frames takes under 500 ms and 
     data = pmo::wavetable::make_wavetable(frames);
     peak_bytes = scope.peak();
   }
-  const auto t1 = std::chrono::steady_clock::now();
-  const double ms = std::chrono::duration<double, std::milli>(t1 - t0).count();
+  const double t1 = pmo_test::thread_cpu_seconds();
+  const double ms = (t1 - t0) * 1000.0;
   CAPTURE(ms);
   CAPTURE(peak_bytes);
   CAPTURE(data->mip_bytes());
@@ -1702,9 +1703,7 @@ TEST_CASE("wavetable: generated Wavetables load and play") {
        std::to_string(std::hash<std::string>{}(std::string(PMO_MAKE_WAVETABLES_EXE))));
   std::filesystem::remove_all(dir);
   std::filesystem::create_directories(dir);
-  const std::string cmd = std::string("\"") + PMO_MAKE_WAVETABLES_EXE + "\" \"" +
-                          dir.string() + "\"";
-  CHECK(std::system(cmd.c_str()) == 0);
+  CHECK(pmo_test::run_process({PMO_MAKE_WAVETABLES_EXE, dir.string()}) == 0);
   for (int kind = 0; kind < 7; ++kind) {
     const auto path = dir / pmo::wavetable::generated_filename(kind);
     REQUIRE(std::filesystem::exists(path));

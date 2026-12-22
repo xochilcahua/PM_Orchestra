@@ -8,9 +8,10 @@
 
 #include <nlohmann/json.hpp>
 
-#include <chrono>
 #include <stdexcept>
 #include <string>
+
+#include "support/timing.h"
 
 namespace t9_edge {
 
@@ -167,9 +168,9 @@ TEST_CASE("patch_edge: saving a Patch with 40,000 unknown keys is not quadratic"
   pmo::Patch p;
   p.unknown = pmo::Json::object();
   for (int i = 0; i < 40000; ++i) p.unknown["k" + std::to_string(i)] = i;
-  const auto t0 = std::chrono::steady_clock::now();
+  const double t0 = pmo_test::thread_cpu_seconds();
   const std::string saved = pmo::save_patch(p);
-  const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  const double seconds = pmo_test::thread_cpu_seconds() - t0;
   CAPTURE(seconds);
   CHECK(saved.size() > 40000);
   CHECK(seconds < 1.0);

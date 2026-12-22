@@ -17,7 +17,6 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <ctime>
 #include <limits>
 #include <memory>
 #include <new>
@@ -25,6 +24,7 @@
 #include <vector>
 
 #include "conformance.h"
+#include "support/timing.h"
 
 #if defined(__APPLE__)
 #include <malloc/malloc.h>
@@ -270,9 +270,9 @@ class PreparedRig {
     };
     const DenormalGuard guard;
     const auto timed = [&](int passes) {
-      const std::clock_t start = std::clock();
+      const double start = pmo_test::thread_cpu_seconds();
       for (int i = 0; i < passes; ++i) pass();
-      return double(std::clock() - start) / CLOCKS_PER_SEC;
+      return pmo_test::thread_cpu_seconds() - start;
     };
     int passes = 1;
     while (timed(passes) < target_seconds && passes < (1 << 20)) passes *= 2;

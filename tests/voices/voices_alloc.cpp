@@ -5,28 +5,7 @@
 #include <atomic>
 #include <new>
 
-namespace {
-std::atomic<long> g_news{0};
-void* take(std::size_t n, std::size_t align) {
-  g_news.fetch_add(1, std::memory_order_relaxed);
-  if (n == 0) n = 1;
-  void* p = align <= alignof(std::max_align_t) ? std::malloc(n) : std::aligned_alloc(align, (n + align - 1) / align * align);
-  if (!p) throw std::bad_alloc();
-  return p;
-}
-}
-void* operator new(std::size_t n) { return take(n, 1); }
-void* operator new[](std::size_t n) { return take(n, 1); }
-void* operator new(std::size_t n, std::align_val_t a) { return take(n, std::size_t(a)); }
-void* operator new[](std::size_t n, std::align_val_t a) { return take(n, std::size_t(a)); }
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
+#include "support/global_alloc.h"
 
 using namespace voices_test;
 
@@ -61,9 +40,9 @@ TEST_CASE("voices: note events, Voice Guard and Voice lifetime allocate nothing 
     if (i % 4 == 1) events.push_back(expr);
     if (i % 4 == 2) events.push_back(off);
     const pmo::Transport tr{.tempo = 120.0, .beat = 0.0, .playing = true};
-    const long before = g_news.load();
+    const long before = pmo_test::g_news.load();
     e->process(ins, outs, 64, tr, events);
-    CHECK(g_news.load() - before == 0);
+    CHECK(pmo_test::g_news.load() - before == 0);
   }
 }
 
@@ -111,9 +90,9 @@ TEST_CASE("voices: glide events allocate nothing in process") {
         off.note_id = 1;
         ev.push_back(off);
       }
-      const long before = g_news.load();
+      const long before = pmo_test::g_news.load();
       engine->process(ins, outs, 16, tr, ev);
-      CHECK(g_news.load() - before == 0);
+      CHECK(pmo_test::g_news.load() - before == 0);
     }
   }
 }

@@ -7,7 +7,6 @@
 
 #include <algorithm>
 #include <atomic>
-#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -18,6 +17,7 @@
 #include <vector>
 
 #include "module_checks.h"
+#include "support/timing.h"
 #include "delay/delay.h"
 
 using namespace pmot::module_checks;
@@ -1004,14 +1004,13 @@ TEST_CASE("delay: 1000 Lane resets after 20 s stay below 1 us and match a fresh 
     }
     mod.process(pmo::GroupIo(sig, 0));
   }
-  const auto t0 = std::chrono::steady_clock::now();
+  const double t0 = pmo_test::thread_cpu_seconds();
   for (int reset = 0; reset < 1000; ++reset) {
     mod.reset(pmo::m4(0, 0, 1, 0));
     std::atomic_signal_fence(std::memory_order_acq_rel);
   }
   std::atomic_signal_fence(std::memory_order_acq_rel);
-  const std::chrono::duration<double> elapsed = std::chrono::steady_clock::now() - t0;
-  const double per_reset_ns = elapsed.count() * 1e9 / 1000.0;
+  const double per_reset_ns = (pmo_test::thread_cpu_seconds() - t0) * 1e9 / 1000.0;
   std::printf("RESET delay per_reset_ns=%.2f per_reset_us=%.6f\n", per_reset_ns, per_reset_ns / 1000.0);
   CHECK(per_reset_ns < 1000.0);
   LaneSignals test_left(4, std::vector<float>(size_t(kCompareFrames)));

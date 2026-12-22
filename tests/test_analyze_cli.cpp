@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "support/process.h"
 #include "support/synth.h"
 
 using namespace pmo::analyze;
@@ -20,8 +21,7 @@ std::string slurp(const std::string& p) {
   return {std::istreambuf_iterator<char>(f), {}};
 }
 int run(const std::string& args) {
-  const std::string cmd = std::string("\"") + PMO_ANALYZE_EXE + "\" " + args + " >/dev/null 2>&1";
-  return std::system(cmd.c_str());
+  return pmo_test::run_process(pmo_test::split_args(std::string("\"") + PMO_ANALYZE_EXE + "\" " + args));
 }
 }
 

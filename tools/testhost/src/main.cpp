@@ -23,7 +23,12 @@
 #include <string>
 #include <vector>
 
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
 #include <dlfcn.h>
 #endif
 
@@ -233,7 +238,6 @@ int64_t mem_read(const clap_istream_t* s, void* buf, uint64_t size) {
 
 std::string resolve_clap_path(const std::string& path) {
   const std::filesystem::path p(path);
-  if (path.find('/') == std::string::npos) return path;
   if (!std::filesystem::is_directory(p)) return path;
   const std::filesystem::path mac = p / "Contents" / "MacOS";
   if (std::filesystem::is_directory(mac))
@@ -241,7 +245,7 @@ std::string resolve_clap_path(const std::string& path) {
       if (e.is_regular_file()) return e.path().string();
   for (const auto& e : std::filesystem::recursive_directory_iterator(p))
     if (e.is_regular_file() && e.path().filename() != "Info.plist") return e.path().string();
-  fail("cannot find the CLAP binary inside " + path);
+  return path;
 }
 
 std::string patch_state(const Options& o) {
@@ -282,13 +286,19 @@ void run(const Options& o) {
 
   const std::string binary = resolve_clap_path(o.clap);
 #if defined(_WIN32)
-  fail("pmo-testhost needs dlopen");
+  HMODULE handle = LoadLibraryA(binary.c_str());
+  if (handle == nullptr)
+    fail("LoadLibrary failed for " + binary + ": error " + std::to_string(GetLastError()));
+  const void* sym = reinterpret_cast<const void*>(GetProcAddress(handle, "clap_entry"));
+  if (sym == nullptr) fail("no clap_entry symbol in " + binary);
+  const auto* entry = static_cast<const clap_plugin_entry_t*>(sym);
 #else
   void* handle = dlopen(binary.c_str(), RTLD_NOW | RTLD_LOCAL);
   if (handle == nullptr) fail("dlopen failed for " + binary + ": " + dlerror());
   const void* sym = dlsym(handle, "clap_entry");
   if (sym == nullptr) fail("no clap_entry symbol in " + binary);
   const auto* entry = static_cast<const clap_plugin_entry_t*>(sym);
+#endif
   if (!clap_version_is_compatible(entry->clap_version)) fail("incompatible CLAP version");
   if (!entry->init(o.clap.c_str())) fail("clap_entry.init failed");
   const auto* factory = static_cast<const clap_plugin_factory_t*>(entry->get_factory(CLAP_PLUGIN_FACTORY_ID));
@@ -420,7 +430,11 @@ void run(const Options& o) {
   plugin->destroy(plugin);
   if (host.restart_requested) std::fprintf(stderr, "pmo-testhost: host saw request_restart\n");
   entry->deinit();
+#if defined(_WIN32)
+  FreeLibrary(handle);
+#else
   dlclose(handle);
+#endif
 
   if (!o.out.empty()) {
     pmo::analyze::Audio result;
@@ -430,7 +444,6 @@ void run(const Options& o) {
     if (!pmo::analyze::write_wav(o.out, result, pmo::analyze::WavFormat::Float32, &err))
       fail(o.out + ": " + err);
   }
-#endif
 }
 
 }

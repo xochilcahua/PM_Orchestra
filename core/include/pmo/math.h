@@ -121,8 +121,8 @@ template <class T> PMO_MATH_HOT T log2_t(T x) {
   const T s = e + t1;
   const T bb = s - e;
   const T err = (e - (s - bb)) + (t1 - bb);
-  const T small = ((((err + T(kh) * zl) + T(kl) * z) + T(float(k)) * z_lo) + tail);
-  return s + small;
+  const T correction = ((((err + T(kh) * zl) + T(kl) * z) + T(float(k)) * z_lo) + tail);
+  return s + correction;
 }
 
 template <class T> PMO_MATH_HOT T sin_poly(T y) {

@@ -41,6 +41,7 @@
  * along with vital.  If not, see <http://www.gnu.org/licenses/>.
  */
 #pragma once
+#include <pmo/cpu.h>
 #include <pmo/dsp/halfband.h>
 #include <pmo/math.h>
 #include <pmo/module.h>
@@ -104,8 +105,8 @@ PMO_WT_HOT simde__m128d floor_pd2(simde__m128d a) {
 #elif defined(__x86_64__) || defined(_M_X64)
   const simde__m128d abs_a = simde_mm_andnot_pd(simde_mm_set1_pd(-0.0), a);
   const simde__m128d zero = simde_mm_setzero_pd();
-  const simde__m128d small = simde_mm_cmplt_pd(abs_a, simde_mm_set1_pd(2147483000.0));
-  if (simde_mm_movemask_pd(small) == 3 && simde_mm_movemask_pd(simde_mm_cmpeq_pd(a, zero)) == 0) {
+  const simde__m128d in_range = simde_mm_cmplt_pd(abs_a, simde_mm_set1_pd(2147483000.0));
+  if (simde_mm_movemask_pd(in_range) == 3 && simde_mm_movemask_pd(simde_mm_cmpeq_pd(a, zero)) == 0) {
     const simde__m128d t = simde_mm_cvtepi32_pd(simde_mm_cvttpd_epi32(a));
     const simde__m128d gt = simde_mm_cmpgt_pd(t, a);
     return simde_mm_sub_pd(t, simde_mm_and_pd(gt, simde_mm_set1_pd(1.0)));
@@ -1629,7 +1630,7 @@ struct Wavetable : WavetableInfo {
         block_inc > 0.0f && std::isfinite(fast_warp_amount) && !pitch_connected && !fm_connected &&
         !pm_connected && !phase_connected && !io.connected(kReset) && state_.fade_left == 0 &&
         (!state_.have_out || state_.path_warp == fast_warp_now);
-    if (fast_path && __builtin_cpu_supports("avx2")) {
+    if (fast_path && cpu_has_avx2()) {
       if (!state_.avx_active) {
         state_.sync_f4_to_avx();
         state_.avx_active = true;

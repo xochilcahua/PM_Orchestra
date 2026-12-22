@@ -104,7 +104,7 @@ bool write_lip_breath_sweep(const std::string& dir) {
 }
 
 bool write_tuning(const std::string& dir) {
-  std::FILE* fp = std::fopen((dir + "/tuning.txt").c_str(), "w");
+  std::FILE* fp = std::fopen((dir + "/tuning.txt").c_str(), "wb");
   if (!fp) return false;
   std::fprintf(fp, "model rate_hz target_hz breath taper measured_hz cents onset_s\n");
   const float rates[3] = {32000.0f, 48000.0f, 96000.0f};

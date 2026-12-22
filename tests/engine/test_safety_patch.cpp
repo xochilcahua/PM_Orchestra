@@ -58,8 +58,8 @@ TEST_CASE("safety: full-scale noise at +40 dB never exceeds the ceiling in 60 s"
 
 TEST_CASE("safety: pmo-render limits the blow-up Patch too, with the limiter on by default") {
   Scratch tmp;
-  REQUIRE(std::system((quoted(PMO_RENDER_TEST_EXE) + " " + quoted(std::string(PMO_T13_FIXTURES) + "/blow_up.json") + " --seconds 60 --rate 48000 --out " +
-                       quoted(tmp("o.wav"))).c_str()) == 0);
+  REQUIRE(run_cli(quoted(PMO_RENDER_TEST_EXE) + " " + quoted(std::string(PMO_T13_FIXTURES) + "/blow_up.json") + " --seconds 60 --rate 48000 --out " +
+                  quoted(tmp("o.wav"))) == 0);
   const auto out = read_audio(tmp("o.wav"));
   REQUIRE(out.channels[0].size() == kMinute);
   CHECK(finite(out.channels[0]));

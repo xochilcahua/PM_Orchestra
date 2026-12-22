@@ -10,6 +10,8 @@
 
 #include <wavetable/wavetable.h>
 
+#include "support/process.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -61,14 +63,11 @@ LaneSignals constant(int frames, float value) {
 }
 
 std::string analyze_json(const std::string& wav) {
-  const std::string cmd = "\"" + std::string(kAnalyzeExe) + "\" \"" + wav + "\" --max-peaks 1";
-  FILE* pipe = popen(cmd.c_str(), "r");
-  REQUIRE(pipe != nullptr);
-  std::string out;
-  char buf[4096];
-  while (size_t n = std::fread(buf, 1, sizeof buf, pipe)) out.append(buf, n);
-  const int status = pclose(pipe);
+  const std::string json = std::string(kOut) + "/analyze.json";
+  const int status = pmo_test::run_process({kAnalyzeExe, wav, "--max-peaks", "1", "--json", json});
   CHECK(status == 0);
+  const std::string out = slurp(json);
+  std::filesystem::remove(json);
   return out;
 }
 

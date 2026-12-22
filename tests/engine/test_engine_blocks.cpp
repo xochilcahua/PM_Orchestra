@@ -148,7 +148,7 @@ TEST_CASE("engine: each block gets the transport of its first frame") {
 TEST_CASE("engine: subnormal numbers are flushed while the Engine runs, and only then") {
   const pmo::Patch p = Build().mod(1, "t13_flushes").mod(2, "audio_out").cable(1, "out", 2, "left").patch();
   CHECK(render(p, 64).l[40] == 1.0f);
-  volatile float small = 1e-30f;
-  volatile float product = small * 1e-10f;
+  volatile float tiny = 1e-30f;
+  volatile float product = tiny * 1e-10f;
   CHECK(product > 0.0f);
 }

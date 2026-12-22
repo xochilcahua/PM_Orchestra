@@ -242,8 +242,8 @@ struct Flushes {
   void prepare(const Setup&) {}
   void reset() {}
   void process(const LaneIo& io) {
-    volatile float small = 1e-30f;
-    volatile float product = small * 1e-10f;
+    volatile float tiny = 1e-30f;
+    volatile float product = tiny * 1e-10f;
     for (int i = 0; i < io.frames; ++i) io.out(0)[i] = product == 0.0f ? 1.0f : 0.0f;
   }
 };

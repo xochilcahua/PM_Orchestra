@@ -89,13 +89,13 @@ TEST_CASE("check_golden: passes within 2/255, fails beyond it and writes a diff 
 
   CHECK(check_golden(a, golden, diff).ok);
 
-  Image near = a;
-  bump(near, 2, 2, 0, 2);
-  CHECK(check_golden(near, golden, diff).ok);
+  Image near_image = a;
+  bump(near_image, 2, 2, 0, 2);
+  CHECK(check_golden(near_image, golden, diff).ok);
 
-  Image far = a;
-  bump(far, 7, 3, 2, 3);
-  auto res = check_golden(far, golden, diff);
+  Image far_image = a;
+  bump(far_image, 7, 3, 2, 3);
+  auto res = check_golden(far_image, golden, diff);
   CHECK_FALSE(res.ok);
   CHECK(res.max_delta == 3);
   CHECK(res.bad_pixels == 1);

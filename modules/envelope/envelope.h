@@ -29,8 +29,8 @@ inline T curve_shape(T frac, T curve) {
   const T b = curve * T(-3.0f);
   const T u = b * T(0.6931471805599453f);
   const T direct = (math::exp2(b * frac) - T(1.0f)) / (math::exp2(b) - T(1.0f));
-  const T small = frac * curve_series(u * frac) / curve_series(u);
-  const T shaped = math::select(math::abs(b) < T(0.25f), small, direct);
+  const T reach = frac * curve_series(u * frac) / curve_series(u);
+  const T shaped = math::select(math::abs(b) < T(0.25f), reach, direct);
   return math::min(math::max(shaped, T(0.0f)), T(1.0f));
 }
 

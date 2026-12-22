@@ -219,16 +219,16 @@ inline T adaa_step(DriveState<T>& st, int slot, T u_raw, pmo::dsp::LaneMask<T> i
   }
   const T ad = shape_ad<T>(slot, u);
   const T dx = u - st.adaa_prev_x[slot];
-  const Cond small = math::abs(dx) < T(0.01f);
-  const T safe_dx = math::select(small, T(1.0f), dx);
+  const Cond tiny_dx = math::abs(dx) < T(0.01f);
+  const T safe_dx = math::select(tiny_dx, T(1.0f), dx);
   const T quot = (ad - st.adaa_prev_f[slot]) / safe_dx;
   st.adaa_prev_x[slot] = u;
   st.adaa_prev_f[slot] = ad;
   T result = quot;
-  if (mask_any(small)) {
+  if (mask_any(tiny_dx)) {
     const T mid = (u + (st.adaa_prev_x[slot] - dx)) * T(0.5f);
     const T fmid = shape_f<T>(slot, mid);
-    result = math::select(small, fmid, quot);
+    result = math::select(tiny_dx, fmid, quot);
   }
   return result;
 }

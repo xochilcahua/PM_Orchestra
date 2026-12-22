@@ -45,11 +45,11 @@ TEST_CASE("rate_class: --rate-class overrides the Patch, which is used without i
   Scratch tmp;
   spit(tmp("p.json"), Build().set("rate_class", "eco").mod(1, "t13_loaded").data(1).mod(2, "audio_out").cable(1, "rate", 2, "left").json());
   auto rate_with = [&](const std::string& args) {
-    REQUIRE(std::system((quoted(PMO_RENDER_TEST_EXE) + " " + quoted(tmp("p.json")) + " --seconds 0.2 --rate 48000 " + args + " --out " + quoted(tmp("o.wav"))).c_str()) == 0);
+    REQUIRE(run_cli(quoted(PMO_RENDER_TEST_EXE) + " " + quoted(tmp("p.json")) + " --seconds 0.2 --rate 48000 " + args + " --out " + quoted(tmp("o.wav"))) == 0);
     return read_audio(tmp("o.wav")).channels[0].at(9000);
   };
   CHECK(rate_with("") == doctest::Approx(24000).epsilon(1e-5));
   CHECK(rate_with("--rate-class normal") == doctest::Approx(48000).epsilon(1e-5));
   CHECK(rate_with("--rate-class high") == doctest::Approx(96000).epsilon(1e-5));
-  CHECK(std::system((quoted(PMO_RENDER_TEST_EXE) + " " + quoted(tmp("p.json")) + " --seconds 0.1 --rate-class ultra --out " + quoted(tmp("x.wav")) + " 2> /dev/null").c_str()) != 0);
+  CHECK(run_cli(quoted(PMO_RENDER_TEST_EXE) + " " + quoted(tmp("p.json")) + " --seconds 0.1 --rate-class ultra --out " + quoted(tmp("x.wav"))) != 0);
 }

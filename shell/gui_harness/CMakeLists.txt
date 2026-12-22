@@ -4,7 +4,7 @@ add_library(pmo_imgui STATIC
   ${PROJECT_SOURCE_DIR}/third_party/imgui/imgui_tables.cpp
   ${PROJECT_SOURCE_DIR}/third_party/imgui/imgui_widgets.cpp)
 target_include_directories(pmo_imgui SYSTEM PUBLIC ${PROJECT_SOURCE_DIR}/third_party/imgui)
-target_compile_options(pmo_imgui PRIVATE -ffp-contract=off -fno-fast-math -w -fvisibility=hidden -fvisibility-inlines-hidden)
+target_compile_options(pmo_imgui PRIVATE ${PMO_FP_FLAGS} ${PMO_SILENT_WARNINGS} ${PMO_HIDE_VISIBILITY})
 
 add_library(pmo_node_editor STATIC
   ${PROJECT_SOURCE_DIR}/third_party/imgui-node-editor/imgui_node_editor.cpp
@@ -13,7 +13,7 @@ add_library(pmo_node_editor STATIC
   ${PROJECT_SOURCE_DIR}/third_party/imgui-node-editor/crude_json.cpp)
 target_include_directories(pmo_node_editor SYSTEM PUBLIC ${PROJECT_SOURCE_DIR}/third_party/imgui-node-editor)
 target_link_libraries(pmo_node_editor PUBLIC pmo_imgui)
-target_compile_options(pmo_node_editor PRIVATE -ffp-contract=off -fno-fast-math -w -fvisibility=hidden -fvisibility-inlines-hidden)
+target_compile_options(pmo_node_editor PRIVATE ${PMO_FP_FLAGS} ${PMO_SILENT_WARNINGS} ${PMO_HIDE_VISIBILITY})
 
 add_library(stb_image_write INTERFACE)
 target_link_libraries(stb_image_write INTERFACE pmo_stb_image_write)
@@ -25,5 +25,5 @@ add_library(pmo_gui_harness STATIC
 target_include_directories(pmo_gui_harness PUBLIC include)
 target_link_libraries(pmo_gui_harness PUBLIC pmo_imgui pmo_build_flags stb_image_write
                       PRIVATE pmo_node_editor stb_image)
-target_compile_options(pmo_gui_harness PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
+target_compile_options(pmo_gui_harness PRIVATE ${PMO_HIDE_VISIBILITY})
 set_source_files_properties(src/stb_image_impl.cpp PROPERTIES COMPILE_OPTIONS "-w")

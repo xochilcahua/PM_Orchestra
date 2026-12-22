@@ -40,8 +40,8 @@ TEST_CASE("harmonics of f0 are not counted as alias energy") {
 
 TEST_CASE("a tone within 1 percent of a harmonic is treated as harmonic, one outside is not") {
   const double sr = 48000.0;
-  auto near = pmot::render({{1000.0, 0.5, 0.0}, {2010.0, 0.05, 0.4}}, sr, 3.0);
-  auto far = pmot::render({{1000.0, 0.5, 0.0}, {2060.0, 0.05, 0.4}}, sr, 3.0);
-  CHECK(alias_level_db(near, sr, 1000.0) < -100.0);
-  CHECK(std::abs(alias_level_db(far, sr, 1000.0) - 10.0 * std::log10(0.05 * 0.05 / (0.5 * 0.5 + 0.05 * 0.05))) <= 0.5);
+  auto near_tone = pmot::render({{1000.0, 0.5, 0.0}, {2010.0, 0.05, 0.4}}, sr, 3.0);
+  auto far_tone = pmot::render({{1000.0, 0.5, 0.0}, {2060.0, 0.05, 0.4}}, sr, 3.0);
+  CHECK(alias_level_db(near_tone, sr, 1000.0) < -100.0);
+  CHECK(std::abs(alias_level_db(far_tone, sr, 1000.0) - 10.0 * std::log10(0.05 * 0.05 / (0.5 * 0.5 + 0.05 * 0.05))) <= 0.5);
 }

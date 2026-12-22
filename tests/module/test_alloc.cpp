@@ -14,33 +14,7 @@
 #include <vector>
 
 #include "module/t9_modules.h"
-
-namespace {
-std::atomic<long> g_news{0};
-
-void* take(std::size_t n, std::size_t align) {
-  g_news.fetch_add(1, std::memory_order_relaxed);
-  if (n == 0) n = 1;
-  void* p = nullptr;
-  if (align <= alignof(std::max_align_t)) p = std::malloc(n);
-  else p = std::aligned_alloc(align, (n + align - 1) / align * align);
-  if (!p) throw std::bad_alloc();
-  return p;
-}
-}
-
-void* operator new(std::size_t n) { return take(n, 1); }
-void* operator new[](std::size_t n) { return take(n, 1); }
-void* operator new(std::size_t n, std::align_val_t a) { return take(n, std::size_t(a)); }
-void* operator new[](std::size_t n, std::align_val_t a) { return take(n, std::size_t(a)); }
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
+#include "support/global_alloc.h"
 
 namespace t9 {
 struct Leaky {
@@ -96,7 +70,7 @@ long allocations(int lanes, int block) {
   s.rngs = rngs;
   s.transport = &transport;
 
-  const long before = g_news.load();
+  const long before = pmo_test::g_news.load();
   for (int round = 0; round < 8; ++round) {
     for (int g = 0; g < groups; ++g) {
       const int exist = std::min(kLanes, lanes - g * kLanes);
@@ -106,7 +80,7 @@ long allocations(int lanes, int block) {
       (void)m->max_silent_frames(g * kLanes);
     }
   }
-  return g_news.load() - before;
+  return pmo_test::g_news.load() - before;
 }
 
 }

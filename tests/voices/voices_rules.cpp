@@ -2,8 +2,8 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "engine/t13.h"
 #include "rules_model.h"
+#include "support/timing.h"
 
-#include <chrono>
 #include <cstdlib>
 #include <cstdint>
 #include <functional>
@@ -1541,12 +1541,10 @@ TEST_CASE("rules: cost per event with 1, 128 and 2048 notes held") {
       std::vector<pmo::Event> one;
       one.push_back(event_expression(0, 0, 0, 0, 1, 1, 0.5f));
       const int iterations = 200;
-      const auto start = std::chrono::steady_clock::now();
+      const double start = pmo_test::thread_cpu_seconds();
       for (int i = 0; i < iterations; ++i) engine->process(ins, outs, 16, transport, one);
-      const auto stop = std::chrono::steady_clock::now();
-      const double ns =
-          double(std::chrono::duration_cast<std::chrono::nanoseconds>(stop - start).count()) /
-          double(iterations);
+      const double stop = pmo_test::thread_cpu_seconds();
+      const double ns = (stop - start) * 1e9 / double(iterations);
       MESSAGE("cost mode=" << mode_name(mode) << " held=" << held_count << " ns_per_event=" << ns);
       CHECK(ns > 0.0);
       CHECK(ns < 1e9);

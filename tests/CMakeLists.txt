@@ -1,4 +1,9 @@
 option(PMO_TEST_CONTRACT_ON "Build the two-pole filter test with -ffp-contract=on (must make it fail)" OFF)
+if(WIN32)
+  set(PMO_CLAP_TEST_ASSET "${CMAKE_BINARY_DIR}/pm_orchestra_assets/CLAP/PM Orchestra.clap")
+else()
+  set(PMO_CLAP_TEST_ASSET "${CMAKE_BINARY_DIR}/pm_orchestra_assets/PM Orchestra.clap")
+endif()
 
 add_library(t57_modules OBJECT engine/t57_modules.cpp)
 target_link_libraries(t57_modules PRIVATE pmo_core)
@@ -91,7 +96,7 @@ if(APPLE)
   target_link_libraries(test_plugin_window PRIVATE ${PMO_COCOA_FRAMEWORK} ${PMO_OPENGL_FRAMEWORK})
   set_source_files_properties(window/window_host.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
   pmo_link_modules(test_plugin_window)
-  target_include_directories(test_plugin_window PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui ${CMAKE_CURRENT_SOURCE_DIR}/window)
+  target_include_directories(test_plugin_window PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui ${CMAKE_CURRENT_SOURCE_DIR}/window ${CMAKE_CURRENT_SOURCE_DIR})
   target_compile_definitions(test_plugin_window PRIVATE
     PMO_WINDOW_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/50"
     PMO_WINDOW_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/window/fixtures"
@@ -102,13 +107,32 @@ if(APPLE)
   add_test(NAME plugin_window COMMAND test_plugin_window)
   set_tests_properties(plugin_window PROPERTIES TIMEOUT 600)
 endif()
+if(UNIX AND NOT APPLE)
+  find_package(X11 REQUIRED)
+  add_executable(test_plugin_window_x11 test_plugin_window_x11.cpp)
+  target_link_libraries(test_plugin_window_x11 PRIVATE clap pmo_build_flags stb_image_write X11::X11 ${CMAKE_DL_LIBS})
+  target_include_directories(test_plugin_window_x11 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui)
+  target_compile_definitions(test_plugin_window_x11 PRIVATE
+    PMO_CLAP_ASSET="${PMO_CLAP_TEST_ASSET}"
+    PMO_XVFB_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/window/fixtures/controlbay.json"
+    PMO_XVFB_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/52")
+  if(TARGET pm_orchestra_clap)
+    add_dependencies(test_plugin_window_x11 pm_orchestra_clap)
+  endif()
+  add_test(NAME plugin_window_x11
+    COMMAND xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX +render -noreset"
+            $<TARGET_FILE:test_plugin_window_x11>)
+  set_tests_properties(plugin_window_x11 PROPERTIES
+    TIMEOUT 120
+    ENVIRONMENT "LIBGL_ALWAYS_SOFTWARE=1")
+endif()
 
 add_executable(testhost testhost.cpp)
 target_link_libraries(testhost PRIVATE doctest::doctest pmo_core)
 target_compile_definitions(testhost PRIVATE
   PMO_RENDER_EXE="$<TARGET_FILE:pmo-render>"
   PMO_TESTHOST_EXE="$<TARGET_FILE:pmo-testhost>"
-  PMO_CLAP_ASSET="${CMAKE_BINARY_DIR}/pm_orchestra_assets/PM Orchestra.clap"
+  PMO_CLAP_ASSET="${PMO_CLAP_TEST_ASSET}"
   PMO_TESTHOST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/testhost/fixtures"
   PMO_EVIDENCE_DIR="${CMAKE_SOURCE_DIR}/evidence/48")
 add_test(NAME testhost COMMAND testhost)
@@ -246,7 +270,7 @@ endif()
 add_executable(test_wavetable_assets wavetable/test_wavetable_assets.cpp)
 target_link_libraries(test_wavetable_assets PRIVATE
   pmo_core pmo_analyze pmo_testing pmo_modules_wavetable nlohmann_json::nlohmann_json doctest::doctest)
-target_include_directories(test_wavetable_assets PRIVATE ${CMAKE_SOURCE_DIR}/modules)
+target_include_directories(test_wavetable_assets PRIVATE ${CMAKE_SOURCE_DIR}/modules ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(test_wavetable_assets PRIVATE
   PMO_WAVETABLE_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/43"
   PMO_WAVETABLE_EXPECTED_NAMES="${CMAKE_CURRENT_SOURCE_DIR}/wavetable/expected_factory_names.txt"

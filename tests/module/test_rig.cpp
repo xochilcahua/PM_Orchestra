@@ -259,43 +259,45 @@ TEST_CASE("rig: write_wav writes one Outlet as 32-bit float, one channel per Lan
   std::filesystem::remove(path);
   REQUIRE(r.write_wav(path.string(), OnePoleInfo::kOut));
 
-  std::ifstream f(path, std::ios::binary);
-  REQUIRE(f);
-  const std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-  REQUIRE(b.size() > 44);
-  CHECK(std::memcmp(&b[0], "RIFF", 4) == 0);
-  CHECK(std::memcmp(&b[8], "WAVE", 4) == 0);
-  CHECK(u32(b, 4) == b.size() - 8);
-  size_t at = 12, data_at = 0, data_size = 0;
-  bool fmt_ok = false;
-  while (at + 8 <= b.size()) {
-    const uint32_t size = u32(b, at + 4);
-    if (std::memcmp(&b[at], "fmt ", 4) == 0) {
-      const uint16_t tag = u16(b, at + 8);
-      CHECK((tag == 3 || tag == 0xFFFE));
-      CHECK(u16(b, at + 10) == lanes);
-      CHECK(u32(b, at + 12) == 48000u);
-      CHECK(u32(b, at + 16) == 48000u * 4u * lanes);
-      CHECK(u16(b, at + 20) == 4 * lanes);
-      CHECK(u16(b, at + 22) == 32);
-      if (tag == 0xFFFE) CHECK(u16(b, at + 32) == 3);
-      fmt_ok = true;
-    } else if (std::memcmp(&b[at], "data", 4) == 0) {
-      data_at = at + 8;
-      data_size = size;
+  {
+    std::ifstream f(path, std::ios::binary);
+    REQUIRE(f);
+    const std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    REQUIRE(b.size() > 44);
+    CHECK(std::memcmp(&b[0], "RIFF", 4) == 0);
+    CHECK(std::memcmp(&b[8], "WAVE", 4) == 0);
+    CHECK(u32(b, 4) == b.size() - 8);
+    size_t at = 12, data_at = 0, data_size = 0;
+    bool fmt_ok = false;
+    while (at + 8 <= b.size()) {
+      const uint32_t size = u32(b, at + 4);
+      if (std::memcmp(&b[at], "fmt ", 4) == 0) {
+        const uint16_t tag = u16(b, at + 8);
+        CHECK((tag == 3 || tag == 0xFFFE));
+        CHECK(u16(b, at + 10) == lanes);
+        CHECK(u32(b, at + 12) == 48000u);
+        CHECK(u32(b, at + 16) == 48000u * 4u * lanes);
+        CHECK(u16(b, at + 20) == 4 * lanes);
+        CHECK(u16(b, at + 22) == 32);
+        if (tag == 0xFFFE) CHECK(u16(b, at + 32) == 3);
+        fmt_ok = true;
+      } else if (std::memcmp(&b[at], "data", 4) == 0) {
+        data_at = at + 8;
+        data_size = size;
+      }
+      at += 8 + size + (size & 1);
     }
-    at += 8 + size + (size & 1);
+    REQUIRE(fmt_ok);
+    REQUIRE(data_at != 0);
+    REQUIRE(data_size == size_t(frames) * lanes * 4);
+    REQUIRE(data_at + data_size <= b.size());
+    for (int i = 0; i < frames; ++i)
+      for (int l = 0; l < lanes; ++l) {
+        CAPTURE(i);
+        CAPTURE(l);
+        REQUIRE(u32(b, data_at + (size_t(i) * lanes + l) * 4) == pmot::bits(r.outlets[0][l][i]));
+      }
   }
-  REQUIRE(fmt_ok);
-  REQUIRE(data_at != 0);
-  REQUIRE(data_size == size_t(frames) * lanes * 4);
-  REQUIRE(data_at + data_size <= b.size());
-  for (int i = 0; i < frames; ++i)
-    for (int l = 0; l < lanes; ++l) {
-      CAPTURE(i);
-      CAPTURE(l);
-      REQUIRE(u32(b, data_at + (size_t(i) * lanes + l) * 4) == pmot::bits(r.outlets[0][l][i]));
-    }
   std::filesystem::remove(path);
 }
 

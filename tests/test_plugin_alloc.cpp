@@ -15,32 +15,7 @@
 #include <string>
 
 #include "engine/t57.h"
-
-namespace {
-std::atomic<long> g_news{0};
-std::atomic<long> g_deletes{0};
-void* take(std::size_t n, std::size_t align) {
-  g_news.fetch_add(1, std::memory_order_relaxed);
-  if (n == 0) n = 1;
-  void* p = align <= alignof(std::max_align_t) ? std::malloc(n)
-                                              : std::aligned_alloc(align, (n + align - 1) / align * align);
-  if (!p) throw std::bad_alloc();
-  return p;
-}
-}
-
-void* operator new(std::size_t n) { return take(n, 1); }
-void* operator new[](std::size_t n) { return take(n, 1); }
-void* operator new(std::size_t n, std::align_val_t a) { return take(n, std::size_t(a)); }
-void* operator new[](std::size_t n, std::align_val_t a) { return take(n, std::size_t(a)); }
-void operator delete(void* p) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete[](void* p) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
+#include "support/global_alloc.h"
 
 extern "C" {
 bool clap_init(const char* plugin_path);
@@ -233,14 +208,14 @@ TEST_CASE("plugin: process and reset allocate nothing") {
       reinterpret_cast<const clap_event_header_t*>(midi.data()),
       reinterpret_cast<const clap_event_header_t*>(choke.data()),
   };
-  const long before = g_news.load();
+  const long before = pmo_test::g_news.load();
   for (int i = 0; i < 180; ++i) {
     single.header = (i % 15 == 0) ? nullptr : script[size_t(i % 6)];
     process.steady_time = int64_t(i) * 64;
     REQUIRE(plugin->process(plugin, &process) != CLAP_PROCESS_ERROR);
     if (i % 60 == 59) plugin->reset(plugin);
   }
-  CHECK(g_news.load() - before == 0);
+  CHECK(pmo_test::g_news.load() - before == 0);
   plugin->stop_processing(plugin);
   plugin->deactivate(plugin);
   plugin->destroy(plugin);
@@ -334,20 +309,20 @@ TEST_CASE("plugin: structural Choice automation, prepare swap and fade allocate 
   };
   run(nullptr);
   {
-    const long news = g_news.load();
-    const long deletes = g_deletes.load();
+    const long news = pmo_test::g_news.load();
+    const long deletes = pmo_test::g_deletes.load();
     run(value);
-    CHECK(g_news.load() - news == 0);
-    CHECK(g_deletes.load() - deletes == 0);
+    CHECK(pmo_test::g_news.load() - news == 0);
+    CHECK(pmo_test::g_deletes.load() - deletes == 0);
   }
   plugin->on_main_thread(plugin);
   CHECK(t57::last_prepared.load() == 1);
   {
-    const long news = g_news.load();
-    const long deletes = g_deletes.load();
+    const long news = pmo_test::g_news.load();
+    const long deletes = pmo_test::g_deletes.load();
     for (int i = 0; i < 10; ++i) run(nullptr);
-    CHECK(g_news.load() - news == 0);
-    CHECK(g_deletes.load() - deletes == 0);
+    CHECK(pmo_test::g_news.load() - news == 0);
+    CHECK(pmo_test::g_deletes.load() - deletes == 0);
   }
   CHECK(std::abs(double(audio[63]) - 1.0) < 1e-4);
   plugin->on_main_thread(plugin);

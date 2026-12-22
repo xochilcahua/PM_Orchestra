@@ -12,8 +12,8 @@ std::vector<float> cli_render(const Build& b, double host, const char* cls, doub
   Scratch tmp;
   spit(tmp("p.json"), b.json());
   const std::string cmd = quoted(PMO_RENDER_TEST_EXE) + " " + quoted(tmp("p.json")) + " --rate " + std::to_string(int(host)) + " --rate-class " + cls +
-                          " --seconds " + std::to_string(seconds) + " --out " + quoted(tmp("o.wav")) + " > /dev/null";
-  REQUIRE(std::system(cmd.c_str()) == 0);
+                          " --seconds " + std::to_string(seconds) + " --out " + quoted(tmp("o.wav"));
+  REQUIRE(run_cli(cmd) == 0);
   return read_audio(tmp("o.wav")).channels[0];
 }
 

@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.28)
 set(CMAKE_OSX_DEPLOYMENT_TARGET 11.0 CACHE STRING "Minimum macOS version")
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 project(PMOrchestra VERSION 0.0.1 LANGUAGES C CXX)
+if(MSVC)
+  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "")
+endif()
 if(APPLE)
   enable_language(OBJC OBJCXX)
 endif()
@@ -14,9 +17,33 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
+if(WIN32)
+  add_compile_definitions(NOMINMAX _CRT_SECURE_NO_WARNINGS)
+endif()
+
+if(MSVC AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  set(PMO_FP_FLAGS /clang:-ffp-contract=off /clang:-fno-fast-math)
+  set(PMO_HIDE_VISIBILITY /clang:-fvisibility=hidden /clang:-fvisibility-inlines-hidden)
+  set(PMO_SILENT_WARNINGS /w)
+  set(PMO_CLANG_CL ON)
+else()
+  set(PMO_FP_FLAGS -ffp-contract=off -fno-fast-math)
+  set(PMO_HIDE_VISIBILITY -fvisibility=hidden -fvisibility-inlines-hidden)
+  set(PMO_SILENT_WARNINGS -w)
+  set(PMO_CLANG_CL OFF)
+endif()
+
 add_library(pmo_build_flags INTERFACE)
-target_compile_options(pmo_build_flags INTERFACE
-  -ffp-contract=off -fno-fast-math -Wall -Wextra)
+if(PMO_CLANG_CL)
+  target_compile_options(pmo_build_flags INTERFACE
+    ${PMO_FP_FLAGS} /clang:-Wall /clang:-Wextra /EHsc /bigobj)
+elseif(MSVC)
+  target_compile_options(pmo_build_flags INTERFACE
+    /fp:precise /EHsc /bigobj)
+else()
+  target_compile_options(pmo_build_flags INTERFACE
+    ${PMO_FP_FLAGS} -Wall -Wextra)
+endif()
 
 if(CMAKE_OSX_ARCHITECTURES)
   set(_pmo_archs "${CMAKE_OSX_ARCHITECTURES}")
@@ -24,7 +51,12 @@ else()
   set(_pmo_archs "${CMAKE_SYSTEM_PROCESSOR}")
 endif()
 if(_pmo_archs MATCHES "x86_64|AMD64|x64")
-  target_compile_options(pmo_build_flags INTERFACE -msse4.2)
+  if(PMO_CLANG_CL)
+    target_compile_options(pmo_build_flags INTERFACE
+      /clang:-msse4.2 /clang:-mno-fma /clang:-mno-avx /clang:-mno-avx2)
+  elseif(NOT MSVC)
+    target_compile_options(pmo_build_flags INTERFACE -msse4.2)
+  endif()
 endif()
 
 add_library(simde INTERFACE)
@@ -70,6 +102,7 @@ target_link_libraries(pmo_core PUBLIC pmo_build_flags simde nlohmann_json::nlohm
 
 add_library(pmo_testing STATIC core/testing/module_rig.cpp)
 target_include_directories(pmo_testing PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core/testing/include)
+target_include_directories(pmo_testing PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 target_link_libraries(pmo_testing PUBLIC pmo_core)
 
 add_subdirectory(tools/wavetables)

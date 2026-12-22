@@ -7,7 +7,7 @@ using namespace t13;
 
 namespace {
 int cli(const std::string& exe, const std::string& args, const std::string& out = "/dev/null", const std::string& err = "/dev/null") {
-  return std::system((quoted(exe) + " " + args + " > " + quoted(out) + " 2> " + quoted(err)).c_str());
+  return run_cli(quoted(exe) + " " + args, out, err);
 }
 Build noise_patch() { return Build().set("seed", 5).mod(1, "t13_noise").mod(2, "audio_out").cable(1, "out", 2, "left"); }
 }

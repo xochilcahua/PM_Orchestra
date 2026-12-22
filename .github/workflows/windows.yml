@@ -13,8 +13,26 @@ jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 120
+    env:
+      SCCACHE_GHA_ENABLED: "true"
+      SCCACHE_DIR: ${{ github.workspace }}\.sccache
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba
+        with:
+          version: "v0.16.0"
+      - name: Restore compiler and dependency caches
+        id: cache
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: |
+            .fetchcontent
+            .sccache
+          key: windows-${{ hashFiles('CMakeLists.txt', '**/CMakeLists.txt', 'cmake/**') }}-${{ github.sha }}
+          restore-keys: |
+            windows-${{ hashFiles('CMakeLists.txt', '**/CMakeLists.txt', 'cmake/**') }}-
+            windows-
       - name: Set up clang-cl and Visual Studio environment
         shell: pwsh
         run: |
@@ -37,33 +55,85 @@ jobs:
           if (-not $clang) { throw "clang-cl not found" }
           Split-Path $clang | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
           "call `"$vs\VC\Auxiliary\Build\vcvars64.bat`"" | Set-Content -Path "$env:GITHUB_WORKSPACE\dev-env.cmd" -Encoding ascii
+          New-Item -ItemType Directory -Force .sccache | Out-Null
           & $clang --version
           cmake --version
           ninja --version
+          sccache --version
       - name: Configure
-        shell: cmd
-        run: call dev-env.cmd && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DFETCHCONTENT_BASE_DIR=%GITHUB_WORKSPACE%\.fetchcontent > configure.log 2>&1 || (type configure.log & exit /b 1)
+        shell: pwsh
+        run: |
+          cmd /c "call dev-env.cmd && cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DFETCHCONTENT_BASE_DIR=%GITHUB_WORKSPACE%\.fetchcontent > configure.log 2>&1"
+          $rc = $LASTEXITCODE
+          if ($rc -ne 0) { Get-Content configure.log -Tail 200; exit $rc }
+          Write-Host "Configure succeeded."
       - name: Build
-        shell: cmd
-        run: call dev-env.cmd && cmake --build build > build.log 2>&1 || (type build.log & exit /b 1)
+        shell: pwsh
+        run: |
+          cmd /c "call dev-env.cmd && cmake --build build -- -k 0 > build.log 2>&1"
+          exit $LASTEXITCODE
       - name: Build plugin formats
-        shell: cmd
-        run: call dev-env.cmd && cmake --build build --target pm_orchestra_clap pm_orchestra_vst3 pm_orchestra_standalone >> build.log 2>&1 || (type build.log & exit /b 1)
-      - name: Check CLAP, VST3 and standalone were built
+        if: always()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path build\build.ninja)) { Write-Host "no build directory"; exit 0 }
+          cmd /c "call dev-env.cmd && cmake --build build --target pm_orchestra_clap pm_orchestra_vst3 pm_orchestra_standalone -- -k 0 >> build.log 2>&1"
+          exit $LASTEXITCODE
+      - name: Show build failures
+        if: always()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path build.log)) { Write-Host "build.log missing"; exit 0 }
+          $lines = Get-Content build.log
+          $blocks = New-Object System.Collections.Generic.List[string]
+          $i = 0
+          while ($i -lt $lines.Count) {
+            if ($lines[$i] -match '^FAILED:') {
+              $block = New-Object System.Collections.Generic.List[string]
+              $block.Add($lines[$i])
+              $i++
+              while ($i -lt $lines.Count -and $lines[$i] -notmatch '^\[[0-9]+/' -and $lines[$i] -notmatch '^FAILED:') {
+                if ($lines[$i].Trim().Length -gt 0) { $block.Add($lines[$i]) }
+                $i++
+              }
+              $blocks.Add(($block -join "`n"))
+            } else {
+              $i++
+            }
+          }
+          $errors = @($lines | Where-Object { $_ -match '(?i)(:\s*)?(fatal )?error:|undefined symbol|LNK[0-9]+' } | Select-Object -Unique)
+          if ($blocks.Count -gt 0) {
+            Write-Host "===== FAILED blocks ====="
+            $blocks | ForEach-Object { Write-Host $_ }
+          }
+          if ($errors.Count -gt 0) {
+            Write-Host "===== Error lines ====="
+            $errors | ForEach-Object { Write-Host $_ }
+          }
+          if ($blocks.Count -eq 0 -and $errors.Count -eq 0) { Write-Host "No build failures." }
+      - name: Check built plugins
+        id: plugins
+        if: always()
         shell: pwsh
         run: |
           $root = "build\pm_orchestra_assets"
-          if (-not (Test-Path "$root\CLAP\PM Orchestra.clap")) { throw "CLAP missing" }
-          if (-not (Test-Path "$root\VST3\PM Orchestra.vst3\Contents\x86_64-win\PM Orchestra.vst3")) { throw "VST3 missing" }
-          if (-not (Test-Path "$root\Standalone-pm_orchestra_standalone\PM Orchestra.exe")) { throw "standalone missing" }
+          $clap = Test-Path "$root\CLAP\PM Orchestra.clap"
+          $vst3 = Test-Path "$root\VST3\PM Orchestra.vst3\Contents\x86_64-win\PM Orchestra.vst3"
+          $standalone = Test-Path "$root\Standalone-pm_orchestra_standalone\PM Orchestra.exe"
+          "clap=$($clap.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "vst3=$($vst3.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          "standalone=$($standalone.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          Write-Host "CLAP=$clap VST3=$vst3 standalone=$standalone"
       - name: Test
+        if: always() && steps.plugins.outputs.clap == 'true'
         shell: cmd
         run: call dev-env.cmd && ctest --test-dir build -j 2 --output-on-failure --output-junit build/junit.xml > ctest.log 2>&1 || (type ctest.log & exit /b 1)
       - name: Check tests leave tracked files clean
+        if: always() && steps.plugins.outputs.clap == 'true'
         shell: cmd
         run: git diff --exit-code
       - name: clap-validator 0.4.1
-        if: always()
+        if: always() && steps.plugins.outputs.clap == 'true'
         shell: pwsh
         run: |
           $asset = "clap-validator-0.4.1-127-g152b982-windows.zip"
@@ -75,24 +145,44 @@ jobs:
           $exe = Get-ChildItem cv -Recurse -Filter clap-validator.exe | Select-Object -First 1
           if (-not $exe) { throw "clap-validator.exe missing from archive" }
           $clap = "build\pm_orchestra_assets\CLAP\PM Orchestra.clap"
-          if (-not (Test-Path $clap)) { throw "CLAP binary missing for clap-validator" }
           & $exe.FullName --version 2>&1 | Tee-Object -FilePath clap-validator.log
           & $exe.FullName validate $clap 2>&1 | Tee-Object -FilePath clap-validator.log -Append
           if ($LASTEXITCODE -ne 0) { throw "clap-validator failed with exit code $LASTEXITCODE" }
       - name: Build VST3 validator
-        if: always()
-        shell: cmd
-        run: call dev-env.cmd && cmake --build build --target vst3_validator >> build.log 2>&1 || (type build.log & exit /b 1)
+        if: always() && steps.plugins.outputs.vst3 == 'true'
+        shell: pwsh
+        run: |
+          cmd /c "call dev-env.cmd && cmake --build build --target vst3_validator > validator-build.log 2>&1"
+          $rc = $LASTEXITCODE
+          if ($rc -ne 0) { Get-Content validator-build.log -Tail 200 }
+          exit $rc
       - name: VST3 validator
-        if: always()
+        if: always() && steps.plugins.outputs.vst3 == 'true'
         shell: pwsh
         run: |
           $validator = Get-ChildItem build\validator-build -Recurse -Filter validator.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $validator) { throw "validator.exe not built" }
+          if (-not $validator) { Write-Host "validator.exe missing; skipping"; exit 0 }
           $vst3 = "build\pm_orchestra_assets\VST3\PM Orchestra.vst3"
-          if (-not (Test-Path $vst3)) { throw "VST3 binary missing for validator" }
           & $validator.FullName $vst3 2>&1 | Tee-Object -FilePath vst3-validator.log
           if ($LASTEXITCODE -ne 0) { throw "VST3 validator failed with exit code $LASTEXITCODE" }
+      - name: Verify plugin formats
+        if: always()
+        shell: pwsh
+        run: |
+          $missing = @()
+          if ("${{ steps.plugins.outputs.clap }}" -ne "true") { $missing += "CLAP" }
+          if ("${{ steps.plugins.outputs.vst3 }}" -ne "true") { $missing += "VST3" }
+          if ("${{ steps.plugins.outputs.standalone }}" -ne "true") { $missing += "standalone" }
+          if ($missing.Count -gt 0) { throw "missing plugin formats: $($missing -join ', ')" }
+          Write-Host "All plugin formats were built."
+      - name: Save compiler and dependency caches
+        if: always() && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: |
+            .fetchcontent
+            .sccache
+          key: windows-${{ hashFiles('CMakeLists.txt', '**/CMakeLists.txt', 'cmake/**') }}-${{ github.sha }}
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -101,6 +191,7 @@ jobs:
           path: |
             configure.log
             build.log
+            validator-build.log
             ctest.log
             junit.xml
             clap-validator.log

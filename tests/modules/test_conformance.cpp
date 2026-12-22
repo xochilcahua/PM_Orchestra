@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "conformance.h"
+#include "support/alloc.h"
 
 #if defined(__APPLE__)
 #include <malloc/malloc.h>
@@ -21,20 +22,14 @@ namespace {
 void* probe_allocate(std::size_t n, std::size_t align) {
   if (pmo::conformance::alloc_probe::active) ++pmo::conformance::alloc_probe::allocations;
   if (n == 0) n = 1;
-  void* p = nullptr;
-  if (align <= alignof(std::max_align_t)) {
-    p = std::malloc(n);
-  } else {
-    const std::size_t rounded = ((n + align - 1) / align) * align;
-    p = std::aligned_alloc(align, rounded);
-  }
+  void* p = pmo_test::aligned_new_allocate(n, align);
   if (!p) throw std::bad_alloc();
   return p;
 }
 
 void probe_release(void* p) noexcept {
   if (pmo::conformance::alloc_probe::active) ++pmo::conformance::alloc_probe::deallocations;
-  std::free(p);
+  pmo_test::aligned_new_free(p);
 }
 
 }

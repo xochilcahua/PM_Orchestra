@@ -8,10 +8,12 @@
 
 #include <doctest/doctest.h>
 
+#include "support/global_alloc.h"
+#include "support/timing.h"
+
 #include <algorithm>
 #include <array>
 #include <atomic>
-#include <chrono>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -30,51 +32,6 @@
 #ifdef __SANITIZE_ADDRESS__
 #define PMO_LIVE_TIMING_SANITIZED 1
 #endif
-
-namespace {
-
-std::atomic<long> g_audio_allocs{0};
-std::atomic<long> g_audio_frees{0};
-thread_local bool g_on_audio_thread = false;
-
-void* counted_alloc(std::size_t n) {
-  if (g_on_audio_thread) g_audio_allocs.fetch_add(1, std::memory_order_relaxed);
-  std::size_t size = n == 0 ? 1 : n;
-  void* p = std::malloc(size);
-  if (p == nullptr) throw std::bad_alloc();
-  return p;
-}
-
-void* counted_alloc(std::size_t n, std::size_t align) {
-  if (n == 0) n = 1;
-  const std::size_t a = align < sizeof(void*) ? sizeof(void*) : align;
-  if (a <= alignof(std::max_align_t)) return counted_alloc(n);
-  if (g_on_audio_thread) g_audio_allocs.fetch_add(1, std::memory_order_relaxed);
-  const std::size_t rounded = (n + a - 1) / a * a;
-  void* p = std::aligned_alloc(a, rounded);
-  if (p == nullptr) throw std::bad_alloc();
-  return p;
-}
-
-void counted_free(void* p) {
-  if (g_on_audio_thread) g_audio_frees.fetch_add(1, std::memory_order_relaxed);
-  std::free(p);
-}
-
-}
-
-void* operator new(std::size_t n) { return counted_alloc(n); }
-void* operator new[](std::size_t n) { return counted_alloc(n); }
-void* operator new(std::size_t n, std::align_val_t a) { return counted_alloc(n, std::size_t(a)); }
-void* operator new[](std::size_t n, std::align_val_t a) { return counted_alloc(n, std::size_t(a)); }
-void operator delete(void* p) noexcept { counted_free(p); }
-void operator delete[](void* p) noexcept { counted_free(p); }
-void operator delete(void* p, std::size_t) noexcept { counted_free(p); }
-void operator delete[](void* p, std::size_t) noexcept { counted_free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { counted_free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { counted_free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { counted_free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { counted_free(p); }
 
 namespace {
 
@@ -180,7 +137,7 @@ constexpr int kWorstBatchSamples = 5;
 TEST_CASE("live edit perf: voice-mode switch cost stays under budget with many held keys") {
   const std::filesystem::path dir = PMO_EVIDENCE_DIR;
   std::filesystem::create_directories(dir);
-  std::ofstream log(dir / "perf.txt", std::ios::trunc);
+  std::ofstream log(dir / "perf.txt", std::ios::binary | std::ios::trunc);
   auto bench = [&](const std::string& name, double value) {
     std::ostringstream line;
     line << name << "=" << value;
@@ -199,25 +156,25 @@ TEST_CASE("live edit perf: voice-mode switch cost stays under budget with many h
     auto engine = make_engine(mono, legato, priority, polyphony);
     Counts counts;
     auto tracked = [&](auto&& fn) {
-      const long a0 = g_audio_allocs.load();
-      const long f0 = g_audio_frees.load();
-      g_on_audio_thread = true;
+      const long a0 = pmo_test::g_audio_news.load();
+      const long f0 = pmo_test::g_audio_deletes.load();
+      pmo_test::g_on_audio_thread = true;
       fn();
-      g_on_audio_thread = false;
-      counts.allocs += g_audio_allocs.load() - a0;
-      counts.frees += g_audio_frees.load() - f0;
+      pmo_test::g_on_audio_thread = false;
+      counts.allocs += pmo_test::g_audio_news.load() - a0;
+      counts.frees += pmo_test::g_audio_deletes.load() - f0;
     };
     auto timed = [&](const pmo::Event* event, size_t count) {
-      const long a0 = g_audio_allocs.load();
-      const long f0 = g_audio_frees.load();
-      const auto start = std::chrono::steady_clock::now();
-      g_on_audio_thread = true;
+      const long a0 = pmo_test::g_audio_news.load();
+      const long f0 = pmo_test::g_audio_deletes.load();
+      const double start = pmo_test::thread_cpu_seconds();
+      pmo_test::g_on_audio_thread = true;
       engine->process(in, out, 16, transport, std::span<const pmo::Event>(event, count));
-      g_on_audio_thread = false;
-      const auto finish = std::chrono::steady_clock::now();
-      counts.allocs += g_audio_allocs.load() - a0;
-      counts.frees += g_audio_frees.load() - f0;
-      return std::chrono::duration<double, std::nano>(finish - start).count();
+      pmo_test::g_on_audio_thread = false;
+      const double finish = pmo_test::thread_cpu_seconds();
+      counts.allocs += pmo_test::g_audio_news.load() - a0;
+      counts.frees += pmo_test::g_audio_deletes.load() - f0;
+      return (finish - start) * 1e9;
     };
     const std::vector<pmo::Event> setup = held_setup(held_count);
     tracked([&] { engine->process(in, out, 16, transport, setup); });
@@ -332,13 +289,13 @@ TEST_CASE("live edit perf: voice-mode switch cost stays under budget with many h
         pmo::CompileResult compiled = editor.build();
         REQUIRE_MESSAGE(compiled.schedule != nullptr, compiled.error);
         auto engine = std::make_unique<pmo::Engine>(std::move(compiled.schedule));
-        const long a0 = g_audio_allocs.load();
-        const long f0 = g_audio_frees.load();
-        g_on_audio_thread = true;
+        const long a0 = pmo_test::g_audio_news.load();
+        const long f0 = pmo_test::g_audio_deletes.load();
+        pmo_test::g_on_audio_thread = true;
         engine->process(in, out, 16, transport, setup);
-        g_on_audio_thread = false;
-        counts.allocs += g_audio_allocs.load() - a0;
-        counts.frees += g_audio_frees.load() - f0;
+        pmo_test::g_on_audio_thread = false;
+        counts.allocs += pmo_test::g_audio_news.load() - a0;
+        counts.frees += pmo_test::g_audio_deletes.load() - f0;
         pmo::PatchSettings settings = editor.patch().settings;
         settings.mono = target_mono;
         settings.legato = target_legato;
@@ -347,17 +304,16 @@ TEST_CASE("live edit perf: voice-mode switch cost stays under budget with many h
         pmo::CompileResult next = editor.build();
         REQUIRE_MESSAGE(next.schedule != nullptr, next.error);
         REQUIRE(engine->post_schedule(std::move(next.schedule)));
-        const long a1 = g_audio_allocs.load();
-        const long f1 = g_audio_frees.load();
-        const auto start = std::chrono::steady_clock::now();
-        g_on_audio_thread = true;
+        const long a1 = pmo_test::g_audio_news.load();
+        const long f1 = pmo_test::g_audio_deletes.load();
+        const double start = pmo_test::thread_cpu_seconds();
+        pmo_test::g_on_audio_thread = true;
         engine->process(in, out, 16, transport, {});
-        g_on_audio_thread = false;
-        const auto finish = std::chrono::steady_clock::now();
-        counts.allocs += g_audio_allocs.load() - a1;
-        counts.frees += g_audio_frees.load() - f1;
-        samples[size_t(s)] =
-            std::chrono::duration<double, std::nano>(finish - start).count();
+        pmo_test::g_on_audio_thread = false;
+        const double finish = pmo_test::thread_cpu_seconds();
+        counts.allocs += pmo_test::g_audio_news.load() - a1;
+        counts.frees += pmo_test::g_audio_deletes.load() - f1;
+        samples[size_t(s)] = (finish - start) * 1e9;
         editor.idle(*engine);
       }
       best = std::min(best, median_of(samples));
@@ -411,28 +367,27 @@ TEST_CASE("live edit perf: voice-mode switch cost stays under budget with many h
       for (int s = 0; s < kWorstBatchSamples; ++s) {
         auto engine = make_engine(true, legato, priority, 128);
         auto tracked_call = [&](const pmo::Event* events, size_t count) {
-          const long a0 = g_audio_allocs.load();
-          const long f0 = g_audio_frees.load();
-          g_on_audio_thread = true;
+          const long a0 = pmo_test::g_audio_news.load();
+          const long f0 = pmo_test::g_audio_deletes.load();
+          pmo_test::g_on_audio_thread = true;
           engine->process(in, out, 16, transport,
                           std::span<const pmo::Event>(events, count));
-          g_on_audio_thread = false;
-          counts.allocs += g_audio_allocs.load() - a0;
-          counts.frees += g_audio_frees.load() - f0;
+          pmo_test::g_on_audio_thread = false;
+          counts.allocs += pmo_test::g_audio_news.load() - a0;
+          counts.frees += pmo_test::g_audio_deletes.load() - f0;
         };
         tracked_call(setup.data(), setup.size());
         if (!prepare.empty()) tracked_call(prepare.data(), prepare.size());
-        const long a0 = g_audio_allocs.load();
-        const long f0 = g_audio_frees.load();
-        const auto start = std::chrono::steady_clock::now();
-        g_on_audio_thread = true;
+        const long a0 = pmo_test::g_audio_news.load();
+        const long f0 = pmo_test::g_audio_deletes.load();
+        const double start = pmo_test::thread_cpu_seconds();
+        pmo_test::g_on_audio_thread = true;
         engine->process(in, out, 16, transport, std::span<const pmo::Event>(&op, 1));
-        g_on_audio_thread = false;
-        const auto finish = std::chrono::steady_clock::now();
-        counts.allocs += g_audio_allocs.load() - a0;
-        counts.frees += g_audio_frees.load() - f0;
-        samples[size_t(s)] =
-            std::chrono::duration<double, std::nano>(finish - start).count();
+        pmo_test::g_on_audio_thread = false;
+        const double finish = pmo_test::thread_cpu_seconds();
+        counts.allocs += pmo_test::g_audio_news.load() - a0;
+        counts.frees += pmo_test::g_audio_deletes.load() - f0;
+        samples[size_t(s)] = (finish - start) * 1e9;
       }
       best = std::min(best, median_of(samples));
     }
@@ -478,13 +433,13 @@ TEST_CASE("live edit perf: voice-mode switch cost stays under budget with many h
     auto engine = make_engine(true, true, pmo::NotePriority::Last, 128);
     Counts counts;
     auto tracked = [&](auto&& fn) {
-      const long a0 = g_audio_allocs.load();
-      const long f0 = g_audio_frees.load();
-      g_on_audio_thread = true;
+      const long a0 = pmo_test::g_audio_news.load();
+      const long f0 = pmo_test::g_audio_deletes.load();
+      pmo_test::g_on_audio_thread = true;
       fn();
-      g_on_audio_thread = false;
-      counts.allocs += g_audio_allocs.load() - a0;
-      counts.frees += g_audio_frees.load() - f0;
+      pmo_test::g_on_audio_thread = false;
+      counts.allocs += pmo_test::g_audio_news.load() - a0;
+      counts.frees += pmo_test::g_audio_deletes.load() - f0;
     };
     std::array<float, 16> a_l{}, a_r{}, b_l{}, b_r{};
     const float* local_in[2] = {a_l.data(), a_r.data()};
@@ -505,17 +460,17 @@ TEST_CASE("live edit perf: voice-mode switch cost stays under budget with many h
       std::array<double, kLegatoBatchCalls> samples{};
       double sum = 0.0;
       for (int i = 0; i < kLegatoBatchCalls; ++i) {
-        const long a0 = g_audio_allocs.load();
-        const long f0 = g_audio_frees.load();
-        const auto start = std::chrono::steady_clock::now();
-        g_on_audio_thread = true;
+        const long a0 = pmo_test::g_audio_news.load();
+        const long f0 = pmo_test::g_audio_deletes.load();
+        const double start = pmo_test::thread_cpu_seconds();
+        pmo_test::g_on_audio_thread = true;
         engine->process(local_in, local_out, 1, local_transport,
                         std::span<const pmo::Event>(&on, 1));
-        g_on_audio_thread = false;
-        const auto finish = std::chrono::steady_clock::now();
-        counts.allocs += g_audio_allocs.load() - a0;
-        counts.frees += g_audio_frees.load() - f0;
-        const double ns = std::chrono::duration<double, std::nano>(finish - start).count();
+        pmo_test::g_on_audio_thread = false;
+        const double finish = pmo_test::thread_cpu_seconds();
+        counts.allocs += pmo_test::g_audio_news.load() - a0;
+        counts.frees += pmo_test::g_audio_deletes.load() - f0;
+        const double ns = (finish - start) * 1e9;
         samples[size_t(i)] = ns;
         sum += ns;
         tracked([&] {

@@ -12,7 +12,7 @@ namespace {
 constexpr long kLatency = 16;
 constexpr long kRate = 48000;
 std::string fixture(const std::string& name) { return std::string(PMO_REAL_FIXTURES) + "/" + name; }
-int cli(const std::string& args) { return std::system(args.c_str()); }
+int cli(const std::string& args) { return run_cli(args); }
 pmo::analyze::Audio render_file(const Scratch& tmp, const std::string& patch_path,
                                 const std::string& out, const std::string& seconds, int tempo,
                                 double rate = 48000.0, const std::string& extra = "") {

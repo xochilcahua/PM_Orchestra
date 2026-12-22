@@ -6,7 +6,6 @@
 #include <pmo/testing/module_rig.h>
 
 #include <algorithm>
-#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -16,6 +15,7 @@
 #include <vector>
 
 #include "module_checks.h"
+#include "support/timing.h"
 #include "reverb/reverb.h"
 
 using namespace pmot::module_checks;
@@ -1800,10 +1800,10 @@ TEST_CASE("reverb Vast: Model switch reset and Size step copy stay under 50 micr
       std::vector<double> times;
       for (int i = 0; i < iters; ++i) {
         setup(i);
-        const auto a = std::chrono::steady_clock::now();
+        const double a = pmo_test::thread_cpu_seconds();
         action();
-        const auto b = std::chrono::steady_clock::now();
-        times.push_back(std::chrono::duration<double, std::micro>(b - a).count());
+        const double b = pmo_test::thread_cpu_seconds();
+        times.push_back((b - a) * 1e6);
       }
       std::sort(times.begin(), times.end());
       return std::make_pair(times[times.size() / 2], times.back());

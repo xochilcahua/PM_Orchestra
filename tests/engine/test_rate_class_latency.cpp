@@ -90,7 +90,7 @@ TEST_CASE("rate_class: the reported latency is the measured one, for every block
   CHECK(expected_latency(48000, 2, 1) == 3);
 
   std::FILE* f = nullptr;
-  if (const char* dir = std::getenv("PMO_EVIDENCE_DIR")) f = std::fopen((std::string(dir) + "/latency.txt").c_str(), "w");
+  if (const char* dir = std::getenv("PMO_EVIDENCE_DIR")) f = std::fopen((std::string(dir) + "/latency.txt").c_str(), "wb");
   if (f) std::fprintf(f, "Host samples. low-frequency: centre of a band-limited pulse made in the Patch. in lag: extra lag through\n"
                          "Audio In, not reported. impulse peak: for information.\n\n"
                          "%8s %7s %6s %9s %14s %7s %16s %13s\n", "host", "class", "block", "reported", "low-frequency", "in lag", "expected in lag", "impulse peak");

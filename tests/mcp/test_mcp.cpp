@@ -9,6 +9,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "child_process.h"
+#include "support/process.h"
 #include "voices/sha256.h"
 
 #include <algorithm>
@@ -20,22 +22,17 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-#include <fcntl.h>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <memory>
-#include <poll.h>
 #include <random>
 #include <set>
 #include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
-#include <sys/types.h>
-#include <sys/wait.h>
 #include <thread>
-#include <unistd.h>
 #include <vector>
 
 #if defined(__APPLE__)
@@ -43,11 +40,14 @@
 #include <sys/proc_info.h>
 #elif defined(__linux__)
 #include <limits.h>
+#include <sys/types.h>
+#include <unistd.h>
 #endif
 
 namespace {
 
 using Json = nlohmann::json;
+using pmo_test::ChildProcess;
 
 struct TestFailure : std::runtime_error {
   using std::runtime_error::runtime_error;
@@ -72,18 +72,8 @@ void spit(const std::string& path, std::string_view data) {
   require(file.good(), "cannot write " + path);
 }
 
-std::string shell_quote(const std::string& text) {
-  std::string out = "'";
-  for (char c : text) {
-    if (c == '\'') out += "'\\''";
-    else out.push_back(c);
-  }
-  out.push_back('\'');
-  return out;
-}
-
 void require_command(int status, const std::string& err_path, const std::string& what) {
-  if (status == -1 || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+  if (status != 0) {
     std::string err;
     try {
       err = slurp(err_path);
@@ -94,22 +84,22 @@ void require_command(int status, const std::string& err_path, const std::string&
   }
 }
 
-int run_shell(const std::string& command) { return std::system(command.c_str()); }
-
 std::string make_temp_dir() {
   static int counter = 0;
   const auto dir = std::filesystem::temp_directory_path() /
-                   ("pmo_mcp_test_" + std::to_string(::getpid()) + "_" + std::to_string(counter++));
+                   ("pmo_mcp_test_" + std::to_string(pmo_test::current_process_id()) + "_" + std::to_string(counter++));
   std::filesystem::create_directories(dir);
   return dir.string();
 }
 
 void ignore_sigpipe() {
+#if !defined(_WIN32)
   static const bool done = []() {
     std::signal(SIGPIPE, SIG_IGN);
     return true;
   }();
   (void)done;
+#endif
 }
 
 std::string field_string(const Json& object, const char* key) {
@@ -129,52 +119,12 @@ class Server {
  public:
   explicit Server(ServerOptions options = {}) : dir_(make_temp_dir()), err_path_(dir_ + "/stderr.txt") {
     ignore_sigpipe();
-    int in_pipe[2] = {-1, -1};
-    int out_pipe[2] = {-1, -1};
-    require(::pipe(in_pipe) == 0, "cannot create stdin pipe");
-    require(::pipe(out_pipe) == 0, "cannot create stdout pipe");
-    pid_ = ::fork();
-    require(pid_ >= 0, "cannot fork pmo-mcp");
-    if (pid_ == 0) {
-      ::dup2(in_pipe[0], STDIN_FILENO);
-      ::dup2(out_pipe[1], STDOUT_FILENO);
-      const int err_fd = ::open(err_path_.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
-      if (err_fd >= 0) ::dup2(err_fd, STDERR_FILENO);
-      ::close(in_pipe[0]);
-      ::close(in_pipe[1]);
-      ::close(out_pipe[0]);
-      ::close(out_pipe[1]);
-      if (err_fd >= 0) ::close(err_fd);
-      long max_fd = ::sysconf(_SC_OPEN_MAX);
-      if (max_fd < 0 || max_fd > 65536) max_fd = 65536;
-      for (int fd = 3; fd < int(max_fd); ++fd) ::close(fd);
-      ::unsetenv("PMO_MCP_ROOT");
-      for (const std::string& entry : options.env) {
-        const size_t eq = entry.find('=');
-        if (eq == std::string::npos) continue;
-        ::setenv(entry.substr(0, eq).c_str(), entry.substr(eq + 1).c_str(), 1);
-      }
-      const std::string cwd = options.cwd.empty() ? dir_ : options.cwd;
-      if (::chdir(cwd.c_str()) != 0) {
-        std::perror("chdir");
-        ::_exit(127);
-      }
-      std::vector<std::string> argv_storage = {PMO_MCP_EXE};
-      for (const std::string& arg : options.args) argv_storage.push_back(arg);
-      std::vector<char*> argv;
-      argv.reserve(argv_storage.size() + 1);
-      for (std::string& arg : argv_storage) argv.push_back(arg.data());
-      argv.push_back(nullptr);
-      ::execv(PMO_MCP_EXE, argv.data());
-      std::perror("pmo-mcp");
-      ::_exit(127);
-    }
-    ::close(in_pipe[0]);
-    ::close(out_pipe[1]);
-    in_fd_ = in_pipe[1];
-    out_fd_ = out_pipe[0];
-    const int flags = ::fcntl(out_fd_, F_GETFL, 0);
-    if (flags >= 0) ::fcntl(out_fd_, F_SETFL, flags | O_NONBLOCK);
+    std::vector<std::string> args = {PMO_MCP_EXE};
+    for (const std::string& arg : options.args) args.push_back(arg);
+    const std::string cwd = options.cwd.empty() ? dir_ : options.cwd;
+    std::string error;
+    if (!child_.start(args, cwd, err_path_, options.env, error))
+      throw TestFailure(error.empty() ? "cannot start pmo-mcp" : error);
   }
 
   Server(const Server&) = delete;
@@ -184,21 +134,14 @@ class Server {
 
   const std::string& dir() const { return dir_; }
   std::string path(const std::string& name) const { return dir_ + "/" + name; }
-  pid_t pid() const { return pid_; }
+  uint64_t pid() const { return child_.process_id(); }
 
   void send_raw(const std::string& line) {
     std::string data = line;
     data.push_back('\n');
-    size_t offset = 0;
-    while (offset < data.size()) {
-      const ssize_t n = ::write(in_fd_, data.data() + offset, data.size() - offset);
-      if (n > 0) {
-        offset += size_t(n);
-        continue;
-      }
-      if (n < 0 && errno == EINTR) continue;
-      throw TestFailure("cannot write to pmo-mcp: " + std::string(std::strerror(errno)) + stderr_suffix());
-    }
+    std::string error;
+    if (!child_.write_all(data.data(), data.size(), error))
+      throw TestFailure("cannot write to pmo-mcp: " + error + stderr_suffix());
   }
 
   void send_json(const Json& value) { send_raw(value.dump()); }
@@ -217,22 +160,22 @@ class Server {
         throw TestFailure("pmo-mcp response timed out" + stderr_suffix());
       const int remaining = int(std::chrono::duration_cast<std::chrono::milliseconds>(
                                     deadline - std::chrono::steady_clock::now()).count());
-      pollfd pfd{out_fd_, POLLIN, 0};
-      const int ready = ::poll(&pfd, 1, std::max(remaining, 0));
-      if (ready < 0) {
-        if (errno == EINTR) continue;
-        throw TestFailure("poll on pmo-mcp failed: " + std::string(std::strerror(errno)));
-      }
-      if (ready == 0) continue;
+      std::string wait_error;
+      const bool ready = child_.wait_readable(std::max(remaining, 0), wait_error);
+      if (!wait_error.empty()) throw TestFailure("poll on pmo-mcp failed: " + wait_error);
+      if (!ready) continue;
       char chunk[4096];
-      const ssize_t n = ::read(out_fd_, chunk, sizeof chunk);
-      if (n > 0) {
-        buffer_.append(chunk, size_t(n));
+      size_t n = 0;
+      std::string read_error;
+      const auto status = child_.read_some(chunk, sizeof chunk, n, read_error);
+      if (status == ChildProcess::ReadStatus::Data) {
+        buffer_.append(chunk, n);
         continue;
       }
-      if (n == 0) throw TestFailure("pmo-mcp closed stdout before a response" + stderr_suffix());
-      if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) continue;
-      throw TestFailure("read from pmo-mcp failed: " + std::string(std::strerror(errno)));
+      if (status == ChildProcess::ReadStatus::WouldBlock) continue;
+      if (status == ChildProcess::ReadStatus::Closed)
+        throw TestFailure("pmo-mcp closed stdout before a response" + stderr_suffix());
+      throw TestFailure("read from pmo-mcp failed: " + read_error);
     }
   }
 
@@ -333,40 +276,19 @@ class Server {
   }
 
   int shutdown() {
-    if (in_fd_ >= 0) {
-      ::close(in_fd_);
-      in_fd_ = -1;
+    child_.close_stdin();
+    std::string wait_error;
+    bool exited = child_.reaped();
+    if (!exited) exited = child_.wait_exit(3000, wait_error);
+    if (!exited) {
+      child_.terminate_force();
+      throw TestFailure("pmo-mcp did not exit after stdin closed" + stderr_suffix());
     }
-    int status = 0;
-    if (pid_ > 0 && !reaped_) {
-      const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
-      for (;;) {
-        const pid_t done = ::waitpid(pid_, &status, WNOHANG);
-        if (done == pid_) {
-          reaped_ = true;
-          break;
-        }
-        if (done < 0) {
-          if (errno == EINTR) continue;
-          reaped_ = true;
-          throw TestFailure("waitpid failed: " + std::string(std::strerror(errno)));
-        }
-        if (std::chrono::steady_clock::now() >= deadline) {
-          ::kill(pid_, SIGKILL);
-          while (::waitpid(pid_, &status, 0) < 0 && errno == EINTR) {}
-          reaped_ = true;
-          throw TestFailure("pmo-mcp did not exit after stdin closed" + stderr_suffix());
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
-      }
-    }
-    if (out_fd_ >= 0) {
-      ::close(out_fd_);
-      out_fd_ = -1;
-    }
-    if (!(WIFEXITED(status) && WEXITSTATUS(status) == 0))
+    if (!wait_error.empty()) throw TestFailure(wait_error);
+    child_.close_stdout();
+    if (child_.exit_status() != 0)
       throw TestFailure("pmo-mcp exited with an error" + stderr_suffix());
-    return WEXITSTATUS(status);
+    return child_.exit_status();
   }
 
  private:
@@ -379,47 +301,13 @@ class Server {
     return " (stderr: " + err + ")";
   }
 
-  void cleanup() {
-    if (in_fd_ >= 0) {
-      ::close(in_fd_);
-      in_fd_ = -1;
-    }
-    if (pid_ > 0 && !reaped_) {
-      const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
-      int status = 0;
-      for (;;) {
-        const pid_t done = ::waitpid(pid_, &status, WNOHANG);
-        if (done == pid_) {
-          reaped_ = true;
-          break;
-        }
-        if (done < 0) {
-          reaped_ = true;
-          break;
-        }
-        if (std::chrono::steady_clock::now() >= deadline) {
-          ::kill(pid_, SIGKILL);
-          while (::waitpid(pid_, &status, 0) < 0 && errno == EINTR) {}
-          reaped_ = true;
-          break;
-        }
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
-      }
-    }
-    if (out_fd_ >= 0) {
-      ::close(out_fd_);
-      out_fd_ = -1;
-    }
-  }
+  void cleanup() { child_.cleanup(); }
 
-  pid_t pid_ = -1;
-  int in_fd_ = -1;
-  int out_fd_ = -1;
+  ChildProcess child_;
   std::string buffer_;
   std::string dir_;
   std::string err_path_;
   int next_id_ = 1;
-  bool reaped_ = false;
 };
 
 const char* unit_name(pmo::Unit unit) {
@@ -519,9 +407,10 @@ std::string invalid_patch_text() {
   return R"({"format":1,"modules":[{"id":1,"type":"no_such_module"}]})";
 }
 
-bool has_socket_fd(pid_t pid) {
+bool has_socket_fd(uint64_t pid) {
 #if defined(__linux__)
-  const std::string dir = "/proc/" + std::to_string(pid) + "/fd";
+  const pid_t native = static_cast<pid_t>(pid);
+  const std::string dir = "/proc/" + std::to_string(native) + "/fd";
   std::error_code ec;
   std::filesystem::directory_iterator it(dir, ec);
   require(!ec, "cannot inspect " + dir + ": " + ec.message());
@@ -535,10 +424,11 @@ bool has_socket_fd(pid_t pid) {
   }
   return false;
 #elif defined(__APPLE__)
-  const int size = ::proc_pidinfo(pid, PROC_PIDLISTFDS, 0, nullptr, 0);
+  const pid_t native = static_cast<pid_t>(pid);
+  const int size = ::proc_pidinfo(native, PROC_PIDLISTFDS, 0, nullptr, 0);
   require(size > 0, "cannot list pmo-mcp file descriptors");
   std::vector<proc_fdinfo> fds(size_t(size) / sizeof(proc_fdinfo) + 4);
-  const int got = ::proc_pidinfo(pid, PROC_PIDLISTFDS, 0, fds.data(), int(fds.size() * sizeof(proc_fdinfo)));
+  const int got = ::proc_pidinfo(native, PROC_PIDLISTFDS, 0, fds.data(), int(fds.size() * sizeof(proc_fdinfo)));
   require(got > 0, "cannot list pmo-mcp file descriptors");
   const size_t count = size_t(got) / sizeof(proc_fdinfo);
   for (size_t i = 0; i < count; ++i)
@@ -680,11 +570,10 @@ TEST_CASE("mcp: render_patch matches pmo-render and analyze_wav matches pmo-anal
   spit(patch_path, test_patch_text());
   spit(notes_path, test_notes_text());
 
-  const std::string render_args = " " + shell_quote(patch_path) + " " + shell_quote(notes_path) +
-                                  " --seconds 2 --rate 48000 --seed 7 --tempo 120 --out ";
-  require_command(run_shell(shell_quote(PMO_RENDER_EXE) + render_args + shell_quote(reference_wav) +
-                            " >/dev/null 2> " + shell_quote(render_err)),
-                  render_err, "pmo-render");
+  const std::vector<std::string> render_argv = {PMO_RENDER_EXE, patch_path, notes_path, "--seconds", "2",
+                                                "--rate", "48000", "--seed", "7", "--tempo", "120",
+                                                "--out", reference_wav};
+  require_command(pmo_test::run_process(render_argv, "/dev/null", render_err), render_err, "pmo-render");
 
   const auto rendered = server->call_tool(
       "render_patch", {{"patch", patch_path}, {"notes_path", notes_path}, {"seconds", 2}, {"rate", 48000},
@@ -716,11 +605,9 @@ TEST_CASE("mcp: render_patch matches pmo-render and analyze_wav matches pmo-anal
   const std::string reference_png = server->path("reference.png");
   const std::string mcp_png = server->path("mcp.png");
   const std::string analyze_err = server->path("analyze.err");
-  const std::string analyze_command =
-      shell_quote(PMO_ANALYZE_EXE) + " " + shell_quote(reference_wav) + " --json " +
-      shell_quote(reference_json) + " --spectrogram " + shell_quote(reference_png) + " >/dev/null 2> " +
-      shell_quote(analyze_err);
-  require_command(run_shell(analyze_command), analyze_err, "pmo-analyze");
+  const std::vector<std::string> analyze_argv = {PMO_ANALYZE_EXE, reference_wav, "--json", reference_json,
+                                                 "--spectrogram", reference_png};
+  require_command(pmo_test::run_process(analyze_argv, "/dev/null", analyze_err), analyze_err, "pmo-analyze");
 
   const auto analyzed = server->call_tool("analyze_wav", {{"path", mcp_wav}, {"spectrogram", mcp_png}});
   REQUIRE_FALSE(analyzed.is_error);

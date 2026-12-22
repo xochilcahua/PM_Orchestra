@@ -72,6 +72,11 @@ inline int pow2_ceil_at_least(int n) {
 }
 inline int clamp_int(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
 inline float clamp_float(float v, float lo, float hi) { return math::min(math::max(v, lo), hi); }
+inline std::pair<long long, long long> mul_div_rem(long long value, int mul, int div) {
+  const long long whole = value / div;
+  const long long rest = (value % div) * mul;
+  return {whole * mul + rest / div, rest % div};
+}
 inline float smoothstep01(float a) {
   a = clamp_float(a, 0.0f, 1.0f);
   return a * a * (3.0f - 2.0f * a);
@@ -379,16 +384,16 @@ struct VastLane {
     ratio_num = host_rate / g;
     ratio_den = int(kSourceRate) / g;
     host_n = host_frames;
-    const long long count = static_cast<long long>(static_cast<__int128>(host_frames) * ratio_den / ratio_num);
-    virt_n = count;
-    const __int128 prod = static_cast<__int128>(count) * ratio_num;
-    virt_base = static_cast<long long>(prod / ratio_den);
-    virt_phase = int(prod % ratio_den);
+    const auto count = mul_div_rem(host_frames, ratio_den, ratio_num);
+    virt_n = count.first;
+    const auto prod = mul_div_rem(virt_n, ratio_num, ratio_den);
+    virt_base = prod.first;
+    virt_phase = int(prod.second);
     const long long target = host_frames - latency;
     if (target >= 0) {
-      const __int128 out_prod = static_cast<__int128>(target) * ratio_den;
-      out_base = static_cast<long long>(out_prod / ratio_num);
-      out_phase = int(out_prod % ratio_num);
+      const auto out = mul_div_rem(target, ratio_den, ratio_num);
+      out_base = out.first;
+      out_phase = int(out.second);
     } else {
       out_base = 0;
       out_phase = 0;

@@ -4,3 +4,4 @@ build/
 build-*/
 .cache/
 .worktrees/
+.fetchcontent/

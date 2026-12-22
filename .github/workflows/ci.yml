@@ -11,12 +11,12 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install Ninja
         run: sudo apt-get update && sudo apt-get install -y ninja-build ccache
       - name: Restore compiler and dependency caches
         id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: |
             ~/.cache/ccache
@@ -25,15 +25,15 @@ jobs:
           restore-keys: |
             linux-${{ hashFiles('CMakeLists.txt', '**/CMakeLists.txt', 'cmake/**') }}-
             linux-
-      - name: Install plugin shell build packages
-        run: sudo apt-get install -y libx11-dev libxext-dev libxrandr-dev libxcursor-dev libgl-dev libasound2-dev
+      - name: Install plugin shell and GUI smoke packages
+        run: sudo apt-get install -y libx11-dev libxext-dev libxrandr-dev libxcursor-dev libgl-dev libasound2-dev xvfb libgl1-mesa-dri
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DFETCHCONTENT_BASE_DIR=$GITHUB_WORKSPACE/.fetchcontent
       - name: Build
         run: cmake --build build && ccache -s
       - name: Save compiler and dependency caches
         if: always() && steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
         with:
           path: |
             ~/.cache/ccache
@@ -49,8 +49,25 @@ jobs:
         run: ctest --test-dir build -j 4 --output-on-failure --output-junit junit.xml
       - name: Test host bit-identical
         run: ctest --test-dir build -R testhost --output-on-failure
+      - name: Linux window smoke under Xvfb
+        run: xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX +render -noreset" env LIBGL_ALWAYS_SOFTWARE=1 ctest --test-dir build -R '^plugin_window_x11$' --output-on-failure -V
       - name: Check tests leave tracked files clean
         run: git diff --exit-code
+      - name: Copy Xvfb window evidence
+        run: |
+          mkdir -p evidence/52
+          cp build/tests/evidence/52/xvfb-window.png evidence/52/xvfb-window.png
+          cp build/tests/evidence/52/xvfb-window.log evidence/52/xvfb-window.log
+      - name: Upload Xvfb window evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: xvfb-window
+          path: |
+            evidence/52/xvfb-window.png
+            evidence/52/xvfb-window.log
+            build/tests/evidence/52/xvfb-window.png
+            build/tests/evidence/52/xvfb-window.log
+          if-no-files-found: error
       - name: Module CPU
         if: always()
         run: grep -o 'BENCH [^&<]*' build/junit.xml

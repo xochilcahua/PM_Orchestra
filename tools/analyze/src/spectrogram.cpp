@@ -39,10 +39,10 @@ bool write_spectrogram_png(const std::string& path, std::span<const float> x, do
   auto edge = [&](double r) { return fmin * std::pow(nyq / fmin, 1.0 - r / double(H)); };
   for (size_t c = 0; c < W; ++c) {
     const double centre = (double(c) + 0.5) / double(W) * double(x.size());
-    const long start = long(std::llround(centre)) - long(nfft / 2);
+    const int64_t start = int64_t(std::llround(centre)) - int64_t(nfft / 2);
     for (size_t i = 0; i < nfft; ++i) {
-      const long j = start + long(i);
-      const bool in = j >= 0 && size_t(j) < x.size() && std::isfinite(x[size_t(j)]);
+      const int64_t j = start + int64_t(i);
+      const bool in = j >= 0 && uint64_t(j) < x.size() && std::isfinite(x[size_t(j)]);
       frame[i] = in ? win[i] * double(x[size_t(j)]) : 0.0;
     }
     const auto X = rfft(frame, nfft);

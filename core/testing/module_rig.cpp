@@ -5,10 +5,11 @@
 
 #include <nlohmann/json.hpp>
 
+#include "support/timing.h"
+
 #include <algorithm>
 #include <bit>
 #include <cmath>
-#include <ctime>
 #include <fstream>
 #include <limits>
 #include <span>
@@ -208,9 +209,9 @@ double ModuleRig::bench(double seconds) {
   const int blocks = std::max(1, int(seconds * double(config_.sample_rate) / config_.block + 1e-6));
   const int frames = blocks * config_.block;
   const auto measure = [&](int passes) {
-    const std::clock_t start = std::clock();
+    const double start = pmo_test::thread_cpu_seconds();
     for (int i = 0; i < passes; ++i) render(frames, nullptr);
-    return double(std::clock() - start) / CLOCKS_PER_SEC;
+    return pmo_test::thread_cpu_seconds() - start;
   };
   int passes = 1;
   while (measure(passes) < 0.01 && passes < (1 << 20)) passes *= 2;

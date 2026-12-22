@@ -32,6 +32,8 @@
 #include <thread>
 #include <vector>
 
+#include "support/alloc.h"
+#include "support/process.h"
 #include "window_host.h"
 
 #if defined(__has_feature)
@@ -51,9 +53,7 @@ thread_local bool g_audio_hook = false;
 void* take_alloc(std::size_t n, std::size_t align) {
   if (g_audio_hook) g_audio_allocs.fetch_add(1, std::memory_order_relaxed);
   if (n == 0) n = 1;
-  void* p = align <= alignof(std::max_align_t)
-                ? std::malloc(n)
-                : std::aligned_alloc(align, (n + align - 1) / align * align);
+  void* p = pmo_test::aligned_new_allocate(n, align);
   if (!p) throw std::bad_alloc();
   return p;
 }
@@ -64,14 +64,14 @@ void* operator new(std::size_t n) { return take_alloc(n, 1); }
 void* operator new[](std::size_t n) { return take_alloc(n, 1); }
 void* operator new(std::size_t n, std::align_val_t a) { return take_alloc(n, std::size_t(a)); }
 void* operator new[](std::size_t n, std::align_val_t a) { return take_alloc(n, std::size_t(a)); }
-void operator delete(void* p) noexcept { std::free(p); }
-void operator delete[](void* p) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
+void operator delete(void* p) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete[](void* p) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete(void* p, std::size_t) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete[](void* p, std::size_t) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete(void* p, std::align_val_t) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete[](void* p, std::align_val_t) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete(void* p, std::size_t, std::align_val_t) noexcept { pmo_test::aligned_new_free(p); }
+void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { pmo_test::aligned_new_free(p); }
 
 extern "C" {
 bool clap_init(const char* plugin_path);
@@ -96,8 +96,6 @@ void write_text(const std::string& path, const std::string& text) {
   std::ofstream f(path, std::ios::binary | std::ios::trunc);
   f << text;
 }
-
-std::string quoted(const std::string& s) { return "\"" + s + "\""; }
 
 bool wavs_bit_identical(const std::string& a_path, const std::string& b_path, std::string& error) {
   pmo::analyze::Audio a, b;
@@ -125,7 +123,7 @@ void evidence_dir() { std::filesystem::create_directories(kEvidence); }
 
 void note_log(const std::string& line) {
   evidence_dir();
-  std::ofstream f(std::string(kEvidence) + "/plugin_window.log", std::ios::app);
+  std::ofstream f(std::string(kEvidence) + "/plugin_window.log", std::ios::binary | std::ios::app);
   f << line << "\n";
 }
 
@@ -1307,9 +1305,8 @@ TEST_CASE("plugin_window: open and save a Patch JSON file") {
   audio.channels = {l, r};
   std::string err;
   REQUIRE_MESSAGE(pmo::analyze::write_wav(plugin_wav, audio, pmo::analyze::WavFormat::Float32, &err), err);
-  const std::string cmd = quoted(kRenderExe) + " " + quoted(open_path) + " --seconds 0.1 --out " +
-                          quoted(render_wav) + " > /dev/null 2> " + quoted(render_err);
-  REQUIRE_MESSAGE(std::system(cmd.c_str()) == 0, slurp(render_err));
+  const std::vector<std::string> argv = {kRenderExe, open_path, "--seconds", "0.1", "--out", render_wav};
+  REQUIRE_MESSAGE(pmo_test::run_process(argv, "/dev/null", render_err) == 0, slurp(render_err));
   std::string diff_error;
   CHECK_MESSAGE(wavs_bit_identical(plugin_wav, render_wav, diff_error), diff_error);
 

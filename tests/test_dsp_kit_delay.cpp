@@ -6,13 +6,13 @@
 #include <pmo/lanes.h>
 
 #include <atomic>
-#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <vector>
 
 #include "support/bits.h"
 #include "support/dsp_common.h"
+#include "support/timing.h"
 
 using pmo::f4;
 using pmo::dsp::DelayLine;
@@ -58,14 +58,13 @@ TEST_CASE("delay: reset time does not grow with line length") {
     long_line.push(float(i));
   }
   auto measure_ns = [](DelayLine<float>& dl) {
-    const auto t0 = std::chrono::steady_clock::now();
+    const double t0 = pmo_test::thread_cpu_seconds();
     for (int i = 0; i < 1000; ++i) {
       dl.reset();
       std::atomic_signal_fence(std::memory_order_acq_rel);
     }
     std::atomic_signal_fence(std::memory_order_acq_rel);
-    const std::chrono::duration<double> elapsed = std::chrono::steady_clock::now() - t0;
-    return elapsed.count() * 1e9 / 1000.0;
+    return (pmo_test::thread_cpu_seconds() - t0) * 1e9 / 1000.0;
   };
   const double short_ns = measure_ns(short_line);
   const double long_ns = measure_ns(long_line);

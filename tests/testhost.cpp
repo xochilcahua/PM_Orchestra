@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "support/process.h"
 #include "voices/sha256.h"
 
 namespace {
@@ -16,20 +17,22 @@ std::string slurp(const std::string& path) {
   std::ifstream f(path, std::ios::binary);
   return {std::istreambuf_iterator<char>(f), {}};
 }
-std::string quoted(const std::string& s) { return "\"" + s + "\""; }
 std::string fixture(const std::string& rel) {
   return std::string(PMO_TESTHOST_FIXTURES) + "/" + rel;
 }
 
-int run(const std::string& cmd) { return std::system(cmd.c_str()); }
+int run(const std::string& exe, const std::string& args, const std::string& err) {
+  std::vector<std::string> argv = pmo_test::split_args("\"" + exe + "\" " + args);
+  return pmo_test::run_process(argv, "/dev/null", err);
+}
 
 }
 
 TEST_CASE("testhost: the CLAP plugin renders bit-identical to pmo-render in five Patches and three buffer patterns") {
   const std::filesystem::path evidence = PMO_EVIDENCE_DIR;
   std::filesystem::create_directories(evidence);
-  std::ofstream log((evidence / "testhost.log").string(), std::ios::trunc);
-  std::ofstream hashes((evidence / "hashes.txt").string(), std::ios::trunc);
+  std::ofstream log((evidence / "testhost.log").string(), std::ios::binary | std::ios::trunc);
+  std::ofstream hashes((evidence / "hashes.txt").string(), std::ios::binary | std::ios::trunc);
   const std::pair<const char*, const char*> cases[] = {
       {"auto_sum", "auto_sum.json"}, {"pan", "pan.json"}, {"noise_lfo", "noise_lfo.json"},
       {"osc_filter", "osc_filter.json"}, {"slot_mod", "slot_mod.json"}};
@@ -49,17 +52,14 @@ TEST_CASE("testhost: the CLAP plugin renders bit-identical to pmo-render in five
       const std::string host_out = tmp + "/" + tag + "_host.wav";
       const std::string render_err = tmp + "/" + tag + "_render.err";
       const std::string host_err = tmp + "/" + tag + "_host.err";
-      const std::string options = " --seconds 0.5 --rate 48000 --seed 7 --rate-class normal --host-buffer " +
+      const std::string options = "--seconds 0.5 --rate 48000 --seed 7 --rate-class normal --host-buffer " +
                                   std::string(buffer);
-      const std::string render_cmd = quoted(PMO_RENDER_EXE) + " " + quoted(patch) + " " +
-                                     quoted(notes) + options + " --out " + quoted(render_out) +
-                                     " > /dev/null 2> " + quoted(render_err);
-      const std::string host_cmd = quoted(PMO_TESTHOST_EXE) + " --clap " + quoted(PMO_CLAP_ASSET) +
-                                   " " + quoted(patch) + " " + quoted(notes) + options +
-                                   " --out " + quoted(host_out) + " > /dev/null 2> " +
-                                   quoted(host_err);
-      const int rr = run(render_cmd);
-      const int hr = run(host_cmd);
+      const std::string render_args = "\"" + patch + "\" \"" + notes + "\" " + options +
+                                     " --out \"" + render_out + "\"";
+      const std::string host_args = "--clap \"" + std::string(PMO_CLAP_ASSET) + "\" \"" + patch + "\" \"" +
+                                    notes + "\" " + options + " --out \"" + host_out + "\"";
+      const int rr = run(PMO_RENDER_EXE, render_args, render_err);
+      const int hr = run(PMO_TESTHOST_EXE, host_args, host_err);
       REQUIRE_MESSAGE(rr == 0, slurp(render_err));
       REQUIRE_MESSAGE(hr == 0, slurp(host_err));
       const std::string a = slurp(render_out);

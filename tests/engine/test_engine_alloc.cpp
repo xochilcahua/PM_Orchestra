@@ -5,37 +5,15 @@
 #include <atomic>
 #include <new>
 
-namespace {
-std::atomic<long> g_news{0};
-std::atomic<long> g_deletes{0};
-void* take(std::size_t n, std::size_t align) {
-  g_news.fetch_add(1, std::memory_order_relaxed);
-  if (n == 0) n = 1;
-  void* p = align <= alignof(std::max_align_t) ? std::malloc(n) : std::aligned_alloc(align, (n + align - 1) / align * align);
-  if (!p) throw std::bad_alloc();
-  return p;
-}
-}
-void* operator new(std::size_t n) { return take(n, 1); }
-void* operator new[](std::size_t n) { return take(n, 1); }
-void* operator new(std::size_t n, std::align_val_t a) { return take(n, std::size_t(a)); }
-void* operator new[](std::size_t n, std::align_val_t a) { return take(n, std::size_t(a)); }
-void operator delete(void* p) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete[](void* p) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete(void* p, std::size_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete[](void* p, std::size_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { g_deletes.fetch_add(1, std::memory_order_relaxed); std::free(p); }
+#include "support/global_alloc.h"
 
 using namespace t13;
 
 TEST_CASE("engine: the counter sees an allocation") {
-  const long before = g_news.load();
+  const long before = pmo_test::g_news.load();
   std::vector<float> v(size_t(100 + std::rand() % 2));
   CHECK(v.size() >= 100);
-  CHECK(g_news.load() > before);
+  CHECK(pmo_test::g_news.load() > before);
 }
 
 TEST_CASE("engine: process() allocates nothing in any rate class") {
@@ -62,10 +40,10 @@ TEST_CASE("engine: process() allocates nothing in any rate class") {
             events.push_back(slot_event(i * 5 + 1, 1, float(i % 4) * 0.3f));
           }
           const pmo::Transport transport{.tempo = 120.0, .beat = 0.0, .playing = true};
-          const long before = g_news.load();
+          const long before = pmo_test::g_news.load();
           for (int k = 0; k < 20; ++k) e->process(ins, outs, 1024, transport, events);
           for (int k = 0; k < 50; ++k) e->process(ins, outs, 1 + k * 7 % 33, transport, {});
-          CHECK(g_news.load() - before == 0);
+          CHECK(pmo_test::g_news.load() - before == 0);
         }
 }
 
@@ -83,11 +61,11 @@ TEST_CASE("engine: a structural Choice request, re-prepare swap and fade allocat
   e->process(ins, outs, 64, transport, {});
   {
     std::vector<pmo::Event> post = {param_event(0, 1, 0, 2.0f)};
-    const long news = g_news.load();
-    const long deletes = g_deletes.load();
+    const long news = pmo_test::g_news.load();
+    const long deletes = pmo_test::g_deletes.load();
     e->process(ins, outs, 64, transport, post);
-    CHECK(g_news.load() - news == 0);
-    CHECK(g_deletes.load() - deletes == 0);
+    CHECK(pmo_test::g_news.load() - news == 0);
+    CHECK(pmo_test::g_deletes.load() - deletes == 0);
     CHECK(e->has_structural_request());
   }
   const std::vector<pmo::StructuralRequest> requests = e->take_structural_requests();
@@ -97,11 +75,11 @@ TEST_CASE("engine: a structural Choice request, re-prepare swap and fade allocat
   pmo::CompileResult second = pmo::compile(p, pmo::Registry::global(), 48000.0, &cache);
   REQUIRE_MESSAGE(second.schedule != nullptr, second.error);
   REQUIRE(e->post_schedule(std::move(second.schedule)));
-  const long news = g_news.load();
-  const long deletes = g_deletes.load();
+  const long news = pmo_test::g_news.load();
+  const long deletes = pmo_test::g_deletes.load();
   e->process(ins, outs, 512, transport, {});
-  CHECK(g_news.load() - news == 0);
-  CHECK(g_deletes.load() - deletes == 0);
+  CHECK(pmo_test::g_news.load() - news == 0);
+  CHECK(pmo_test::g_deletes.load() - deletes == 0);
   while (std::unique_ptr<pmo::CompiledSchedule> old = e->poll_replaced()) {
   }
 }

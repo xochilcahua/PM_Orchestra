@@ -101,7 +101,7 @@ TEST_CASE("pmo::math: error bounds over 10^6 points, written to math-errors.txt"
   std::fputs(report.str().c_str(), stdout);
   const std::string dir = pmot::evidence_dir();
   if (!dir.empty()) {
-    std::ofstream f(dir + "/math-errors.txt");
+    std::ofstream f(dir + "/math-errors.txt", std::ios::binary);
     f << report.str();
   }
 }

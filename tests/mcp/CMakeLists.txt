@@ -19,13 +19,13 @@ add_executable(test_live_host test_live_host.cpp)
 target_link_libraries(test_live_host PRIVATE
   pmo_shell_impl pmo_core pmo_analyze t37_modules nlohmann_json::nlohmann_json ${CMAKE_DL_LIBS})
 pmo_link_modules(test_live_host)
-target_include_directories(test_live_host PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui)
+target_include_directories(test_live_host PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 add_executable(test_live_mcp test_live_mcp.cpp)
 target_link_libraries(test_live_mcp PRIVATE
   pmo_core pmo_analyze pmo_modules t37_modules nlohmann_json::nlohmann_json doctest::doctest)
 pmo_link_modules(test_live_mcp)
-target_include_directories(test_live_mcp PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../modules)
+target_include_directories(test_live_mcp PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../modules ${CMAKE_CURRENT_SOURCE_DIR}/..)
 target_compile_definitions(test_live_mcp PRIVATE
   PMO_LIVE_HOST_EXE="$<TARGET_FILE:test_live_host>"
   PMO_RENDER_EXE="$<TARGET_FILE:pmo-render>")

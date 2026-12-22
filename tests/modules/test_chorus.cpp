@@ -101,9 +101,9 @@ std::vector<Echo> measure_echoes(const std::vector<float>& x, float sr, double p
     std::sort(cands.begin(), cands.end(), [](const Cand& a, const Cand& b) { return a.v > b.v; });
     std::vector<Cand> picked;
     for (const Cand& c : cands) {
-      bool far = true;
-      for (const Cand& p : picked) if (std::abs(c.idx - p.idx) < 30) far = false;
-      if (far) picked.push_back(c);
+      bool separate = true;
+      for (const Cand& p : picked) if (std::abs(c.idx - p.idx) < 30) separate = false;
+      if (separate) picked.push_back(c);
     }
     std::sort(picked.begin(), picked.end(), [](const Cand& a, const Cand& b) { return a.idx < b.idx; });
     for (const Cand& c : picked) {

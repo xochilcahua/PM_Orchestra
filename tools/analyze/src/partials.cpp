@@ -164,14 +164,14 @@ Lines detect(std::span<const float> x, double sr, size_t max_lines) {
       const double sigma = 0.5 / (s.len_s * std::min(c.snr, 1e5));
       const auto from = out.line.begin(), to = out.line.begin() + std::ptrdiff_t(known);
       auto it = std::lower_bound(from, to, c.f - 1.5 * lobe, [](const Line& l, double f) { return l.freq < f; });
-      size_t near = 0, around = 0;
+      size_t nearby = 0, around = 0;
       Line* same = nullptr;
       for (; it != to && it->freq <= c.f + 1.5 * lobe; ++it) {
         ++around;
-        if (std::abs(it->freq - c.f) <= lobe) { ++near; same = &*it; }
+        if (std::abs(it->freq - c.f) <= lobe) { ++nearby; same = &*it; }
         if (std::abs(it->freq - c.f) <= 1.0 / s.len_s) ++it->seen;
       }
-      if (near == 0) {
+      if (nearby == 0) {
         out.line.push_back({c.f, c.a, c.a, s.len_s, sigma, 0.0, 1});
       } else if (around == 1) {
         same->amp_max = std::max(same->amp_max, c.a);
