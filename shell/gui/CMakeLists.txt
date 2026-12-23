@@ -50,6 +50,6 @@ add_library(pmo_plugin_gui STATIC
   plugin_gui.cpp pmo_imgui_pugl.cpp pmo_gl_tracker.cpp)
 target_include_directories(pmo_plugin_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(pmo_plugin_gui PUBLIC
-  clap pmo_pugl pmo_imgui_opengl3 pmo_patchbay pmo_controlbay pmo_modetable_editor pmo_wavetable_picker pmo_meter pmo_gui_harness pmo_build_flags)
+  clap pmo_pugl pmo_imgui_opengl3 pmo_tad pmo_patchbay pmo_controlbay pmo_modetable_editor pmo_wavetable_picker pmo_meter pmo_gui_harness pmo_build_flags)
 target_compile_definitions(pmo_plugin_gui PRIVATE PMO_PUGL_CLASS_NAME="PMO_pmorchestra" PUGL_API= GL_SILENCE_DEPRECATION)
 target_compile_options(pmo_plugin_gui PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)

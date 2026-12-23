@@ -54,7 +54,8 @@ void parse_optional(const std::vector<std::string>& tokens, size_t from, int& ch
   for (size_t i = from; i < tokens.size(); ++i) {
     const std::string& t = tokens[i];
     const size_t eq = t.find('=');
-    if (eq == std::string::npos) fail("note script line " + std::to_string(line_number) + ": unexpected \"" + t + "\"");
+    if (eq == std::string::npos)
+      fail("note script line " + std::to_string(line_number) + ": unexpected \"" + t + "\"");
     const std::string key = t.substr(0, eq);
     const std::string value = t.substr(eq + 1);
     if (key == "channel")
@@ -90,20 +91,72 @@ void parse_mod_optional(const std::vector<std::string>& tokens, size_t from, Eve
   }
 }
 
+int controller_targets(const MidiMpeState& st, int channel, int* out) {
+  if (st.mpe_enabled() && channel == 0) {
+    int n = 0;
+    const int members = std::clamp(st.member_channels(), 0, 15);
+    for (int c = 0; c <= members; ++c) out[n++] = c;
+    return n;
+  }
+  out[0] = channel;
+  return 1;
 }
 
-std::vector<Event> parse_notes(const std::string& text) {
-  std::vector<Event> events;
-  struct Parsed {
-    int sample = 0;
-    bool midi = false;
-    bool mpe_line = false;
-    uint8_t status = 0;
-    uint8_t data1 = 0;
-    uint8_t data2 = 0;
-    Event event;
-  };
-  std::vector<Parsed> parsed;
+void emit_event(std::vector<Event>& events, int frame, Event::Kind kind, int channel, int key,
+                int note_id, float value, float bend_semitones = 0.0f) {
+  Event e;
+  e.frame = frame;
+  e.kind = kind;
+  e.port = 0;
+  e.channel = channel;
+  e.key = key;
+  e.note_id = note_id;
+  e.value = value;
+  e.bend_semitones = bend_semitones;
+  events.push_back(e);
+}
+
+void emit_bend_channel(std::vector<Event>& events, const MidiMpeState& st, int frame,
+                       int channel) {
+  emit_event(events, frame, Event::PitchBend, channel, -1, -1,
+             float(st.total_bend_normalized(channel)), float(st.tuning(channel)));
+}
+
+void emit_bend_targets(std::vector<Event>& events, const MidiMpeState& st, int frame,
+                       int source_channel) {
+  int targets[16];
+  const int n = controller_targets(st, source_channel, targets);
+  for (int i = 0; i < n; ++i) emit_bend_channel(events, st, frame, targets[i]);
+}
+
+void emit_bend_all(std::vector<Event>& events, const MidiMpeState& st, int frame) {
+  for (int c = 0; c < 16; ++c) emit_bend_channel(events, st, frame, c);
+}
+
+void emit_value_targets(std::vector<Event>& events, const MidiMpeState& st, int frame,
+                        Event::Kind kind, int source_channel, float value) {
+  int targets[16];
+  const int n = controller_targets(st, source_channel, targets);
+  for (int i = 0; i < n; ++i)
+    emit_event(events, frame, kind, targets[i], -1, -1, value);
+}
+
+void emit_reset_targets(std::vector<Event>& events, MidiMpeState& st, int frame,
+                        int source_channel) {
+  int targets[16];
+  const int n = controller_targets(st, source_channel, targets);
+  for (int i = 0; i < n; ++i) st.reset_controllers(targets[i]);
+  for (int i = 0; i < n; ++i) emit_bend_channel(events, st, frame, targets[i]);
+  for (int i = 0; i < n; ++i)
+    emit_event(events, frame, Event::ModWheel, targets[i], -1, -1, 0.0f);
+  for (int i = 0; i < n; ++i)
+    emit_event(events, frame, Event::Expression, targets[i], -1, -1, 1.0f);
+}
+
+}
+
+std::vector<ScriptItem> parse_script(const std::string& text) {
+  std::vector<ScriptItem> parsed;
   std::istringstream input(text);
   std::string line;
   size_t line_number = 0;
@@ -117,14 +170,14 @@ std::vector<Event> parse_notes(const std::string& text) {
     if (tok.size() < 2)
       fail("note script line " + std::to_string(line_number) + ": a command is needed after the sample");
     const std::string& command = tok[1];
-    Parsed item;
-    item.sample = sample;
+    ScriptItem item;
+    item.frame = sample;
     if (command == "midi" || command == "mpe") {
       if (tok.size() != 5)
         fail("note script line " + std::to_string(line_number) +
              ": midi needs a status, data1 and data2");
       item.midi = true;
-      item.mpe_line = command == "mpe";
+      item.mpe = command == "mpe";
       item.status = uint8_t(whole_in("midi status", tok[2], 128, 255));
       item.data1 = uint8_t(whole_in("midi data1", tok[3], 0, 127));
       item.data2 = uint8_t(whole_in("midi data2", tok[4], 0, 127));
@@ -193,39 +246,32 @@ std::vector<Event> parse_notes(const std::string& text) {
     parsed.push_back(item);
   }
   std::stable_sort(parsed.begin(), parsed.end(),
-                   [](const Parsed& a, const Parsed& b) { return a.sample < b.sample; });
+                   [](const ScriptItem& a, const ScriptItem& b) { return a.frame < b.frame; });
+  return parsed;
+}
 
-  pmo::MidiMpeState midi_state;
+std::vector<Event> parse_notes(const std::string& text) {
+  const std::vector<ScriptItem> parsed = parse_script(text);
+  std::vector<Event> events;
+  MidiMpeState midi_state;
   midi_state.reset(false);
   bool mpe_started = false;
   std::array<float, 16> pressure{};
   std::array<float, 16> brightness{};
   auto emit_expr = [&](int frame, int channel, int key, int index, float value) {
-    Event e;
-    e.frame = frame;
-    e.kind = Event::NoteExpression;
-    e.port = 0;
-    e.channel = channel;
-    e.key = key;
-    e.note_id = -1;
-    e.index = index;
-    e.value = value;
-    events.push_back(e);
+    emit_event(events, frame, Event::NoteExpression, channel, key, -1, value);
+    events.back().index = index;
   };
-  auto emit_tuning = [&](int frame) {
-    for (int c = 0; c < 16; ++c)
-      emit_expr(frame, c, -1, 1, float(midi_state.tuning(c)));
-  };
-  for (const Parsed& item : parsed) {
+  for (const ScriptItem& item : parsed) {
     if (!item.midi) {
       events.push_back(item.event);
       continue;
     }
-    const int frame = item.sample;
-    if (item.mpe_line && !mpe_started) {
+    const int frame = item.frame;
+    if (item.mpe && !mpe_started) {
       mpe_started = true;
       midi_state.enable_mpe();
-      emit_tuning(frame);
+      emit_bend_all(events, midi_state, frame);
     }
     const int status = item.status;
     const int data1 = item.data1;
@@ -234,45 +280,40 @@ std::vector<Event> parse_notes(const std::string& text) {
     const int channel = status & 0x0F;
     if (type == 0x90 || type == 0x80) {
       if (type == 0x90 && data2 > 0) {
-        Event on;
-        on.frame = frame;
-        on.kind = Event::NoteOn;
-        on.port = 0;
-        on.channel = channel;
-        on.key = data1;
-        on.note_id = -1;
-        on.velocity = float(double(data2) / 127.0);
-        events.push_back(on);
-        const double bend = midi_state.tuning(channel);
-        if (bend != 0.0) emit_expr(frame, channel, data1, 1, float(bend));
+        emit_event(events, frame, Event::NoteOn, channel, data1, -1,
+                   float(double(data2) / 127.0));
+        events.back().velocity = float(double(data2) / 127.0);
         if (pressure[size_t(channel)] != 0.0f)
           emit_expr(frame, channel, data1, 2, pressure[size_t(channel)]);
         if (brightness[size_t(channel)] != 0.0f)
           emit_expr(frame, channel, data1, 3, brightness[size_t(channel)]);
       } else {
-        Event off;
-        off.frame = frame;
-        off.kind = Event::NoteOff;
-        off.port = 0;
-        off.channel = channel;
-        off.key = data1;
-        off.note_id = -1;
-        off.release_velocity = float(double(data2) / 127.0);
-        events.push_back(off);
+        emit_event(events, frame, Event::NoteOff, channel, data1, -1,
+                   float(double(data2) / 127.0));
+        events.back().release_velocity = float(double(data2) / 127.0);
       }
       continue;
     }
     if (type == 0xB0) {
       const int cc = data1;
       const int value = data2;
+      if (cc == 1) {
+        emit_value_targets(events, midi_state, frame, Event::ModWheel, channel,
+                           float(double(value) / 127.0));
+        continue;
+      }
+      if (cc == 11) {
+        emit_value_targets(events, midi_state, frame, Event::Expression, channel,
+                           float(double(value) / 127.0));
+        continue;
+      }
+      if (cc == 121) {
+        emit_reset_targets(events, midi_state, frame, channel);
+        continue;
+      }
       if (cc == 64) {
-        Event e;
-        e.frame = frame;
-        e.kind = Event::Sustain;
-        e.port = 0;
-        e.channel = channel;
-        e.value = value >= 64 ? 1.0f : 0.0f;
-        events.push_back(e);
+        emit_event(events, frame, Event::Sustain, channel, -1, -1,
+                   value >= 64 ? 1.0f : 0.0f);
         continue;
       }
       if (cc == 74) {
@@ -281,18 +322,11 @@ std::vector<Event> parse_notes(const std::string& text) {
         continue;
       }
       if (cc == 123) {
-        Event off;
-        off.frame = frame;
-        off.kind = Event::NoteOff;
-        off.port = 0;
-        off.channel = channel;
-        off.key = -1;
-        off.note_id = -1;
-        off.release_velocity = 0.0f;
-        events.push_back(off);
+        emit_event(events, frame, Event::NoteOff, channel, -1, -1, 0.0f);
         continue;
       }
-      if (midi_state.handle_control_change(channel, cc, value)) emit_tuning(frame);
+      if (midi_state.handle_control_change(channel, cc, value))
+        emit_bend_all(events, midi_state, frame);
       continue;
     }
     if (type == 0xD0) {
@@ -307,7 +341,7 @@ std::vector<Event> parse_notes(const std::string& text) {
     }
     if (type == 0xE0) {
       midi_state.handle_pitch_bend(channel, data1 | (data2 << 7));
-      emit_tuning(frame);
+      emit_bend_targets(events, midi_state, frame, channel);
       continue;
     }
   }

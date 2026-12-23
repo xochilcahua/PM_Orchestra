@@ -1,0 +1,44 @@
+test 80
+    Start 80: module.conformance
+
+80: Test timeout computed to be: 600
+80: [doctest] doctest version is "2.5.0"
+80: [doctest] run with "--help" for options
+80: PEAK additive 0.686111
+80: PEAK analog_filter 1.10682
+80: PEAK analog_osc 3.18506
+80: PEAK blown 10.797
+80: PEAK chorus 2.49964
+80: PEAK compressor 4
+80: PEAK delay 2
+80: PEAK drive 3.00503
+80: PEAK envelope 1
+80: PEAK eq 33.8155
+80: PEAK filter 37.6407
+80: PEAK freq_shifter 3.0126
+80: PEAK lfo 1
+80: PEAK mixer 10.981
+80: PEAK modal 18.8064
+80: PEAK noise 1
+80: PEAK note_in 60
+80: PEAK operator 1
+80: PEAK particles 4.19025
+80: PEAK phaser 4
+80: PEAK reverb 2
+80: PEAK strike 12.5993
+80: PEAK string 39.7686
+80: PEAK vca 2
+80: PEAK voice_mix 2
+80: PEAK wavetable 3.08763
+80: ===============================================================================
+80: [doctest] test cases: 7 | 7 passed | 0 failed | 0 skipped
+80: [doctest] assertions: 0 | 0 passed | 0 failed |
+80: [doctest] Status: SUCCESS!
+1/1 Test #80: module.conformance ...............   Passed    1.05 sec
+
+The following tests passed:
+	module.conformance
+
+100% tests passed out of 1
+
+Total Test time (real) =   1.05 sec

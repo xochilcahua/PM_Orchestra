@@ -672,3 +672,47 @@ TEST_CASE("modal targets: a Cable step takes effect while an LFO keeps another P
     }
   }
 }
+
+TEST_CASE("modal targets: impulse gain in the left and right targets scales with Mode T60 up to six seconds") {
+  auto load_one = [](double source_t60) {
+    const pmo::Json json{{"format", 1}, {"shape", "none"},
+                         {"modes", {{{"ratio", 1.0}, {"gain", 1.0}, {"t60", source_t60}}}}};
+    return Modal::load(json, pmo::Setup{48000.0f, 16});
+  };
+  const TablePtr one = load_one(1.0);
+  const TablePtr two = load_one(2.0);
+  auto scaled_target = [&](float decay, const TablePtr& table) {
+    Driver driver(16);
+    Values v{};
+    for (int p = 0; p < kParams; ++p) v[size_t(p)] = Modal::info.params[size_t(p)].def;
+    v[size_t(Modal::kModes)] = 0.0f;
+    v[size_t(Modal::kPitch)] = 60.0f;
+    v[size_t(Modal::kDecay)] = decay;
+    v[size_t(Modal::kWidth)] = 0.0f;
+    const std::vector<Values> frames(16, v);
+    const std::vector<float> silence(16, 0.0f);
+    driver.process(frames, table.get(), silence);
+    const Bank& b = driver.modal_.bank_a();
+    const pmo::modal::Coefficients c =
+        pmo::modal::mode_coefficients(48000.0f, float(pmo::math::note_to_freq(60.0f)),
+                                      decay * float(table->modes[0].t60));
+    const float drive = std::min(c.r, 1.99f);
+    const double base = double(b.base_gain[0]) * 0.0625 * double(drive);
+    REQUIRE(base > 0.0);
+    return double(b.target_left[0]) / base;
+  };
+  const double d05 = scaled_target(0.5f, one);
+  const double d2 = scaled_target(2.0f, one);
+  const double d10 = scaled_target(10.0f, one);
+  const double d12 = scaled_target(12.0f, one);
+  const double two2 = scaled_target(2.0f, two);
+  CAPTURE(d05);
+  CAPTURE(d2);
+  CAPTURE(d10);
+  CAPTURE(d12);
+  CAPTURE(two2);
+  CHECK(d2 / d05 == doctest::Approx(4.0).epsilon(1e-4));
+  CHECK(d10 / d2 == doctest::Approx(3.0).epsilon(1e-4));
+  CHECK(d12 / d10 == doctest::Approx(1.0).epsilon(1e-4));
+  CHECK(two2 / d2 == doctest::Approx(2.0).epsilon(1e-4));
+}

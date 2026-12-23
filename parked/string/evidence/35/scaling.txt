@@ -1,0 +1,70 @@
+test 82
+    Start 82: module.scaling
+
+82: Test timeout computed to be: 180
+82: [doctest] doctest version is "2.5.0"
+82: [doctest] run with "--help" for options
+82: BENCH-SCALING additive default one=0.23491 at64=3.77450 fixed=0.17578 per_voice=0.059123 growth=1.0044 mem_per_lane_1=1753.0 mem_per_lane_4=438.2 mem_per_lane_16=427.8 mem_per_lane_64=425.1 mem_per_lane_128=424.7
+82: BENCH-SCALING additive model=1 one=0.23491 at64=3.77600 fixed=0.17566 per_voice=0.059249 growth=1.0064 mem_per_lane_1=1753.0 mem_per_lane_4=438.2 mem_per_lane_16=427.8 mem_per_lane_64=425.1 mem_per_lane_128=424.7
+82: BENCH-SCALING analog_filter default one=0.40425 at64=6.20200 fixed=0.30709 per_voice=0.097161 growth=1.0367 mem_per_lane_1=873.0 mem_per_lane_4=218.2 mem_per_lane_16=207.8 mem_per_lane_64=205.1 mem_per_lane_128=204.7
+82: BENCH-SCALING analog_filter cutoff=127 one=0.38812 at64=6.19500 fixed=0.29127 per_voice=0.096850 growth=1.0028 mem_per_lane_1=873.0 mem_per_lane_4=218.2 mem_per_lane_16=207.8 mem_per_lane_64=205.1 mem_per_lane_128=204.7
+82: BENCH-SCALING analog_osc default one=0.24809 at64=4.24200 fixed=0.18163 per_voice=0.066462 growth=0.9960 mem_per_lane_1=937.0 mem_per_lane_4=234.2 mem_per_lane_16=223.8 mem_per_lane_64=221.1 mem_per_lane_128=220.7
+82: BENCH-SCALING analog_osc all_whole_max,unison=6 one=1.13175 at64=26.86600 fixed=0.70687 per_voice=0.424875 growth=1.0323 mem_per_lane_1=937.0 mem_per_lane_4=234.2 mem_per_lane_16=223.8 mem_per_lane_64=221.1 mem_per_lane_128=220.7
+82: BENCH-SCALING blown default one=0.05141 at64=2.73550 fixed=0.00799 per_voice=0.043416 growth=1.0250 mem_per_lane_1=232497.0 mem_per_lane_4=230510.2 mem_per_lane_16=230013.8 mem_per_lane_64=229889.6 mem_per_lane_128=229868.9
+82: BENCH-SCALING blown pitch=127 one=0.09711 at64=5.10100 fixed=0.01698 per_voice=0.080127 growth=1.0313 mem_per_lane_1=232497.0 mem_per_lane_4=230510.2 mem_per_lane_16=230013.8 mem_per_lane_64=229889.6 mem_per_lane_128=229868.9
+82: BENCH-SCALING chorus default one=0.06123 at64=1.02025 fixed=0.04509 per_voice=0.016141 growth=1.0088 mem_per_lane_1=33049.0 mem_per_lane_4=8262.2 mem_per_lane_16=8251.8 mem_per_lane_64=8249.1 mem_per_lane_128=8248.7
+82: BENCH-SCALING chorus model=1 one=0.27087 at64=4.38000 fixed=0.20280 per_voice=0.068071 growth=0.9977 mem_per_lane_1=33049.0 mem_per_lane_4=8262.2 mem_per_lane_16=8251.8 mem_per_lane_64=8249.1 mem_per_lane_128=8248.7
+82: BENCH-SCALING compressor default one=0.61912 at64=9.74600 fixed=0.46462 per_voice=0.154509 growth=1.0047 mem_per_lane_1=1833.0 mem_per_lane_4=458.2 mem_per_lane_16=447.8 mem_per_lane_64=445.1 mem_per_lane_128=444.7
+82: BENCH-SCALING compressor high_lower_threshold=12 one=0.62075 at64=9.86200 fixed=0.46697 per_voice=0.153781 growth=0.9993 mem_per_lane_1=1833.0 mem_per_lane_4=458.2 mem_per_lane_16=447.8 mem_per_lane_64=445.1 mem_per_lane_128=444.7
+82: BENCH-SCALING delay default one=0.11572 at64=1.86700 fixed=0.08629 per_voice=0.029433 growth=0.9999 mem_per_lane_1=33555273.0 mem_per_lane_4=8388818.2 mem_per_lane_16=8388807.8 mem_per_lane_64=8388805.1 mem_per_lane_128=8388804.7
+82: BENCH-SCALING delay model=1 one=0.11567 at64=1.86625 fixed=0.08625 per_voice=0.029424 growth=0.9985 mem_per_lane_1=33555273.0 mem_per_lane_4=8388818.2 mem_per_lane_16=8388807.8 mem_per_lane_64=8388805.1 mem_per_lane_128=8388804.7
+82: BENCH-SCALING drive default one=0.26512 at64=3.74650 fixed=0.20694 per_voice=0.058190 growth=0.9937 mem_per_lane_1=3209.0 mem_per_lane_4=802.2 mem_per_lane_16=791.8 mem_per_lane_64=789.1 mem_per_lane_128=788.7
+82: BENCH-SCALING drive model=3 one=0.68812 at64=9.05200 fixed=0.54544 per_voice=0.142683 growth=1.0099 mem_per_lane_1=3209.0 mem_per_lane_4=802.2 mem_per_lane_16=791.8 mem_per_lane_64=789.1 mem_per_lane_128=788.7
+82: BENCH-SCALING envelope default one=0.04912 at64=1.13125 fixed=0.03076 per_voice=0.018357 growth=0.9760 mem_per_lane_1=473.0 mem_per_lane_4=118.2 mem_per_lane_16=107.8 mem_per_lane_64=105.1 mem_per_lane_128=104.7
+82: BENCH-SCALING envelope all_whole_max one=0.06333 at64=1.22050 fixed=0.04382 per_voice=0.019506 growth=1.1602 mem_per_lane_1=473.0 mem_per_lane_4=118.2 mem_per_lane_16=107.8 mem_per_lane_64=105.1 mem_per_lane_128=104.7
+82: BENCH-SCALING eq default one=0.08550 at64=1.47050 fixed=0.06282 per_voice=0.022677 growth=0.8934 mem_per_lane_1=1225.0 mem_per_lane_4=306.2 mem_per_lane_16=295.8 mem_per_lane_64=293.1 mem_per_lane_128=292.7
+82: BENCH-SCALING eq low_gain=12 one=0.09180 at64=1.47325 fixed=0.06910 per_voice=0.022701 growth=0.8983 mem_per_lane_1=1225.0 mem_per_lane_4=306.2 mem_per_lane_16=295.8 mem_per_lane_64=293.1 mem_per_lane_128=292.7
+82: BENCH-SCALING filter default one=0.03582 at64=0.57662 fixed=0.02692 per_voice=0.008897 growth=0.9270 mem_per_lane_1=937.0 mem_per_lane_4=234.2 mem_per_lane_16=223.8 mem_per_lane_64=221.1 mem_per_lane_128=220.7
+82: BENCH-SCALING filter slope=1 one=0.05636 at64=0.90475 fixed=0.04226 per_voice=0.014104 growth=0.9647 mem_per_lane_1=937.0 mem_per_lane_4=234.2 mem_per_lane_16=223.8 mem_per_lane_64=221.1 mem_per_lane_128=220.7
+82: BENCH-SCALING freq_shifter default one=0.19659 at64=2.98850 fixed=0.14959 per_voice=0.047007 growth=0.9941 mem_per_lane_1=1081.0 mem_per_lane_4=270.2 mem_per_lane_16=259.8 mem_per_lane_64=257.1 mem_per_lane_128=256.7
+82: BENCH-SCALING freq_shifter shift=5000 one=0.19550 at64=2.95300 fixed=0.14846 per_voice=0.047039 growth=1.0000 mem_per_lane_1=1081.0 mem_per_lane_4=270.2 mem_per_lane_16=259.8 mem_per_lane_64=257.1 mem_per_lane_128=256.7
+82: BENCH-SCALING lfo default one=0.07584 at64=1.23750 fixed=0.05648 per_voice=0.019365 growth=1.0150 mem_per_lane_1=265.0 mem_per_lane_4=66.2 mem_per_lane_16=55.8 mem_per_lane_64=53.1 mem_per_lane_128=52.7
+82: BENCH-SCALING lfo sync=1 one=0.07584 at64=1.24075 fixed=0.05658 per_voice=0.019262 growth=1.0115 mem_per_lane_1=265.0 mem_per_lane_4=66.2 mem_per_lane_16=55.8 mem_per_lane_64=53.1 mem_per_lane_128=52.7
+82: BENCH-SCALING mixer default one=0.02253 at64=0.42156 fixed=0.01571 per_voice=0.006819 growth=1.1224 mem_per_lane_1=329.0 mem_per_lane_4=82.2 mem_per_lane_16=71.8 mem_per_lane_64=69.1 mem_per_lane_128=68.7
+82: BENCH-SCALING mixer all_whole_max one=0.02212 at64=0.42162 fixed=0.01532 per_voice=0.006793 growth=1.0809 mem_per_lane_1=329.0 mem_per_lane_4=82.2 mem_per_lane_16=71.8 mem_per_lane_64=69.1 mem_per_lane_128=68.7
+82: BENCH-SCALING modal default one=0.05600 at64=2.21150 fixed=0.01989 per_voice=0.036113 growth=1.0256 mem_per_lane_1=17865.0 mem_per_lane_4=15302.2 mem_per_lane_16=14661.8 mem_per_lane_64=14501.6 mem_per_lane_128=14474.9
+82: BENCH-SCALING modal modes=63 one=0.05445 at64=2.21600 fixed=0.01844 per_voice=0.036016 growth=1.0298 mem_per_lane_1=17865.0 mem_per_lane_4=15302.2 mem_per_lane_16=14661.8 mem_per_lane_64=14501.6 mem_per_lane_128=14474.9
+82: BENCH-SCALING noise default one=0.04188 at64=0.88525 fixed=0.02807 per_voice=0.013812 growth=1.0264 mem_per_lane_1=921.0 mem_per_lane_4=230.2 mem_per_lane_16=219.8 mem_per_lane_64=217.1 mem_per_lane_128=216.7
+82: BENCH-SCALING noise all_whole_max one=0.07041 at64=1.40700 fixed=0.04768 per_voice=0.022724 growth=1.0996 mem_per_lane_1=921.0 mem_per_lane_4=230.2 mem_per_lane_16=219.8 mem_per_lane_64=217.1 mem_per_lane_128=216.7
+82: BENCH-SCALING note_in default one=0.00786 at64=0.17313 fixed=0.00514 per_voice=0.002715 growth=1.0052 mem_per_lane_1=1626.0 mem_per_lane_4=407.2 mem_per_lane_16=102.8 mem_per_lane_64=26.6 mem_per_lane_128=13.9
+82: BENCH-SCALING note_in default one=0.00786 at64=0.17316 fixed=0.00514 per_voice=0.002716 growth=1.0065 mem_per_lane_1=1626.0 mem_per_lane_4=407.2 mem_per_lane_16=102.8 mem_per_lane_64=26.6 mem_per_lane_128=13.9
+82: BENCH-SCALING operator default one=0.13953 at64=2.39550 fixed=0.10137 per_voice=0.038156 growth=1.0452 mem_per_lane_1=969.0 mem_per_lane_4=242.2 mem_per_lane_16=231.8 mem_per_lane_64=229.1 mem_per_lane_128=228.7
+82: BENCH-SCALING operator quality=2 one=0.46025 at64=7.68300 fixed=0.33990 per_voice=0.120353 growth=1.0023 mem_per_lane_1=969.0 mem_per_lane_4=242.2 mem_per_lane_16=231.8 mem_per_lane_64=229.1 mem_per_lane_128=228.7
+82: BENCH-SCALING particles default one=0.04880 at64=2.60350 fixed=0.00818 per_voice=0.040615 growth=0.9996 mem_per_lane_1=2157.0 mem_per_lane_4=554.2 mem_per_lane_16=153.8 mem_per_lane_64=53.6 mem_per_lane_128=36.9
+82: BENCH-SCALING particles all_whole_max one=0.05357 at64=2.81250 fixed=0.00965 per_voice=0.043925 growth=1.0018 mem_per_lane_1=2157.0 mem_per_lane_4=554.2 mem_per_lane_16=153.8 mem_per_lane_64=53.6 mem_per_lane_128=36.9
+82: BENCH-SCALING phaser default one=0.33275 at64=4.90500 fixed=0.25512 per_voice=0.077634 growth=0.9748 mem_per_lane_1=569.0 mem_per_lane_4=142.2 mem_per_lane_16=131.8 mem_per_lane_64=129.1 mem_per_lane_128=128.7
+82: BENCH-SCALING phaser all_whole_max one=0.36019 at64=6.38800 fixed=0.25877 per_voice=0.101420 growth=1.0197 mem_per_lane_1=569.0 mem_per_lane_4=142.2 mem_per_lane_16=131.8 mem_per_lane_64=129.1 mem_per_lane_128=128.7
+82: BENCH-SCALING reverb default one=0.24931 at64=15.15200 fixed=0.00126 per_voice=0.248049 growth=1.0680 mem_per_lane_1=4334833.0 mem_per_lane_4=4332078.2 mem_per_lane_16=4331389.8 mem_per_lane_64=4331217.6 mem_per_lane_128=4331188.9
+82: BENCH-SCALING reverb model=1 one=0.40244 at64=25.75000 fixed=-0.02422 per_voice=0.426661 growth=1.0689 mem_per_lane_1=4334833.0 mem_per_lane_4=4332078.2 mem_per_lane_16=4331389.8 mem_per_lane_64=4331217.6 mem_per_lane_128=4331188.9
+82: BENCH-SCALING strike default one=0.03649 at64=1.44225 fixed=0.01458 per_voice=0.021914 growth=1.0310 mem_per_lane_1=2201.0 mem_per_lane_4=598.2 mem_per_lane_16=197.8 mem_per_lane_64=97.6 mem_per_lane_128=80.9
+82: BENCH-SCALING strike all_whole_max,model=2 one=0.06078 at64=3.44550 fixed=0.00411 per_voice=0.056674 growth=1.0804 mem_per_lane_1=2201.0 mem_per_lane_4=598.2 mem_per_lane_16=197.8 mem_per_lane_64=97.6 mem_per_lane_128=80.9
+82: BENCH-SCALING string default one=0.07955 at64=4.53400 fixed=0.00785 per_voice=0.071692 growth=1.0321 mem_per_lane_1=44329.0 mem_per_lane_4=42342.2 mem_per_lane_16=41845.8 mem_per_lane_64=41721.6 mem_per_lane_128=41700.9
+82: BENCH-SCALING string tension_glide=1 one=0.20872 at64=12.62400 fixed=0.01122 per_voice=0.197500 growth=1.0124 mem_per_lane_1=44329.0 mem_per_lane_4=42342.2 mem_per_lane_16=41845.8 mem_per_lane_64=41721.6 mem_per_lane_128=41700.9
+82: BENCH-SCALING vca default one=0.00178 at64=0.04068 fixed=0.00120 per_voice=0.000587 growth=1.1949 mem_per_lane_1=58.0 mem_per_lane_4=14.5 mem_per_lane_16=4.0 mem_per_lane_64=1.4 mem_per_lane_128=0.9
+82: BENCH-SCALING vca gain=1 one=0.00178 at64=0.04063 fixed=0.00120 per_voice=0.000585 growth=1.1926 mem_per_lane_1=58.0 mem_per_lane_4=14.5 mem_per_lane_16=4.0 mem_per_lane_64=1.4 mem_per_lane_128=0.9
+82: BENCH-SCALING voice_mix default one=0.01519 at64=0.54250 fixed=0.00680 per_voice=0.008385 growth=0.9411 mem_per_lane_1=1626.0 mem_per_lane_4=407.2 mem_per_lane_16=102.8 mem_per_lane_64=26.6 mem_per_lane_128=13.9
+82: BENCH-SCALING voice_mix max_tail=60 one=0.01519 at64=0.54187 fixed=0.00680 per_voice=0.008392 growth=0.9463 mem_per_lane_1=1626.0 mem_per_lane_4=407.2 mem_per_lane_16=102.8 mem_per_lane_64=26.6 mem_per_lane_128=13.9
+82: BENCH-SCALING wavetable default one=0.17700 at64=10.68200 fixed=0.00892 per_voice=0.168080 growth=1.0187 mem_per_lane_1=7881.0 mem_per_lane_4=4934.2 mem_per_lane_16=4197.8 mem_per_lane_64=4013.6 mem_per_lane_128=3982.9
+82: BENCH-SCALING wavetable all_whole_max,warp_model=1 one=0.37669 at64=25.62600 fixed=-0.02769 per_voice=0.404375 growth=1.0285 mem_per_lane_1=7881.0 mem_per_lane_4=4934.2 mem_per_lane_16=4197.8 mem_per_lane_64=4013.6 mem_per_lane_128=3982.9
+82: ===============================================================================
+82: [doctest] test cases: 1 | 1 passed | 0 failed | 0 skipped
+82: [doctest] assertions: 0 | 0 passed | 0 failed |
+82: [doctest] Status: SUCCESS!
+1/1 Test #82: module.scaling ...................   Passed   36.30 sec
+
+The following tests passed:
+	module.scaling
+
+100% tests passed out of 1
+
+Total Test time (real) =  36.31 sec

@@ -68,7 +68,10 @@ struct Event {
     NoteExpression,
     ParamMod,
     NoteChoke,
-    Sustain
+    Sustain,
+    PitchBend,
+    ModWheel,
+    Expression
   } kind = Param;
   int frame = 0;
   uint32_t module = 0;
@@ -81,6 +84,7 @@ struct Event {
   float release_velocity = 0.0f;
   float retune = 0.0f;
   int port = 0;
+  float bend_semitones = 0.0f;
 };
 
 struct NoteEnd {

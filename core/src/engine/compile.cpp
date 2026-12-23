@@ -87,6 +87,8 @@ class Compiler {
     out_->groups = groups_for(out_->polyphony);
     out_->seed = patch.settings.seed;
     out_->note_out.assign(size_t(out_->polyphony) * 6 * size_t(block), 0.0f);
+    out_->note_out_extra.assign(size_t(out_->polyphony) * 3 * size_t(block), 0.0f);
+    out_->note_out_bend.assign(size_t(out_->polyphony) * size_t(block), 0.0f);
     for (Signal& side : out_->audio_in) side = silence_groups(1);
     for (Signal& side : out_->audio_out) side = silence_groups(1);
     zeros_ = new_signal(1);
@@ -96,6 +98,9 @@ class Compiler {
     make_nodes();
     make_wires();
     mark_feedback();
+    for (const Wire& w : wires_)
+      if (node(w.from).is_note_in && w.outlet >= 6 && w.outlet <= 8)
+        out_->note_out_extra_used = uint8_t(out_->note_out_extra_used | (1u << (w.outlet - 6)));
     infer_roles();
     out_->output_signature[0] = output_signature(0);
     out_->output_signature[1] = output_signature(1);
@@ -169,6 +174,13 @@ class Compiler {
         made->params.emplace_back(info, usable ? float(stored->second) : info.def, out_->block, ramp_frames);
       }
       for (size_t p = 0; p < made->params.size(); ++p) made->params[p].identify(id, int(p));
+      if (made->is_note_in) {
+        for (size_t p = 0; p < entry.info->params.size(); ++p)
+          if (std::string_view(entry.info->params[p].id) == "bend_to_pitch") {
+            made->note_bend_to_pitch = int(p);
+            made->note_bend_choice = made->params[p].initial_value();
+          }
+      }
       modules_by_id_[id] = module;
       index_[id] = count();
       out_->nodes.push_back(std::move(made));
@@ -500,14 +512,14 @@ class Compiler {
   SourceSignal source(const Wire& w) {
     if (w.feedback) {
       const auto it = previous_.find({w.from, w.outlet});
-      return {it->second.from, it->second.per_voice};
+      return {it->second.from, it->second.per_voice, w.amount};
     }
     Node& from = node(w.from);
     if (is_audio_in(from)) {
       out_->reads_audio_in = true;
-      return {out_->audio_in[size_t(w.outlet)].data(), false};
+      return {out_->audio_in[size_t(w.outlet)].data(), false, w.amount};
     }
-    return {from.outlets[size_t(w.outlet)].data(), from.signal_per_voice};
+    return {from.outlets[size_t(w.outlet)].data(), from.signal_per_voice, w.amount};
   }
 
   void emit_feedback() {
@@ -534,7 +546,7 @@ class Compiler {
     const int bi = int(out_->boundary_plans.size());
     BoundaryPlan plan;
     plan.voice_mix = false;
-    plan.in[0] = {src.from, src.per_voice};
+    plan.in[0] = {src.from, src.per_voice, src.amount};
     plan.n_in = 1;
     plan.out[0] = target;
     out_->boundary_plans.push_back(plan);
@@ -546,7 +558,7 @@ class Compiler {
     if (s.per_voice || s.from == zeros_) return s;
     f4* target = new_signal(out_->groups);
     out_->ops.push_back({.kind = Op::Kind::Broadcast, .from = s.from, .to = target});
-    return {target, true};
+    return {target, true, s.amount};
   }
 
   std::vector<SourceSignal> resolve_sources(size_t n, int inlet, bool param) {
@@ -574,15 +586,30 @@ class Compiler {
       if (consumer_pv) {
         if (sources.size() == 1) {
           const SourceSignal s = broadcast_source(sources[0]);
-          for (int g = 0; g < module.groups; ++g)
-            io.inlet_ptrs[size_t(g) * size_t(nin) + size_t(i)] =
-                s.per_voice ? s.from + size_t(g) * size_t(out_->block) : s.from;
+          if (s.amount == 1.0f) {
+            for (int g = 0; g < module.groups; ++g)
+              io.inlet_ptrs[size_t(g) * size_t(nin) + size_t(i)] =
+                  s.per_voice ? s.from + size_t(g) * size_t(out_->block) : s.from;
+          } else {
+            f4* target = new_signal(out_->groups);
+            for (int g = 0; g < module.groups; ++g)
+              io.inlet_ptrs[size_t(g) * size_t(nin) + size_t(i)] =
+                  target + size_t(g) * size_t(out_->block);
+            std::vector<CableSignal> cables{{s.from, s.amount, s.per_voice}};
+            out_->ops.push_back({.kind = Op::Kind::Sum,
+                                 .node = &module,
+                                 .io = &io,
+                                 .node_index = int(n),
+                                 .to = target,
+                                 .per_voice = true,
+                                 .cables = std::move(cables)});
+          }
         } else {
           f4* target = new_signal(out_->groups);
           std::vector<CableSignal> cables;
           for (const SourceSignal& raw : sources) {
             const SourceSignal s = broadcast_source(raw);
-            cables.push_back({s.from, 1.0f, s.per_voice});
+            cables.push_back({s.from, s.amount, s.per_voice});
           }
           for (int g = 0; g < module.groups; ++g)
             io.inlet_ptrs[size_t(g) * size_t(nin) + size_t(i)] =
@@ -600,17 +627,17 @@ class Compiler {
         for (const SourceSignal& s : sources) {
           if (s.per_voice) {
             const int bi = add_auto_boundary(s);
-            once.push_back({out_->boundary_plans[size_t(bi)].out[0], false});
+            once.push_back({out_->boundary_plans[size_t(bi)].out[0], false, 1.0f});
           } else {
             once.push_back(s);
           }
         }
-        if (once.size() == 1) {
+        if (once.size() == 1 && once[0].amount == 1.0f) {
           io.inlet_ptrs[size_t(i)] = once[0].from;
         } else {
           f4* target = new_signal(1);
           std::vector<CableSignal> cables;
-          for (const SourceSignal& s : once) cables.push_back({s.from, 1.0f, false});
+          for (const SourceSignal& s : once) cables.push_back({s.from, s.amount, false});
           io.inlet_ptrs[size_t(i)] = target;
           out_->ops.push_back({.kind = Op::Kind::Sum,
                                .node = &module,
@@ -669,7 +696,7 @@ class Compiler {
             const SourceSignal s = source(w);
             if (s.per_voice) {
               const int bi = add_auto_boundary(s);
-              cables.push_back({out_->boundary_plans[size_t(bi)].out[0], w.amount, false});
+              cables.push_back({out_->boundary_plans[size_t(bi)].out[0], 1.0f, false});
             } else {
               cables.push_back({s.from, w.amount, false});
             }
@@ -694,7 +721,7 @@ class Compiler {
     (void)io;
     std::vector<SourceSignal> sources = resolve_sources(n, inlet, false);
     if (sources.empty()) return {zeros_, false};
-    if (sources.size() == 1) return sources[0];
+    if (sources.size() == 1 && sources[0].amount == 1.0f) return sources[0];
     bool any_per_voice = false;
     for (const SourceSignal& s : sources)
       if (s.per_voice) any_per_voice = true;
@@ -703,7 +730,7 @@ class Compiler {
       std::vector<CableSignal> cables;
       for (const SourceSignal& raw : sources) {
         const SourceSignal s = broadcast_source(raw);
-        cables.push_back({s.from, 1.0f, s.per_voice});
+        cables.push_back({s.from, s.amount, s.per_voice});
       }
       out_->ops.push_back({.kind = Op::Kind::Sum,
                            .node = &node(n),
@@ -716,7 +743,7 @@ class Compiler {
     }
     f4* target = new_signal(1);
     std::vector<CableSignal> cables;
-    for (const SourceSignal& s : sources) cables.push_back({s.from, 1.0f, false});
+    for (const SourceSignal& s : sources) cables.push_back({s.from, s.amount, false});
     out_->ops.push_back({.kind = Op::Kind::Sum,
                          .node = &node(n),
                          .io = &out_->ios[n],
@@ -744,9 +771,9 @@ class Compiler {
       if (std::string_view(module.info->params[p].id) == "max_tail") max_tail = int(p);
     BoundaryPlan plan;
     plan.voice_mix = true;
-    plan.in[0] = {left.from, left.per_voice};
-    plan.in[1] = {right.from, right.per_voice};
-    plan.in[2] = {pan.from, pan.per_voice};
+    plan.in[0] = {left.from, left.per_voice, left.amount};
+    plan.in[1] = {right.from, right.per_voice, right.amount};
+    plan.in[2] = {pan.from, pan.per_voice, pan.amount};
     plan.n_in = 3;
     plan.out[0] = module.outlets[0].data();
     plan.out[1] = module.outlets[1].data();

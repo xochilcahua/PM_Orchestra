@@ -9,6 +9,10 @@
 #include <memory>
 #include <string>
 
+namespace pmo {
+class LiveControllers;
+}
+
 namespace pmo::ui {
 class MeterFeed;
 }
@@ -17,7 +21,8 @@ namespace pmo::gui {
 
 class PluginGui {
  public:
-  explicit PluginGui(ui::PatchEditor& editor, ui::MeterFeed* meter = nullptr);
+  explicit PluginGui(ui::PatchEditor& editor, ui::MeterFeed* meter = nullptr,
+                     LiveControllers* controllers = nullptr);
   ~PluginGui();
   PluginGui(const PluginGui&) = delete;
   PluginGui& operator=(const PluginGui&) = delete;

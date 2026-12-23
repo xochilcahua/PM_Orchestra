@@ -14,9 +14,22 @@ function(pmo_add_voices_test name source)
   set_tests_properties(${name} PROPERTIES TIMEOUT 900)
 endfunction()
 
-foreach(_t inference lifetime guard lanes note_in voice_mix script determinism cpu cpu_sound cpu_audit alloc glide end_of_block mpe)
+foreach(_t inference lifetime guard lanes note_in voice_mix script determinism cpu cpu_sound cpu_audit alloc glide end_of_block mpe controllers)
   pmo_add_voices_test(voices_${_t} voices_${_t}.cpp)
 endforeach()
+
+target_link_libraries(test_voices_note_in PRIVATE pmo_notes)
+target_link_libraries(test_voices_controllers PRIVATE pmo_notes)
+target_compile_definitions(test_voices_controllers PRIVATE
+  PMO_TESTHOST_EXE="$<TARGET_FILE:pmo-testhost>"
+  PMO_CLAP_ASSET="${CMAKE_BINARY_DIR}/pm_orchestra_assets/PM Orchestra.clap")
+add_dependencies(test_voices_controllers pmo-testhost)
+if(TARGET pm_orchestra_clap)
+  add_dependencies(test_voices_controllers pm_orchestra_clap)
+endif()
+if(TARGET pm_orchestra)
+  add_dependencies(test_voices_controllers pm_orchestra)
+endif()
 
 target_link_libraries(test_voices_mpe PRIVATE pmo_notes)
 target_compile_definitions(test_voices_mpe PRIVATE

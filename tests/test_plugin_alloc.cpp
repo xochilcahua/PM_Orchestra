@@ -15,6 +15,7 @@
 #include <string>
 
 #include "engine/t57.h"
+#include "../shell/gui/pmo_live_probe.h"
 
 namespace {
 std::atomic<long> g_news{0};
@@ -233,8 +234,17 @@ TEST_CASE("plugin: process and reset allocate nothing") {
       reinterpret_cast<const clap_event_header_t*>(midi.data()),
       reinterpret_cast<const clap_event_header_t*>(choke.data()),
   };
+  const auto* probe = static_cast<const pmo_live_probe_t*>(
+      plugin->get_extension(plugin, PMO_LIVE_PROBE_EXT));
+  REQUIRE(probe != nullptr);
+  REQUIRE(probe->set_controller != nullptr);
+  REQUIRE(probe->release_controller != nullptr);
+  REQUIRE(probe->controller_position != nullptr);
   const long before = g_news.load();
   for (int i = 0; i < 180; ++i) {
+    if (i % 7 == 0) probe->set_controller(plugin, i % 3, 0.25f * float(i % 5));
+    if (i % 11 == 0) probe->release_controller(plugin, 0);
+    (void)probe->controller_position(plugin, i % 3);
     single.header = (i % 15 == 0) ? nullptr : script[size_t(i % 6)];
     process.steady_time = int64_t(i) * 64;
     REQUIRE(plugin->process(plugin, &process) != CLAP_PROCESS_ERROR);

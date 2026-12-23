@@ -1,0 +1,184 @@
+diff --git a/THIRD_PARTY.md b/THIRD_PARTY.md
+index 8af3496..03e57ff 100644
+--- a/THIRD_PARTY.md
++++ b/THIRD_PARTY.md
+@@ -27,13 +27,13 @@ Vendored under `third_party/<name>/`, each with a `VENDORED.txt` recording its s
+ | sst-filters | GPL-3.0-or-later (CytomicSVF.h also MIT) | https://github.com/surge-synthesizer/sst-filters | `67fcbae3888aabbd0dd52d4a6794d0d7faaa4038` | Ported: `CytomicSVF.h` (algorithm, original header kept in `core/include/pmo/dsp/svf.h`) and `HalfRateFilter.h` (order 12, steep coefficients, header kept in `core/include/pmo/dsp/halfband.h`). Reference for `modules/filter/`: `CytomicSVFQuadForm.h` (coefficient layout, GPL-3.0-or-later). Ported for `modules/analog_filter/`: `K35Filter.h` (Sallen-Key model, original header kept in `modules/analog_filter/analog_filter.h`). Not vendored |
+ | sst-effects | GPL-3.0-or-later | https://github.com/surge-synthesizer/sst-effects | `00ac1da5b18238f51a86dbbf4fe4a633510de0af` | Reference only (layout): `include/sst/voice-effects/eq/EqNBandParametric.h` for `modules/eq/`. Ported and adapted: `include/sst/voice-effects/modulation/FreqShiftMod.h` for `modules/freq_shifter/`. Ported: `include/sst/effects/Reverb2.h` for the Space model in `modules/reverb/`. Not vendored |
+ | sst-waveshapers | GPL-3.0-or-later | https://github.com/surge-synthesizer/sst-waveshapers | `dd12f31a5a9016c9895e52d1a00eee0e1eebe6ce` | Reference only: `ADAA.h` (antiderivative pairs and near-equal-input fallback) for `core/include/pmo/dsp/adaa.h`; `ADAA.h`, `Wavefolders.h`, `Rectifiers.h`, `Saturators.h`, `DCBlocker.h` for `modules/drive/` (antiderivatives written for Soft, Hard and Sine Fold; asymmetric global table replaced by a deterministic two-slope tanh; headers kept in `modules/drive/drive.h`). Not vendored |
+-| stmlib | MIT | https://github.com/pichenettes/stmlib | `d18def816c51d1da0c108236928b2bbd25c17481` (limiter, delay_line, filter); `e3bd7c9cc00e4364166f9905c0509b6ffd0535ec` (polyblep) | Ported: `dsp/limiter.h` and `dsp/dsp.h` (`SoftLimit`, `SoftClip`, `SLOPE`), headers kept in `core/include/pmo/dsp/safety_limiter.h`. Ported: `dsp/polyblep.h` for `modules/analog_osc/analog_osc.h`. Reference only: `dsp/delay_line.h`, `dsp/filter.h` for the delay line and one-pole. Not vendored |
++| stmlib | MIT | https://github.com/pichenettes/stmlib | `d18def816c51d1da0c108236928b2bbd25c17481` (limiter, delay_line, filter); `e3bd7c9cc00e4364166f9905c0509b6ffd0535ec` (polyblep) | Ported: `dsp/limiter.h` and `dsp/dsp.h` (`SoftLimit`, `SoftClip`, `SLOPE`), headers kept in `core/include/pmo/dsp/safety_limiter.h`. Ported: `dsp/polyblep.h` for `modules/analog_osc/analog_osc.h`. Reference only: `dsp/delay_line.h`, `dsp/filter.h` for the delay line and one-pole, including `modules/string/`. Not vendored |
+ | VCV Fundamental | GPL-3.0-or-later | https://github.com/VCVRack/Fundamental | `ce3326407eb49ba188509b07912d58772b22e284` | Reference only (behaviour, not copied): `src/VCA-1.cpp` for `modules/vca/`, `src/VCMixer.cpp` for `modules/mixer/`. Not vendored |
+ | sst-basic-blocks | GPL-3.0-or-later (HilbertTransform.h also MIT) | https://github.com/surge-synthesizer/sst-basic-blocks | `50cedabd79b863e530e1906da2826946f1039c15` | Reference only: `include/sst/basic-blocks/dsp/PanLaws.h` for the equal-power pan law in `core/include/pmo/dsp/pan.h`. Vendored verbatim under `third_party/sst-basic-blocks/`: `include/sst/basic-blocks/dsp/PinkNoise.h` (Stenzel pink noise algorithm, public domain; the header allows use outside the GPL) for `modules/noise/`, with a four-Lane port in `core/include/pmo/dsp/pink_noise4.h`. Ported and adapted: `include/sst/basic-blocks/dsp/HilbertTransform.h` and `include/sst/basic-blocks/dsp/QuadratureOscillators.h` for `modules/freq_shifter/`. |
+ | sst-voicemanager | MIT | https://github.com/surge-synthesizer/sst-voicemanager | `c08f7fb4d91f6c7802acdff8b7ac1c17adba5955` | Poly-mode Voice allocation and stealing only for `core/src/engine/`; the Engine owns note rules, mono, legato, note priority, Sustain, MPE and note ids. Vendored verbatim under `third_party/sst-voicemanager/`: `include/sst/voicemanager/voicemanager.h`, `voicemanager_impl.h` and `voicemanager_constraints.h`. |
+ | sst-cpputils | MIT | https://github.com/surge-synthesizer/sst-cpputils | `67601c8d3cc7405569229b9618da55b6420633d7` | Headers sst-voicemanager needs: `include/sst/cpputils/small_hash_map.h` and `rtsan_support.h`, vendored verbatim. |
+-| eurorack (Plaits, Elements, Rings) | MIT | https://github.com/pichenettes/eurorack | `f4cfa7697095a28d292bff758beb51deb49b5a86` | Ported and adapted: `plaits/dsp/noise/clocked_noise.h` and `plaits/dsp/noise/dust.h` for `modules/noise/noise.h` (`stmlib::Random` replaced by per-Lane generators); `plaits/dsp/oscillator/variable_shape_oscillator.h` and `plaits/dsp/oscillator/oscillator.h` for `modules/analog_osc/analog_osc.h`; `plaits/dsp/oscillator/sine_oscillator.h`, `plaits/dsp/engine/fm_engine.cc`, `plaits/dsp/fm/operator.h`, `plaits/dsp/downsampler/4x_downsampler.h` and `plaits/dsp/engine2/phase_distortion_engine.cc` for `modules/operator/`; `plaits/dsp/oscillator/harmonic_oscillator.h` and `plaits/dsp/engine/additive_engine.cc` for `modules/additive/`; `plaits/dsp/oscillator/wavetable_oscillator.h` Hermite read for `modules/wavetable/wavetable.h` (original header kept there); `plaits/dsp/fx/ensemble.h` (LFO uses `math::sin`/`math::cos` instead of the hardware sine table) for `modules/chorus/`; `elements/dsp/exciter.h`, `elements/dsp/exciter.cc` and `rings/dsp/plucker.h` for `modules/strike/strike.h` (original headers kept there); `plaits/dsp/physical_modelling/resonator.h` and `resonator.cc` for the four-Mode SVF batches in `modules/modal/` (original header kept there), with `rings/dsp/resonator.h` as a reference. Not vendored |
+-| STK | MIT-style | https://github.com/thestk/stk | `6aacd357d76250bb7da2b1ddf675651828784bbc` | Data only for `core/modetable/tables/` (`STK_LICENSE` beside them): `src/ModalBar.cpp`, `BandedWG.cpp`, `Shakers.cpp` and `Bowed.cpp`, bandwidths converted with `T60 = 2.2/BW`. Reference only (stick hardness law): `src/ModalBar.cpp` for `modules/strike/`. Ported: `include/Shakers.h` and `src/Shakers.cpp` for the collision energy and grain model in `modules/particles/` (original `Shakers.h` header kept in `modules/particles/particles.h`; `LICENSE` text in `modules/particles/STK_LICENSE`). Ported and adapted: `src/Clarinet.cpp`, `src/Saxofony.cpp`, `src/Flute.cpp`, `src/Brass.cpp` and `include/Clarinet.h`, `include/ReedTable.h`, `include/Saxofony.h`, `include/Flute.h`, `include/JetTable.h`, `include/Brass.h` for `modules/blown/`; fixed filters and fudge offsets replaced by pitch tracking, original STK headers kept in `modules/blown/blown.h`, `LICENSE` text in `modules/blown/STK_LICENSE.txt`; the STK comments note possible Stanford/Yamaha waveguide patents, whose status the research report records but did not verify. Not vendored |
++| eurorack (Plaits, Elements, Rings) | MIT | https://github.com/pichenettes/eurorack | `f4cfa7697095a28d292bff758beb51deb49b5a86` | Ported and adapted: `plaits/dsp/noise/clocked_noise.h` and `plaits/dsp/noise/dust.h` for `modules/noise/noise.h` (`stmlib::Random` replaced by per-Lane generators); `plaits/dsp/oscillator/variable_shape_oscillator.h` and `plaits/dsp/oscillator/oscillator.h` for `modules/analog_osc/analog_osc.h`; `plaits/dsp/oscillator/sine_oscillator.h`, `plaits/dsp/engine/fm_engine.cc`, `plaits/dsp/fm/operator.h`, `plaits/dsp/downsampler/4x_downsampler.h` and `plaits/dsp/engine2/phase_distortion_engine.cc` for `modules/operator/`; `plaits/dsp/oscillator/harmonic_oscillator.h` and `plaits/dsp/engine/additive_engine.cc` for `modules/additive/`; `plaits/dsp/oscillator/wavetable_oscillator.h` Hermite read for `modules/wavetable/wavetable.h` (original header kept there); `plaits/dsp/fx/ensemble.h` (LFO uses `math::sin`/`math::cos` instead of the hardware sine table) for `modules/chorus/`; `elements/dsp/exciter.h`, `elements/dsp/exciter.cc` and `rings/dsp/plucker.h` for `modules/strike/strike.h` (original headers kept there); `plaits/dsp/physical_modelling/resonator.h` and `resonator.cc` for the four-Mode SVF batches in `modules/modal/` (original header kept there), with `rings/dsp/resonator.h` as a reference.  `rings/dsp/string.h` and `string.cc` (its dispersion all-pass), plus `plaits/dsp/physical_modelling/string.h` and `string.cc`, adapted for `modules/string/` (original MIT header retained). Not vendored |
++| STK | MIT-style | https://github.com/thestk/stk | `6aacd357d76250bb7da2b1ddf675651828784bbc` | Data only for `core/modetable/tables/` (`STK_LICENSE` beside them): `src/ModalBar.cpp`, `BandedWG.cpp`, `Shakers.cpp` and `Bowed.cpp`, bandwidths converted with `T60 = 2.2/BW`. Reference only (stick hardness law): `src/ModalBar.cpp` for `modules/strike/`. Ported: `include/Shakers.h` and `src/Shakers.cpp` for the collision energy and grain model in `modules/particles/` (original `Shakers.h` header kept in `modules/particles/particles.h`; `LICENSE` text in `modules/particles/STK_LICENSE`). Ported and adapted: `src/Clarinet.cpp`, `src/Saxofony.cpp`, `src/Flute.cpp`, `src/Brass.cpp` and `include/Clarinet.h`, `include/ReedTable.h`, `include/Saxofony.h`, `include/Flute.h`, `include/JetTable.h`, `include/Brass.h` for `modules/blown/`; fixed filters and fudge offsets replaced by pitch tracking, original STK headers kept in `modules/blown/blown.h`, `LICENSE` text in `modules/blown/STK_LICENSE.txt`; the STK comments note possible Stanford/Yamaha waveguide patents, whose status the research report records but did not verify.  Reference for the two delay segments around the Contact in `modules/string/`: `include/Bowed.h` and `src/Bowed.cpp`. Not vendored |
+ | Faust libraries | LGPL-2.1-or-later with the `physmodels.lib` exception | https://github.com/grame-cncm/faustlibraries | `c0af057525166fea01a83c8b86e2079a450edee2` | `formantValues` vowel frequencies, gains and bandwidths as data in `core/modetable/tables/vowel_*.json`; Faust credits the Csound manual, and that credit is retained in the tables. Reference only: `physmodels.lib` `brassLipsTable` (constant Q and lower lip gain) for `modules/blown/`. No Faust code in the build (ADR-0012). Not vendored |
+ | ripplerx | GPL-3.0-only | https://github.com/tiagolr/ripplerx | `8f526807917ce4818aa789cc762cc8b3f22dc370` | Parameter-law reference only for `src/dsp/Partial.cpp`, `Resonator.cpp`, `Voice.cpp` and `Models.cpp`; no code or tables copied. Not vendored |
+ | DaisySP | MIT | https://github.com/electro-smith/DaisySP | `2c72eaf9eac5fc0dca1919d65d606da907832618` | Reference only (cross-check): `Source/Synthesis/harmonic_osc.h` for `modules/additive/`. Ported and adapted: `Source/Filters/ladder.h` and `Source/Filters/ladder.cpp` (Transistor model, original header kept in `modules/analog_filter/analog_filter.h`), `LICENSE` text in `modules/analog_filter/DAISYSP_LICENSE`; `Source/Effects/chorus.h`, `Source/Effects/chorus.cpp`, `Source/Effects/flanger.h` and `Source/Effects/flanger.cpp` for `modules/chorus/`, `LICENSE` text in `modules/chorus/DAISYSP_LICENSE`. Not vendored |
+diff --git a/docs/modules.md b/docs/modules.md
+index ba00e17..67481c6 100644
+--- a/docs/modules.md
++++ b/docs/modules.md
+@@ -889,6 +889,45 @@ Exciter: Mallet, Pluck or Burst.
+ | --- | --- |
+ | `model` (Model) | 0 = Mallet; 1 = Pluck; 2 = Burst |
+ 
++## String
++
++Type: `string`
++
++Group: Physical modeling
++
++Resonator: scalar string with loss, Dispersion, Contact Position and Tension Glide.
++
++### Inlets
++
++| Id | Label | Copies |
++| --- | --- | --- |
++| `in` | In | |
++
++### Outlets
++
++| Id | Label |
++| --- | --- |
++| `left` | Left |
++| `right` | Right |
++
++### Parameters
++
++| Id | Label | Range | Unit | Default | Taper |
++| --- | --- | --- | --- | --- | --- |
++| `pitch` | Pitch | 0 .. 127 | Semitones | 69 | Fine |
++| `decay` | Decay | 0.01 .. 60 | Seconds | 2 | Fine |
++| `brightness` | Brightness | 1 .. 100 | Plain | 8 | Linear |
++| `position` | Position | 0.02 .. 0.5 | Plain | 0.25 | Linear |
++| `ends` | Ends | 0 .. 1 | Choice | 0 | Linear |
++| `dispersion` | Dispersion | 0 .. 1 | Plain | 0 | Linear |
++| `tension_glide` | Tension Glide | 0 .. 1 | Plain | 0 | Linear |
++
++### Choices
++
++| Parameter | Options |
++| --- | --- |
++| `ends` (Ends) | 0 = Fixed; 1 = Open |
++
+ ## VCA
+ 
+ Type: `vca`
+diff --git a/modules/CMakeLists.txt b/modules/CMakeLists.txt
+index 45e6687..661f490 100644
+--- a/modules/CMakeLists.txt
++++ b/modules/CMakeLists.txt
+@@ -21,6 +21,7 @@ set(PMO_MODULE_NAMES
+   freq_shifter
+   delay
+   reverb
++  string
+   modal
+   strike
+   particles
+diff --git a/scripts/licence-notices.json b/scripts/licence-notices.json
+index 3e6e6f4..d330a2c 100644
+--- a/scripts/licence-notices.json
++++ b/scripts/licence-notices.json
+@@ -275,6 +275,17 @@
+         "eurorack/rings/dsp/plucker.h"
+       ]
+     },
++    "modules/string/string.h": {
++      "notices": [
++        "MIT"
++      ],
++      "sources": [
++        "eurorack/rings/dsp/string.h",
++        "eurorack/rings/dsp/string.cc",
++        "eurorack/plaits/dsp/physical_modelling/string.h",
++        "eurorack/plaits/dsp/physical_modelling/string.cc"
++      ]
++    },
+     "modules/wavetable/wavetable.h": {
+       "notices": [
+         "MIT",
+diff --git a/shell/ui/patchbay/palette_groups.cpp b/shell/ui/patchbay/palette_groups.cpp
+index 76d57b9..3cfd7d7 100644
+--- a/shell/ui/patchbay/palette_groups.cpp
++++ b/shell/ui/patchbay/palette_groups.cpp
+@@ -14,7 +14,7 @@ constexpr PaletteEntry kTable[] = {
+     {"operator", "Oscillators"},            {"additive", "Oscillators"},
+     {"noise", "Oscillators"},               {"strike", "Physical modeling"},
+     {"particles", "Physical modeling"},     {"modal", "Physical modeling"},
+-    {"blown", "Physical modeling"},
++    {"blown", "Physical modeling"},         {"string", "Physical modeling"},
+     {"filter", "Filters"},                  {"analog_filter", "Filters"},
+     {"eq", "Filters"},                      {"drive", "Effects"},
+     {"chorus", "Effects"},                  {"phaser", "Effects"},
+diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
+index 64720c0..bdc03d1 100644
+--- a/tests/CMakeLists.txt
++++ b/tests/CMakeLists.txt
+@@ -110,7 +110,7 @@ target_compile_definitions(testhost PRIVATE
+   PMO_TESTHOST_EXE="$<TARGET_FILE:pmo-testhost>"
+   PMO_CLAP_ASSET="${CMAKE_BINARY_DIR}/pm_orchestra_assets/PM Orchestra.clap"
+   PMO_TESTHOST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/testhost/fixtures"
+-  PMO_EVIDENCE_DIR="${CMAKE_SOURCE_DIR}/evidence/48")
++  PMO_EVIDENCE_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/48")
+ add_test(NAME testhost COMMAND testhost)
+ set_tests_properties(testhost PROPERTIES TIMEOUT 600)
+ if(TARGET pm_orchestra_clap)
+@@ -175,6 +175,26 @@ target_link_libraries(test_module_modal PRIVATE pmo_modules_modal pmo_modules_no
+ target_compile_definitions(t15_evidence_modal PRIVATE PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables")
+ target_link_libraries(test_module_wavetable PRIVATE pmo_modules_wavetable)
+ target_link_libraries(t15_evidence_wavetable PRIVATE pmo_modules_wavetable)
++target_link_libraries(test_module_string PRIVATE pmo_modules_string Threads::Threads)
++target_link_libraries(t15_evidence_string PRIVATE pmo_modules_string Threads::Threads)
++target_sources(test_module_string PRIVATE modules/test_string_extended.cpp
++  modules/test_string_audit.cpp modules/test_string_energy.cpp modules/test_string_quality.cpp)
++add_executable(test_module_string_tuning modules/test_string_tuning.cpp)
++target_link_libraries(test_module_string_tuning PRIVATE pmo_core pmo_analyze pmo_modules_string pmo_testing nlohmann_json::nlohmann_json doctest::doctest Threads::Threads)
++target_include_directories(test_module_string_tuning PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
++add_test(NAME module.string_tuning COMMAND test_module_string_tuning)
++set_tests_properties(module.string_tuning PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
++add_executable(test_string_changes modules/test_string_changes.cpp)
++target_link_libraries(test_string_changes PRIVATE pmo_core pmo_analyze pmo_modules_string pmo_testing nlohmann_json::nlohmann_json doctest::doctest Threads::Threads)
++target_include_directories(test_string_changes PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
++add_test(NAME module.string_changes COMMAND test_string_changes)
++set_tests_properties(module.string_changes PROPERTIES TIMEOUT 120 RUN_SERIAL TRUE)
++add_executable(t35_search_string modules/search_string.cpp)
++target_link_libraries(t35_search_string PRIVATE pmo_core pmo_testing nlohmann_json::nlohmann_json Threads::Threads)
++target_include_directories(t35_search_string PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
++add_executable(t15_evidence_string_part4 modules/evidence_string_part4.cpp)
++target_link_libraries(t15_evidence_string_part4 PRIVATE pmo_core pmo_analyze pmo_testing nlohmann_json::nlohmann_json)
++target_include_directories(t15_evidence_string_part4 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+ target_compile_definitions(test_module_wavetable PRIVATE PMO_MAKE_WAVETABLES_EXE="$<TARGET_FILE:pmo-make-wavetables>")
+ add_dependencies(test_module_wavetable pmo-make-wavetables)
+ string(JOIN "," _t15_expected ${_t15_modules})
+diff --git a/tests/modules/test_parameter_settle.cpp b/tests/modules/test_parameter_settle.cpp
+index a8fa2aa..aa9adcd 100644
+--- a/tests/modules/test_parameter_settle.cpp
++++ b/tests/modules/test_parameter_settle.cpp
+@@ -259,6 +259,21 @@ std::map<std::string, Context> make_contexts() {
+                  .settle = 8192,
+                  .probe = 16384,
+                  .targets = {{"decay", around(4.0, 0.2)}, {"predelay", {0.012, 0.017, 0.022, 0.027}}}};
++  c["string"] = {.input = {Wave::Burst, 0.8, 64},
++                 .settle = 4096,
++                 .probe = 4096,
++                 .base = {{"pitch", 57.0},
++                          {"decay", 2.0},
++                          {"brightness", 30.0},
++                          {"position", 0.25},
++                          {"dispersion", 0.4},
++                          {"tension_glide", 0.4}},
++                 .targets = {{"pitch", around(57.0, 2.0)},
++                             {"decay", around(4.0, 0.3)},
++                             {"brightness", around(60.0, 4.0)},
++                             {"position", around(0.12, 0.01)},
++                             {"dispersion", around(0.7, 0.05)},
++                             {"tension_glide", around(0.85, 0.05)}}};
+   c["strike"] = {.input = {Wave::Step, 0.8},
+                  .probe = 2048,
+                  .base = {{"model", 1.0}},

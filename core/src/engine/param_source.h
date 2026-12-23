@@ -43,6 +43,18 @@ class ParamSource {
   }
   const f4* frames(int group = 0) const { return frames_.data() + size_t(group) * size_t(block_); }
 
+  float current_choice() const { return lanes_.empty() ? initial_ : lanes_[0].value; }
+  bool has_pending_choice() const { return pending_choice_; }
+
+  float finish_choice() {
+    if (pending_choice_) {
+      for (LaneState& s : lanes_)
+        if (s.has_next_choice) jump_state(s, s.next_choice);
+      pending_choice_ = false;
+    }
+    return current_choice();
+  }
+
   void set_all(float value, int frame, bool at_block_start) {
     if (std::isnan(value)) return;
     const float v = in_range(value);
@@ -116,10 +128,12 @@ class ParamSource {
   void set_lane_choice(size_t lane, float value, bool at_block_start) {
     LaneState& s = lanes_[lane];
     if (at_block_start) {
+      pending_choice_ = false;
       jump_state(s, value);
     } else {
       s.next_choice = value;
       s.has_next_choice = true;
+      pending_choice_ = true;
     }
   }
 
@@ -182,6 +196,7 @@ class ParamSource {
   int groups_ = 1;
   bool per_voice_ = false;
   float initial_ = 0.0f;
+  bool pending_choice_ = false;
   uint32_t module_ = 0;
   int index_ = 0;
   std::vector<f4> frames_;

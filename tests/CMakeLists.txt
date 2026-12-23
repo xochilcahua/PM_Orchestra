@@ -144,7 +144,10 @@ pmo_add_t9_test(modetable modules/test_modetable.cpp)
 target_compile_definitions(test_modetable PRIVATE PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables")
 pmo_add_t9_test(patch_json patch/test_patch_json.cpp)
 pmo_add_t9_test(patch_json_edge patch/test_patch_edge.cpp)
+pmo_add_t9_test(patch_fields patch/test_patch_fields.cpp)
 target_compile_definitions(test_patch_json PRIVATE
+  PMO_PATCH_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/patch/fixtures")
+target_compile_definitions(test_patch_fields PRIVATE
   PMO_PATCH_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/patch/fixtures")
 
 foreach(_fixture a b dup)
@@ -171,7 +174,7 @@ endforeach()
 target_link_libraries(test_module_envelope PRIVATE pmo_modules_envelope pmo_modules_note_in)
 target_link_libraries(test_module_noise PRIVATE pmo_modules_noise pmo_modules_note_in)
 target_compile_definitions(test_module_modal PRIVATE PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables")
-target_link_libraries(test_module_modal PRIVATE pmo_modules_modal pmo_modules_note_in)
+target_link_libraries(test_module_modal PRIVATE pmo_modules_modal pmo_modules_note_in pmo_modules_strike pmo_modules_voice_mix)
 target_compile_definitions(t15_evidence_modal PRIVATE PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables")
 target_link_libraries(test_module_wavetable PRIVATE pmo_modules_wavetable)
 target_link_libraries(t15_evidence_wavetable PRIVATE pmo_modules_wavetable)
@@ -322,3 +325,43 @@ add_test(NAME third_party_audit_test COMMAND ${Python3_EXECUTABLE}
 set_tests_properties(third_party_audit_test PROPERTIES TIMEOUT 120)
 
 add_subdirectory(mcp)
+
+add_executable(test_tad_theme ui/T1/test_tad_theme.cpp ui/T1/specimen.cpp)
+target_link_libraries(test_tad_theme PRIVATE pmo_tad pmo_gui_harness doctest::doctest)
+target_include_directories(test_tad_theme PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/ui/T1
+  ${CMAKE_SOURCE_DIR}/shell/ui
+  ${CMAKE_SOURCE_DIR}/third_party/imgui-node-editor)
+target_compile_definitions(test_tad_theme PRIVATE
+  PMO_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/ui/T1/golden"
+  PMO_EVIDENCE_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/T1"
+  PMO_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+  PMO_FONT_DIR="${CMAKE_SOURCE_DIR}/shell/ui/fonts"
+  PMO_TEST_TMP_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+add_test(NAME tad_theme COMMAND test_tad_theme)
+set_tests_properties(tad_theme PROPERTIES TIMEOUT 600)
+
+get_property(_pmo_ui_targets GLOBAL PROPERTY PMO_UI_TARGETS)
+foreach(_ticket IN ITEMS T2a T2b T3 T4a T4b T5 T6a T6b T7 T8 T9a T10 T9b T11 T12 T13 T14a T14b T15 T16 T17)
+  file(GLOB _ticket_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ui/${_ticket}/*.cpp")
+  if(_ticket_sources)
+    add_executable(test_ui_${_ticket} ${_ticket_sources})
+    target_link_libraries(test_ui_${_ticket} PRIVATE
+      ${_pmo_ui_targets} pmo_gui_harness pmo_patchbay pmo_controlbay pmo_modetable_editor pmo_wavetable_picker
+      pmo_core pmo_testing pmo_analyze doctest::doctest)
+    target_include_directories(test_ui_${_ticket} PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/ui/${_ticket}
+      ${CMAKE_SOURCE_DIR}/shell/ui)
+    target_compile_definitions(test_ui_${_ticket} PRIVATE
+      PMO_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/ui/${_ticket}/golden"
+      PMO_EVIDENCE_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/${_ticket}"
+      PMO_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/ui/${_ticket}/fixtures"
+      PMO_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+      PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables"
+      PMO_ANALYZE_EXE="$<TARGET_FILE:pmo-analyze>"
+      PMO_RENDER_EXE="$<TARGET_FILE:pmo-render>"
+      PMO_TEST_TMP_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+    add_test(NAME ui_${_ticket} COMMAND test_ui_${_ticket})
+    set_tests_properties(ui_${_ticket} PROPERTIES TIMEOUT 600)
+  endif()
+endforeach()

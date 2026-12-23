@@ -1,0 +1,4 @@
+BENCH string ns_per_lane_second=685375.0 percent_one_core_per_voice=0.06854
+MEMORY string sample_rate=48000 delay_bytes_per_lane=32768
+MEMORY string sample_rate=96000 delay_bytes_per_lane=65536
+MEMORY string sample_rate=192000 delay_bytes_per_lane=131072

@@ -1,0 +1,40 @@
+[15/197] Linking CXX static library shell/libpmo_shell_impl.a
+[16/197] Linking CXX executable tests/mcp/test_live_host
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'tools/analyze/libpmo_analyze.a'
+[17/197] Linking CXX CFBundle shared module "pm_orchestra_assets/PM Orchestra.clap/Contents/MacOS/PM Orchestra"
+/src/pm-orchestra/.worktrees/65-controllers/build/oc/pm_orchestra_assets/PM Orchestra.clap: replacing existing signature
+[18/197] Linking CXX CFBundle shared module "pm_orchestra_assets/PM Orchestra.component/Contents/MacOS/PM Orchestra"
+[19/197] Building CXX object tests/CMakeFiles/test_plugin_alloc.dir/test_plugin_alloc.cpp.o
+[20/197] Building CXX object tests/voices/CMakeFiles/test_voices_note_in.dir/voices_note_in.cpp.o
+FAILED: [code=1] tests/voices/CMakeFiles/test_voices_note_in.dir/voices_note_in.cpp.o 
+/usr/bin/c++ -DPMO_ANALYZE_EXE=\"/src/pm-orchestra/.worktrees/65-controllers/build/oc/tools/pmo-analyze\" -DPMO_RENDER_EXE=\"/src/pm-orchestra/.worktrees/65-controllers/build/oc/tools/pmo-render\" -DPMO_RENDER_TEST_EXE=\"/src/pm-orchestra/.worktrees/65-controllers/build/oc/tools/pmo-render-test\" -DPMO_VOICES_FIXTURES=\"/src/pm-orchestra/.worktrees/65-controllers/tests/voices/fixtures\" -I/src/pm-orchestra/.worktrees/65-controllers/tests/voices -I/src/pm-orchestra/.worktrees/65-controllers/tests/voices/.. -I/src/pm-orchestra/.worktrees/65-controllers/core/include -I/src/pm-orchestra/.worktrees/65-controllers/tools/analyze/include -I/src/pm-orchestra/.worktrees/65-controllers/modules -I/src/pm-orchestra/.worktrees/65-controllers/tools/render/include -isystem /src/pm-orchestra/.worktrees/65-controllers/third_party/simde -isystem /src/pm-orchestra/.worktrees/65-controllers/third_party/nlohmann_json -isystem /src/pm-orchestra/.worktrees/65-controllers/third_party/doctest -O3 -DNDEBUG -std=c++20 -arch arm64 -mmacosx-version-min=11.0 -fPIE -ffp-contract=off -fno-fast-math -Wall -Wextra -MD -MT tests/voices/CMakeFiles/test_voices_note_in.dir/voices_note_in.cpp.o -MF tests/voices/CMakeFiles/test_voices_note_in.dir/voices_note_in.cpp.o.d -o tests/voices/CMakeFiles/test_voices_note_in.dir/voices_note_in.cpp.o -c /src/pm-orchestra/.worktrees/65-controllers/tests/voices/voices_note_in.cpp
+/src/pm-orchestra/.worktrees/65-controllers/tests/voices/voices_note_in.cpp:221:12: error: no member named 'PitchBend' in 'pmo::Event'; did you mean 'pitch_bend'?
+  221 |   e.kind = pmo::Event::PitchBend;
+      |            ^~~~~~~~~~~~~~~~~~~~~
+      |            pitch_bend
+/src/pm-orchestra/.worktrees/65-controllers/tests/voices/voices_note_in.cpp:218:12: note: 'pitch_bend' declared here
+  218 | pmo::Event pitch_bend(int frame, float normalized, float semitones, int channel = 0, int key = -1,
+      |            ^
+/src/pm-orchestra/.worktrees/65-controllers/tests/voices/voices_note_in.cpp:221:12: error: assigning to 'enum Kind' from incompatible type 'pmo::Event (int, float, float, int, int, int)'
+  221 |   e.kind = pmo::Event::PitchBend;
+      |            ^~~~~~~~~~~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/65-controllers/tests/voices/voices_note_in.cpp:228:5: error: no member named 'bend_semitones' in 'pmo::Event'
+  228 |   e.bend_semitones = semitones;
+      |   ~ ^
+/src/pm-orchestra/.worktrees/65-controllers/tests/voices/voices_note_in.cpp:234:24: error: no member named 'ModWheel' in 'pmo::Event'
+  234 |   e.kind = pmo::Event::ModWheel;
+      |                        ^~~~~~~~
+/src/pm-orchestra/.worktrees/65-controllers/tests/voices/voices_note_in.cpp:246:12: error: no member named 'Expression' in 'pmo::Event'; did you mean 'expression'?
+  246 |   e.kind = pmo::Event::Expression;
+      |            ^~~~~~~~~~~~~~~~~~~~~~
+      |            expression
+/src/pm-orchestra/.worktrees/65-controllers/tests/voices/voices_note_in.cpp:195:12: note: 'expression' declared here
+  195 | pmo::Event expression(int frame, int key, int which, float value, int channel = 0, int id = -1) {
+      |            ^
+/src/pm-orchestra/.worktrees/65-controllers/tests/voices/voices_note_in.cpp:246:12: error: assigning to 'enum Kind' from incompatible type 'pmo::Event (int, int, int, float, int, int)'
+  246 |   e.kind = pmo::Event::Expression;
+      |            ^~~~~~~~~~~~~~~~~~~~~~
+6 errors generated.
+[21/197] Building CXX object tests/voices/CMakeFiles/test_voices_determinism.dir/voices_determinism.cpp.o
+[22/197] Building CXX object tests/CMakeFiles/test_plugin.dir/test_plugin.cpp.o
+ninja: build stopped: subcommand failed.

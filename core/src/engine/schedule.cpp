@@ -29,6 +29,21 @@ int note_ramp_frames(double internal_rate) {
   return std::max(1, int(std::llround(0.005 * internal_rate)));
 }
 
+constexpr int kExtraPitchBend = 0;
+constexpr int kExtraModWheel = 1;
+constexpr int kExtraExpression = 2;
+constexpr uint8_t kExtraPitchBendBit = 1;
+constexpr uint8_t kExtraModWheelBit = 2;
+constexpr uint8_t kExtraExpressionBit = 4;
+
+size_t extra_index(int lane, int slot, int block) {
+  return (size_t(lane) * 3 + size_t(slot)) * size_t(block);
+}
+
+bool extra_used(const CompiledSchedule::Impl& impl, int slot) {
+  return (impl.note_out_extra_used & uint8_t(1u << slot)) != 0;
+}
+
 bool expression_matches(const PendingExpression& p, int port, int channel, int key, int note_id) {
   if (p.port != -1 && p.port != port) return false;
   if (p.channel != -1 && p.channel != channel) return false;
@@ -48,14 +63,18 @@ int scrub_feedback(const Op& op) {
   return replaced;
 }
 
-void finish_params(const Op& op) {
+bool finish_params(const Op& op) {
   Node& node = *op.node;
   const int nparams = int(node.params.size());
   NodeIo& io = *op.io;
+  bool changed_choice = false;
   for (int p = 0; p < nparams; ++p)
-    for (int g = 0; g < node.groups; ++g)
-      io.steady[size_t(g) * size_t(nparams) + size_t(p)] =
-          node.params[size_t(p)].finish_block(g);
+    for (int g = 0; g < node.groups; ++g) {
+      const LaneBits steady = node.params[size_t(p)].finish_block(g);
+      io.steady[size_t(g) * size_t(nparams) + size_t(p)] = steady;
+      if (node.is_note_in && steady != kAllLanes) changed_choice = true;
+    }
+  return changed_choice;
 }
 
 void sum_cables(const Op& op, const CompiledSchedule::Impl& impl) {
@@ -64,13 +83,23 @@ void sum_cables(const Op& op, const CompiledSchedule::Impl& impl) {
   for (int g = 0; g < groups; ++g) {
     if (op.per_voice && active_bits_of(impl, g) == 0) continue;
     f4* dst = op.to + size_t(g) * size_t(frames);
-    const f4* first = op.cables[0].per_voice ? op.cables[0].from + size_t(g) * size_t(frames)
-                                             : op.cables[0].from;
-    for (int i = 0; i < frames; ++i) dst[i] = first[i];
-    for (size_t c = 1; c < op.cables.size(); ++c) {
+    for (size_t c = 0; c < op.cables.size(); ++c) {
       const f4* src = op.cables[c].per_voice ? op.cables[c].from + size_t(g) * size_t(frames)
                                              : op.cables[c].from;
-      for (int i = 0; i < frames; ++i) dst[i] += src[i];
+      const float amount = op.cables[c].amount;
+      if (c == 0) {
+        if (amount == 1.0f)
+          for (int i = 0; i < frames; ++i) dst[i] = src[i];
+        else {
+          const f4 gain(amount);
+          for (int i = 0; i < frames; ++i) dst[i] = gain * src[i];
+        }
+      } else if (amount == 1.0f) {
+        for (int i = 0; i < frames; ++i) dst[i] += src[i];
+      } else {
+        const f4 gain(amount);
+        for (int i = 0; i < frames; ++i) dst[i] += gain * src[i];
+      }
     }
   }
 }
@@ -143,14 +172,50 @@ void render_note_in(CompiledSchedule::Impl& impl, int node_index, bool dirty) {
   if (!dirty) return;
   Node& node = *impl.nodes[size_t(node_index)];
   const int block = impl.block;
-  for (size_t o = 0; o < node.outlets.size(); ++o) {
+  bool bend_on = node.note_bend_choice >= 0.5f;
+  const bool add_bend = impl.note_out_has_bend && bend_on;
+  for (size_t o = 0; o < node.outlets.size() && o < 9; ++o) {
+    const bool extra = o >= 6;
+    if (extra && !extra_used(impl, int(o - 6))) continue;
+    if (o == 0 && add_bend) {
+      for (int g = 0; g < node.groups; ++g) {
+        f4* dst = node.outlets[o].data() + size_t(g) * size_t(block);
+        for (int i = 0; i < block; ++i) {
+          float v[kLanes] = {0.0f, 0.0f, 0.0f, 0.0f};
+          for (int l = 0; l < kLanes; ++l) {
+            const int lane = g * kLanes + l;
+            if (lane < impl.polyphony && impl.lane_owner[size_t(lane)] >= 0)
+              v[l] = impl.note_out[(size_t(lane) * 6) * size_t(block) + size_t(i)] +
+                     impl.note_out_bend[size_t(lane) * size_t(block) + size_t(i)];
+          }
+          dst[i] = f4(v[0], v[1], v[2], v[3]);
+        }
+      }
+      continue;
+    }
+    if (extra) {
+      const int slot = int(o - 6);
+      for (int g = 0; g < node.groups; ++g) {
+        f4* dst = node.outlets[o].data() + size_t(g) * size_t(block);
+        for (int i = 0; i < block; ++i) {
+          float v[kLanes] = {0.0f, 0.0f, 0.0f, 0.0f};
+          for (int l = 0; l < kLanes; ++l) {
+            const int lane = g * kLanes + l;
+            if (lane < impl.polyphony && impl.lane_owner[size_t(lane)] >= 0)
+              v[l] = impl.note_out_extra[extra_index(lane, slot, block) + size_t(i)];
+          }
+          dst[i] = f4(v[0], v[1], v[2], v[3]);
+        }
+      }
+      continue;
+    }
     for (int g = 0; g < node.groups; ++g) {
       f4* dst = node.outlets[o].data() + size_t(g) * size_t(block);
       for (int i = 0; i < block; ++i) {
         float v[kLanes] = {0.0f, 0.0f, 0.0f, 0.0f};
         for (int l = 0; l < kLanes; ++l) {
           const int lane = g * kLanes + l;
-          if (lane < impl.polyphony && impl.lane_owner[size_t(lane)] >= 0 && o < 6)
+          if (lane < impl.polyphony && impl.lane_owner[size_t(lane)] >= 0)
             v[l] = impl.note_out[(size_t(lane) * 6 + o) * size_t(block) + size_t(i)];
         }
         dst[i] = f4(v[0], v[1], v[2], v[3]);
@@ -480,8 +545,15 @@ void CompiledSchedule::Impl::apply_note_to_voice(Voice* v, const Notes::Note& no
   v->tuning = note.tuning;
   v->pressure = note.pressure;
   v->slide = note.slide;
+  v->pitch_bend = note.pitch_bend;
+  v->bend_semitones = note.bend_semitones;
+  v->mod_wheel = note.mod_wheel;
+  v->expression = note.expression;
   v->pressure_ramp.jump(note.pressure);
   v->slide_ramp.jump(note.slide);
+  v->pitch_bend_ramp.jump(note.pitch_bend);
+  v->mod_wheel_ramp.jump(note.mod_wheel);
+  v->expression_ramp.jump(note.expression);
   v->note_start_block = block_index;
   v->note_start_frame = f;
   v->gated = true;
@@ -497,6 +569,19 @@ void CompiledSchedule::Impl::apply_note_to_voice(Voice* v, const Notes::Note& no
     note_out[(size_t(lane) * 6 + 3) * size_t(block) + size_t(i)] = pressure;
     note_out[(size_t(lane) * 6 + 4) * size_t(block) + size_t(i)] = slide;
   }
+  if (v->bend_semitones != 0.0f) note_out_has_bend = true;
+  if (note_out_has_bend)
+    for (int i = f; i < block; ++i)
+      note_out_bend[size_t(lane) * size_t(block) + size_t(i)] = v->bend_semitones;
+  if (extra_used(*this, kExtraPitchBend))
+    for (int i = f; i < block; ++i)
+      note_out_extra[extra_index(lane, kExtraPitchBend, block) + size_t(i)] = v->pitch_bend;
+  if (extra_used(*this, kExtraModWheel))
+    for (int i = f; i < block; ++i)
+      note_out_extra[extra_index(lane, kExtraModWheel, block) + size_t(i)] = v->mod_wheel;
+  if (extra_used(*this, kExtraExpression))
+    for (int i = f; i < block; ++i)
+      note_out_extra[extra_index(lane, kExtraExpression, block) + size_t(i)] = v->expression;
 }
 
 Voice* CompiledSchedule::Impl::allocate_voice(const Notes::Note& note) {
@@ -530,8 +615,15 @@ Voice* CompiledSchedule::Impl::allocate_voice(const Notes::Note& note) {
   v.tuning = note.tuning;
   v.pressure = note.pressure;
   v.slide = note.slide;
+  v.pitch_bend = note.pitch_bend;
+  v.bend_semitones = note.bend_semitones;
+  v.mod_wheel = note.mod_wheel;
+  v.expression = note.expression;
   v.pressure_ramp.jump(note.pressure);
   v.slide_ramp.jump(note.slide);
+  v.pitch_bend_ramp.jump(note.pitch_bend);
+  v.mod_wheel_ramp.jump(note.mod_wheel);
+  v.expression_ramp.jump(note.expression);
   v.note_start_block = block_index;
   v.note_start_frame = std::clamp(current_event_frame, 0, block - 1);
   lane_owner[size_t(lane)] = slot;
@@ -562,6 +654,19 @@ void CompiledSchedule::Impl::fill_note_lane_new_voice(const Voice& v) {
   }
   for (int i = f; i < block; ++i)
     note_out[(size_t(lane) * 6 + 1) * size_t(block) + size_t(i)] = 1.0f;
+  if (v.bend_semitones != 0.0f) note_out_has_bend = true;
+  if (note_out_has_bend)
+    for (int i = 0; i < block; ++i)
+      note_out_bend[size_t(lane) * size_t(block) + size_t(i)] = v.bend_semitones;
+  if (extra_used(*this, kExtraPitchBend))
+    for (int i = 0; i < block; ++i)
+      note_out_extra[extra_index(lane, kExtraPitchBend, block) + size_t(i)] = v.pitch_bend;
+  if (extra_used(*this, kExtraModWheel))
+    for (int i = 0; i < block; ++i)
+      note_out_extra[extra_index(lane, kExtraModWheel, block) + size_t(i)] = v.mod_wheel;
+  if (extra_used(*this, kExtraExpression))
+    for (int i = 0; i < block; ++i)
+      note_out_extra[extra_index(lane, kExtraExpression, block) + size_t(i)] = v.expression;
 }
 
 void CompiledSchedule::Impl::voice_release(Voice* v, float velocity) {
@@ -617,6 +722,84 @@ void CompiledSchedule::Impl::voice_expression(Voice* v, int expression, float va
       note_out[(size_t(lane) * 6 + 4) * size_t(block) + size_t(i)] =
           v->slide_ramp.at(sample_time + uint64_t(i));
   }
+}
+
+void CompiledSchedule::Impl::voice_controller(Voice* v, int which, const Notes::Note& note) {
+  if (v == nullptr || !v->in_use) return;
+  const int f = std::clamp(current_event_frame, 0, block - 1);
+  const uint64_t event_sample = sample_time + uint64_t(f);
+  const int lane = v->lane;
+  const bool first = block_index == v->note_start_block && f <= v->note_start_frame;
+  const int ramp_frames = note_ramp_frames(internal_rate);
+  if (which == 0) {
+    v->pitch_bend = std::clamp(note.pitch_bend, -1.0f, 1.0f);
+    v->bend_semitones = note.bend_semitones;
+    if (first)
+      v->pitch_bend_ramp.jump(v->pitch_bend);
+    else
+      v->pitch_bend_ramp.set(v->pitch_bend, event_sample, ramp_frames);
+    const bool extra = extra_used(*this, kExtraPitchBend);
+    if (extra)
+      for (int i = f; i < block; ++i)
+        note_out_extra[extra_index(lane, kExtraPitchBend, block) + size_t(i)] =
+            v->pitch_bend_ramp.at(sample_time + uint64_t(i));
+    if (v->bend_semitones != 0.0f) note_out_has_bend = true;
+    const bool bend_changed = note_out_has_bend;
+    if (bend_changed)
+      for (int i = f; i < block; ++i)
+        note_out_bend[size_t(lane) * size_t(block) + size_t(i)] = v->bend_semitones;
+    if (extra || bend_changed) {
+      note_out_dirty = true;
+      note_block_dirty = true;
+    }
+  } else if (which == 1) {
+    v->mod_wheel = std::clamp(note.mod_wheel, 0.0f, 1.0f);
+    if (first)
+      v->mod_wheel_ramp.jump(v->mod_wheel);
+    else
+      v->mod_wheel_ramp.set(v->mod_wheel, event_sample, ramp_frames);
+    if (extra_used(*this, kExtraModWheel)) {
+      for (int i = f; i < block; ++i)
+        note_out_extra[extra_index(lane, kExtraModWheel, block) + size_t(i)] =
+            v->mod_wheel_ramp.at(sample_time + uint64_t(i));
+      note_out_dirty = true;
+      note_block_dirty = true;
+    }
+  } else if (which == 2) {
+    v->expression = std::clamp(note.expression, 0.0f, 1.0f);
+    if (first)
+      v->expression_ramp.jump(v->expression);
+    else
+      v->expression_ramp.set(v->expression, event_sample, ramp_frames);
+    if (extra_used(*this, kExtraExpression)) {
+      for (int i = f; i < block; ++i)
+        note_out_extra[extra_index(lane, kExtraExpression, block) + size_t(i)] =
+            v->expression_ramp.at(sample_time + uint64_t(i));
+      note_out_dirty = true;
+      note_block_dirty = true;
+    }
+  }
+}
+
+void CompiledSchedule::Impl::refresh_note_out_extras() {
+  for (int lane = 0; lane < polyphony; ++lane) {
+    const int owner = lane_owner[size_t(lane)];
+    if (owner < 0) continue;
+    const Voice& v = voices[size_t(owner)];
+    for (int i = 0; i < block; ++i) {
+      const uint64_t at = sample_time + uint64_t(i);
+      if (extra_used(*this, kExtraPitchBend))
+        note_out_extra[extra_index(lane, kExtraPitchBend, block) + size_t(i)] =
+            v.pitch_bend_ramp.at(at);
+      if (extra_used(*this, kExtraModWheel))
+        note_out_extra[extra_index(lane, kExtraModWheel, block) + size_t(i)] =
+            v.mod_wheel_ramp.at(at);
+      if (extra_used(*this, kExtraExpression))
+        note_out_extra[extra_index(lane, kExtraExpression, block) + size_t(i)] =
+            v.expression_ramp.at(at);
+    }
+  }
+  note_out_dirty = true;
 }
 
 void CompiledSchedule::Impl::add_correction_for_lane(int lane) {
@@ -680,6 +863,13 @@ void CompiledSchedule::Impl::reset_lane_state(int lane) {
   for (int o = 0; o < 6; ++o)
     for (int i = 0; i < block; ++i)
       note_out[(size_t(lane) * 6 + size_t(o)) * size_t(block) + size_t(i)] = 0.0f;
+  if (note_out_has_bend)
+    for (int i = 0; i < block; ++i)
+      note_out_bend[size_t(lane) * size_t(block) + size_t(i)] = 0.0f;
+  for (int slot = 0; slot < 3; ++slot)
+    if (extra_used(*this, slot))
+      for (int i = 0; i < block; ++i)
+        note_out_extra[extra_index(lane, slot, block) + size_t(i)] = 0.0f;
   clear_node_outputs_lane(lane);
   clear_feedback_lane(lane);
   reset_modules_lane(lane);
@@ -819,11 +1009,14 @@ void CompiledSchedule::Impl::execute_action(const Notes::Action& action) {
       float from = 0.0f;
       int old_lane = -1;
       std::array<float, kMaxFrames> saved_pitch{};
+      std::array<float, kMaxFrames> saved_bend{};
       if (had_old) {
         old_lane = old->lane;
         from = key_pitch_at(*old, event_sample);
-        for (int i = 0; i < f; ++i)
+        for (int i = 0; i < f; ++i) {
           saved_pitch[size_t(i)] = note_out[(size_t(old_lane) * 6) * size_t(block) + size_t(i)];
+          saved_bend[size_t(i)] = note_out_bend[size_t(old_lane) * size_t(block) + size_t(i)];
+        }
         end_voice_physical(old, true);
       }
       Voice* next = allocate_voice(*note);
@@ -831,8 +1024,10 @@ void CompiledSchedule::Impl::execute_action(const Notes::Action& action) {
         set_glide(*next, from, event_sample);
         if (next->gliding) {
           if (next->lane == old_lane)
-            for (int i = 0; i < f; ++i)
+            for (int i = 0; i < f; ++i) {
               note_out[(size_t(next->lane) * 6) * size_t(block) + size_t(i)] = saved_pitch[size_t(i)];
+              note_out_bend[size_t(next->lane) * size_t(block) + size_t(i)] = saved_bend[size_t(i)];
+            }
           write_pitch(*next, next->lane, f, block_start);
           note_block_dirty = true;
         }
@@ -850,6 +1045,14 @@ void CompiledSchedule::Impl::execute_action(const Notes::Action& action) {
       if (action.which == 1) voice_expression(v, 1, note->tuning);
       else if (action.which == 2) voice_expression(v, 2, note->pressure);
       else if (action.which == 3) voice_expression(v, 3, note->slide);
+      break;
+    }
+    case Notes::ActionKind::Controller: {
+      const Notes::Note* note = notes.find(action.token);
+      if (note == nullptr) break;
+      Voice* v = voice_for_token(action.token);
+      if (v == nullptr) break;
+      voice_controller(v, int(action.which), *note);
       break;
     }
     case Notes::ActionKind::HoldVoice:
@@ -906,6 +1109,18 @@ void CompiledSchedule::Impl::note_expression(int port, int channel, int key, int
   drain_notes();
 }
 
+void CompiledSchedule::Impl::controller(int port, int channel, int key, int noteid, int which,
+                                        float value, float semitones, int frame) {
+  current_event_frame = std::clamp(frame, 0, block - 1);
+  if (which == 0)
+    notes.pitch_bend(port, channel, key, noteid, value, semitones);
+  else if (which == 1)
+    notes.mod_wheel(port, channel, key, noteid, value);
+  else if (which == 2)
+    notes.expression_pedal(port, channel, key, noteid, value);
+  drain_notes();
+}
+
 void CompiledSchedule::Impl::note_choke(int port, int channel, int key, int noteid, int frame) {
   current_event_frame = std::clamp(frame, 0, block - 1);
   notes.choke(port, channel, key, noteid);
@@ -936,7 +1151,15 @@ void CompiledSchedule::Impl::prepare_next_note_block() {
     if (gliding) more_glide = true;
     const bool moving_pressure = v.pressure_ramp.moving(next_start);
     const bool moving_slide = v.slide_ramp.moving(next_start);
-    if (moving_pressure || moving_slide) more_ramp = true;
+    const bool moving_pitch_bend =
+        extra_used(*this, kExtraPitchBend) && v.pitch_bend_ramp.moving(next_start);
+    const bool moving_mod_wheel =
+        extra_used(*this, kExtraModWheel) && v.mod_wheel_ramp.moving(next_start);
+    const bool moving_expression =
+        extra_used(*this, kExtraExpression) && v.expression_ramp.moving(next_start);
+    if (moving_pressure || moving_slide || moving_pitch_bend || moving_mod_wheel ||
+        moving_expression)
+      more_ramp = true;
     const size_t lane_base = size_t(lane) * 6 * size_t(block);
     if (gliding) {
       for (int i = 0; i < block; ++i)
@@ -960,6 +1183,30 @@ void CompiledSchedule::Impl::prepare_next_note_block() {
       note_out[lane_base + size_t(4) * size_t(block) + size_t(i)] =
           moving_slide ? v.slide_ramp.at(next_start + uint64_t(i)) : slide_at;
       note_out[lane_base + size_t(5) * size_t(block) + size_t(i)] = release_velocity;
+    }
+    if (note_out_has_bend)
+      for (int i = 0; i < block; ++i)
+        note_out_bend[size_t(lane) * size_t(block) + size_t(i)] = v.bend_semitones;
+    if (extra_used(*this, kExtraPitchBend)) {
+      const size_t base = extra_index(lane, kExtraPitchBend, block);
+      for (int i = 0; i < block; ++i)
+        note_out_extra[base + size_t(i)] =
+            moving_pitch_bend ? v.pitch_bend_ramp.at(next_start + uint64_t(i))
+                              : v.pitch_bend_ramp.target;
+    }
+    if (extra_used(*this, kExtraModWheel)) {
+      const size_t base = extra_index(lane, kExtraModWheel, block);
+      for (int i = 0; i < block; ++i)
+        note_out_extra[base + size_t(i)] =
+            moving_mod_wheel ? v.mod_wheel_ramp.at(next_start + uint64_t(i))
+                             : v.mod_wheel_ramp.target;
+    }
+    if (extra_used(*this, kExtraExpression)) {
+      const size_t base = extra_index(lane, kExtraExpression, block);
+      for (int i = 0; i < block; ++i)
+        note_out_extra[base + size_t(i)] =
+            moving_expression ? v.expression_ramp.at(next_start + uint64_t(i))
+                              : v.expression_ramp.target;
     }
   }
   note_block_dirty = more_glide || more_ramp;
@@ -990,6 +1237,7 @@ void CompiledSchedule::Impl::render_boundary(int bi) {
                           plan.in[1].from ? plan.in[1].from : zeros.data(),
                           plan.in[2].from ? plan.in[2].from : zeros.data()};
   const bool pv[3] = {plan.in[0].per_voice, plan.in[1].per_voice, plan.in[2].per_voice};
+  const float amt[3] = {plan.in[0].amount, plan.in[1].amount, plan.in[2].amount};
   for (int lane = 0; lane < st.polyphony; ++lane) {
     st.bad[size_t(lane)] = 0;
     st.block_min[size_t(lane)] = std::numeric_limits<float>::infinity();
@@ -1002,10 +1250,10 @@ void CompiledSchedule::Impl::render_boundary(int bi) {
   bool shared_pan_constant = false;
   bool shared_pan_nonfinite = false;
   if (plan.voice_mix && !pv[2]) {
-    const float p0 = lane0_of(in_from[2], 0);
+    const float p0 = lane0_of(in_from[2], 0) * amt[2];
     bool constant = true;
     for (int i = 0; i < frames; ++i) {
-      const float value = lane0_of(in_from[2], i);
+      const float value = lane0_of(in_from[2], i) * amt[2];
       if (!std::isfinite(value)) shared_pan_nonfinite = true;
       if (value != p0) constant = false;
     }
@@ -1014,7 +1262,7 @@ void CompiledSchedule::Impl::render_boundary(int bi) {
       dsp::equal_power_pan(p0, shared_const_gl, shared_const_gr);
     } else {
       for (int i = 0; i < frames; ++i)
-        dsp::equal_power_pan(lane0_of(in_from[2], i), shared_gl[i], shared_gr[i]);
+        dsp::equal_power_pan(lane0_of(in_from[2], i) * amt[2], shared_gl[i], shared_gr[i]);
     }
   }
   if (plan.voice_mix) {
@@ -1139,10 +1387,10 @@ void CompiledSchedule::Impl::render_boundary(int bi) {
           float gr = shared_const_gr;
           bool pan_constant = false;
           if constexpr (PV) {
-            const float p0 = boundary_read<true>(pvbase, 0, l);
+            const float p0 = boundary_read<true>(pvbase, 0, l) * amt[2];
             pan_constant = true;
             for (int i = 1; i < frames; ++i)
-              if (boundary_read<true>(pvbase, i, l) != p0) {
+              if (boundary_read<true>(pvbase, i, l) * amt[2] != p0) {
                 pan_constant = false;
                 break;
               }
@@ -1155,11 +1403,11 @@ void CompiledSchedule::Impl::render_boundary(int bi) {
           float last2_0 = st.last2[size_t(lane)][0];
           float last2_1 = st.last2[size_t(lane)][1];
           for (int i = 0; i < frames; ++i) {
-            const float lv = boundary_read<LV>(lvbase, i, l);
-            const float rv = boundary_read<RV>(rvbase, i, l);
+            const float lv = boundary_read<LV>(lvbase, i, l) * amt[0];
+            const float rv = boundary_read<RV>(rvbase, i, l) * amt[1];
             if (!pan_constant) {
               if constexpr (PV) {
-                dsp::equal_power_pan(boundary_read<true>(pvbase, i, l), gl, gr);
+                dsp::equal_power_pan(boundary_read<true>(pvbase, i, l) * amt[2], gl, gr);
               } else {
                 gl = shared_gl[i];
                 gr = shared_gr[i];
@@ -1203,7 +1451,9 @@ void CompiledSchedule::Impl::render_boundary(int bi) {
         for (int i = 0; i < frames; ++i) {
           float v = 0.0f;
           for (int k = 0; k < plan.n_in; ++k)
-            v += pv[k] ? boundary_read<true>(bases[k], i, l) : boundary_read<false>(bases[k], i, 0);
+            v += (pv[k] ? boundary_read<true>(bases[k], i, l)
+                        : boundary_read<false>(bases[k], i, 0)) *
+                 amt[k];
           sums[0][i] += v;
           last2_0 = last1_0;
           last1_0 = v;
@@ -1352,6 +1602,9 @@ void CompiledSchedule::Impl::take_graph_from(Impl& next) {
     for (GroupSignals& sig : io.signals) sig.transport = &transport;
   for (const auto& node : nodes)
     for (GroupSignals& sig : node->fade_signals) sig.transport = &transport;
+  const uint8_t previous_extra = note_out_extra_used;
+  note_out_extra_used = next.note_out_extra_used;
+  if ((note_out_extra_used & ~previous_extra) != 0) refresh_note_out_extras();
   note_out_dirty = true;
 }
 
@@ -1454,6 +1707,9 @@ void CompiledSchedule::Impl::reset_state() {
   for (Signal& side : audio_in) std::fill(side.begin(), side.end(), f4(0.0f));
   for (Signal& side : audio_out) std::fill(side.begin(), side.end(), f4(0.0f));
   std::fill(note_out.begin(), note_out.end(), 0.0f);
+  std::fill(note_out_extra.begin(), note_out_extra.end(), 0.0f);
+  std::fill(note_out_bend.begin(), note_out_bend.end(), 0.0f);
+  note_out_has_bend = false;
   pending_expression_count = 0;
   note_out_dirty = true;
   note_block_dirty = false;
@@ -1513,7 +1769,7 @@ bool CompiledSchedule::Impl::has_active_fades() const {
 }
 
 void CompiledSchedule::Impl::render_block() {
-  const bool render_notes = note_out_dirty;
+  bool render_notes = note_out_dirty;
   note_out_dirty = false;
   bool first_out = true;
   for (const Op& op : ops) {
@@ -1529,7 +1785,7 @@ void CompiledSchedule::Impl::render_block() {
         }
         break;
       case Op::Kind::Params:
-        finish_params(op);
+        if (finish_params(op)) render_notes = true;
         break;
       case Op::Kind::Sum:
         sum_cables(op, *this);
@@ -1540,9 +1796,22 @@ void CompiledSchedule::Impl::render_block() {
       case Op::Kind::Boundary:
         render_boundary(op.boundary);
         break;
-      case Op::Kind::NoteIn:
-        render_note_in(*this, op.node_index, render_notes);
+      case Op::Kind::NoteIn: {
+        Node& node = *op.node;
+        bool changed = false;
+        if (node.note_bend_to_pitch >= 0 &&
+            size_t(node.note_bend_to_pitch) < node.params.size()) {
+          ParamSource& param = node.params[size_t(node.note_bend_to_pitch)];
+          const float choice =
+              param.has_pending_choice() ? param.finish_choice() : param.current_choice();
+          if (choice != node.note_bend_choice) {
+            node.note_bend_choice = choice;
+            changed = true;
+          }
+        }
+        render_note_in(*this, op.node_index, render_notes || changed);
         break;
+      }
       case Op::Kind::Run: {
         Node& node = *op.node;
         NodeIo& io = *op.io;

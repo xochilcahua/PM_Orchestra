@@ -1,0 +1,13 @@
+Test project /src/pm-orchestra/.worktrees/ui-c1/build/c1-asan
+    Start 29: plugin_alloc
+    Start 43: patch_json_edge
+    Start 42: patch_json
+1/4 Test #42: patch_json .......................   Passed    0.15 sec
+    Start 44: patch_fields
+2/4 Test #43: patch_json_edge ..................   Passed    0.20 sec
+3/4 Test #29: plugin_alloc .....................   Passed    0.27 sec
+4/4 Test #44: patch_fields .....................   Passed    0.14 sec
+
+100% tests passed out of 4
+
+Total Test time (real) =   0.30 sec

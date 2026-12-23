@@ -1,0 +1,1 @@
+BENCH string_part4 ns_per_lane_second=1912937.5 percent_one_core_per_voice=0.19129

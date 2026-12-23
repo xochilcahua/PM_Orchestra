@@ -1,0 +1,43 @@
+ASan+UBSan -O1
+67: Test timeout computed to be: 600
+67: [doctest] doctest version is "2.5.0"
+67: [doctest] run with "--help" for options
+67: MEMORY string sample_rate=48000 delay_bytes_per_lane=32768
+67: MEMORY string sample_rate=96000 delay_bytes_per_lane=65536
+67: MEMORY string sample_rate=192000 delay_bytes_per_lane=131072
+67: BENCH string ns_per_lane_second=1988562.5 percent_one_core_per_voice=0.19886
+67: TUNING_DISPERSION worst_cents=0.295765
+67: GLIDE_RELEASE ratio=0.172374 offsets=8.031579,1.384434
+67: GLIDE_LEVEL start_cents=21.161684 late_cents=1.496289
+67: T60_HIGH ends=0 brightness=30 f0=1760 t60=0.500702111
+67: T60_HIGH ends=0 brightness=30 f0=3520 t60=0.494508426
+67: T60_HIGH ends=0 brightness=100 f0=1760 t60=0.500720858
+67: T60_HIGH ends=0 brightness=100 f0=3520 t60=0.494621858
+67: T60_HIGH ends=1 brightness=30 f0=1760 t60=0.501495919
+67: T60_HIGH ends=1 brightness=30 f0=3520 t60=0.480258547
+67: T60_HIGH ends=1 brightness=100 f0=1760 t60=0.501484656
+67: T60_HIGH ends=1 brightness=100 f0=3520 t60=0.480196499
+67: ENERGY_GRID renders=288 worst_regrowth_db=-0.518 peak=1.943
+67: ENERGY_RANDOM renders=600 loudest_final_db=-10.687 peak=1.918
+67: T60_DISPERSION worst_to_880=0.0090 worst_at_1760=0.0261
+67: STILL_SOLVE strings=192 worst_error=0.0012
+67: STORED_ENERGY settings=240 worst_rise_per_block=5.75e-07
+67: BENCH string_extended ns_per_lane_second=2491625.0 percent_one_core_per_voice=0.24916
+67: ===============================================================================
+67: [doctest] test cases:     58 |     58 passed | 0 failed | 0 skipped
+67: [doctest] assertions: 304120 | 304120 passed | 0 failed |
+67: [doctest] Status: SUCCESS!
+72: Test timeout computed to be: 300
+72: [doctest] doctest version is "2.5.0"
+72: [doctest] run with "--help" for options
+72: TUNING worst_low_cents=8.519758 worst_high_cents=0.272247
+72: TUNING_POSITIONS worst_low_cents=6.194163 worst_high_cents=0.042190
+72: ===============================================================================
+72: [doctest] test cases:     2 |     2 passed | 0 failed | 0 skipped
+72: [doctest] assertions: 30172 | 30172 passed | 0 failed |
+72: [doctest] Status: SUCCESS!
+1/3 Test #67: module.string ....................   Passed  179.97 sec
+2/3 Test #72: module.string_tuning .............   Passed  152.75 sec
+3/3 Test #80: module.conformance ...............   Passed   12.97 sec
+The following tests passed:
+100% tests passed out of 3

@@ -33,6 +33,7 @@ C++20, bare CLAP + clap-wrapper, Dear ImGui + imgui-node-editor, pugl + OpenGL 3
 - `tools/`: the headless render CLI and analysis tools.
 - `tests/`
 - `evidence/`
+- `parked/`: work postponed out of the build, one folder per parked Module. Nothing under it is built, registered, shipped or tested.
 
 ## Code style
 

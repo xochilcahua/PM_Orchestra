@@ -61,6 +61,8 @@ struct Node {
   bool signal_per_voice = false;
   bool is_note_in = false;
   bool is_voice_mix = false;
+  int note_bend_to_pitch = -1;
+  float note_bend_choice = 1.0f;
   int groups = 1;
   std::vector<Signal> outlets;
   std::vector<ParamSource> params;
@@ -94,11 +96,13 @@ struct CableSignal {
 struct SourceSignal {
   const f4* from = nullptr;
   bool per_voice = false;
+  float amount = 1.0f;
 };
 
 struct BoundaryInput {
   const f4* from = nullptr;
   bool per_voice = false;
+  float amount = 1.0f;
 };
 
 struct BoundaryPlan {
@@ -253,8 +257,15 @@ struct Voice {
   float tuning = 0.0f;
   float pressure = 0.0f;
   float slide = 0.0f;
+  float pitch_bend = 0.0f;
+  float bend_semitones = 0.0f;
+  float mod_wheel = 0.0f;
+  float expression = 1.0f;
   NoteRamp pressure_ramp;
   NoteRamp slide_ramp;
+  NoteRamp pitch_bend_ramp;
+  NoteRamp mod_wheel_ramp;
+  NoteRamp expression_ramp;
   uint32_t note_start_block = 0;
   int note_start_frame = 0;
   bool gliding = false;
@@ -358,6 +369,10 @@ struct CompiledSchedule::Impl {
   uint32_t block_index = 0;
   int current_event_frame = 0;
   std::vector<float> note_out;
+  std::vector<float> note_out_extra;
+  std::vector<float> note_out_bend;
+  uint8_t note_out_extra_used = 0;
+  bool note_out_has_bend = false;
   std::array<PendingExpression, 1024> pending_expressions{};
   size_t pending_expression_count = 0;
   std::array<f4, kMaxFrames> zeros{};
@@ -378,6 +393,8 @@ struct CompiledSchedule::Impl {
   void note_off(int port, int channel, int key, int noteid, float release_velocity, int frame);
   void note_expression(int port, int channel, int key, int noteid, int expression, float value,
                        int frame);
+  void controller(int port, int channel, int key, int noteid, int which, float value,
+                  float semitones, int frame);
   void note_choke(int port, int channel, int key, int noteid, int frame);
   void set_slot_value(int slot, float value, int frame, bool at_block_start);
   void set_param_mod(int slot, float amount, int port, int channel, int key, int noteid, int frame,
@@ -401,6 +418,8 @@ struct CompiledSchedule::Impl {
   Voice* allocate_voice(const Notes::Note& note);
   void voice_release(Voice* v, float velocity);
   void voice_expression(Voice* v, int expression, float value);
+  void voice_controller(Voice* v, int which, const Notes::Note& note);
+  void refresh_note_out_extras();
   void end_voice_physical(Voice* v, bool correction);
   void end_voice_natural(Voice* v, bool correction);
   void detach_vm();

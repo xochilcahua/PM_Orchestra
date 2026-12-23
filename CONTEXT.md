@@ -31,7 +31,7 @@ A connection from one Outlet to one Inlet.
 _Avoid_: wire, link, edge
 
 **Cable Amount**:
-The gain a Cable applies before its signal is added to a Parameter (default 1).
+The gain a Cable applies before its signal is added to an Inlet or Parameter (default 1).
 _Avoid_: depth, attenuation
 
 **Feedback Cable**:
@@ -87,7 +87,7 @@ The user-set maximum number of simultaneous Voices (1 = monosynth, up to 127 or 
 _Avoid_: voice count
 
 **Note In**:
-The Module that turns incoming notes, MPE and note expressions into per-Voice signals (pitch, gate, velocity, pressure, slide, release velocity).
+The Module that turns incoming notes, MPE, MIDI CC 1, 11 and 121, pitch bend and note expressions into per-Voice signals (pitch, gate, velocity, pressure, slide, release velocity, pitch bend, mod wheel, expression).
 
 **Voice Mix**:
 The Module marking the boundary between per-Voice processing (upstream) and once-per-Patch processing (downstream).

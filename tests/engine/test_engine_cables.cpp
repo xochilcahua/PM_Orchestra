@@ -71,9 +71,16 @@ TEST_CASE("engine: Cables add to a ramp that is under way") {
   for (size_t i = 0; i < kFrames; ++i) REQUIRE(out.l[i + kBlock] == clamp1(out.r[i + kBlock] + 0.5f * a[i]));
 }
 
-TEST_CASE("engine: Cable Amount has no effect on a Cable into an Inlet") {
-  const Stereo out = play(noises(1).mod(10, "t13_gain").cable(1, "out", 10, "in", 0.25).cable(10, "out", 90, "left"));
-  CHECK(first_difference(out.l, noise(1), kBlock) == -1);
+TEST_CASE("engine: Cable Amount scales a Cable into an Inlet") {
+  const auto a = noise(1);
+  for (float amount : {0.25f, -2.0f, 0.5f, 0.0f}) {
+    CAPTURE(amount);
+    std::vector<float> expected(kFrames);
+    for (size_t i = 0; i < kFrames; ++i) expected[i] = amount * a[i];
+    const Stereo out = play(noises(1).mod(10, "t13_gain").cable(1, "out", 10, "in", amount)
+                                .cable(10, "out", 90, "left"));
+    CHECK(first_difference(out.l, expected, kBlock) == -1);
+  }
 }
 
 TEST_CASE("engine: an uncabled right Inlet copies left, and is not connected") {

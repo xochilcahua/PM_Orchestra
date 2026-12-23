@@ -1,0 +1,147 @@
+  1/145 Test  #71: module.blown .....................   Passed   26.48 sec
+  2/145 Test  #72: module.string_tuning .............   Passed   25.77 sec
+  3/145 Test  #68: module.modal .....................   Passed   13.98 sec
+  4/145 Test  #30: plugin_window ....................   Passed    3.25 sec
+  5/145 Test  #78: wavetable_assets .................   Passed    3.50 sec
+  6/145 Test  #79: wavetable_picker .................   Passed    2.24 sec
+  7/145 Test #121: voices_rules .....................   Passed    6.16 sec
+  8/145 Test  #97: live_edit ........................   Passed    1.91 sec
+  9/145 Test #123: voices_rules_large_random ........   Passed    1.75 sec
+ 10/145 Test #109: voices_lifetime ..................   Passed    1.42 sec
+ 11/145 Test  #24: analyze_module_signals ...........   Passed    5.69 sec
+ 12/145 Test   #9: dsp_kit_svf ......................   Passed    3.03 sec
+ 13/145 Test  #77: modetable_editor .................   Passed   11.10 sec
+ 14/145 Test  #74: patchbay_ui ......................   Passed    2.70 sec
+ 15/145 Test  #19: analyze_t60 ......................   Passed    2.69 sec
+ 16/145 Test  #31: testhost .........................   Passed    0.46 sec
+ 17/145 Test #122: voices_rules_large_pedal .........   Passed    0.23 sec
+ 18/145 Test  #28: plugin ...........................   Passed    0.78 sec
+ 19/145 Test  #18: analyze_pitch_peaks ..............   Passed    1.86 sec
+ 20/145 Test #104: safety_patch .....................   Passed    0.98 sec
+ 21/145 Test  #75: controlbay_ui ....................   Passed    0.87 sec
+ 22/145 Test  #13: dsp_kit_lanes ....................   Passed    0.90 sec
+ 23/145 Test  #99: rate_class_latency ...............   Passed    0.86 sec
+ 24/145 Test #118: voices_cpu_audit .................   Passed    0.26 sec
+ 25/145 Test  #25: analyze_module_signals_api .......   Passed    0.89 sec
+ 26/145 Test #110: voices_guard .....................   Passed    0.20 sec
+ 27/145 Test  #88: engine_blocks ....................   Passed    0.83 sec
+ 28/145 Test #111: voices_lanes .....................   Passed    0.18 sec
+ 29/145 Test #106: engine_real_modules ..............   Passed    3.92 sec
+ 30/145 Test  #23: analyze_cli ......................   Passed    0.63 sec
+ 31/145 Test #124: voices_rules_tails_0 .............   Passed    0.04 sec
+ 32/145 Test #114: voices_script ....................   Passed    0.21 sec
+ 33/145 Test #125: voices_rules_tails_1 .............   Passed    0.05 sec
+ 34/145 Test #100: rate_class_audio .................   Passed    0.59 sec
+ 35/145 Test #126: voices_rules_tails_2 .............   Passed    0.05 sec
+ 36/145 Test #108: voices_inference .................   Passed    0.21 sec
+ 37/145 Test  #21: analyze_alias ....................   Passed    0.63 sec
+ 38/145 Test #127: voices_rules_tails_3 .............   Passed    0.05 sec
+ 39/145 Test #117: voices_cpu_sound .................   Passed    0.15 sec
+ 40/145 Test #115: voices_determinism ...............   Passed    0.17 sec
+ 41/145 Test  #35: rig_block_size ...................   Passed    0.54 sec
+ 42/145 Test #128: voices_rules_tails_4 .............   Passed    0.05 sec
+ 43/145 Test #129: voices_rules_tails_5 .............   Passed    0.05 sec
+ 44/145 Test  #26: stb_image_write_once .............   Passed    0.06 sec
+ 45/145 Test #112: voices_note_in ...................   Passed    0.17 sec
+ 46/145 Test  #96: engine_structural ................   Passed    0.23 sec
+ 47/145 Test  #86: gui_harness_patchbay .............   Passed    0.35 sec
+ 48/145 Test  #29: plugin_alloc .....................   Passed    0.12 sec
+ 49/145 Test #113: voices_voice_mix .................   Passed    0.14 sec
+ 50/145 Test #119: voices_alloc .....................   Passed    0.10 sec
+ 51/145 Test  #11: dsp_kit_adaa .....................   Passed    0.46 sec
+ 52/145 Test #120: voices_glide .....................   Passed    0.11 sec
+ 53/145 Test   #1: lanes ............................   Passed    0.08 sec
+ 54/145 Test #107: engine_notes .....................   Passed    0.09 sec
+ 55/145 Test  #22: analyze_spectrogram ..............   Passed    0.25 sec
+ 56/145 Test  #76: meter ............................   Passed    0.01 sec
+ 57/145 Test #130: voices_rules_tails_6 .............   Passed    0.05 sec
+ 58/145 Test   #6: midi_mpe .........................   Passed    0.13 sec
+ 59/145 Test  #41: modetable ........................   Passed    0.14 sec
+ 60/145 Test #105: engine_master ....................   Passed    0.09 sec
+ 61/145 Test #131: voices_rules_tails_7 .............   Passed    0.05 sec
+ 62/145 Test  #92: engine_schedule ..................   Passed    0.23 sec
+ 63/145 Test  #95: engine_host_input ................   Passed    0.09 sec
+ 64/145 Test  #87: gui_harness_followups ............   Passed    0.06 sec
+ 65/145 Test  #93: engine_alloc .....................   Passed    0.18 sec
+ 66/145 Test #103: safety_limiter ...................   Passed    0.14 sec
+ 67/145 Test   #7: dsp_kit_math .....................   Passed    0.14 sec
+ 68/145 Test #133: voices_rules_tails_9 .............   Passed    0.05 sec
+ 69/145 Test   #3: rng ..............................   Passed    0.16 sec
+ 70/145 Test #134: voices_rules_tails_10 ............   Passed    0.05 sec
+ 71/145 Test #136: voices_rules_tails_12 ............   Passed    0.05 sec
+ 72/145 Test #138: voices_rules_tails_14 ............   Passed    0.04 sec
+ 73/145 Test #101: rate_class_settings ..............   Passed    0.15 sec
+ 74/145 Test #132: voices_rules_tails_8 .............   Passed    0.05 sec
+ 75/145 Test  #27: shell_entry ......................   Passed    0.16 sec
+ 76/145 Test   #8: dsp_kit_delay ....................   Passed    0.18 sec
+ 77/145 Test #137: voices_rules_tails_13 ............   Passed    0.05 sec
+ 78/145 Test #143: voices_rules_tails_19 ............   Passed    0.05 sec
+ 79/145 Test #140: voices_rules_tails_16 ............   Passed    0.05 sec
+ 80/145 Test #142: voices_rules_tails_18 ............   Passed    0.05 sec
+ 81/145 Test #135: voices_rules_tails_11 ............   Passed    0.05 sec
+ 82/145 Test #139: voices_rules_tails_15 ............   Passed    0.04 sec
+ 83/145 Test  #84: gui_harness_input ................   Passed    0.03 sec
+ 84/145 Test #141: voices_rules_tails_17 ............   Passed    0.04 sec
+ 85/145 Test  #44: module_api_registry ..............   Passed    0.09 sec
+ 86/145 Test  #80: module.conformance ...............   Passed    1.15 sec
+ 87/145 Test  #12: dsp_kit_halfband .................   Passed    0.11 sec
+ 88/145 Test  #85: gui_harness_golden ...............   Passed    0.01 sec
+ 89/145 Test  #89: engine_feedback ..................   Passed    0.11 sec
+ 90/145 Test  #90: engine_cables ....................   Passed    0.10 sec
+ 91/145 Test #102: rate_class_overflow ..............   Passed    0.11 sec
+ 92/145 Test  #43: patch_json_edge ..................   Passed    0.10 sec
+ 93/145 Test  #83: gui_harness_rasterizer ...........   Passed    0.01 sec
+ 94/145 Test  #39: module_api_round2 ................   Passed    0.13 sec
+ 95/145 Test  #10: dsp_kit_filters ..................   Passed    0.15 sec
+ 96/145 Test  #91: engine_ramps .....................   Passed    0.17 sec
+ 97/145 Test  #14: dsp_kit_golden ...................   Passed    0.17 sec
+ 98/145 Test  #15: dsp_kit_lane_reset ...............   Passed    0.09 sec
+ 99/145 Test   #4: denormals ........................   Passed    0.08 sec
+100/145 Test  #32: module_api .......................   Passed    0.08 sec
+101/145 Test  #36: rig_transport ....................   Passed    0.11 sec
+102/145 Test   #2: lanes_filter .....................   Passed    0.08 sec
+103/145 Test  #38: module_api_alloc .................   Passed    0.10 sec
+104/145 Test  #40: module_api_round2_lanes ..........   Passed    0.08 sec
+105/145 Test  #42: patch_json .......................   Passed    0.10 sec
+106/145 Test  #37: module_api_choice_options ........   Passed    0.09 sec
+107/145 Test  #17: analyze_wav ......................   Passed    0.09 sec
+108/145 Test  #20: analyze_levels_scan ..............   Passed    0.09 sec
+109/145 Test  #33: module_api_gate ..................   Passed    0.11 sec
+110/145 Test   #5: param_map ........................   Passed    0.09 sec
+111/145 Test  #16: dsp_kit_blep .....................   Passed    0.10 sec
+112/145 Test  #45: module_api_registry_dup ..........   Passed    0.09 sec
+113/145 Test  #73: module.registry ..................   Passed    0.11 sec
+114/145 Test  #81: module.conformance_faults ........   Passed    0.18 sec
+115/145 Test  #66: module.reverb ....................   Passed   24.31 sec
+116/145 Test  #52: module.lfo .......................   Passed   11.19 sec
+117/145 Test  #54: module.operator ..................   Passed   10.63 sec
+118/145 Test  #56: module.wavetable .................   Passed    9.97 sec
+119/145 Test  #82: module.scaling ...................   Passed   35.80 sec
+120/145 Test  #63: module.phaser ....................   Passed    8.46 sec
+121/145 Test  #57: module.filter ....................   Passed    9.16 sec
+122/145 Test  #53: module.analog_osc ................   Passed    9.14 sec
+123/145 Test  #67: module.string ....................   Passed   28.03 sec
+124/145 Test  #61: module.compressor ................   Passed    7.28 sec
+125/145 Test  #59: module.analog_filter .............   Passed   16.30 sec
+126/145 Test  #55: module.additive ..................   Passed    3.95 sec
+127/145 Test  #60: module.drive .....................   Passed    3.79 sec
+128/145 Test  #98: live_edit_perf ...................   Passed    1.39 sec
+129/145 Test  #62: module.chorus ....................   Passed    3.53 sec
+130/145 Test #145: mcp_live .........................   Passed    1.60 sec
+131/145 Test #144: mcp ..............................   Passed    1.32 sec
+132/145 Test  #64: module.freq_shifter ..............   Passed    2.64 sec
+133/145 Test  #70: module.particles .................   Passed    0.98 sec
+134/145 Test  #51: module.noise .....................   Passed    2.36 sec
+135/145 Test  #65: module.delay .....................   Passed    2.01 sec
+136/145 Test  #69: module.strike ....................   Passed    0.69 sec
+137/145 Test  #50: module.envelope ..................   Passed    1.35 sec
+138/145 Test  #58: module.eq ........................   Passed    0.99 sec
+139/145 Test  #49: module.mixer .....................   Passed    0.92 sec
+140/145 Test  #48: module.vca .......................   Passed    0.50 sec
+141/145 Test #116: voices_cpu .......................   Passed    0.20 sec
+142/145 Test  #34: rig ..............................   Passed    0.41 sec
+143/145 Test  #94: engine_cli .......................   Passed    0.19 sec
+144/145 Test  #47: module.voice_mix .................   Passed    0.16 sec
+145/145 Test  #46: module.note_in ...................   Passed    0.10 sec
+100% tests passed out of 145
+Total Test time (real) = 283.44 sec

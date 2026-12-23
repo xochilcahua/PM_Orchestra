@@ -1,0 +1,13 @@
+string: percent of one core per Voice, one Lane group size per row
+lanes 1 steady, plain 0.0853%
+lanes 1 steady, Dispersion and Tension Glide 0.2161%
+lanes 1 every Parameter but Ends modulated, plain 0.1888%
+lanes 1 every Parameter but Ends modulated, Dispersion and Tension Glide 0.3180%
+lanes 16 steady, plain 0.0697%
+lanes 16 steady, Dispersion and Tension Glide 0.1981%
+lanes 16 every Parameter but Ends modulated, plain 0.1732%
+lanes 16 every Parameter but Ends modulated, Dispersion and Tension Glide 0.3027%
+lanes 64 steady, plain 0.0743%
+lanes 64 steady, Dispersion and Tension Glide 0.2002%
+lanes 64 every Parameter but Ends modulated, plain 0.1747%
+lanes 64 every Parameter but Ends modulated, Dispersion and Tension Glide 0.3029%

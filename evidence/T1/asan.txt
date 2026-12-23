@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/ui-t1/build/t1-asan
+    Start 88: tad_theme
+1/1 Test #88: tad_theme ........................   Passed    3.93 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   3.94 sec

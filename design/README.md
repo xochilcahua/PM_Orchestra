@@ -38,7 +38,7 @@ These terms come from the project's glossary (`CONTEXT.md` in the repo). Use the
 | **Voice / Polyphony** | One sounding note / the maximum number of Voices (1-128). |
 | **Patch Settings** | Polyphony, mono/legato/glide and note priority, internal sample rate (eco / normal / high), block size, seed, Safety Limiter on or off. |
 
-### The Modules of v1 (28)
+### The Modules of v1 (27)
 
 The add-Module menu uses these groups. Each Module's box shows its Inlets, Outlets and Parameters.
 
@@ -56,7 +56,6 @@ The add-Module menu uses these groups. Each Module's box shows its Inlets, Outle
 | | **Noise** | White, pink, brown, violet, dust, clocked. |
 | Physical modeling | **Strike** | Exciter: Mallet, Pluck or Burst. |
 | | **Particles** | Shaker-like random collisions (maracas, cabasa, tambourine...). |
-| | **String** | Tuned string, 1-12 strings, bow, dispersion, buzz. |
 | | **Modal** | Resonating body from a **Mode Table** (bar, bell, membrane, glass, vowels...); bow; Position. |
 | | **Blown** | Reed, flute (Jet) or brass (Lip) with a bore. |
 | Filters | **Filter** | Clean state-variable filter, low/band/high-pass Outlets. |
@@ -72,7 +71,9 @@ The add-Module menu uses these groups. Each Module's box shows its Inlets, Outle
 | Utilities | **VCA** | Gain; also ring modulation and tremolo. |
 | | **Mixer** | Four stereo channels with level and pan. |
 
-Typical box sizes: a small Module (VCA) has 2 Inlets, 1 Outlet, 1 Parameter; a large one (Modal, String, Compressor) has 6-10 Inlets, 2-3 Outlets and 10-16 Parameters. Design for both, and for Patches of 5 to 60 Modules.
+String (ticket #35) is postponed to v2 and parked in `parked/string/`.
+
+Typical box sizes: a small Module (VCA) has 2 Inlets, 1 Outlet, 1 Parameter; a large one (Modal, Compressor) has 6-10 Inlets, 2-3 Outlets and 10-16 Parameters. Design for both, and for Patches of 5 to 60 Modules.
 
 If you have the repository: per-Module Parameters, ranges and units are in `docs/modules/<module>.md` (14 so far) and in the GitHub issues of the newer Modules. Example Patch files: `scripts/demo/synth_patch.json`, `tests/engine/fixtures/real/*.json`. Current test UI screenshots: `evidence/14/*.png`, `evidence/41/*.png`. A demo with audio: run `python3 scripts/demo/make_demo.py <build>/` (see `scripts/demo/`).
 

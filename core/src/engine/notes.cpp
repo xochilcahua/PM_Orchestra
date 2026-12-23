@@ -259,8 +259,8 @@ void Notes::note_on(int port, int channel, int key, int id, float velocity, floa
   note = Note{};
   note.order = next_order_++;
   note.token = next_token();
-  note.port = int16_t(port);
-  note.channel = int16_t(channel);
+  note.port = int8_t(port);
+  note.channel = int8_t(channel);
   note.key = int16_t(key);
   note.id = id;
   note.velocity = velocity;
@@ -268,6 +268,13 @@ void Notes::note_on(int port, int channel, int key, int id, float velocity, floa
   note.tuning = tuning;
   note.pressure = std::clamp(pressure, 0.0f, 1.0f);
   note.slide = std::clamp(slide, 0.0f, 1.0f);
+  if (port >= 0 && port < 16 && channel >= 0 && channel < 16) {
+    const ChannelController& cc = controllers_[size_t(port)][size_t(channel)];
+    note.pitch_bend = cc.pitch_bend;
+    note.bend_semitones = cc.bend_semitones;
+    note.mod_wheel = cc.mod_wheel;
+    note.expression = cc.expression;
+  }
   note.key_down = 1;
   table_maintain_add(note.token, count_ - 1);
   if (!mono) {
@@ -381,6 +388,66 @@ void Notes::expression(int port, int channel, int key, int id, int which, float 
     else if (which == 3) n.slide = std::clamp(value, 0.0f, 1.0f);
     if (n.voice != kVoiceNone) emit(ActionKind::Expression, n, uint8_t(which));
   }
+}
+
+void Notes::controller(int port, int channel, int key, int id, int which, float value,
+                       float semitones) {
+  if (!std::isfinite(value)) return;
+  if (which == 0) {
+    value = std::clamp(value, -1.0f, 1.0f);
+    if (!std::isfinite(semitones)) semitones = 0.0f;
+  } else {
+    value = std::clamp(value, 0.0f, 1.0f);
+    semitones = 0.0f;
+  }
+  if (key == -1 && id == -1 && port >= 0 && port < 16 && channel >= 0 && channel < 16 &&
+      which >= 0 && which <= 2) {
+    ChannelController& cc = controllers_[size_t(port)][size_t(channel)];
+    if (which == 0) {
+      cc.pitch_bend = value;
+      cc.bend_semitones = semitones;
+    } else if (which == 1) {
+      cc.mod_wheel = value;
+    } else {
+      cc.expression = value;
+    }
+  }
+  for (size_t i = 0; i < count_; ++i) {
+    Note& n = notes_[i];
+    if (!matches(n, port, channel, key, id)) continue;
+    if (which == 0) {
+      n.pitch_bend = value;
+      n.bend_semitones = semitones;
+    } else if (which == 1) {
+      n.mod_wheel = value;
+    } else if (which == 2) {
+      n.expression = value;
+    }
+    if (n.voice != kVoiceNone) emit(ActionKind::Controller, n, uint8_t(which));
+  }
+}
+
+void Notes::pitch_bend(int port, int channel, int key, int id, float normalized, float semitones) {
+  controller(port, channel, key, id, 0, normalized, semitones);
+}
+
+void Notes::mod_wheel(int port, int channel, int key, int id, float value) {
+  controller(port, channel, key, id, 1, value, 0.0f);
+}
+
+void Notes::expression_pedal(int port, int channel, int key, int id, float value) {
+  controller(port, channel, key, id, 2, value, 0.0f);
+}
+
+void Notes::reset_controllers(int port, int channel, int key, int id) {
+  pitch_bend(port, channel, key, id, 0.0f, 0.0f);
+  mod_wheel(port, channel, key, id, 0.0f);
+  expression_pedal(port, channel, key, id, 1.0f);
+}
+
+void Notes::reset_channel_controllers() {
+  for (auto& row : controllers_)
+    for (ChannelController& cc : row) cc = ChannelController{};
 }
 
 bool Notes::pedal_down(int port, int channel) const {
@@ -541,6 +608,7 @@ void Notes::reset() {
   next_order_ = 1;
   sounding_token_ = 0;
   for (auto& row : sustain_) row.fill(false);
+  reset_channel_controllers();
   action_count_ = 0;
   action_read_ = 0;
   orphans_ = false;
@@ -622,12 +690,13 @@ size_t Notes::sounding(Sound* out, size_t capacity) const {
     for (size_t i = 0; i < count_ && n < capacity; ++i) {
       const Note& note = notes_[i];
       if (note.ending || (!note.key_down && !note.pedal_held)) continue;
-      out[n++] = {float(note.key) + note.retune + note.tuning, note.velocity};
+      out[n++] = {float(note.key) + note.retune + note.tuning + note.bend_semitones, note.velocity};
     }
   } else if (sounding_token_ != 0) {
     const Note* note = find(sounding_token_);
     if (note != nullptr && !note->ending && (note->key_down || note->pedal_held))
-      out[n++] = {float(note->key) + note->retune + note->tuning, note->velocity};
+      out[n++] = {float(note->key) + note->retune + note->tuning + note->bend_semitones,
+                  note->velocity};
   }
   std::sort(out, out + n, [](const Sound& a, const Sound& b) {
     if (a.pitch != b.pitch) return a.pitch < b.pitch;

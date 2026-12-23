@@ -15,7 +15,9 @@
     {
       "id": 1,
       "type": "note_in",
-      "params": {},
+      "params": {
+        "bend_to_pitch": 1
+      },
       "pos": [
         30,
         30

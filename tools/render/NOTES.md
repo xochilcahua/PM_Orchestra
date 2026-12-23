@@ -42,10 +42,16 @@ Examples:
 `midi` and `mpe` take a raw MIDI message as three bytes, written as decimal numbers:
 status (128 to 255), data1 and data2 (0 to 127). Note on and off, sustain (CC 64), pressure
 (channel pressure and polyphonic aftertouch), pitch bend (14-bit, centred at 8192, divided by
-8192 on both sides), CC 74 (Slide), RPN 0 (Pitch Bend Sensitivity) and RPN 6 (MPE member
-channel count) are applied. Bend, pressure, CC 74 and RPN ranges are kept per channel before a
-note starts and applied on the note's first sample. Note on writes channel velocity as the
-Note In Velocity; note off writes the release velocity byte as Release Velocity.
+8192 on both sides), CC 1 (Mod Wheel), CC 11 (Expression), CC 121 (Reset All Controllers:
+Pitch Bend 0, Mod Wheel 0, Expression 1), CC 74 (Slide), RPN 0 (Pitch Bend Sensitivity) and
+RPN 6 (MPE member channel count) are applied. Bend, pressure, CC 74 and RPN ranges are kept per
+channel before a note starts and applied on the note's first sample. Note on writes channel
+velocity as the Note In Velocity; note off writes the release velocity byte as Release
+Velocity. Mod Wheel and Expression follow the note's channel, and in MPE a manager channel
+message reaches every Member channel of the zone. Pitch Bend, Mod Wheel and Expression ramp over
+5 ms in each Voice and a new note starts at the present values. A pitch bend event also carries
+the semitone bend for Note In's `bend_to_pitch` Choice (On by default); Off leaves Pitch to CLAP
+Tuning and sends the normalized bend only to the Pitch Bend Outlet.
 
 ```
 0 midi 144 60 100

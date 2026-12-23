@@ -3,7 +3,7 @@
   "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
   "modules": [
     {"id": 1, "type": "analog_osc", "params": {"coarse": 24, "shape": 0, "unison": 0}, "pos": [30, 30]},
-    {"id": 2, "type": "modal", "data": {"format": 1, "name": "Test", "shape": "sin", "modes": [{"ratio": 1, "gain": 1, "t60": 4, "k": 1}]}, "params": {"modes": 0, "pitch": 24, "decay": 4, "position": 0.5, "width": 0.5}, "pos": [240, 30]},
+    {"id": 2, "type": "modal", "data": {"format": 1, "name": "Test", "shape": "sin", "modes": [{"ratio": 1, "gain": 1, "t60": 4, "k": 1}]}, "params": {"modes": 0, "pitch": 24, "decay": 4, "position": 0.001, "width": 0.5}, "pos": [240, 30]},
     {"id": 3, "type": "voice_mix", "params": {"max_tail": 0.05}, "pos": [480, 30]},
     {"id": 4, "type": "audio_out", "pos": [700, 30]}
   ],

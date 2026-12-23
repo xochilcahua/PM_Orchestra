@@ -16,6 +16,9 @@ using OrderedJson = nlohmann::ordered_json;
 
 constexpr const char* kNotePriorities[] = {"last", "low", "high"};
 constexpr const char* kRateClasses[] = {"eco", "normal", "high"};
+constexpr const char* kModuleDensities[] = {"exp", "cmp", "min"};
+constexpr const char* kControlWidgets[] = {"knob", "vslider", "tick", "dropdown", "switcher"};
+constexpr const char* kControlCurves[] = {"LINEAR", "LOG", "EXP"};
 
 struct PatchError : std::runtime_error {
   using std::runtime_error::runtime_error;
@@ -84,6 +87,24 @@ Enum to_enum(const Json& v, const char* const (&names)[N], const std::string& wh
     options += (i > 0 ? ", " : "") + in_quotes(names[i]);
   }
   fail(where, show(v) + " is not one of " + options);
+}
+
+template <class Enum, size_t N>
+std::optional<Enum> match_enum(const Json& v, const char* const (&names)[N]) {
+  for (size_t i = 0; i < N; ++i)
+    if (v == names[i]) return Enum(i);
+  return std::nullopt;
+}
+
+std::optional<std::vector<std::string>> read_tags(const Json& v) {
+  if (!v.is_array()) return std::nullopt;
+  std::vector<std::string> tags;
+  tags.reserve(v.size());
+  for (const Json& item : v) {
+    if (!item.is_string()) return std::nullopt;
+    tags.push_back(item.get<std::string>());
+  }
+  return tags;
 }
 
 PatchSettings read_settings(Json j) {
@@ -182,6 +203,13 @@ struct Reader {
     if (entry == nullptr) fail(where + ".type", "unknown Module type " + in_quotes(m.type));
     if (!modules.emplace(m.id, entry).second)
       fail(where + ".id", std::to_string(m.id) + " is already used by another Module; ids must be unique");
+    if (const auto v = take(j, "label")) m.label = to_string(*v, where + ".label");
+    if (const auto v = take(j, "bypass")) m.bypass = to_bool(*v, where + ".bypass");
+    if (const auto v = take(j, "density")) {
+      const std::string text = to_string(*v, where + ".density");
+      if (const auto e = match_enum<ModuleDensity>(*v, kModuleDensities)) m.density = *e;
+      else m.density_raw = text;
+    }
 
     Json params = take(j, "params").value_or(Json::object());
     check_object(params, where + ".params");
@@ -283,6 +311,18 @@ struct Reader {
       if (other.slot == e.slot)
         fail(where + ".slot", "Control Slot " + std::to_string(e.slot) + " is already used by Exposed Control \"" +
                                   other.param + "\" of Module " + std::to_string(other.module));
+    if (const auto v = take(j, "group")) e.group = to_string(*v, where + ".group");
+    if (const auto v = take(j, "widget")) {
+      const std::string text = to_string(*v, where + ".widget");
+      if (const auto w = match_enum<ControlWidget>(*v, kControlWidgets)) e.widget = *w;
+      else e.widget_raw = text;
+    }
+    if (const auto v = take(j, "curve")) {
+      const std::string text = to_string(*v, where + ".curve");
+      if (const auto c = match_enum<ControlCurve>(*v, kControlCurves)) e.curve = *c;
+      else e.curve_raw = text;
+    }
+    if (const auto v = take(j, "visible")) e.visible = to_bool(*v, where + ".visible");
     e.unknown = std::move(j);
     patch.exposed.push_back(std::move(e));
   }
@@ -295,10 +335,27 @@ struct Reader {
       (this->*read_item)(std::move((*list)[i]), std::string(key) + "[" + std::to_string(i) + "]");
   }
 
+  void read_metadata(Json& j) {
+    const auto read_string = [&](const char* key, std::optional<std::string>& field) {
+      if (const auto v = take(j, key)) {
+        if (v->is_string()) field = v->get<std::string>();
+        else j[key] = std::move(*v);
+      }
+    };
+    read_string("name", patch.name);
+    read_string("author", patch.author);
+    if (const auto v = take(j, "tags")) {
+      if (const auto tags = read_tags(*v)) patch.tags = *tags;
+      else j["tags"] = std::move(*v);
+    }
+    read_string("notes", patch.notes);
+  }
+
   void read(Json j) {
     check_object(j, "the JSON document");
     const Json format = need(j, "format", "the JSON document");
     if (format != 1) fail("format", "this version reads Patch format 1, not " + show(format));
+    read_metadata(j);
     if (auto v = take(j, "settings")) patch.settings = read_settings(std::move(*v));
     read_list(j, "modules", &Reader::read_module);
     read_list(j, "cables", &Reader::read_cable);
@@ -342,6 +399,10 @@ OrderedJson write_module(const PatchModule& m) {
   OrderedJson j = OrderedJson::object();
   j["id"] = m.id;
   j["type"] = m.type;
+  if (m.label) j["label"] = *m.label;
+  if (m.bypass) j["bypass"] = *m.bypass;
+  if (m.density) j["density"] = kModuleDensities[size_t(*m.density)];
+  else if (m.density_raw) j["density"] = *m.density_raw;
   Json params = m.unknown_params.is_object() ? m.unknown_params : Json::object();
   for (const auto& [id, value] : m.params) params[id] = number(value);
   j["params"] = OrderedJson(params);
@@ -379,6 +440,12 @@ OrderedJson write_exposed(const ExposedControl& e) {
   j["param"] = e.param;
   j["label"] = e.label;
   j["slot"] = e.slot;
+  if (e.group) j["group"] = *e.group;
+  if (e.widget) j["widget"] = kControlWidgets[size_t(*e.widget)];
+  else if (e.widget_raw) j["widget"] = *e.widget_raw;
+  if (e.curve) j["curve"] = kControlCurves[size_t(*e.curve)];
+  else if (e.curve_raw) j["curve"] = *e.curve_raw;
+  if (e.visible) j["visible"] = *e.visible;
   add_unknown(j, e.unknown);
   return j;
 }
@@ -413,6 +480,14 @@ LoadResult load_patch(std::string_view text, const Registry& registry, Patch& pa
 std::string save_patch(const Patch& patch) {
   OrderedJson j = OrderedJson::object();
   j["format"] = 1;
+  if (patch.name) j["name"] = *patch.name;
+  if (patch.author) j["author"] = *patch.author;
+  if (patch.tags) {
+    OrderedJson tags = OrderedJson::array();
+    for (const std::string& tag : *patch.tags) tags.push_back(tag);
+    j["tags"] = std::move(tags);
+  }
+  if (patch.notes) j["notes"] = *patch.notes;
   j["settings"] = write_settings(patch.settings);
   j["modules"] = write_list(patch.modules, write_module);
   j["cables"] = write_list(patch.cables, write_cable);

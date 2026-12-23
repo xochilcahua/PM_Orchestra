@@ -3,10 +3,10 @@
   "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
   "modules": [
     {"id": 1, "type": "note_in", "pos": [25, 50]},
-    {"id": 2, "type": "analog_osc", "params": {"coarse": 0, "shape": 0.25}, "pos": [165, 50]},
-    {"id": 3, "type": "filter", "params": {"cutoff": 72, "resonance": 0.2}, "pos": [370, 50]},
+    {"id": 2, "type": "analog_osc", "params": {"coarse": 0, "shape": 0.25}, "pos": [225, 50]},
+    {"id": 3, "type": "filter", "params": {"cutoff": 72, "resonance": 0.2}, "pos": [430, 50]},
     {"id": 4, "type": "envelope", "params": {"attack": 0.01, "decay": 0.15, "sustain": 0.5, "release": 0.25}, "pos": [25, 380]},
-    {"id": 5, "type": "vca", "pos": [370, 330]},
+    {"id": 5, "type": "vca", "pos": [430, 330]},
     {"id": 6, "type": "chorus", "params": {"model": 1, "mix": 0.4}, "pos": [1010, 70]},
     {"id": 7, "type": "reverb", "params": {"size": 0.6, "decay": 3.0, "mix": 0.3}, "pos": [1010, 330]},
     {"id": 8, "type": "voice_mix", "params": {"max_tail": 2.0}, "pos": [790, 130]},

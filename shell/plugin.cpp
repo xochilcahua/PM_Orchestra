@@ -4,6 +4,7 @@
 #include <clap/ext/timer-support.h>
 #include <clapwrapper/vst3.h>
 #include <clapwrapper/wrapper_host.h>
+#include <pmo/controllers.h>
 #include <pmo/engine.h>
 #include <pmo/midi_mpe.h>
 #include <pmo/mcp/server.h>
@@ -26,6 +27,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cerrno>
 #include <cmath>
 #include <condition_variable>
@@ -131,6 +133,12 @@ struct Shell {
   pmo::MidiMpeState midi_state;
   std::array<float, 16> midi_pressure{};
   std::array<float, 16> midi_brightness{};
+  pmo::LiveControllers controllers;
+  std::array<float, 16> mod_wheel{};
+  std::array<float, 16> expression{};
+  std::array<float, 3> controller_last{};
+  std::array<uint16_t, 3> controller_unsent{};
+  uint16_t on_screen_bend = 0;
   int callback_offset = 0;
   int callback_frames = 0;
   bool mpe_enabled = false;
@@ -635,10 +643,105 @@ void set_event_address(pmo::Event& e, int port, int channel, int key, int note_i
   e.note_id = note_id;
 }
 
+constexpr uint16_t kAllChannels = 0xFFFFu;
+constexpr std::array<pmo::Controller, 3> kControllers = {
+    pmo::Controller::PitchBend, pmo::Controller::ModWheel, pmo::Controller::Expression};
+constexpr size_t kControllerReserve = kControllers.size() * 16;
+
 void reset_midi_state(Shell* s) {
   s->midi_state.reset(s->mpe_enabled);
   s->midi_pressure.fill(0.0f);
   s->midi_brightness.fill(0.0f);
+  s->controllers.reset();
+  s->mod_wheel.fill(pmo::controller_rest(pmo::Controller::ModWheel));
+  s->expression.fill(pmo::controller_rest(pmo::Controller::Expression));
+  for (pmo::Controller c : kControllers)
+    s->controller_last[size_t(c)] = pmo::controller_rest(c);
+  s->controller_unsent.fill(0);
+  s->on_screen_bend = 0;
+}
+
+uint16_t controller_targets(const pmo::MidiMpeState& st, uint16_t sources) {
+  if (!st.mpe_enabled() || (sources & 1u) == 0) return sources;
+  const uint32_t zone = (2u << std::clamp(st.member_channels(), 0, 15)) - 1u;
+  return uint16_t(sources | zone);
+}
+
+uint16_t zone_members(const pmo::MidiMpeState& st) {
+  return st.mpe_enabled() ? uint16_t(controller_targets(st, 1u) & ~1u) : uint16_t(0);
+}
+
+template <class Fn>
+void for_each_channel(uint16_t channels, Fn&& fn) {
+  for (int c = 0; c < 16; ++c)
+    if ((channels & (1u << c)) != 0) fn(c);
+}
+
+size_t append_controller(pmo::Event* out, size_t count, size_t cap, int frame,
+                         pmo::Event::Kind kind, int channel, float value,
+                         float bend_semitones = 0.0f) {
+  if (count >= cap) return count;
+  pmo::Event& e = out[count++];
+  e = pmo::Event{};
+  e.kind = kind;
+  e.frame = frame;
+  set_event_address(e, 0, channel, -1, -1);
+  e.value = value;
+  e.bend_semitones = bend_semitones;
+  return count;
+}
+
+size_t append_controller_state(const Shell* s, pmo::Controller controller, pmo::Event* out,
+                               size_t count, size_t cap, int frame, int channel) {
+  const size_t ch = size_t(channel);
+  if (controller == pmo::Controller::ModWheel)
+    return append_controller(out, count, cap, frame, pmo::Event::ModWheel, channel,
+                             s->mod_wheel[ch]);
+  if (controller == pmo::Controller::Expression)
+    return append_controller(out, count, cap, frame, pmo::Event::Expression, channel,
+                             s->expression[ch]);
+  return append_controller(out, count, cap, frame, pmo::Event::PitchBend, channel,
+                           float(s->midi_state.total_bend_normalized(channel)),
+                           float(s->midi_state.tuning(channel)));
+}
+
+uint16_t move_controller(Shell* s, pmo::Controller controller, uint16_t sources, float value) {
+  const uint16_t targets = controller_targets(s->midi_state, sources);
+  if (controller == pmo::Controller::PitchBend) {
+    s->on_screen_bend = uint16_t(s->on_screen_bend & ~targets);
+    for_each_channel(sources, [&](int c) { s->midi_state.set_bend_normalized(c, double(value)); });
+  } else {
+    auto& values = controller == pmo::Controller::ModWheel ? s->mod_wheel : s->expression;
+    for_each_channel(targets, [&](int c) { values[size_t(c)] = value; });
+  }
+  s->controller_last[size_t(controller)] = value;
+  return targets;
+}
+
+void carry_on_screen_bend(Shell* s, uint16_t old_members) {
+  const uint16_t members = zone_members(s->midi_state);
+  const uint16_t moved = uint16_t((old_members ^ members) & s->on_screen_bend);
+  const double manager = s->midi_state.bend_normalized(0);
+  for_each_channel(moved, [&](int c) {
+    const bool joined = (members & (1u << c)) != 0;
+    s->midi_state.set_bend_normalized(c, joined ? 0.0 : manager);
+  });
+  if ((s->on_screen_bend & 1u) == 0) s->on_screen_bend = uint16_t(s->on_screen_bend & ~moved);
+}
+
+size_t send_controller(Shell* s, pmo::Controller controller, uint16_t channels, pmo::Event* out,
+                       size_t count, size_t cap, int frame) {
+  const size_t i = size_t(controller);
+  if (count + size_t(std::popcount(channels)) > cap) {
+    s->controller_unsent[i] = uint16_t(s->controller_unsent[i] | channels);
+    return count;
+  }
+  for_each_channel(channels, [&](int c) {
+    count = append_controller_state(s, controller, out, count, cap, frame, c);
+  });
+  s->controller_unsent[i] = uint16_t(s->controller_unsent[i] & ~channels);
+  s->controllers.publish(controller, s->controller_last[i]);
+  return count;
 }
 
 size_t map_midi(Shell* s, const clap_event_midi_t* midi, int frame, pmo::Event* out, size_t cap) {
@@ -646,7 +749,7 @@ size_t map_midi(Shell* s, const clap_event_midi_t* midi, int frame, pmo::Event* 
   if (status < 0x80) return 0;
   const uint8_t type = status & 0xF0;
   const int channel = int(status & 0x0F);
-  auto tuning_for = [&](int c) { return s->midi_state.tuning(c); };
+  const uint16_t source = uint16_t(1u << channel);
   size_t count = 0;
   auto add = [&](pmo::Event::Kind kind, int ch, int key, int note_id, float value) -> pmo::Event* {
     if (count >= cap) return nullptr;
@@ -658,13 +761,6 @@ size_t map_midi(Shell* s, const clap_event_midi_t* midi, int frame, pmo::Event* 
     e.value = value;
     return &e;
   };
-  auto emit_tuning = [&]() {
-    for (int c = 0; c < 16; ++c) {
-      pmo::Event* e = add(pmo::Event::NoteExpression, c, -1, -1, float(tuning_for(c)));
-      if (e == nullptr) break;
-      e->index = 1;
-    }
-  };
   if (type == 0x90 || type == 0x80) {
     const int key = midi->data[1] & 0x7F;
     const int raw_vel = midi->data[2] & 0x7F;
@@ -672,11 +768,6 @@ size_t map_midi(Shell* s, const clap_event_midi_t* midi, int frame, pmo::Event* 
       const float velocity = float(double(raw_vel) / 127.0);
       pmo::Event* on = add(pmo::Event::NoteOn, channel, key, -1, velocity);
       if (on != nullptr) on->velocity = velocity;
-      const double bend = tuning_for(channel);
-      if (bend != 0.0) {
-        pmo::Event* e = add(pmo::Event::NoteExpression, channel, key, -1, float(bend));
-        if (e != nullptr) e->index = 1;
-      }
       if (s->midi_pressure[size_t(channel)] != 0.0f) {
         pmo::Event* e = add(pmo::Event::NoteExpression, channel, key, -1,
                             s->midi_pressure[size_t(channel)]);
@@ -697,6 +788,23 @@ size_t map_midi(Shell* s, const clap_event_midi_t* midi, int frame, pmo::Event* 
   if (type == 0xB0) {
     const int cc = midi->data[1] & 0x7F;
     const int val = midi->data[2] & 0x7F;
+    if (cc == 1 || cc == 11) {
+      const pmo::Controller controller =
+          cc == 1 ? pmo::Controller::ModWheel : pmo::Controller::Expression;
+      const uint16_t targets =
+          move_controller(s, controller, source, float(double(val) / 127.0));
+      return send_controller(s, controller, targets, out, count, cap, frame);
+    }
+    if (cc == 121) {
+      for_each_channel(controller_targets(s->midi_state, source),
+                       [&](int c) { s->midi_state.reset_controllers(c); });
+      for (pmo::Controller controller : kControllers) {
+        const uint16_t targets =
+            move_controller(s, controller, source, pmo::controller_rest(controller));
+        count = send_controller(s, controller, targets, out, count, cap, frame);
+      }
+      return count;
+    }
     if (cc == 64) {
       pmo::Event* e = add(pmo::Event::Sustain, channel, -1, -1, val >= 64 ? 1.0f : 0.0f);
       if (e != nullptr) e->channel = channel;
@@ -710,7 +818,11 @@ size_t map_midi(Shell* s, const clap_event_midi_t* midi, int frame, pmo::Event* 
       return count;
     }
     if (cc == 101 || cc == 100 || cc == 99 || cc == 98 || cc == 6 || cc == 38) {
-      if (s->midi_state.handle_control_change(channel, cc, val)) emit_tuning();
+      const uint16_t old_members = zone_members(s->midi_state);
+      if (s->midi_state.handle_control_change(channel, cc, val)) {
+        carry_on_screen_bend(s, old_members);
+        count = send_controller(s, pmo::Controller::PitchBend, kAllChannels, out, count, cap, frame);
+      }
       return count;
     }
     if (cc == 123) {
@@ -741,11 +853,25 @@ size_t map_midi(Shell* s, const clap_event_midi_t* midi, int frame, pmo::Event* 
     const int lsb = midi->data[1] & 0x7F;
     const int msb = midi->data[2] & 0x7F;
     const int raw = lsb | (msb << 7);
-    s->midi_state.handle_pitch_bend(channel, raw);
-    emit_tuning();
-    return count;
+    const uint16_t targets = move_controller(s, pmo::Controller::PitchBend, source,
+                                             float(double(raw - 8192) / 8192.0));
+    return send_controller(s, pmo::Controller::PitchBend, targets, out, count, cap, frame);
   }
   return 0;
+}
+
+size_t drain_on_screen_controllers(Shell* s, pmo::Event* out, size_t cap, size_t count) {
+  const uint16_t sources = uint16_t(~zone_members(s->midi_state));
+  for (pmo::Controller controller : kControllers) {
+    uint16_t channels = s->controller_unsent[size_t(controller)];
+    float value = 0.0f;
+    if (s->controllers.take(controller, value)) {
+      channels = uint16_t(channels | move_controller(s, controller, sources, value));
+      if (controller == pmo::Controller::PitchBend) s->on_screen_bend = kAllChannels;
+    }
+    if (channels != 0) count = send_controller(s, controller, channels, out, count, cap, 0);
+  }
+  return count;
 }
 
 size_t map_event(Shell* s, const clap_event_header_t* h, pmo::Event* out, size_t cap) {
@@ -863,8 +989,8 @@ void pr_flush(const clap_plugin_t* p, const clap_input_events_t* in, const clap_
   s->out_events = out;
   for (uint32_t i = 0; i < n; ++i) {
     const clap_event_header_t* h = in->get(in, i);
-    pmo::Event mapped[32];
-    const size_t count = map_event(s, h, mapped, 32);
+    pmo::Event mapped[128];
+    const size_t count = map_event(s, h, mapped, 128);
     if (count > 0) flush_engine(s, mapped, count);
   }
   s->out_events = nullptr;
@@ -1397,8 +1523,14 @@ clap_process_status pl_process(const clap_plugin_t* p, const clap_process_t* pr)
   const uint64_t block_start = live ? s->live_clock.load(std::memory_order_relaxed) : 0;
   const uint64_t block_end = block_start + uint64_t(std::max(frames, 0));
   int at = 0;
-  pmo::Event live_events[64];
-  const size_t live_count = drain_live_params(s, live_events, 64);
+  constexpr size_t kLiveEventCapacity = 128;
+  pmo::Event live_events[kLiveEventCapacity];
+  const bool controllers_unsent =
+      std::ranges::any_of(s->controller_unsent, [](uint16_t channels) { return channels != 0; });
+  const size_t live_capacity =
+      controllers_unsent ? kLiveEventCapacity - kControllerReserve : kLiveEventCapacity;
+  size_t live_count = drain_live_params(s, live_events, live_capacity);
+  live_count = drain_on_screen_controllers(s, live_events, kLiveEventCapacity, live_count);
   if (live_count > 0) process_range(0, 0, live_events, live_count);
   uint32_t event_index = 0;
   for (;;) {
@@ -1430,8 +1562,8 @@ clap_process_status pl_process(const clap_plugin_t* p, const clap_process_t* pr)
       pop_live_note(s);
       process_range(at, 0, &event, 1);
     } else {
-      pmo::Event mapped[32];
-      const size_t count = map_event(s, host_event, mapped, 32);
+      pmo::Event mapped[128];
+      const size_t count = map_event(s, host_event, mapped, 128);
       if (count > 0) process_range(at, 0, mapped, count);
       ++event_index;
     }
@@ -1475,7 +1607,7 @@ bool gui_get_preferred_api(const clap_plugin_t*, const char** api, bool* is_floa
 bool gui_create(const clap_plugin_t* p, const char* api, bool is_floating) {
   Shell* s = self(p);
   if (s->gui || !gui_is_api_supported(p, api, is_floating)) return false;
-  s->gui = std::make_unique<pmo::gui::PluginGui>(s->editor, &s->meter);
+  s->gui = std::make_unique<pmo::gui::PluginGui>(s->editor, &s->meter, &s->controllers);
   if (!s->gui->ok()) {
     s->gui.reset();
     return false;
@@ -1678,7 +1810,24 @@ bool probe_live_edit_param(const clap_plugin_t* p, uint32_t module, const char* 
 
 uint64_t probe_live_edit_revision(const clap_plugin_t* p) { return self(p)->editor.edit_revision(); }
 
-const pmo_live_probe_t kLiveProbe = {probe_live_edit_param, probe_param_value, probe_live_edit_revision};
+void probe_set_controller(const clap_plugin_t* p, int which, float value) {
+  if (which < 0 || which > 2) return;
+  self(p)->controllers.set(static_cast<pmo::Controller>(which), value);
+}
+
+void probe_release_controller(const clap_plugin_t* p, int which) {
+  if (which < 0 || which > 2) return;
+  self(p)->controllers.release(static_cast<pmo::Controller>(which));
+}
+
+float probe_controller_position(const clap_plugin_t* p, int which) {
+  if (which < 0 || which > 2) return 0.0f;
+  return self(p)->controllers.position(static_cast<pmo::Controller>(which));
+}
+
+const pmo_live_probe_t kLiveProbe = {probe_live_edit_param,      probe_param_value,
+                                    probe_live_edit_revision,  probe_set_controller,
+                                    probe_release_controller,   probe_controller_position};
 
 const void* pl_get_extension(const clap_plugin_t*, const char* id) {
   if (std::strcmp(id, CLAP_EXT_AUDIO_PORTS) == 0) return &kAudioPorts;

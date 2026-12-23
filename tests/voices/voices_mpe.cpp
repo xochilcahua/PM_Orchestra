@@ -175,6 +175,18 @@ std::string convert_to_host_script(const std::string& raw) {
       if (e.note_id != -1) out << " id=" << e.note_id;
       if (e.port != 0) out << " port=" << e.port;
       out << '\n';
+    } else if (e.kind == pmo::Event::PitchBend) {
+      auto emit = [&](int key) {
+        out << e.frame << " expr " << key << " tuning " << number_text(e.bend_semitones)
+            << " channel=" << e.channel;
+        if (e.note_id != -1) out << " id=" << e.note_id;
+        out << '\n';
+      };
+      if (e.key >= 0) {
+        emit(e.key);
+      } else if (e.key == -1) {
+        for (int key : active[size_t(e.channel)]) emit(key);
+      }
     } else if (e.kind == pmo::Event::NoteExpression && e.index >= 1 && e.index <= 3) {
       const char* name = e.index == 1 ? "tuning" : e.index == 2 ? "pressure" : "brightness";
       auto emit = [&](int key) {

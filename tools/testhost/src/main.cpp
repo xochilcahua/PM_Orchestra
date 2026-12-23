@@ -32,7 +32,11 @@ namespace {
 constexpr uint32_t kSlotIdBase = 1;
 
 struct ScriptEvent {
-  enum Kind { NoteOn, NoteOff, Expr, Slot, Mod, Sustain } kind = NoteOn;
+  enum Kind { NoteOn, NoteOff, Expr, Slot, Mod, Sustain, Midi } kind = NoteOn;
+  bool mpe = false;
+  uint8_t status = 0;
+  uint8_t data1 = 0;
+  uint8_t data2 = 0;
   int frame = 0;
   int channel = 0;
   int key = 60;
@@ -142,7 +146,19 @@ std::string read_text(const std::string& path) {
 
 std::vector<ScriptEvent> parse_notes(const std::string& text) {
   std::vector<ScriptEvent> events;
-  for (const pmo::Event& e : pmo::render::parse_notes(text)) {
+  for (const pmo::render::ScriptItem& item : pmo::render::parse_script(text)) {
+    if (item.midi) {
+      ScriptEvent s;
+      s.kind = ScriptEvent::Midi;
+      s.mpe = item.mpe;
+      s.status = item.status;
+      s.data1 = item.data1;
+      s.data2 = item.data2;
+      s.frame = item.frame;
+      events.push_back(s);
+      continue;
+    }
+    const pmo::Event& e = item.event;
     ScriptEvent s;
     s.frame = e.frame;
     s.channel = e.channel;
@@ -208,10 +224,25 @@ bool out_push(const clap_output_events_t*, const clap_event_header_t*) { return 
 
 struct Host {
   clap_host_t h;
+  struct WrapperInfo {
+    const char* (*get_flavor)(const clap_host_t*);
+    const char* (*get_name)(const clap_host_t*);
+  } wrapper;
+  std::string flavor;
   bool restart_requested = false;
 };
 
-const void* host_get_extension(const clap_host_t*, const char*) { return nullptr; }
+const char* host_wrapper_flavor(const clap_host_t* h) {
+  return static_cast<const Host*>(h->host_data)->flavor.c_str();
+}
+const char* host_wrapper_name(const clap_host_t*) { return nullptr; }
+
+const void* host_get_extension(const clap_host_t* h, const char* id) {
+  const Host* host = static_cast<const Host*>(h->host_data);
+  if (host->flavor.empty()) return nullptr;
+  if (std::strcmp(id, "clap-wrapper.host-information/0") == 0) return &host->wrapper;
+  return nullptr;
+}
 void host_request_restart(const clap_host_t* h) {
   static_cast<Host*>(h->host_data)->restart_requested = true;
 }
@@ -279,6 +310,9 @@ void run(const Options& o) {
 
   std::vector<ScriptEvent> events;
   if (!o.notes.empty()) events = parse_notes(read_text(o.notes));
+  bool has_mpe = false;
+  for (const ScriptEvent& event : events)
+    if (event.mpe) has_mpe = true;
 
   const std::string binary = resolve_clap_path(o.clap);
 #if defined(_WIN32)
@@ -296,6 +330,8 @@ void run(const Options& o) {
   if (factory->get_plugin_count(factory) < 1) fail("no CLAP plugin");
   const clap_plugin_descriptor_t* desc = factory->get_plugin_descriptor(factory, 0);
   Host host{};
+  host.wrapper = {host_wrapper_flavor, host_wrapper_name};
+  host.flavor = has_mpe ? "auv2" : "";
   host.h = {CLAP_VERSION_INIT, &host, "pmo-testhost", "PM Orchestra", "", "0", host_get_extension,
             host_request_restart, host_noop, host_noop};
   const clap_plugin_t* plugin = factory->create_plugin(factory, &host.h, desc->id);
@@ -363,6 +399,12 @@ void run(const Options& o) {
         e->data[0] = uint8_t(0xB0 + se.channel);
         e->data[1] = 64;
         e->data[2] = se.value > 0.5f ? 127 : 0;
+      } else if (se.kind == ScriptEvent::Midi) {
+        auto* e = list.add<clap_event_midi>(CLAP_EVENT_MIDI, time);
+        e->port_index = 0;
+        e->data[0] = se.status;
+        e->data[1] = se.data1;
+        e->data[2] = se.data2;
       } else {
         auto* e = list.add<clap_event_param_mod>(CLAP_EVENT_PARAM_MOD, time);
         e->param_id = kSlotIdBase + uint32_t(se.index);

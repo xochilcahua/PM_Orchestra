@@ -3,6 +3,7 @@
 #include "helpers.h"
 
 #include <pmo/registry.h>
+#include <pmo/render/notes.h>
 
 #include <array>
 #include <cmath>
@@ -35,16 +36,22 @@ struct CaptureFrame {
   std::array<float, 4> pressure{};
   std::array<float, 4> slide{};
   std::array<float, 4> pitch{};
+  std::array<float, 4> pitch_bend{};
+  std::array<float, 4> mod_wheel{};
+  std::array<float, 4> expression{};
 };
 
 std::vector<CaptureFrame> captured;
 
 struct CaptureProbe {
-  enum In { kPressure, kSlide, kPitch };
+  enum In { kPressure, kSlide, kPitch, kPitchBend, kModWheel, kExpression };
   enum Out { kOut };
   static constexpr PortInfo inlets[] = {{"pressure", "Pressure"},
                                         {"slide", "Slide"},
-                                        {"pitch", "Pitch"}};
+                                        {"pitch", "Pitch"},
+                                        {"pitch_bend", "Pitch Bend"},
+                                        {"mod_wheel", "Mod Wheel"},
+                                        {"expression", "Expression"}};
   static constexpr PortInfo outlets[] = {{"out", "Out"}};
   static constexpr std::span<const ParamInfo> params{};
   static constexpr ModuleInfo info = {"t64_capture", "Capture", inlets, outlets, params};
@@ -54,6 +61,9 @@ struct CaptureProbe {
     const f4* pressure = io.in(kPressure);
     const f4* slide = io.in(kSlide);
     const f4* pitch = io.in(kPitch);
+    const f4* pitch_bend = io.in(kPitchBend);
+    const f4* mod_wheel = io.in(kModWheel);
+    const f4* expression = io.in(kExpression);
     f4* out = io.out(kOut);
     const size_t base = captured.size();
     captured.resize(base + size_t(io.frames));
@@ -61,13 +71,22 @@ struct CaptureProbe {
       alignas(16) float p[4];
       alignas(16) float s[4];
       alignas(16) float f[4];
+      alignas(16) float b[4];
+      alignas(16) float m[4];
+      alignas(16) float x[4];
       pressure[i].store(p);
       slide[i].store(s);
       pitch[i].store(f);
+      pitch_bend[i].store(b);
+      mod_wheel[i].store(m);
+      expression[i].store(x);
       for (int l = 0; l < 4; ++l) {
         captured[base + size_t(i)].pressure[size_t(l)] = p[l];
         captured[base + size_t(i)].slide[size_t(l)] = s[l];
         captured[base + size_t(i)].pitch[size_t(l)] = f[l];
+        captured[base + size_t(i)].pitch_bend[size_t(l)] = b[l];
+        captured[base + size_t(i)].mod_wheel[size_t(l)] = m[l];
+        captured[base + size_t(i)].expression[size_t(l)] = x[l];
       }
       out[i] = f4(0.0f);
     }
@@ -77,14 +96,19 @@ struct CaptureProbe {
 PMO_MODULE(CaptureProbe);
 
 Build capture_build(int block, int polyphony = 4, bool mono = false, bool legato = false,
-                    double glide = 0.0) {
+                    double glide = 0.0, double bend_to_pitch = 1.0) {
   Build b(block, false);
   b.set("polyphony", polyphony).set("seed", 3);
   if (mono) b.set("mono", true).set("legato", legato).set("glide_time", glide);
-  b.mod(1, "note_in").mod(2, "t64_capture").mod(3, "audio_out")
+  b.mod(1, "note_in", {{"bend_to_pitch", bend_to_pitch}})
+      .mod(2, "t64_capture")
+      .mod(3, "audio_out")
       .cable(1, "pressure", 2, "pressure")
       .cable(1, "slide", 2, "slide")
       .cable(1, "pitch", 2, "pitch")
+      .cable(1, "pitch_bend", 2, "pitch_bend")
+      .cable(1, "mod_wheel", 2, "mod_wheel")
+      .cable(1, "expression", 2, "expression")
       .cable(2, "out", 3, "left")
       .cable(2, "out", 3, "right");
   return b;
@@ -191,6 +215,44 @@ pmo::Event sustain(int frame, int channel, bool on) {
   return e;
 }
 
+pmo::Event pitch_bend(int frame, float normalized, float semitones, int channel = 0, int key = -1,
+                      int id = -1) {
+  pmo::Event e;
+  e.kind = pmo::Event::PitchBend;
+  e.frame = frame;
+  e.port = 0;
+  e.channel = channel;
+  e.key = key;
+  e.note_id = id;
+  e.value = normalized;
+  e.bend_semitones = semitones;
+  return e;
+}
+
+pmo::Event mod_wheel(int frame, float value, int channel = 0, int key = -1, int id = -1) {
+  pmo::Event e;
+  e.kind = pmo::Event::ModWheel;
+  e.frame = frame;
+  e.port = 0;
+  e.channel = channel;
+  e.key = key;
+  e.note_id = id;
+  e.value = value;
+  return e;
+}
+
+pmo::Event expression_pedal(int frame, float value, int channel = 0, int key = -1, int id = -1) {
+  pmo::Event e;
+  e.kind = pmo::Event::Expression;
+  e.frame = frame;
+  e.port = 0;
+  e.channel = channel;
+  e.key = key;
+  e.note_id = id;
+  e.value = value;
+  return e;
+}
+
 double ramp_value(double from, double to, int start, int length, int sample) {
   if (sample < start) return from;
   const int k = sample - start;
@@ -207,9 +269,21 @@ using namespace note_in_test;
 TEST_CASE("voices: Note In and Voice Mix have the required ports and Parameters") {
   const pmo::RegistryEntry* ni = pmo::Registry::global().find("note_in");
   REQUIRE(ni != nullptr);
-  REQUIRE(ni->info->outlets.size() == 6);
-  const char* oids[] = {"pitch", "gate", "velocity", "pressure", "slide", "release_velocity"};
-  for (size_t i = 0; i < 6; ++i) CHECK(std::string(ni->info->outlets[i].id) == oids[i]);
+  REQUIRE(ni->info->outlets.size() == 9);
+  const char* oids[] = {"pitch", "gate", "velocity", "pressure", "slide", "release_velocity",
+                        "pitch_bend", "mod_wheel", "expression"};
+  for (size_t i = 0; i < 9; ++i) CHECK(std::string(ni->info->outlets[i].id) == oids[i]);
+  const char* olabels[] = {"Pitch", "Gate", "Velocity", "Pressure", "Slide", "Release Velocity",
+                           "Pitch Bend", "Mod Wheel", "Expression"};
+  for (size_t i = 0; i < 9; ++i) CHECK(std::string(ni->info->outlets[i].label) == olabels[i]);
+  REQUIRE(ni->info->params.size() == 1);
+  CHECK(std::string(ni->info->params[0].id) == "bend_to_pitch");
+  CHECK(std::string(ni->info->params[0].label) == "Bend to Pitch");
+  CHECK(ni->info->params[0].unit == pmo::Unit::Choice);
+  CHECK(ni->info->params[0].def == 1.0f);
+  REQUIRE(ni->info->params[0].options.size() == 2);
+  CHECK(std::string(ni->info->params[0].options[0]) == "Off");
+  CHECK(std::string(ni->info->params[0].options[1]) == "On");
   const pmo::RegistryEntry* vm = pmo::Registry::global().find("voice_mix");
   REQUIRE(vm != nullptr);
   REQUIRE(vm->info->inlets.size() == 3);
@@ -578,6 +652,299 @@ TEST_CASE("voices: Note In Pitch bend 7 and 14 bit steps at 5 and 10 ms stay und
     CHECK(double(run.frames[100].pitch[1]) == 71.0);
     CHECK(double(run.frames[101].pitch[1]) == 71.0);
     MESSAGE("Note Pitch and Tuning jump on their own frames: key 60 to 62 at frame 50, new key 64 plus first Tuning 7 to 71 at frame 100");
+  }
+}
+
+TEST_CASE("voices: Note In Pitch Bend, Mod Wheel and Expression rest and new notes start at present values") {
+  using namespace note_in_test;
+  const int frames = 768;
+  std::vector<pmo::Event> events{
+      note_on(0, 60, 0, 1),
+      pitch_bend(100, 0.4f, 0.8f, 0, -1, -1),
+      mod_wheel(100, 0.5f),
+      expression_pedal(100, 0.25f),
+      note_on(200, 64, 0, 2)};
+  CaptureRun run = run_capture(capture_build(16).patch(), frames, events);
+  REQUIRE(run.frames.size() == size_t(frames));
+  for (int n : {0, 1, 99}) {
+    CAPTURE(n);
+    CHECK(run.frames[size_t(n)].pitch_bend[0] == 0.0f);
+    CHECK(run.frames[size_t(n)].mod_wheel[0] == 0.0f);
+    CHECK(run.frames[size_t(n)].expression[0] == 1.0f);
+  }
+  CHECK(std::abs(double(run.frames[200].pitch_bend[1]) - 0.4) < 1e-6);
+  CHECK(std::abs(double(run.frames[200].mod_wheel[1]) - 0.5) < 1e-6);
+  CHECK(std::abs(double(run.frames[200].expression[1]) - 0.25) < 1e-6);
+  for (int n : {201, 240, 400, 700}) {
+    CAPTURE(n);
+    CHECK(std::abs(double(run.frames[size_t(n)].pitch_bend[1]) - 0.4) < 1e-6);
+    CHECK(std::abs(double(run.frames[size_t(n)].mod_wheel[1]) - 0.5) < 1e-6);
+    CHECK(std::abs(double(run.frames[size_t(n)].expression[1]) - 0.25) < 1e-6);
+  }
+  CHECK(std::abs(double(run.frames[340].pitch_bend[0]) - 0.4) < 1e-5);
+  {
+    const CaptureRun fresh = run_capture(capture_build(16).patch(), 64, {note_on(0, 60, 0, 1)});
+    REQUIRE(fresh.frames.size() == 64);
+    CHECK(fresh.frames[0].pitch_bend[0] == 0.0f);
+    CHECK(fresh.frames[0].mod_wheel[0] == 0.0f);
+    CHECK(fresh.frames[0].expression[0] == 1.0f);
+  }
+}
+
+TEST_CASE("voices: Pitch Bend, Mod Wheel and Expression ramp over 5 ms at every block size and host buffer") {
+  using namespace note_in_test;
+  const int frames = 768;
+  const std::vector<pmo::Event> events{
+      note_on(0, 60, 0, 1), pitch_bend(100, 0.8f, 1.6f), mod_wheel(150, 0.75f),
+      expression_pedal(200, 0.25f), mod_wheel(500, 0.1f)};
+  auto expected_bend = [](int n) { return n < 100 ? 0.0 : ramp_value(0.0, 0.8, 100, 240, n); };
+  auto expected_mod = [](int n) {
+    if (n < 150) return 0.0;
+    if (n < 500) return ramp_value(0.0, 0.75, 150, 240, n);
+    const double from = ramp_value(0.0, 0.75, 150, 240, 499);
+    return ramp_value(from, 0.1, 500, 240, n);
+  };
+  auto expected_expression = [](int n) {
+    return n < 200 ? 1.0 : ramp_value(1.0, 0.25, 200, 240, n);
+  };
+  std::vector<CaptureFrame> reference;
+  for (int block : {1, 2, 4, 8, 16, 32, 64}) {
+    CAPTURE(block);
+    const CaptureRun run = run_capture(capture_build(block).patch(), frames, events);
+    REQUIRE(run.frames.size() == size_t(frames));
+    CHECK(run.internal_rate == 48000.0);
+    for (int n = 0; n < frames; ++n) {
+      CAPTURE(n);
+      REQUIRE(std::abs(double(run.frames[size_t(n)].pitch_bend[0]) - expected_bend(n)) < 2e-5);
+      REQUIRE(std::abs(double(run.frames[size_t(n)].mod_wheel[0]) - expected_mod(n)) < 2e-5);
+      REQUIRE(std::abs(double(run.frames[size_t(n)].expression[0]) - expected_expression(n)) < 2e-5);
+    }
+    if (reference.empty()) {
+      reference = run.frames;
+    } else {
+      for (int n = 0; n < frames; ++n) {
+        CAPTURE(n);
+        REQUIRE(run.frames[size_t(n)].pitch_bend[0] == reference[size_t(n)].pitch_bend[0]);
+        REQUIRE(run.frames[size_t(n)].mod_wheel[0] == reference[size_t(n)].mod_wheel[0]);
+        REQUIRE(run.frames[size_t(n)].expression[0] == reference[size_t(n)].expression[0]);
+      }
+    }
+  }
+  for (int buffer : {1, 7, 16, 17, 512}) {
+    CAPTURE(buffer);
+    const CaptureRun run = run_capture(capture_build(16).patch(), frames, events, t13::fixed(buffer));
+    REQUIRE(run.frames.size() == size_t(frames));
+    for (int n = 0; n < frames; ++n) {
+      CAPTURE(n);
+      REQUIRE(run.frames[size_t(n)].pitch_bend[0] == reference[size_t(n)].pitch_bend[0]);
+      REQUIRE(run.frames[size_t(n)].mod_wheel[0] == reference[size_t(n)].mod_wheel[0]);
+      REQUIRE(run.frames[size_t(n)].expression[0] == reference[size_t(n)].expression[0]);
+    }
+  }
+  {
+    const CaptureRun run = run_capture(capture_build(16).patch(), frames, events,
+                                       t13::random_sizes(7, 23));
+    REQUIRE(run.frames.size() == size_t(frames));
+    for (int n = 0; n < frames; ++n) {
+      CAPTURE(n);
+      REQUIRE(run.frames[size_t(n)].pitch_bend[0] == reference[size_t(n)].pitch_bend[0]);
+      REQUIRE(run.frames[size_t(n)].mod_wheel[0] == reference[size_t(n)].mod_wheel[0]);
+      REQUIRE(run.frames[size_t(n)].expression[0] == reference[size_t(n)].expression[0]);
+    }
+  }
+}
+
+TEST_CASE("voices: Pitch Bend, Mod Wheel and Expression follow the note's own channel") {
+  using namespace note_in_test;
+  const int frames = 512;
+  std::vector<pmo::Event> events{
+      note_on(0, 60, 0, 1), note_on(0, 64, 1, 2),
+      pitch_bend(100, 0.5f, 1.0f, 1),
+      mod_wheel(100, 0.8f, 1),
+      expression_pedal(100, 0.25f, 0)};
+  const CaptureRun run = run_capture(capture_build(16).patch(), frames, events);
+  REQUIRE(run.frames.size() == size_t(frames));
+  for (int n : {0, 99}) {
+    CAPTURE(n);
+    CHECK(run.frames[size_t(n)].pitch_bend[0] == 0.0f);
+    CHECK(run.frames[size_t(n)].pitch_bend[1] == 0.0f);
+    CHECK(run.frames[size_t(n)].mod_wheel[0] == 0.0f);
+    CHECK(run.frames[size_t(n)].mod_wheel[1] == 0.0f);
+    CHECK(run.frames[size_t(n)].expression[0] == 1.0f);
+    CHECK(run.frames[size_t(n)].expression[1] == 1.0f);
+  }
+  for (int n : {100, 340, 400}) {
+    CAPTURE(n);
+    CHECK(run.frames[size_t(n)].pitch_bend[0] == 0.0f);
+    CHECK(std::abs(double(run.frames[size_t(n)].pitch_bend[1]) - (n == 100 ? 0.5 / 240.0 : 0.5)) <
+          2e-5);
+    CHECK(run.frames[size_t(n)].mod_wheel[0] == 0.0f);
+    CHECK(std::abs(double(run.frames[size_t(n)].mod_wheel[1]) - (n == 100 ? 0.8 / 240.0 : 0.8)) <
+          2e-5);
+    CHECK(std::abs(double(run.frames[size_t(n)].expression[0]) -
+                   (n == 100 ? 1.0 - 0.75 / 240.0 : 0.25)) < 2e-5);
+    CHECK(run.frames[size_t(n)].expression[1] == 1.0f);
+  }
+}
+
+TEST_CASE("voices: Bend to Pitch Off ignores Pitch Bend, keeps CLAP Tuning and drives the Pitch Bend Outlet") {
+  using namespace note_in_test;
+  const int frames = 640;
+  const std::vector<pmo::Event> events{
+      note_on(0, 60, 0, 1), expression(50, 60, 1, 2.5f), pitch_bend(100, 0.5f, 1.0f, 0, 60, 1)};
+  {
+    const CaptureRun off = run_capture(capture_build(16, 4, false, false, 0.0, 0.0).patch(),
+                                       frames, events);
+    REQUIRE(off.frames.size() == size_t(frames));
+    CHECK(std::abs(double(off.frames[49].pitch[0]) - 60.0) < 1e-5);
+    CHECK(std::abs(double(off.frames[50].pitch[0]) - 62.5) < 1e-5);
+    CHECK(std::abs(double(off.frames[150].pitch[0]) - 62.5) < 1e-5);
+    CHECK(std::abs(double(off.frames[500].pitch[0]) - 62.5) < 1e-5);
+    CHECK(off.frames[99].pitch_bend[0] == 0.0f);
+    CHECK(std::abs(double(off.frames[100].pitch_bend[0]) - 0.5 / 240.0) < 1e-6);
+    CHECK(std::abs(double(off.frames[340].pitch_bend[0]) - 0.5) < 1e-5);
+  }
+  {
+    const CaptureRun on = run_capture(capture_build(16, 4, false, false, 0.0, 1.0).patch(),
+                                      frames, events);
+    REQUIRE(on.frames.size() == size_t(frames));
+    CHECK(std::abs(double(on.frames[49].pitch[0]) - 60.0) < 1e-5);
+    CHECK(std::abs(double(on.frames[50].pitch[0]) - 62.5) < 1e-5);
+    CHECK(std::abs(double(on.frames[99].pitch[0]) - 62.5) < 1e-5);
+    CHECK(std::abs(double(on.frames[100].pitch[0]) - 63.5) < 1e-5);
+    CHECK(std::abs(double(on.frames[500].pitch[0]) - 63.5) < 1e-5);
+    CHECK(std::abs(double(on.frames[340].pitch_bend[0]) - 0.5) < 1e-5);
+  }
+}
+
+TEST_CASE("voices: a Pitch Bend Cable bends an oscillator's Pitch by Cable Amount within 1 cent") {
+  using namespace note_in_test;
+  auto measure = [&](double amount, double bend, bool through_gain) {
+    Build b(16, false);
+    b.set("polyphony", 1).set("seed", 3);
+    b.mod(1, "note_in", {{"bend_to_pitch", 0.0}}).mod(2, "t37_osc", {{"level", 0.5}});
+    b.cable(1, "pitch", 2, "pitch");
+    if (through_gain) {
+      b.mod(3, "t13_gain", {{"gain", 0.5}});
+      b.cable(1, "pitch_bend", 3, "in");
+      b.cable(3, "out", 2, "pitch", amount);
+      b.mod(4, "audio_out");
+      b.cable(2, "out", 4, "left").cable(2, "out", 4, "right");
+    } else {
+      b.cable(1, "pitch_bend", 2, "pitch", amount);
+      b.mod(3, "audio_out");
+      b.cable(2, "out", 3, "left").cable(2, "out", 3, "right");
+    }
+    const int frames = 8448;
+    const std::vector<pmo::Event> events{
+        note_on(100, 60, 0, 1),
+        pitch_bend(1000, float(bend), float(2.0 * bend), 0, -1, -1)};
+    const EngineRun run = run_plain(b.patch(), frames, events, t13::fixed(512));
+    const int at = run.latency;
+    const int start = at + 4096;
+    const int window = 4096;
+    std::vector<double> crossings;
+    for (int k = start; k + 1 < start + window && k + 1 < int(run.out.l.size()); ++k) {
+      const double x0 = run.out.l[size_t(k)];
+      const double x1 = run.out.l[size_t(k + 1)];
+      if (x0 <= 0.0 && x1 > 0.0) {
+        const double frac = x0 == x1 ? 0.0 : x0 / (x0 - x1);
+        crossings.push_back(double(k) + frac);
+      }
+    }
+    REQUIRE(crossings.size() >= 8);
+    const double measured =
+        double(crossings.size() - 1) / (crossings.back() - crossings.front()) * 48000.0;
+    const double expected_pitch = 60.0 + (through_gain ? amount * 0.5 : amount) * bend;
+    const double expected = 440.0 * std::pow(2.0, (expected_pitch - 69.0) / 12.0);
+    return 1200.0 * std::log2(measured / expected);
+  };
+  MESSAGE("Pitch Bend cable cents: amount 2 up " << measure(2.0, 1.0, false)
+                                                 << ", down " << measure(2.0, -1.0, false)
+                                                 << ", amount 12 up " << measure(12.0, 1.0, false)
+                                                 << ", down " << measure(12.0, -1.0, false)
+                                                 << ", gain path " << measure(4.0, 1.0, true));
+  CHECK(std::abs(measure(2.0, 1.0, false)) <= 1.0);
+  CHECK(std::abs(measure(2.0, -1.0, false)) <= 1.0);
+  CHECK(std::abs(measure(12.0, 1.0, false)) <= 1.0);
+  CHECK(std::abs(measure(12.0, -1.0, false)) <= 1.0);
+  CHECK(std::abs(measure(4.0, 1.0, true)) <= 1.0);
+}
+
+TEST_CASE("voices: Reset All Controllers puts Pitch Bend, Mod Wheel and Expression at rest") {
+  using namespace note_in_test;
+  const int frames = 1024;
+  const std::vector<pmo::Event> events{
+      note_on(0, 60, 0, 1),
+      pitch_bend(50, 0.8f, 1.6f),
+      mod_wheel(50, 0.8f),
+      expression_pedal(50, 0.2f),
+      pitch_bend(400, 0.0f, 0.0f),
+      mod_wheel(400, 0.0f),
+      expression_pedal(400, 1.0f)};
+  const CaptureRun run = run_capture(capture_build(16).patch(), frames, events);
+  REQUIRE(run.frames.size() == size_t(frames));
+  CHECK(std::abs(double(run.frames[399].pitch_bend[0]) - 0.8) < 1e-4);
+  CHECK(std::abs(double(run.frames[399].mod_wheel[0]) - 0.8) < 1e-4);
+  CHECK(std::abs(double(run.frames[399].expression[0]) - 0.2) < 1e-4);
+  CHECK(std::abs(double(run.frames[640].pitch_bend[0])) < 1e-5);
+  CHECK(std::abs(double(run.frames[640].mod_wheel[0])) < 1e-5);
+  CHECK(std::abs(double(run.frames[640].expression[0]) - 1.0) < 1e-5);
+  const double expr_from = ramp_value(1.0, 0.2, 50, 240, 399);
+  CHECK(std::abs(double(run.frames[400].expression[0]) -
+                 ramp_value(expr_from, 1.0, 400, 240, 400)) < 2e-5);
+}
+
+TEST_CASE("voices: Note In Pitch Bend, Mod Wheel and Expression ramp independently through note reuse") {
+  using namespace note_in_test;
+  const int frames = 768;
+  const std::vector<pmo::Event> events{
+      note_on(0, 60, 0, 1), mod_wheel(20, 0.8f), note_on(300, 64, 0, 2), mod_wheel(300, 0.2f)};
+  const CaptureRun run = run_capture(capture_build(16, 2).patch(), frames, events);
+  REQUIRE(run.frames.size() == size_t(frames));
+  CHECK(std::abs(double(run.frames[299].mod_wheel[0]) - 0.8) < 1e-4);
+  CHECK(std::abs(double(run.frames[300].mod_wheel[0]) - (0.8 - 0.6 / 240.0)) < 2e-5);
+  CHECK(std::abs(double(run.frames[300].mod_wheel[1]) - 0.2) < 1e-5);
+  CHECK(std::abs(double(run.frames[540].mod_wheel[0]) - 0.2) < 1e-5);
+  CHECK(std::abs(double(run.frames[540].mod_wheel[1]) - 0.2) < 1e-5);
+}
+
+TEST_CASE("voices: parsed MIDI controller script ramps bit-identically at every block size") {
+  using namespace note_in_test;
+  const std::string script =
+      "0 midi 144 60 100\n"
+      "100 midi 176 1 64\n"
+      "200 midi 176 11 32\n"
+      "300 midi 224 127 127\n"
+      "600 midi 176 121 0\n"
+      "700 midi 128 60 64\n";
+  const std::vector<pmo::Event> events = pmo::render::parse_notes(script);
+  const int frames = 1024;
+  std::vector<CaptureFrame> reference;
+  for (int block : {1, 2, 4, 8, 16, 32, 64}) {
+    CAPTURE(block);
+    const CaptureRun run =
+        run_capture(capture_build(block, 4, false, false, 0.0, 0.0).patch(), frames, events);
+    REQUIRE(run.frames.size() == size_t(frames));
+    CHECK(std::abs(double(run.frames[100].mod_wheel[0]) - (64.0 / 127.0) / 240.0) < 2e-5);
+    CHECK(std::abs(double(run.frames[340].mod_wheel[0]) - 64.0 / 127.0) < 1e-5);
+    CHECK(std::abs(double(run.frames[440].expression[0]) - 32.0 / 127.0) < 1e-5);
+    CHECK(std::abs(double(run.frames[540].pitch_bend[0]) - 8191.0 / 8192.0) < 1e-5);
+    CHECK(std::abs(double(run.frames[640].pitch_bend[0]) -
+                   (8191.0 / 8192.0) * (199.0 / 240.0)) < 1e-4);
+    CHECK(std::abs(double(run.frames[840].pitch_bend[0])) < 1e-5);
+    CHECK(std::abs(double(run.frames[840].mod_wheel[0])) < 1e-5);
+    CHECK(std::abs(double(run.frames[840].expression[0]) - 1.0) < 1e-5);
+    if (reference.empty()) {
+      reference = run.frames;
+    } else {
+      for (int n = 0; n < frames; ++n) {
+        CAPTURE(n);
+        REQUIRE(run.frames[size_t(n)].pitch_bend[0] == reference[size_t(n)].pitch_bend[0]);
+        REQUIRE(run.frames[size_t(n)].mod_wheel[0] == reference[size_t(n)].mod_wheel[0]);
+        REQUIRE(run.frames[size_t(n)].expression[0] == reference[size_t(n)].expression[0]);
+      }
+    }
   }
 }
 

@@ -104,6 +104,31 @@ class MidiMpeState {
     return range_[size_t(channel)];
   }
 
+  double bend_normalized(int channel) const {
+    if (channel < 0 || channel >= kChannels) return 0.0;
+    return bend_norm_[size_t(channel)];
+  }
+
+  double total_bend_normalized(int channel) const {
+    if (channel < 0 || channel >= kChannels) return 0.0;
+    double total = bend_norm_[size_t(channel)];
+    if (is_member(channel)) total += bend_norm_[0];
+    return std::clamp(total, -1.0, 1.0);
+  }
+
+  void set_bend_normalized(int channel, double value) {
+    if (channel < 0 || channel >= kChannels) return;
+    const size_t ch = size_t(channel);
+    bend_norm_[ch] = std::clamp(value, -1.0, 1.0);
+    bend_[ch] = bend_norm_[ch] * range_[ch];
+  }
+
+  void reset_controllers(int channel) {
+    if (channel < 0 || channel >= kChannels) return;
+    bend_norm_[size_t(channel)] = 0.0;
+    bend_[size_t(channel)] = 0.0;
+  }
+
   double bend(int channel) const {
     if (channel < 0 || channel >= kChannels) return 0.0;
     return bend_[size_t(channel)];

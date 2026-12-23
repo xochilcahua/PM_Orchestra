@@ -1,0 +1,36 @@
+100% tests passed out of 154
+  BENCH vca ns_per_lane_second=9307.1 percent_one_core_per_voice=0.00093
+  BENCH mixer ns_per_lane_second=103742.2 percent_one_core_per_voice=0.01037
+  BENCH envelope ns_per_lane_second=327656.2 percent_one_core_per_voice=0.03277
+  BENCH lfo ns_per_lane_second=386531.2 percent_one_core_per_voice=0.03865
+  BENCH operator_1x ns_per_lane_second=651375.0 percent_one_core_per_voice=0.06514
+  BENCH operator_2x ns_per_lane_second=1100375.0 percent_one_core_per_voice=0.11004
+  BENCH operator_4x ns_per_lane_second=1885937.5 percent_one_core_per_voice=0.18...
+  BENCH additive ns_per_lane_second=965250.0 percent_one_core_per_voice=0.09652
+  BENCH wavetable-unison7-warp ns_per_lane_second=11996500.0 percent_one_core_per_voice=1.19965
+  BENCH wavetable-scaling per_voice=0.187279 fixed=-0.01171
+  BENCH wavetable ns_per_lane_second=2819437.5 percent_one_core_per_voice=0.28194
+  BENCH analog_filter_transistor ns_per_lane_second=1214062.5 percent_one_core_per_voice=0.12141
+  BENCH analog_filter_diode ns_per_lane_second=882625.0 percent_one_core_per_voice=0.08826
+  BENCH analog_filter_sallen_key ns_per_lane_second=461468.8 percent_one_cor...
+  BENCH drive ns_per_lane_second=709000.0 percent_one_core_per_voice=0.07090
+  BENCH compressor ns_per_lane_second=2969750.0 percent_one_core=1.18790
+  BENCH chorus ns_per_lane_second=1302875.0 percent_one_core=0.13029
+  BENCH chorus ns_per_lane_second=6715000.0 percent_one_core=0.67150
+  BENCH chorus ns_per_lane_second=2226750.0 percent_one_core=0.22268
+  BENCH chorus ns_per_lane_second=1303750.0 percent_one_core=0.13037
+  BENCH phaser ns_per_lane_second=1790562.5 percent_one_core_per_voice=0.17906
+  BENCH freq_shifter ns_per_lane_second=584312.5 percent_one_core_per_voice=0.05843
+  BENCH delay ns_per_lane_second=3487000.0 percent_one_core_per_voice=0.34870
+  BENCH strike ns_per_lane_second=403812.5 percent_one_core_per_voice=0.04038
+  BENCH particles density=1000 ns_per_lane_second=939812.5 percent_one_core_per_voice=0.09398
+  BENCH particles density=40000 ns_per_lane_second=1500562.5 percent_one_core_per_voice=0.15006
+  BENCH live_edit_perf event_poly_1_on_ns=6052
+  BENCH live_edit_perf event_poly_1_off_ns=5941
+  BENCH live_edit_perf event_poly_1_choke_ns=5481
+  BENCH live_edit_perf event_poly_1_on_block_ns=5280
+  BENCH live_edit_perf event_poly_1_off_block_ns=1693
+  BENCH live_ed...
+  bench 0.005706 s CPU per second of audio, 0.0356625 percent per Voice
+  BENCH voices_end_of_block_20_modules_128_voices_percent_one_core=1.6781
+pc-check: success b948263 build 16s test 490s

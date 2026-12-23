@@ -20,7 +20,8 @@ class Notes {
     RetriggerVoice,
     NoteEnd,
     Expression,
-    HoldVoice
+    HoldVoice,
+    Controller
   };
 
   static constexpr size_t kMaxNotes = 2049;
@@ -45,8 +46,8 @@ class Notes {
     uint64_t order = 0;
     uint32_t token = 0;
     int32_t id = -1;
-    int16_t port = 0;
-    int16_t channel = 0;
+    int8_t port = 0;
+    int8_t channel = 0;
     int16_t key = 0;
     float velocity = 0.0f;
     float retune = 0.0f;
@@ -54,10 +55,15 @@ class Notes {
     float pressure = 0.0f;
     float slide = 0.0f;
     float release_velocity = 0.0f;
-    uint8_t key_down = 1;
-    uint8_t pedal_held = 0;
-    uint8_t ending = 0;
-    uint8_t voice = 0;
+    float pitch_bend = 0.0f;
+    float bend_semitones = 0.0f;
+    float mod_wheel = 0.0f;
+    float expression = 1.0f;
+    uint8_t key_down : 1 = 1;
+    uint8_t pedal_held : 1 = 0;
+    uint8_t ending : 1 = 0;
+    uint8_t voice : 2 = 0;
+    uint8_t reserved : 3 = 0;
   };
 
   explicit Notes(Mode mode = Mode::Poly, Priority priority = Priority::Last);
@@ -67,6 +73,10 @@ class Notes {
   void note_off(int port, int channel, int key, int id, float release_velocity = 0.0f);
   void choke(int port, int channel, int key, int id);
   void expression(int port, int channel, int key, int id, int which, float value);
+  void pitch_bend(int port, int channel, int key, int id, float normalized, float semitones);
+  void mod_wheel(int port, int channel, int key, int id, float value);
+  void expression_pedal(int port, int channel, int key, int id, float value);
+  void reset_controllers(int port, int channel, int key, int id);
   void sustain(int port, int channel, bool on);
   void sustain(int channel, bool on) { sustain(0, channel, on); }
   void configure(Mode mode, Priority priority, int max_polyphony = 0);
@@ -79,6 +89,7 @@ class Notes {
   void end_all();
   bool has_orphans() const { return orphans_; }
   void copy_sustain_from(const Notes& other) { sustain_ = other.sustain_; }
+  void copy_controllers_from(const Notes& other) { controllers_ = other.controllers_; }
   size_t flush_orphans();
 
   bool next_action(Action& out);
@@ -101,8 +112,17 @@ class Notes {
     uint16_t padding = 0;
   };
 
+  struct ChannelController {
+    float pitch_bend = 0.0f;
+    float bend_semitones = 0.0f;
+    float mod_wheel = 0.0f;
+    float expression = 1.0f;
+  };
+
   bool matches(const Note& note, int port, int channel, int key, int id) const;
   void emit(ActionKind kind, const Note& note, uint8_t which = 0);
+  void controller(int port, int channel, int key, int id, int which, float value, float semitones);
+  void reset_channel_controllers();
   uint32_t next_token();
   size_t find_index(uint32_t token) const;
   void table_maintain_add(uint32_t token, size_t index);
@@ -125,6 +145,7 @@ class Notes {
   uint64_t next_order_ = 1;
   uint32_t sounding_token_ = 0;
   std::array<std::array<bool, 16>, 16> sustain_{};
+  std::array<std::array<ChannelController, 16>, 16> controllers_{};
   size_t action_count_ = 0;
   size_t action_read_ = 0;
   size_t tombstones_ = 0;

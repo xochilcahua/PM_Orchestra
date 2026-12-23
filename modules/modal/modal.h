@@ -42,6 +42,62 @@
 namespace pmo::modal {
 
 constexpr float kPi = 3.14159265358979323846f;
+inline constexpr float kLevelGain = 1865.671f;
+inline constexpr float kT60Ceiling = 6.0f;
+inline constexpr float kLimiterKnee = 0.70794578438413791f;
+inline constexpr float kLimiterCeiling = 1.99f;
+inline constexpr float kCouplingStateLimit = 1.0e4f;
+inline constexpr float kCouplingForceLimit = 1.0e4f;
+
+inline float limiter_above(float x, float a) {
+  constexpr float span = kLimiterCeiling - kLimiterKnee;
+  const float u = std::min((a - kLimiterKnee) * (1.0f / span), 2.0f);
+  const float y = kLimiterKnee + span * (u - 0.25f * u * u);
+  return std::copysign(y, x);
+}
+
+inline f4 limiter_shape(f4 x) {
+  const f4 knee(kLimiterKnee);
+  const f4 span(kLimiterCeiling - kLimiterKnee);
+  const f4 inv(1.0f / (kLimiterCeiling - kLimiterKnee));
+  const f4 a = abs(x);
+  const f4 u(simde_mm_min_ps(((a - knee) * inv).v, f4(2.0f).v));
+  const f4 y = knee + span * (u - f4(0.25f) * u * u);
+  const f4 signed_y(simde_mm_or_ps(y.v, simde_mm_and_ps(x.v, simde_mm_set1_ps(-0.0f))));
+  return select(a <= knee, x, signed_y);
+}
+
+inline void limit_outputs(float* left, float* right, int frames) {
+  bool active = false;
+  int i = 0;
+  for (; i + 4 <= frames; i += 4) {
+    const f4 al = abs(f4::load(left + i));
+    const f4 ar = abs(f4::load(right + i));
+    if (simde_mm_movemask_ps((max(al, ar) > f4(kLimiterKnee)).v)) {
+      active = true;
+      break;
+    }
+  }
+  if (!active) {
+    for (; i < frames; ++i)
+      if (std::fabs(left[i]) > kLimiterKnee || std::fabs(right[i]) > kLimiterKnee) {
+        active = true;
+        break;
+      }
+  }
+  if (!active) return;
+  int j = 0;
+  for (; j + 4 <= frames; j += 4) {
+    limiter_shape(f4::load(left + j)).store(left + j);
+    limiter_shape(f4::load(right + j)).store(right + j);
+  }
+  for (; j < frames; ++j) {
+    const float al = std::fabs(left[j]);
+    const float ar = std::fabs(right[j]);
+    if (al > kLimiterKnee) left[j] = limiter_above(left[j], al);
+    if (ar > kLimiterKnee) right[j] = limiter_above(right[j], ar);
+  }
+}
 
 struct Coefficients {
   float g = 0.0f;
@@ -54,6 +110,7 @@ struct DecayConstants {
   float t60 = -1.0f;
   float d = 0.0f;
   float q = 0.0f;
+  float gain = 0.0f;
 };
 
 struct CouplingStep {
@@ -75,6 +132,7 @@ inline CouplingStep coupling_step(float stretch, float previous_d, float w_a, fl
 inline DecayConstants mode_decay(float sample_rate, float t60) {
   DecayConstants dec;
   dec.t60 = t60;
+  dec.gain = std::min(t60, kT60Ceiling) * kLevelGain;
   dec.q = math::exp2(-6.0f * 3.3219280948873623f / (sample_rate * t60));
   const float x = -13.815510557964274f / (sample_rate * t60);
   float one_minus_q = 1.0f - dec.q;
@@ -502,8 +560,9 @@ struct BasicModal : ModalInfo {
         bank.target_r[mode] = c.r;
         bank.target_h[mode] = c.h;
         const float drive = std::min(c.r, 1.99f);
-        bank.target_left[mode] = valid_gains[index] * drive * (1.0f + width * valid_spreads[index]);
-        bank.target_right[mode] = valid_gains[index] * drive * (1.0f - width * valid_spreads[index]);
+        const float gain = valid_gains[index] * dec.gain;
+        bank.target_left[mode] = gain * drive * (1.0f + width * valid_spreads[index]);
+        bank.target_right[mode] = gain * drive * (1.0f - width * valid_spreads[index]);
         bank.target_contact[mode] = valid_contacts[index];
       }
     }
@@ -518,6 +577,7 @@ struct BasicModal : ModalInfo {
         built_from(tables, settings_at<Coupled>(io, io.frames - 1))) {
       const float spring = Coupled ? spring_at(io, io.frames - 1) : 0.0f;
       for (int i = 0; i < io.frames; ++i) render_frame<Coupled>(in[i], tables, left[i], right[i], spring);
+      limit_outputs(left, right, io.frames);
       return;
     }
     for (int i = 0; i < io.frames; ++i) {
@@ -536,6 +596,7 @@ struct BasicModal : ModalInfo {
       render_frame<Coupled>(in[i], tables, left[i], right[i], Coupled ? spring_at(io, i) : 0.0f);
       if (phase_ > 0) --phase_;
     }
+    limit_outputs(left, right, io.frames);
   }
 
   float spring_at(const LaneIo& io, int frame) {
@@ -764,12 +825,13 @@ struct BasicModal : ModalInfo {
     coupled_pass1_scalar(a_, count_a, input, w_a, g_a);
     coupled_pass1_scalar(b_, count_b, input, w_b, g_b);
     const CouplingStep step = coupling_step(coupling_x_, coupling_d_, w_a, w_b, g_a, g_b, spring);
-    coupling_x_ = step.stretch;
-    coupling_d_ = step.d;
+    coupling_x_ = std::clamp(step.stretch, -kCouplingStateLimit, kCouplingStateLimit);
+    coupling_d_ = std::clamp(step.d, -kCouplingStateLimit, kCouplingStateLimit);
+    const float force = std::clamp(step.force, -kCouplingForceLimit, kCouplingForceLimit);
     float sum_left = 0.0f;
     float sum_right = 0.0f;
-    coupled_pass2_scalar(a_, count_a, -1.0f, step.force, sum_left, sum_right);
-    coupled_pass2_scalar(b_, count_b, 1.0f, step.force, sum_left, sum_right);
+    coupled_pass2_scalar(a_, count_a, -1.0f, force, sum_left, sum_right);
+    coupled_pass2_scalar(b_, count_b, 1.0f, force, sum_left, sum_right);
     left = sum_left;
     right = sum_right;
   }
@@ -780,12 +842,13 @@ struct BasicModal : ModalInfo {
     coupled_pass1_batched(a_, count_a, input, w_a, g_a);
     coupled_pass1_batched(b_, count_b, input, w_b, g_b);
     const CouplingStep step = coupling_step(coupling_x_, coupling_d_, w_a, w_b, g_a, g_b, spring);
-    coupling_x_ = step.stretch;
-    coupling_d_ = step.d;
+    coupling_x_ = std::clamp(step.stretch, -kCouplingStateLimit, kCouplingStateLimit);
+    coupling_d_ = std::clamp(step.d, -kCouplingStateLimit, kCouplingStateLimit);
+    const float force = std::clamp(step.force, -kCouplingForceLimit, kCouplingForceLimit);
     float sum_left = 0.0f;
     float sum_right = 0.0f;
-    coupled_pass2_batched(a_, count_a, -1.0f, step.force, sum_left, sum_right);
-    coupled_pass2_batched(b_, count_b, 1.0f, step.force, sum_left, sum_right);
+    coupled_pass2_batched(a_, count_a, -1.0f, force, sum_left, sum_right);
+    coupled_pass2_batched(b_, count_b, 1.0f, force, sum_left, sum_right);
     left = sum_left;
     right = sum_right;
   }

@@ -26,6 +26,7 @@
 #include <vector>
 
 #include "engine/t57.h"
+#include "../shell/gui/pmo_live_probe.h"
 #include "voices/rules_model.h"
 
 extern "C" {
@@ -2263,6 +2264,1286 @@ TEST_CASE("plugin: a structural request equal to the prepared value skips the re
   CHECK(std::abs(double(t57::tap[448]) - double(first)) > 1e-4);
   plug.deactivate();
   CHECK(t57::live.load() == 0);
+}
+
+TEST_CASE("plugin: Bend to Pitch Off ignores MIDI and MPE pitch bends but keeps CLAP Tuning and the Pitch Bend Outlet") {
+  const char* off_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in", "params": {"bend_to_pitch": 0}},
+      {"id": 2, "type": "audio_out"}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "pitch_bend"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  const double max_bend = 8191.0 / 8192.0;
+  {
+    std::vector<std::pair<int, EventList>> events;
+    EventList on;
+    on.midi(0, 0x90, 60, 100);
+    events.push_back({0, on});
+    EventList bend;
+    bend.midi(100, 0xE0, 0x7F, 0x7F);
+    events.push_back({100, bend});
+    EventList tune;
+    tune.expr(200, CLAP_NOTE_EXPRESSION_TUNING, 2.5, 60, 0, -1);
+    events.push_back({200, tune});
+    const RenderRun r = run_plugin(patch_text(off_patch), events, 600, 48000.0, 16);
+    CHECK(r.l[16 + 99] == 60.0f);
+    CHECK(r.l[16 + 100] == 60.0f);
+    CHECK(r.l[16 + 199] == 60.0f);
+    CHECK(std::abs(double(r.l[16 + 200]) - 62.5) < 1e-5);
+    CHECK(std::abs(double(r.l[16 + 400]) - 62.5) < 1e-5);
+    CHECK(r.r[16 + 99] == 0.0f);
+    CHECK(std::abs(double(r.r[16 + 100]) - max_bend / 240.0) < 1e-5);
+    CHECK(std::abs(double(r.r[16 + 339]) - max_bend) < 1e-5);
+  }
+  {
+    std::vector<std::pair<int, EventList>> events;
+    EventList on;
+    on.midi(0, 0x91, 64, 100);
+    events.push_back({0, on});
+    EventList bend;
+    bend.midi(100, 0xE1, 0x7F, 0x7F);
+    events.push_back({100, bend});
+    EventList tune;
+    tune.expr(200, CLAP_NOTE_EXPRESSION_TUNING, 1.5, 64, 1, -1);
+    events.push_back({200, tune});
+    const RenderRun r = run_plugin(patch_text(off_patch), events, 600, 48000.0, 16, true);
+    CHECK(r.l[16 + 99] == 64.0f);
+    CHECK(r.l[16 + 100] == 64.0f);
+    CHECK(r.l[16 + 199] == 64.0f);
+    CHECK(std::abs(double(r.l[16 + 200]) - 65.5) < 1e-5);
+    CHECK(std::abs(double(r.l[16 + 400]) - 65.5) < 1e-5);
+    CHECK(r.r[16 + 99] == 0.0f);
+    CHECK(std::abs(double(r.r[16 + 100]) - max_bend / 240.0) < 1e-5);
+    CHECK(std::abs(double(r.r[16 + 339]) - max_bend) < 1e-5);
+  }
+}
+
+TEST_CASE("plugin: MIDI CC 1, CC 11 and CC 121 follow the note's channel and the MPE manager zone") {
+  const char* patch_json = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [{"id": 1, "type": "note_in"}, {"id": 2, "type": "audio_out"}],
+    "cables": [
+      {"from": {"module": 1, "outlet": "mod_wheel"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "expression"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  const std::string state = patch_text(patch_json);
+  {
+    std::vector<std::pair<int, EventList>> events;
+    EventList on;
+    on.midi(0, 0x90, 60, 100);
+    events.push_back({0, on});
+    EventList cc1;
+    cc1.midi(100, 0xB0, 1, 64);
+    events.push_back({100, cc1});
+    EventList cc11;
+    cc11.midi(200, 0xB0, 11, 32);
+    events.push_back({200, cc11});
+    EventList reset;
+    reset.midi(500, 0xB0, 121, 0);
+    events.push_back({500, reset});
+    const RenderRun r = run_plugin(state, events, 900, 48000.0, 16);
+    CHECK(r.l[16 + 0] == 0.0f);
+    CHECK(r.r[16 + 0] == 1.0f);
+    const double mod = 64.0 / 127.0;
+    const double expr = 32.0 / 127.0;
+    CHECK(std::abs(double(r.l[16 + 100]) - mod / 240.0) < 2e-5);
+    CHECK(std::abs(double(r.l[16 + 340]) - mod) < 1e-5);
+    CHECK(std::abs(double(r.r[16 + 200]) - (1.0 - (1.0 - expr) / 240.0)) < 2e-5);
+    CHECK(std::abs(double(r.r[16 + 440]) - expr) < 1e-5);
+    CHECK(std::abs(double(r.l[16 + 499]) - mod) < 1e-5);
+    CHECK(std::abs(double(r.r[16 + 499]) - expr) < 1e-5);
+    CHECK(std::abs(double(r.l[16 + 740])) < 1e-5);
+    CHECK(std::abs(double(r.r[16 + 740]) - 1.0) < 1e-5);
+  }
+  {
+    std::vector<std::pair<int, EventList>> events;
+    EventList on;
+    on.midi(0, 0x90, 60, 100);
+    events.push_back({0, on});
+    EventList other;
+    other.midi(100, 0xB1, 1, 127);
+    other.midi(100, 0xB1, 11, 0);
+    events.push_back({100, other});
+    const RenderRun r = run_plugin(state, events, 400, 48000.0, 16);
+    for (int n : {0, 100, 200, 350}) {
+      CAPTURE(n);
+      CHECK(r.l[16 + n] == 0.0f);
+      CHECK(r.r[16 + n] == 1.0f);
+    }
+  }
+  {
+    std::vector<std::pair<int, EventList>> events;
+    EventList cc;
+    cc.midi(0, 0xB0, 1, 64);
+    cc.midi(0, 0xB0, 11, 64);
+    events.push_back({0, cc});
+    EventList on;
+    on.midi(0, 0x91, 60, 100);
+    on.midi(0, 0x92, 64, 100);
+    events.push_back({0, on});
+    EventList cc0;
+    cc0.midi(300, 0xB0, 1, 0);
+    events.push_back({300, cc0});
+    EventList reset;
+    reset.midi(600, 0xB0, 121, 0);
+    events.push_back({600, reset});
+    const RenderRun r = run_plugin(state, events, 1000, 48000.0, 16, true);
+    const double v = 64.0 / 127.0;
+    CHECK(std::abs(double(r.l[16 + 0]) - 2.0 * v) < 1e-4);
+    CHECK(std::abs(double(r.r[16 + 0]) - 2.0 * v) < 1e-4);
+    CHECK(std::abs(double(r.l[16 + 299]) - 2.0 * v) < 1e-5);
+    CHECK(std::abs(double(r.l[16 + 540])) < 1e-5);
+    CHECK(std::abs(double(r.l[16 + 750])) < 1e-5);
+    CHECK(std::abs(double(r.l[16 + 900])) < 1e-5);
+    CHECK(std::abs(double(r.r[16 + 599]) - 2.0 * v) < 1e-5);
+    CHECK(std::abs(double(r.r[16 + 840]) - 2.0) < 1e-5);
+    CHECK(std::abs(double(r.r[16 + 950]) - 2.0) < 1e-5);
+  }
+}
+
+TEST_CASE("plugin: on-screen Pitch Bend, Mod Wheel and Expression share the MIDI path and stay out of Patch state") {
+  const char* patch_json = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [{"id": 1, "type": "note_in"}, {"id": 2, "type": "audio_out"}],
+    "cables": [
+      {"from": {"module": 1, "outlet": "mod_wheel"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "expression"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  const std::string state = patch_text(patch_json);
+  Plugin plug;
+  REQUIRE(plug.load_state(state));
+  const std::string before_save = plug.save_state();
+  plug.activate(48000.0, 16);
+  const auto* probe = static_cast<const pmo_live_probe_t*>(
+      plug.p->get_extension(plug.p, PMO_LIVE_PROBE_EXT));
+  REQUIRE(probe != nullptr);
+  REQUIRE(probe->set_controller != nullptr);
+  REQUIRE(probe->release_controller != nullptr);
+  REQUIRE(probe->controller_position != nullptr);
+  CHECK(probe->controller_position(plug.p, 0) == 0.0f);
+  CHECK(probe->controller_position(plug.p, 1) == 0.0f);
+  CHECK(probe->controller_position(plug.p, 2) == 1.0f);
+  constexpr size_t kTotal = 1920;
+  constexpr uint32_t kChunk = 16;
+  Buffers b(kTotal);
+  std::vector<float> out_l(kTotal, 0.0f), out_r(kTotal, 0.0f);
+  for (size_t at = 0; at < kTotal; at += kChunk) {
+    EventList events;
+    if (at == 0) {
+      auto* e = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+      e->note_id = -1;
+      e->port_index = 0;
+      e->channel = 0;
+      e->key = 60;
+      e->velocity = 0.8;
+    }
+    if (at == 320) {
+      auto* e = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+      e->port_index = 0;
+      e->data[0] = 0xB0;
+      e->data[1] = 1;
+      e->data[2] = 64;
+    }
+    if (at == 64) probe->set_controller(plug.p, 1, 0.25f);
+    if (at == 800) probe->set_controller(plug.p, 1, 0.75f);
+    if (at == 1120) probe->set_controller(plug.p, 2, 0.4f);
+    if (at == 1200) probe->release_controller(plug.p, 2);
+    process(plug, kChunk, at, events, b, 48000.0, 120.0, int64_t(at));
+    std::copy(b.out_l.begin() + long(at), b.out_l.begin() + long(at + kChunk), out_l.begin() + long(at));
+    std::copy(b.out_r.begin() + long(at), b.out_r.begin() + long(at + kChunk), out_r.begin() + long(at));
+    if (at == 64 + 16) CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.25f) < 1e-7f);
+    if (at == 128) CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.25f) < 1e-7f);
+    if (at == 320 + 16)
+      CHECK(std::abs(probe->controller_position(plug.p, 1) - float(64.0 / 127.0)) < 1e-6f);
+    if (at == 800 + 16) CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.75f) < 1e-7f);
+    if (at == 1120 + 16) CHECK(std::abs(probe->controller_position(plug.p, 2) - 0.4f) < 1e-7f);
+    if (at == 1200 + 16) CHECK(std::abs(probe->controller_position(plug.p, 2) - 0.4f) < 1e-7f);
+  }
+  for (int n : {0, 1, 63}) {
+    CAPTURE(n);
+    CHECK(out_l[16 + n] == 0.0f);
+    CHECK(out_r[16 + n] == 1.0f);
+  }
+  CHECK(std::abs(double(out_l[16 + 64]) - 0.25 / 240.0) < 2e-5);
+  CHECK(std::abs(double(out_l[16 + 303]) - 0.25) < 1e-5);
+  CHECK(std::abs(double(out_l[16 + 319]) - 0.25) < 1e-5);
+  CHECK(std::abs(double(out_l[16 + 320]) -
+                 (0.25 + (64.0 / 127.0 - 0.25) / 240.0)) < 2e-5);
+  CHECK(std::abs(double(out_l[16 + 560]) - 64.0 / 127.0) < 1e-5);
+  CHECK(std::abs(double(out_l[16 + 799]) - 64.0 / 127.0) < 1e-5);
+  CHECK(std::abs(double(out_l[16 + 800]) -
+                 (64.0 / 127.0 + (0.75 - 64.0 / 127.0) / 240.0)) < 2e-5);
+  CHECK(std::abs(double(out_l[16 + 1040]) - 0.75) < 1e-5);
+  CHECK(std::abs(double(out_r[16 + 1119]) - 1.0) < 1e-5);
+  CHECK(std::abs(double(out_r[16 + 1120]) - (1.0 - 0.6 / 240.0)) < 2e-5);
+  CHECK(std::abs(double(out_r[16 + 1360]) - 0.4) < 1e-5);
+  CHECK(std::abs(double(out_r[16 + 1500]) - 0.4) < 1e-5);
+  CHECK(plug.save_state() == before_save);
+  plug.deactivate();
+  {
+    const char* bend_patch = R"({
+      "format": 1,
+      "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+      "modules": [
+        {"id": 1, "type": "note_in", "params": {"bend_to_pitch": 0}},
+        {"id": 2, "type": "audio_out"}
+      ],
+      "cables": [
+        {"from": {"module": 1, "outlet": "pitch_bend"}, "to": {"module": 2, "inlet": "left"}},
+        {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "right"}}
+      ]
+    })";
+    Plugin bp;
+    REQUIRE(bp.load_state(patch_text(bend_patch)));
+    bp.activate(48000.0, 16);
+    const auto* p = static_cast<const pmo_live_probe_t*>(
+        bp.p->get_extension(bp.p, PMO_LIVE_PROBE_EXT));
+    REQUIRE(p != nullptr);
+    Buffers bb(960);
+    std::vector<float> l(960), r(960);
+    for (size_t at = 0; at < 960; at += 16) {
+      EventList events;
+      if (at == 0) {
+        auto* e = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+        e->note_id = -1;
+        e->port_index = 0;
+        e->channel = 0;
+        e->key = 60;
+        e->velocity = 0.8;
+      }
+      if (at == 64) p->set_controller(bp.p, 0, 0.5f);
+      if (at == 400) p->release_controller(bp.p, 0);
+      if (at == 704) {
+        auto* e = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+        e->port_index = 0;
+        e->data[0] = 0xE0;
+        e->data[1] = 0x7F;
+        e->data[2] = 0x7F;
+      }
+      process(bp, 16, at, events, bb, 48000.0, 120.0, int64_t(at));
+      std::copy(bb.out_l.begin() + long(at), bb.out_l.begin() + long(at + 16), l.begin() + long(at));
+      std::copy(bb.out_r.begin() + long(at), bb.out_r.begin() + long(at + 16), r.begin() + long(at));
+      if (at == 64 + 16) CHECK(std::abs(p->controller_position(bp.p, 0) - 0.5f) < 1e-7f);
+      if (at == 400 + 16) CHECK(p->controller_position(bp.p, 0) == 0.0f);
+      if (at == 704 + 16)
+        CHECK(std::abs(p->controller_position(bp.p, 0) - float(8191.0 / 8192.0)) < 1e-6f);
+    }
+    CHECK(std::abs(double(l[16 + 303]) - 0.5) < 1e-5);
+    CHECK(std::abs(double(l[16 + 399]) - 0.5) < 1e-5);
+    CHECK(std::abs(double(l[16 + 400]) - (0.5 - 0.5 / 240.0)) < 2e-5);
+    CHECK(std::abs(double(l[16 + 639])) < 1e-5);
+    CHECK(std::abs(double(l[16 + 703])) < 1e-5);
+    CHECK(std::abs(double(l[16 + 704]) - (8191.0 / 8192.0) / 240.0) < 2e-5);
+    CHECK(std::abs(double(l[16 + 943]) - 8191.0 / 8192.0) < 1e-5);
+    for (int n : {0, 100, 303, 639, 943}) {
+      CAPTURE(n);
+      CHECK(r[16 + n] == 60.0f);
+    }
+    bp.deactivate();
+    Plugin fresh;
+    REQUIRE(fresh.load_state(before_save));
+    fresh.activate(48000.0, 16);
+    const auto* fp = static_cast<const pmo_live_probe_t*>(
+        fresh.p->get_extension(fresh.p, PMO_LIVE_PROBE_EXT));
+    REQUIRE(fp != nullptr);
+    CHECK(fp->controller_position(fresh.p, 0) == 0.0f);
+    CHECK(fp->controller_position(fresh.p, 1) == 0.0f);
+    CHECK(fp->controller_position(fresh.p, 2) == 1.0f);
+    fresh.deactivate();
+  }
+}
+
+TEST_CASE("plugin: with MPE off, on-screen controllers reach every channel for sounding and later notes") {
+  const char* mod_expr_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [{"id": 1, "type": "note_in"}, {"id": 2, "type": "audio_out"}],
+    "cables": [
+      {"from": {"module": 1, "outlet": "mod_wheel"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "expression"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  const char* bend_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [{"id": 1, "type": "note_in"}, {"id": 2, "type": "audio_out"}],
+    "cables": [
+      {"from": {"module": 1, "outlet": "pitch_bend"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  struct Case {
+    int channel = 0;
+    int control = 0;
+    bool later_note = false;
+  };
+  std::vector<Case> cases;
+  for (int channel : {0, 1, 15})
+    for (int control : {0, 1, 2})
+      for (bool later_note : {false, true}) cases.push_back({channel, control, later_note});
+  for (const Case& c : cases) {
+    CAPTURE(c.channel);
+    CAPTURE(c.control);
+    CAPTURE(c.later_note);
+    const bool bend = c.control == 0;
+    const float target = c.control == 0 ? 0.5f : c.control == 1 ? 0.25f : 0.4f;
+    Plugin plug;
+    REQUIRE(plug.load_state(patch_text(bend ? bend_patch : mod_expr_patch)));
+    plug.activate(48000.0, 16);
+    const auto* probe = static_cast<const pmo_live_probe_t*>(
+        plug.p->get_extension(plug.p, PMO_LIVE_PROBE_EXT));
+    REQUIRE(probe != nullptr);
+    constexpr size_t kTotal = 1024;
+    constexpr uint32_t kChunk = 16;
+    Buffers b(kTotal);
+    std::vector<float> out_l(kTotal, 0.0f), out_r(kTotal, 0.0f);
+    for (size_t at = 0; at < kTotal; at += kChunk) {
+      EventList events;
+      if (at == 0) {
+        auto* midi = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+        midi->port_index = 0;
+        if (bend) {
+          midi->data[0] = uint8_t(0xE0 + c.channel);
+          midi->data[1] = 0x7F;
+          midi->data[2] = 0x7F;
+        } else {
+          midi->data[0] = uint8_t(0xB0 + c.channel);
+          midi->data[1] = c.control == 1 ? 1 : 11;
+          midi->data[2] = 127;
+        }
+        if (!c.later_note) {
+          auto* note = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+          note->note_id = -1;
+          note->port_index = 0;
+          note->channel = int16_t(c.channel);
+          note->key = 60;
+          note->velocity = 0.8;
+        }
+      }
+      if (c.later_note && at == 512) {
+        auto* note = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+        note->note_id = -1;
+        note->port_index = 0;
+        note->channel = int16_t(c.channel);
+        note->key = 64;
+        note->velocity = 0.8;
+      }
+      if (at == 64) probe->set_controller(plug.p, c.control, target);
+      process(plug, kChunk, at, events, b, 48000.0, 120.0, int64_t(at));
+      std::copy(b.out_l.begin() + long(at), b.out_l.begin() + long(at + kChunk),
+                out_l.begin() + long(at));
+      std::copy(b.out_r.begin() + long(at), b.out_r.begin() + long(at + kChunk),
+                out_r.begin() + long(at));
+    }
+    CHECK(std::abs(probe->controller_position(plug.p, c.control) - target) < 1e-6f);
+    if (bend) {
+      CHECK(std::abs(double(out_l[kTotal - 1]) - double(target)) < 1e-5);
+      const double key = c.later_note ? 64.0 : 60.0;
+      CHECK(std::abs(double(out_r[kTotal - 1]) - (key + 2.0 * double(target))) < 1e-4);
+    } else if (c.control == 1) {
+      CHECK(std::abs(double(out_l[kTotal - 1]) - double(target)) < 1e-5);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 1.0) < 1e-5);
+    } else {
+      CHECK(std::abs(double(out_l[kTotal - 1])) < 1e-5);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - double(target)) < 1e-5);
+    }
+    plug.deactivate();
+  }
+}
+
+TEST_CASE("plugin: a full live Parameter buffer keeps the latest on-screen values for the next block") {
+  const char* mod_expr_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "mod_wheel"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "expression"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  const char* bend_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "pitch_bend"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  auto run = [&](bool bend) {
+    CAPTURE(bend);
+    Plugin plug;
+    REQUIRE(plug.load_state(patch_text(bend ? bend_patch : mod_expr_patch)));
+    plug.activate(48000.0, 16);
+    const auto* probe = static_cast<const pmo_live_probe_t*>(
+        plug.p->get_extension(plug.p, PMO_LIVE_PROBE_EXT));
+    REQUIRE(probe != nullptr);
+    REQUIRE(probe->edit_param != nullptr);
+    constexpr size_t kTotal = 1024;
+    constexpr uint32_t kChunk = 16;
+    Buffers b(kTotal);
+    std::vector<float> out_l(kTotal, 0.0f), out_r(kTotal, 0.0f);
+    for (size_t at = 0; at < kTotal; at += kChunk) {
+      EventList events;
+      if (at == 0) {
+        auto* note = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+        note->note_id = -1;
+        note->port_index = 0;
+        note->channel = 0;
+        note->key = 60;
+        note->velocity = 0.8;
+      }
+      if (at == 16) {
+        for (int i = 0; i < 128; ++i)
+          REQUIRE(probe->edit_param(plug.p, 3, "gain", double(i) / 256.0));
+        probe->set_controller(plug.p, 0, 0.5f);
+        probe->set_controller(plug.p, 1, 0.25f);
+        probe->set_controller(plug.p, 2, 0.4f);
+      }
+      if (at == 32) probe->set_controller(plug.p, 1, 0.7f);
+      process(plug, kChunk, at, events, b, 48000.0, 120.0, int64_t(at));
+      std::copy(b.out_l.begin() + long(at), b.out_l.begin() + long(at + kChunk),
+                out_l.begin() + long(at));
+      std::copy(b.out_r.begin() + long(at), b.out_r.begin() + long(at + kChunk),
+                out_r.begin() + long(at));
+      if (at == 16) {
+        CHECK(probe->controller_position(plug.p, 0) == 0.0f);
+        CHECK(probe->controller_position(plug.p, 1) == 0.0f);
+        CHECK(probe->controller_position(plug.p, 2) == 1.0f);
+      }
+      if (at == 32) {
+        CHECK(std::abs(probe->controller_position(plug.p, 0) - 0.5f) < 1e-6f);
+        CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.7f) < 1e-6f);
+        CHECK(std::abs(probe->controller_position(plug.p, 2) - 0.4f) < 1e-6f);
+      }
+    }
+    if (bend) {
+      CHECK(std::abs(double(out_l[kTotal - 1]) - 0.5) < 1e-5);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 61.0) < 1e-4);
+    } else {
+      CHECK(std::abs(double(out_l[kTotal - 1]) - 0.7) < 1e-5);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 0.4) < 1e-5);
+    }
+    plug.deactivate();
+  };
+  run(false);
+  run(true);
+}
+
+TEST_CASE("plugin: MIDI moves cancel pending on-screen values per control") {
+  const char* mod_expr_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "mod_wheel"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "expression"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  const char* bend_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "pitch_bend"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  auto run = [&](int control) {
+    CAPTURE(control);
+    const bool bend = control == 0;
+    Plugin plug;
+    REQUIRE(plug.load_state(patch_text(bend ? bend_patch : mod_expr_patch)));
+    plug.activate(48000.0, 16);
+    const auto* probe = static_cast<const pmo_live_probe_t*>(
+        plug.p->get_extension(plug.p, PMO_LIVE_PROBE_EXT));
+    REQUIRE(probe != nullptr);
+    constexpr size_t kTotal = 1024;
+    constexpr uint32_t kChunk = 16;
+    Buffers b(kTotal);
+    std::vector<float> out_l(kTotal, 0.0f), out_r(kTotal, 0.0f);
+    for (size_t at = 0; at < kTotal; at += kChunk) {
+      EventList events;
+      if (at == 0) {
+        auto* note = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+        note->note_id = -1;
+        note->port_index = 0;
+        note->channel = 0;
+        note->key = 60;
+        note->velocity = 0.8;
+      }
+      if (at == 16) {
+        for (int i = 0; i < 128; ++i)
+          REQUIRE(probe->edit_param(plug.p, 3, "gain", double(i) / 256.0));
+        probe->set_controller(plug.p, 0, 0.5f);
+        probe->set_controller(plug.p, 1, 0.25f);
+        probe->set_controller(plug.p, 2, 0.4f);
+        auto* midi = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+        midi->port_index = 0;
+        if (control == 0) {
+          midi->data[0] = 0xE0;
+          midi->data[1] = 0x7F;
+          midi->data[2] = 0x7F;
+        } else {
+          midi->data[0] = 0xB0;
+          midi->data[1] = control == 1 ? 1 : 11;
+          midi->data[2] = 127;
+        }
+      }
+      process(plug, kChunk, at, events, b, 48000.0, 120.0, int64_t(at));
+      std::copy(b.out_l.begin() + long(at), b.out_l.begin() + long(at + kChunk),
+                out_l.begin() + long(at));
+      std::copy(b.out_r.begin() + long(at), b.out_r.begin() + long(at + kChunk),
+                out_r.begin() + long(at));
+    }
+    const double max_bend = 8191.0 / 8192.0;
+    const double midi_value = control == 0 ? max_bend : 1.0;
+    CHECK(std::abs(double(probe->controller_position(plug.p, control)) - midi_value) < 1e-6);
+    if (control == 1) {
+      CHECK(std::abs(probe->controller_position(plug.p, 0) - 0.5f) < 1e-6f);
+      CHECK(std::abs(probe->controller_position(plug.p, 2) - 0.4f) < 1e-6f);
+      CHECK(std::abs(double(out_l[kTotal - 1]) - 1.0) < 1e-5);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 0.4) < 1e-5);
+    } else if (control == 2) {
+      CHECK(std::abs(probe->controller_position(plug.p, 0) - 0.5f) < 1e-6f);
+      CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.25f) < 1e-6f);
+      CHECK(std::abs(double(out_l[kTotal - 1]) - 0.25) < 1e-5);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 1.0) < 1e-5);
+    } else {
+      CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.25f) < 1e-6f);
+      CHECK(std::abs(probe->controller_position(plug.p, 2) - 0.4f) < 1e-6f);
+      CHECK(std::abs(double(out_l[kTotal - 1]) - max_bend) < 1e-5);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - (60.0 + 2.0 * max_bend)) < 1e-4);
+    }
+    plug.deactivate();
+  };
+  for (int control : {0, 1, 2}) run(control);
+}
+
+TEST_CASE("plugin: another channel's MIDI move cancels only its pending bits") {
+  const char* mod_expr_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "mod_wheel"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "expression"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  const char* bend_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "pitch_bend"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  auto run = [&](int control) {
+    CAPTURE(control);
+    const bool bend = control == 0;
+    Plugin plug;
+    REQUIRE(plug.load_state(patch_text(bend ? bend_patch : mod_expr_patch)));
+    plug.activate(48000.0, 16);
+    const auto* probe = static_cast<const pmo_live_probe_t*>(
+        plug.p->get_extension(plug.p, PMO_LIVE_PROBE_EXT));
+    REQUIRE(probe != nullptr);
+    constexpr size_t kTotal = 1024;
+    constexpr uint32_t kChunk = 16;
+    Buffers b(kTotal);
+    std::vector<float> out_l(kTotal, 0.0f), out_r(kTotal, 0.0f);
+    for (size_t at = 0; at < kTotal; at += kChunk) {
+      EventList events;
+      if (at == 0) {
+        for (int channel : {0, 1}) {
+          auto* note = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+          note->note_id = -1;
+          note->port_index = 0;
+          note->channel = int16_t(channel);
+          note->key = channel == 0 ? 60 : 64;
+          note->velocity = 0.8;
+        }
+      }
+      if (at == 16) {
+        for (int i = 0; i < 128; ++i)
+          REQUIRE(probe->edit_param(plug.p, 3, "gain", double(i) / 256.0));
+        probe->set_controller(plug.p, 0, 0.5f);
+        probe->set_controller(plug.p, 1, 0.25f);
+        probe->set_controller(plug.p, 2, 0.4f);
+        auto* midi = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+        midi->port_index = 0;
+        if (control == 0) {
+          midi->data[0] = 0xE1;
+          midi->data[1] = 0x7F;
+          midi->data[2] = 0x7F;
+        } else {
+          midi->data[0] = 0xB1;
+          midi->data[1] = control == 1 ? 1 : 11;
+          midi->data[2] = 127;
+        }
+      }
+      process(plug, kChunk, at, events, b, 48000.0, 120.0, int64_t(at));
+      std::copy(b.out_l.begin() + long(at), b.out_l.begin() + long(at + kChunk),
+                out_l.begin() + long(at));
+      std::copy(b.out_r.begin() + long(at), b.out_r.begin() + long(at + kChunk),
+                out_r.begin() + long(at));
+    }
+    const double max_bend = 8191.0 / 8192.0;
+    const double midi_value = control == 0 ? max_bend : 1.0;
+    CHECK(std::abs(double(probe->controller_position(plug.p, control)) - midi_value) < 1e-6);
+    if (control == 1) {
+      CHECK(std::abs(double(out_l[kTotal - 1]) - 1.25) < 1e-4);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 0.8) < 1e-4);
+      CHECK(std::abs(probe->controller_position(plug.p, 2) - 0.4f) < 1e-6f);
+    } else if (control == 2) {
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 1.4) < 1e-4);
+      CHECK(std::abs(double(out_l[kTotal - 1]) - 0.5) < 1e-4);
+      CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.25f) < 1e-6f);
+    } else {
+      CHECK(std::abs(double(out_l[kTotal - 1]) - (0.5 + max_bend)) < 1e-4);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - (125.0 + 2.0 * max_bend)) < 1e-3);
+      CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.25f) < 1e-6f);
+    }
+    plug.deactivate();
+  };
+  for (int control : {0, 1, 2}) run(control);
+}
+
+TEST_CASE("plugin: CC 121 clears pending on-screen bits on its channels") {
+  const char* mod_expr_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "mod_wheel"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "expression"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  const char* bend_patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "pitch_bend"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  auto run = [&](bool bend) {
+    CAPTURE(bend);
+    Plugin plug;
+    REQUIRE(plug.load_state(patch_text(bend ? bend_patch : mod_expr_patch)));
+    plug.activate(48000.0, 16);
+    const auto* probe = static_cast<const pmo_live_probe_t*>(
+        plug.p->get_extension(plug.p, PMO_LIVE_PROBE_EXT));
+    REQUIRE(probe != nullptr);
+    constexpr size_t kTotal = 1024;
+    constexpr uint32_t kChunk = 16;
+    Buffers b(kTotal);
+    std::vector<float> out_l(kTotal, 0.0f), out_r(kTotal, 0.0f);
+    for (size_t at = 0; at < kTotal; at += kChunk) {
+      EventList events;
+      if (at == 0) {
+        auto* note = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+        note->note_id = -1;
+        note->port_index = 0;
+        note->channel = 0;
+        note->key = 60;
+        note->velocity = 0.8;
+      }
+      if (at == 16) {
+        for (int i = 0; i < 128; ++i)
+          REQUIRE(probe->edit_param(plug.p, 3, "gain", double(i) / 256.0));
+        probe->set_controller(plug.p, 0, 0.5f);
+        probe->set_controller(plug.p, 1, 0.25f);
+        probe->set_controller(plug.p, 2, 0.4f);
+        auto* midi = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+        midi->port_index = 0;
+        midi->data[0] = 0xB0;
+        midi->data[1] = 121;
+        midi->data[2] = 0;
+      }
+      process(plug, kChunk, at, events, b, 48000.0, 120.0, int64_t(at));
+      std::copy(b.out_l.begin() + long(at), b.out_l.begin() + long(at + kChunk),
+                out_l.begin() + long(at));
+      std::copy(b.out_r.begin() + long(at), b.out_r.begin() + long(at + kChunk),
+                out_r.begin() + long(at));
+    }
+    CHECK(probe->controller_position(plug.p, 0) == 0.0f);
+    CHECK(probe->controller_position(plug.p, 1) == 0.0f);
+    CHECK(probe->controller_position(plug.p, 2) == 1.0f);
+    if (bend) {
+      CHECK(std::abs(double(out_l[kTotal - 1])) < 1e-5);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 60.0) < 1e-4);
+    } else {
+      CHECK(std::abs(double(out_l[kTotal - 1])) < 1e-5);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 1.0) < 1e-5);
+    }
+    plug.deactivate();
+  };
+  run(false);
+  run(true);
+}
+
+TEST_CASE("plugin: MPE on-screen pending values reach the zone and ordinary channels and manager MIDI wins in its zone") {
+  const char* patch_json = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "mod_wheel"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "expression"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  auto run = [&](bool manager_midi) {
+    CAPTURE(manager_midi);
+    Plugin plug(true, "auv2");
+    REQUIRE(plug.load_state(patch_text(patch_json)));
+    plug.activate(48000.0, 16);
+    const auto* probe = static_cast<const pmo_live_probe_t*>(
+        plug.p->get_extension(plug.p, PMO_LIVE_PROBE_EXT));
+    REQUIRE(probe != nullptr);
+    constexpr size_t kTotal = 1024;
+    constexpr uint32_t kChunk = 16;
+    Buffers b(kTotal);
+    std::vector<float> out_l(kTotal, 0.0f), out_r(kTotal, 0.0f);
+    for (size_t at = 0; at < kTotal; at += kChunk) {
+      EventList events;
+      if (at == 0) {
+        auto* cc = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+        cc->port_index = 0;
+        cc->data[0] = 0xB0;
+        cc->data[1] = 101;
+        cc->data[2] = 0;
+        cc = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+        cc->port_index = 0;
+        cc->data[0] = 0xB0;
+        cc->data[1] = 100;
+        cc->data[2] = 6;
+        cc = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+        cc->port_index = 0;
+        cc->data[0] = 0xB0;
+        cc->data[1] = 6;
+        cc->data[2] = 2;
+        for (int channel : {1, 3}) {
+          auto* note = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+          note->note_id = -1;
+          note->port_index = 0;
+          note->channel = int16_t(channel);
+          note->key = channel == 1 ? 60 : 67;
+          note->velocity = 0.8;
+        }
+      }
+      if (at == 16) {
+        for (int i = 0; i < 128; ++i)
+          REQUIRE(probe->edit_param(plug.p, 3, "gain", double(i) / 256.0));
+        probe->set_controller(plug.p, 0, 0.5f);
+        probe->set_controller(plug.p, 1, 0.25f);
+        probe->set_controller(plug.p, 2, 0.4f);
+        if (manager_midi) {
+          auto* midi = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+          midi->port_index = 0;
+          midi->data[0] = 0xB0;
+          midi->data[1] = 1;
+          midi->data[2] = 127;
+        }
+      }
+      process(plug, kChunk, at, events, b, 48000.0, 120.0, int64_t(at));
+      std::copy(b.out_l.begin() + long(at), b.out_l.begin() + long(at + kChunk),
+                out_l.begin() + long(at));
+      std::copy(b.out_r.begin() + long(at), b.out_r.begin() + long(at + kChunk),
+                out_r.begin() + long(at));
+    }
+    if (manager_midi) {
+      CHECK(std::abs(double(out_l[kTotal - 1]) - 1.25) < 1e-4);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 0.8) < 1e-4);
+      CHECK(std::abs(probe->controller_position(plug.p, 1) - 1.0f) < 1e-6f);
+      CHECK(std::abs(probe->controller_position(plug.p, 2) - 0.4f) < 1e-6f);
+    } else {
+      CHECK(std::abs(double(out_l[kTotal - 1]) - 0.5) < 1e-4);
+      CHECK(std::abs(double(out_r[kTotal - 1]) - 0.8) < 1e-4);
+      CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.25f) < 1e-6f);
+      CHECK(std::abs(probe->controller_position(plug.p, 2) - 0.4f) < 1e-6f);
+      CHECK(std::abs(probe->controller_position(plug.p, 0) - 0.5f) < 1e-6f);
+    }
+    plug.deactivate();
+  };
+  run(false);
+  run(true);
+}
+
+TEST_CASE("plugin: loading state while an on-screen value is pending keeps it pending") {
+  const char* patch_json = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "mod_wheel"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "expression"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  const std::string state = patch_text(patch_json);
+  Plugin plug;
+  REQUIRE(plug.load_state(state));
+  plug.activate(48000.0, 16);
+  const auto* probe = static_cast<const pmo_live_probe_t*>(
+      plug.p->get_extension(plug.p, PMO_LIVE_PROBE_EXT));
+  REQUIRE(probe != nullptr);
+  constexpr size_t kTotal = 1024;
+  constexpr uint32_t kChunk = 16;
+  Buffers b(kTotal);
+  std::vector<float> out_l(kTotal, 0.0f), out_r(kTotal, 0.0f);
+  for (size_t at = 0; at < kTotal; at += kChunk) {
+    EventList events;
+    if (at == 0) {
+      auto* note = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+      note->note_id = -1;
+      note->port_index = 0;
+      note->channel = 0;
+      note->key = 60;
+      note->velocity = 0.8;
+    }
+    if (at == 16) {
+      for (int i = 0; i < 128; ++i)
+        REQUIRE(probe->edit_param(plug.p, 3, "gain", double(i) / 256.0));
+      probe->set_controller(plug.p, 0, 0.5f);
+      probe->set_controller(plug.p, 1, 0.25f);
+      probe->set_controller(plug.p, 2, 0.4f);
+    }
+    if (at == 32) {
+      CHECK(probe->controller_position(plug.p, 1) == 0.0f);
+      REQUIRE(plug.load_state(state));
+    }
+    process(plug, kChunk, at, events, b, 48000.0, 120.0, int64_t(at));
+    std::copy(b.out_l.begin() + long(at), b.out_l.begin() + long(at + kChunk),
+              out_l.begin() + long(at));
+    std::copy(b.out_r.begin() + long(at), b.out_r.begin() + long(at + kChunk),
+              out_r.begin() + long(at));
+  }
+  CHECK(std::abs(probe->controller_position(plug.p, 0) - 0.5f) < 1e-6f);
+  CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.25f) < 1e-6f);
+  CHECK(std::abs(probe->controller_position(plug.p, 2) - 0.4f) < 1e-6f);
+  CHECK(std::abs(double(out_l[kTotal - 1]) - 0.25) < 1e-4);
+  CHECK(std::abs(double(out_r[kTotal - 1]) - 0.4) < 1e-4);
+  plug.deactivate();
+}
+
+TEST_CASE("plugin: a long stream of live Parameter edits does not starve pending controllers") {
+  const char* patch_json = R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "note_in"},
+      {"id": 2, "type": "audio_out"},
+      {"id": 3, "type": "vca", "params": {"gain": 0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "mod_wheel"}, "to": {"module": 2, "inlet": "left"}},
+      {"from": {"module": 1, "outlet": "expression"}, "to": {"module": 2, "inlet": "right"}}
+    ]
+  })";
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(patch_json)));
+  plug.activate(48000.0, 16);
+  const auto* probe = static_cast<const pmo_live_probe_t*>(
+      plug.p->get_extension(plug.p, PMO_LIVE_PROBE_EXT));
+  REQUIRE(probe != nullptr);
+  constexpr size_t kTotal = 1024;
+  constexpr uint32_t kChunk = 16;
+  Buffers b(kTotal);
+  std::vector<float> out_l(kTotal, 0.0f), out_r(kTotal, 0.0f);
+  int found_at = -1;
+  bool streaming = true;
+  for (size_t at = 0; at < kTotal; at += kChunk) {
+    EventList events;
+    if (at == 0) {
+      auto* note = events.add<clap_event_note>(CLAP_EVENT_NOTE_ON, 0);
+      note->note_id = -1;
+      note->port_index = 0;
+      note->channel = 0;
+      note->key = 60;
+      note->velocity = 0.8;
+    }
+    if (at == 16) probe->set_controller(plug.p, 1, 0.25f);
+    if (at == 32) probe->set_controller(plug.p, 1, 0.7f);
+    if (streaming && at >= 16 && at <= 128) {
+      for (int i = 0; i < 128; ++i)
+        REQUIRE(probe->edit_param(plug.p, 3, "gain", double((at + size_t(i)) % 256) / 256.0));
+    }
+    process(plug, kChunk, at, events, b, 48000.0, 120.0, int64_t(at));
+    std::copy(b.out_l.begin() + long(at), b.out_l.begin() + long(at + kChunk),
+              out_l.begin() + long(at));
+    std::copy(b.out_r.begin() + long(at), b.out_r.begin() + long(at + kChunk),
+              out_r.begin() + long(at));
+    if (found_at < 0 && std::abs(probe->controller_position(plug.p, 1) - 0.7f) < 1e-6f)
+      found_at = int(at);
+    if (at >= 32 && found_at >= 0) streaming = false;
+  }
+  CHECK(found_at >= 0);
+  CHECK(found_at <= 32 + 16 * 3);
+  CHECK(std::abs(probe->controller_position(plug.p, 1) - 0.7f) < 1e-6f);
+  CHECK(std::abs(double(out_l[kTotal - 1]) - 0.7) < 1e-4);
+  plug.deactivate();
+}
+
+struct ControllerModel {
+  bool mpe = false;
+  int members = 15;
+  std::array<double, 16> bend{};
+  std::array<double, 16> range{};
+  std::array<double, 16> wheel{};
+  std::array<double, 16> expression{};
+  std::array<double, 3> position{0.0, 0.0, 1.0};
+  std::array<bool, 16> screen_bend{};
+
+  explicit ControllerModel(bool mpe_on) : mpe(mpe_on) {
+    expression.fill(1.0);
+    reset_ranges();
+  }
+
+  bool in_zone(int channel) const { return mpe && channel >= 1 && channel <= members; }
+  void reset_ranges() {
+    for (int c = 0; c < 16; ++c) range[size_t(c)] = in_zone(c) ? 48.0 : 2.0;
+  }
+  void set(int control, int channel, double value) {
+    if (control == 0) bend[size_t(channel)] = value;
+    for (int c = 0; c < 16; ++c) {
+      if (c != channel && !(channel == 0 && in_zone(c))) continue;
+      if (control == 0) screen_bend[size_t(c)] = false;
+      if (control == 1) wheel[size_t(c)] = value;
+      if (control == 2) expression[size_t(c)] = value;
+    }
+    position[size_t(control)] = value;
+  }
+  void on_screen(int control, double value) {
+    for (int c = 0; c < 16; ++c)
+      if (!in_zone(c)) set(control, c, value);
+    if (control == 0) screen_bend.fill(true);
+  }
+  void reset_controllers(int channel) {
+    for (int c = 0; c < 16; ++c)
+      if (c == channel || (channel == 0 && in_zone(c))) bend[size_t(c)] = 0.0;
+    set(0, channel, 0.0);
+    set(1, channel, 0.0);
+    set(2, channel, 1.0);
+  }
+  void resize(int count) {
+    if (!mpe) return;
+    for (int c = 1; c < 16; ++c) {
+      const bool was_member = in_zone(c);
+      const bool is_member = c <= count;
+      if (was_member == is_member || !screen_bend[size_t(c)]) continue;
+      bend[size_t(c)] = is_member ? 0.0 : bend[0];
+      screen_bend[size_t(c)] = screen_bend[0];
+    }
+    members = count;
+    reset_ranges();
+  }
+  double shown_bend(int channel) const {
+    const double manager = in_zone(channel) ? bend[0] : 0.0;
+    return std::clamp(bend[size_t(channel)] + manager, -1.0, 1.0);
+  }
+  double pitch(int channel, int key) const {
+    const double manager = in_zone(channel) ? bend[0] * range[0] : 0.0;
+    return double(key) + bend[size_t(channel)] * range[size_t(channel)] + manager;
+  }
+};
+
+struct ControllerRig {
+  static constexpr uint32_t kChunk = 16;
+  static constexpr int kKey = 60;
+  Plugin plug;
+  ControllerModel model;
+  const pmo_live_probe_t* probe = nullptr;
+  std::string state;
+  bool bend_outlets = false;
+  int listen = 0;
+  size_t at = 0;
+  Buffers buffers{kChunk};
+  EventList events;
+
+  ControllerRig(bool mpe, bool bend, int listen_channel)
+      : plug(mpe, mpe ? "auv2" : ""), model(mpe), bend_outlets(bend), listen(listen_channel) {
+    const std::string left = bend ? "pitch_bend" : "mod_wheel";
+    const std::string right = bend ? "pitch" : "expression";
+    const std::string json =
+        R"({"format": 1,
+            "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+            "modules": [{"id": 1, "type": "note_in"}, {"id": 2, "type": "audio_out"},
+                        {"id": 3, "type": "vca", "params": {"gain": 0}}],
+            "cables": [
+              {"from": {"module": 1, "outlet": ")" + left +
+        R"("}, "to": {"module": 2, "inlet": "left"}},
+              {"from": {"module": 1, "outlet": ")" + right +
+        R"("}, "to": {"module": 2, "inlet": "right"}}]})";
+    state = patch_text(json.c_str());
+    REQUIRE(plug.load_state(state));
+    plug.activate(48000.0, kChunk);
+    probe = static_cast<const pmo_live_probe_t*>(
+        plug.p->get_extension(plug.p, PMO_LIVE_PROBE_EXT));
+    REQUIRE(probe != nullptr);
+  }
+  ~ControllerRig() { plug.deactivate(); }
+
+  void send(int status, int a, int b) {
+    auto* e = events.add<clap_event_midi>(CLAP_EVENT_MIDI, 0);
+    e->port_index = 0;
+    e->data[0] = uint8_t(status);
+    e->data[1] = uint8_t(a);
+    e->data[2] = uint8_t(b);
+  }
+  void note() { send(0x90 + listen, kKey, 100); }
+  void midi(int control, int channel, int msb) {
+    if (control == 0) {
+      send(0xE0 + channel, 0, msb);
+      model.set(0, channel, double(msb * 128 - 8192) / 8192.0);
+    } else {
+      send(0xB0 + channel, control == 1 ? 1 : 11, msb);
+      model.set(control, channel, double(msb) / 127.0);
+    }
+  }
+  void reset_all(int channel) {
+    send(0xB0 + channel, 121, 0);
+    model.reset_controllers(channel);
+  }
+  void resize(int count) {
+    send(0xB0, 101, 0);
+    send(0xB0, 100, 6);
+    send(0xB0, 6, count);
+    model.resize(count);
+  }
+  void on_screen(int control, double value) {
+    probe->set_controller(plug.p, control, float(value));
+    model.on_screen(control, value);
+  }
+  void fill_buffer() {
+    for (int i = 0; i < 128; ++i)
+      REQUIRE(probe->edit_param(plug.p, 3, "gain", double(i) / 256.0));
+  }
+  void load() { REQUIRE(plug.load_state(state)); }
+  void reset() {
+    plug.p->reset(plug.p);
+    model = ControllerModel(model.mpe);
+  }
+  void block() {
+    process(plug, kChunk, 0, events, buffers, 48000.0, 120.0, int64_t(at));
+    events = EventList{};
+    at += kChunk;
+  }
+  void check() {
+    for (int i = 0; i < 24; ++i) block();
+    for (int c = 0; c < 3; ++c) {
+      CAPTURE(c);
+      CHECK(std::abs(double(probe->controller_position(plug.p, c)) - model.position[size_t(c)]) <
+            1e-6);
+    }
+    const double left = double(buffers.out_l[kChunk - 1]);
+    const double right = double(buffers.out_r[kChunk - 1]);
+    if (bend_outlets) {
+      CHECK(std::abs(left - model.shown_bend(listen)) < 1e-5);
+      CHECK(std::abs(right - model.pitch(listen, kKey)) < 1e-4);
+    } else {
+      CHECK(std::abs(left - model.wheel[size_t(listen)]) < 1e-5);
+      CHECK(std::abs(right - model.expression[size_t(listen)]) < 1e-5);
+    }
+  }
+};
+
+TEST_CASE("plugin: on-screen controllers match the reference model before every following event") {
+  enum Action {
+    Nothing, MidiManager, MidiMember, MidiOther, ResetManager, ResetMember, ResetOther,
+    Shrink, Grow, ZoneOff, ZoneOffAndOn, ShrinkThenMove, ShrinkThenMidi,
+    OffThenMove, OffMoveMidiManager, OffMoveMidiOther, OffMoveResetManager, OffMoveResetOther,
+    ShrinkMoveMidiOther, ShrinkMoveResetOther, ShrinkMoveGrow, ShrinkMoveMidiManagerGrow,
+    ShrinkMoveMidiOtherGrow, ShrinkMoveGrowShrink, LoadState, PluginReset,
+    ActionCount
+  };
+  for (int control = 0; control < 3; ++control)
+    for (bool mpe : {false, true})
+      for (bool pending : {false, true})
+        for (bool prior : {false, true})
+          for (int action = 0; action < ActionCount; ++action)
+            for (int listen : {0, 1, 5, 15}) {
+              CAPTURE(control);
+              CAPTURE(mpe);
+              CAPTURE(pending);
+              CAPTURE(prior);
+              CAPTURE(action);
+              CAPTURE(listen);
+              ControllerRig rig(mpe, control == 0, listen);
+              if (action == Grow) rig.resize(3);
+              if (prior) rig.midi(control, listen, 80);
+              rig.note();
+              rig.block();
+              rig.on_screen(control, 0.5);
+              if (pending) {
+                const float before = rig.probe->controller_position(rig.plug.p, control);
+                rig.fill_buffer();
+                if (action >= LoadState) {
+                  rig.block();
+                  CHECK(rig.probe->controller_position(rig.plug.p, control) == before);
+                }
+              } else {
+                rig.block();
+              }
+              auto resize_then_move = [&](int count) {
+                rig.resize(count);
+                rig.block();
+                rig.on_screen(control, 0.25);
+                if (pending) rig.fill_buffer();
+                else rig.block();
+              };
+              switch (action) {
+                case MidiManager: rig.midi(control, 0, 100); break;
+                case MidiMember: rig.midi(control, 1, 100); break;
+                case MidiOther: rig.midi(control, 15, 100); break;
+                case ResetManager: rig.reset_all(0); break;
+                case ResetMember: rig.reset_all(1); break;
+                case ResetOther: rig.reset_all(15); break;
+                case Shrink: rig.resize(3); break;
+                case Grow: rig.resize(15); break;
+                case ZoneOff: rig.resize(0); break;
+                case ZoneOffAndOn:
+                  rig.resize(0);
+                  rig.resize(15);
+                  break;
+                case ShrinkThenMove:
+                  rig.resize(3);
+                  rig.block();
+                  rig.on_screen(control, 0.25);
+                  break;
+                case ShrinkThenMidi:
+                  rig.resize(3);
+                  rig.midi(control, 0, 100);
+                  break;
+                case OffThenMove: resize_then_move(0); break;
+                case OffMoveMidiManager:
+                  resize_then_move(0);
+                  rig.midi(control, 0, 100);
+                  break;
+                case OffMoveMidiOther:
+                  resize_then_move(0);
+                  rig.midi(control, 5, 100);
+                  break;
+                case OffMoveResetManager:
+                  resize_then_move(0);
+                  rig.reset_all(0);
+                  break;
+                case OffMoveResetOther:
+                  resize_then_move(0);
+                  rig.reset_all(5);
+                  break;
+                case ShrinkMoveMidiOther:
+                  resize_then_move(3);
+                  rig.midi(control, 5, 100);
+                  break;
+                case ShrinkMoveResetOther:
+                  resize_then_move(3);
+                  rig.reset_all(5);
+                  break;
+                case ShrinkMoveGrow:
+                  resize_then_move(3);
+                  rig.resize(15);
+                  break;
+                case ShrinkMoveMidiManagerGrow:
+                  resize_then_move(3);
+                  rig.midi(control, 0, 100);
+                  rig.resize(15);
+                  break;
+                case ShrinkMoveMidiOtherGrow:
+                  resize_then_move(3);
+                  rig.midi(control, 5, 100);
+                  rig.resize(15);
+                  break;
+                case ShrinkMoveGrowShrink:
+                  resize_then_move(3);
+                  rig.resize(15);
+                  rig.resize(3);
+                  break;
+                case LoadState: rig.load(); break;
+                case PluginReset:
+                  rig.reset();
+                  rig.note();
+                  break;
+                default: break;
+              }
+              rig.check();
+            }
+}
+
+TEST_CASE("plugin: on-screen controllers match the reference model on 300 random streams") {
+  std::mt19937 random(65);
+  auto pick = [&](int count) { return int(random() % uint32_t(count)); };
+  for (int stream = 0; stream < 300; ++stream) {
+    CAPTURE(stream);
+    ControllerRig rig(pick(3) != 0, pick(2) == 0, pick(16));
+    rig.note();
+    rig.block();
+    for (int step = 0; step < 24; ++step) {
+      for (int control = 0; control < 3; ++control)
+        if (pick(3) == 0) rig.on_screen(control, double(pick(5)) / 4.0);
+      if (pick(2) == 0) rig.fill_buffer();
+      for (int i = pick(4); i > 0; --i) {
+        const int channel = pick(3) == 0 ? 0 : pick(2) == 0 ? rig.listen : pick(16);
+        const int kind = pick(8);
+        if (kind == 0) rig.reset_all(channel);
+        else if (kind == 1) rig.resize(pick(16));
+        else rig.midi(pick(3), channel, pick(128));
+      }
+      rig.block();
+      if (pick(16) == 0) rig.load();
+    }
+    rig.check();
+  }
 }
 
 TEST_CASE("plugin: chokes match the reference model at Note In outlets on 200 random streams") {

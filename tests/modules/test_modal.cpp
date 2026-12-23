@@ -20,11 +20,13 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <random>
 #include <string>
 #include <vector>
 
 #include "module_checks.h"
 #include "modal/modal.h"
+#include "strike/strike.h"
 
 namespace {
 
@@ -295,6 +297,117 @@ std::vector<float> render_switched_b(
     base += kBlock;
   }
   return out;
+}
+
+constexpr int kLevelBlock = 16;
+constexpr float kLevelRate = 48000.0f;
+constexpr int kLevelFrames = 4 * 48000;
+
+double db20(double amplitude) { return 20.0 * std::log10(std::max(amplitude, 1.0e-300)); }
+
+pmo::PatchCable level_cable(uint32_t from, const char* outlet, uint32_t to, const char* inlet,
+                            const char* param, double amount = 1.0) {
+  pmo::PatchCable c;
+  c.from.module = from;
+  c.from.outlet = outlet;
+  c.to.module = to;
+  if (inlet) c.to.inlet = inlet;
+  if (param) c.to.param = param;
+  c.amount = amount;
+  return c;
+}
+
+Json level_table(const std::string& name) {
+  if (name == "marimba") return shipped("marimba");
+  if (name == "bell") return shipped("bell_simple");
+  if (name == "membrane")
+    return Json{{"format", 1}, {"name", "Membrane"},
+                {"formula", {{"name", "membrane"}, {"count", 16}}}};
+  return Json();
+}
+
+pmo::Patch strike_modal_patch(const std::string& table, int model, float decay) {
+  pmo::Patch patch;
+  patch.settings.polyphony = 16;
+  patch.settings.block_size = kLevelBlock;
+  patch.settings.seed = 1;
+  patch.settings.safety_limiter = false;
+  auto add = [&](uint32_t id, const char* type) {
+    pmo::PatchModule m;
+    m.id = id;
+    m.type = type;
+    patch.modules.push_back(std::move(m));
+  };
+  add(1, "note_in");
+  add(2, "strike");
+  add(3, "modal");
+  add(4, "voice_mix");
+  add(5, "audio_out");
+  patch.modules[1].params = {{"model", double(model)}, {"hardness", 80.0},
+                             {"velocity_to_hardness", 0.0}, {"length", 0.01}, {"level", 1.0}};
+  patch.modules[2].params = {{"modes", 15.0}, {"pitch", 0.0}, {"decay", double(decay)},
+                             {"damping", 0.5}, {"tone", 0.0}, {"stretch", 0.0},
+                             {"position", 0.15}, {"width", 0.0}, {"b_ratio", 1.0},
+                             {"coupling", 0.0}};
+  if (table != "default") patch.modules[2].data = level_table(table);
+  patch.modules[3].params = {{"max_tail", 4.0}};
+  patch.modules[4].params = {{"gain", 0.0}};
+  patch.cables.push_back(level_cable(1, "gate", 2, "gate", nullptr));
+  patch.cables.push_back(level_cable(1, "velocity", 2, "velocity", nullptr));
+  patch.cables.push_back(level_cable(2, "out", 3, "in", nullptr));
+  patch.cables.push_back(level_cable(1, "pitch", 3, nullptr, "pitch"));
+  patch.cables.push_back(level_cable(3, "left", 4, "left", nullptr));
+  patch.cables.push_back(level_cable(3, "right", 4, "right", nullptr));
+  patch.cables.push_back(level_cable(4, "left", 5, "left", nullptr));
+  patch.cables.push_back(level_cable(4, "right", 5, "right", nullptr));
+  return patch;
+}
+
+double strike_modal_peak_db(const std::string& table, int model, int note, float decay,
+                            int frames = kLevelFrames) {
+  pmo::CompileResult compiled =
+      pmo::compile(strike_modal_patch(table, model, decay), pmo::Registry::global(), 48000.0);
+  REQUIRE_MESSAGE(compiled.schedule != nullptr, compiled.error);
+  pmo::Engine engine(std::move(compiled.schedule));
+  std::vector<float> in_l(size_t(frames), 0.0f), in_r(size_t(frames), 0.0f);
+  std::vector<float> out_l(size_t(frames), 0.0f), out_r(size_t(frames), 0.0f);
+  pmo::Event on;
+  on.kind = pmo::Event::NoteOn;
+  on.frame = 0;
+  on.key = note;
+  on.note_id = 1;
+  on.velocity = 0.8f;
+  std::vector<pmo::Event> events{on};
+  int at = 0;
+  while (at < frames) {
+    const int n = std::min(512, frames - at);
+    const float* in[2] = {in_l.data() + at, in_r.data() + at};
+    float* out[2] = {out_l.data() + at, out_r.data() + at};
+    engine.process(in, out, n, pmo::Transport{}, events);
+    events.clear();
+    at += n;
+  }
+  double peak = 0.0;
+  for (int i = 0; i < frames; ++i)
+    peak = std::max({peak, double(std::abs(out_l[size_t(i)])), double(std::abs(out_r[size_t(i)]))});
+  return db20(peak);
+}
+
+RigResult render_impulse_scaled(float amplitude, int frames = 2048) {
+  LaneSignals in(1, std::vector<float>(size_t(frames), 0.0f));
+  in[0][0] = amplitude;
+  Settings s;
+  s.set(Modal::kModes, 0.0f).set(Modal::kPitch, 60.0f).set(Modal::kDecay, 1.0f)
+      .set(Modal::kPosition, 0.0f);
+  return render(one_mode(1.0, 1.0, 1.0, "none"), frames, kLevelRate, s, &in);
+}
+
+double render_impulse_peak(float amplitude, int frames = 2048) {
+  const RigResult r = render_impulse_scaled(amplitude, frames);
+  double peak = 0.0;
+  for (size_t o = 0; o < 2; ++o)
+    peak = std::max(peak, pmo::analyze::measure_levels(r.outlets[o][0]).peak);
+  return peak;
 }
 
 }
@@ -739,8 +852,8 @@ TEST_CASE("modal: Nyquist fade is linear and the next culling region is silent w
   CHECK(pmo::modal::nyquist_fade(0.47f * 48000.0f, 48000.0f) == 0.0f);
   Settings s;
   s.set(Modal::kDecay, 0.5f);
-  const LaneSignals full_input = sine_lanes(1, 48000, 0.42 * 44100, 44100.0);
-  const LaneSignals half_input = sine_lanes(1, 48000, 0.44 * 44100, 44100.0);
+  const LaneSignals full_input = sine_lanes(1, 48000, 0.42 * 44100, 44100.0, 0.001);
+  const LaneSignals half_input = sine_lanes(1, 48000, 0.44 * 44100, 44100.0, 0.001);
   const RigResult full = render(fixed_mode(0.42 * 44100, 1.0, 0.5), 48000, 44100.0f, s, &full_input);
   const RigResult half = render(fixed_mode(0.44 * 44100, 1.0, 0.5), 48000, 44100.0f, s, &half_input);
   const double a = pmo::analyze::measure_levels(std::span<const float>(full.outlets[0][0]).last(24000)).rms;
@@ -1339,9 +1452,9 @@ TEST_CASE("modal: empty Table B is bit-identical to Part 1 Modal") {
       .set(Modal::kDamping, 0.4f).set(Modal::kTone, -0.3f).set(Modal::kStretch, 0.12f)
       .set(Modal::kPosition, 0.27f).set(Modal::kWidth, 0.6f);
   const RigResult base = render(harmonic, 16384, 48000.0f, s);
-  CHECK(output_hash(base) == 16899674801837807372ull);
+  CHECK(output_hash(base) == 4193720259903733254ull);
   const RigResult marimba = render(shipped("marimba"), 16384, 48000.0f, s);
-  CHECK(output_hash(marimba) == 7730823479146426494ull);
+  CHECK(output_hash(marimba) == 16230252063676626904ull);
   const RigResult null_b = render(with_table_b(harmonic, Json(nullptr)), 16384, 48000.0f, s);
   require_bit_exact(base.outlets[0], null_b.outlets[0]);
   require_bit_exact(base.outlets[1], null_b.outlets[1]);
@@ -1495,7 +1608,7 @@ TEST_CASE("modal: Width applies to Table B and preserves Left plus Right") {
       {{{"ratio", 1.0}, {"gain", 1.0}, {"t60", 1.0}},
        {{"ratio", 2.0}, {"gain", 1.0}, {"t60", 1.0}}}}};
   constexpr int kFrames = 8192;
-  const LaneSignals in = sine_lanes(1, kFrames, 137.0, 48000.0, 0.5);
+  const LaneSignals in = sine_lanes(1, kFrames, 137.0, 48000.0, 0.05);
   Settings s;
   s.set(Modal::kPitch, float(note_for_hz(220.0))).set(Modal::kDecay, 0.2f)
       .set(Modal::kModes, 1.0f).set(Modal::kWidth, 0.0f);
@@ -1803,5 +1916,276 @@ TEST_CASE("modal: a tuning expression late in a Voice's first block takes effect
         CHECK(std::abs(1200.0 * std::log2(measured / expected)) <= 0.1);
       }
     }
+  }
+}
+
+TEST_CASE("modal levels: Strike Mallet reference peaks at -15 dBFS") {
+  const double peak = strike_modal_peak_db("default", 0, 60, 2.0f);
+  CAPTURE(peak);
+  CHECK(peak >= -16.0);
+  CHECK(peak <= -14.0);
+}
+
+TEST_CASE("modal levels: all Strike study combinations stay finite and bounded and change at most 6 dB over Decay") {
+  const char* tables[] = {"default", "marimba", "bell", "membrane"};
+  const int notes[] = {36, 60, 84};
+  const float decays[] = {0.2f, 0.5f, 2.0f, 10.0f};
+  double lowest = 1.0e9;
+  double highest = -1.0e9;
+  double worst_spread = 0.0;
+  int below = 0;
+  int above = 0;
+  for (int model = 0; model < 3; ++model) {
+    for (const char* table : tables) {
+      for (int note : notes) {
+        double lo = 1.0e9;
+        double hi = -1.0e9;
+        for (float decay : decays) {
+          const double peak = strike_modal_peak_db(table, model, note, decay);
+          CAPTURE(model);
+          CAPTURE(table);
+          CAPTURE(note);
+          CAPTURE(decay);
+          CAPTURE(peak);
+          CHECK(peak >= -40.0);
+          CHECK(peak <= 6.0);
+          below += peak < -36.0;
+          above += peak > -3.0;
+          lowest = std::min(lowest, peak);
+          highest = std::max(highest, peak);
+          lo = std::min(lo, peak);
+          hi = std::max(hi, peak);
+        }
+        const double spread = hi - lo;
+        worst_spread = std::max(worst_spread, spread);
+        CAPTURE(model);
+        CAPTURE(table);
+        CAPTURE(note);
+        CAPTURE(spread);
+        CHECK(spread <= 6.0);
+      }
+    }
+  }
+  MESSAGE("study peaks " << lowest << " to " << highest << " dBFS, span " << (highest - lowest)
+                         << ", below -36 " << below << ", above -3 " << above
+                         << ", worst Decay change " << worst_spread);
+}
+
+TEST_CASE("modal levels: tuning and T60 stay within 0.1 cent and 0.5 percent of their targets") {
+  for (double hz : {55.0, 220.0, 440.0, 5000.0, 10000.0, 19000.0}) {
+    for (double t60 : {0.02, 0.2, 1.0}) {
+      if (t60 * hz < 3.0) continue;
+      Settings s;
+      s.set(Modal::kPitch, float(note_for_hz(hz))).set(Modal::kDecay, float(t60));
+      const int frames = rounded_frames(std::max(0.3, 1.15 * t60), 48000.0f);
+      const RigResult r = render(one_mode(), frames, 48000.0f, s);
+      const auto p = nearest_peak(r.outlets[Modal::kLeft][0], 48000.0f, hz, true);
+      REQUIRE(p.has_value());
+      REQUIRE(std::isfinite(p->t60_s));
+      CAPTURE(hz);
+      CAPTURE(t60);
+      CAPTURE(p->freq_hz);
+      CAPTURE(p->t60_s);
+      CHECK(std::abs(cents(p->freq_hz, hz)) <= 0.1);
+      CHECK(std::abs(p->t60_s - t60) <= 0.005 * t60);
+    }
+  }
+}
+
+TEST_CASE("modal levels: limiter is bit-identical to the linear output at -3 dBFS") {
+  double peak = 0.0;
+  float amplitude = 1.0f;
+  for (int i = 0; i < 120; ++i) {
+    peak = render_impulse_peak(amplitude);
+    if (peak <= 0.70) break;
+    amplitude *= 0.5f;
+  }
+  for (int i = 0; i < 120 && peak < 0.70; ++i) {
+    amplitude *= 2.0f;
+    peak = render_impulse_peak(amplitude);
+  }
+  float lo = peak < 0.70 ? amplitude : amplitude * 0.5f;
+  float hi = peak < 0.70 ? amplitude * 2.0f : amplitude;
+  for (int i = 0; i < 60; ++i) {
+    const float mid = 0.5f * (lo + hi);
+    const double p = render_impulse_peak(mid);
+    if (p < 0.70) lo = mid;
+    else hi = mid;
+  }
+  const double chosen = render_impulse_peak(lo);
+  CAPTURE(lo);
+  CAPTURE(chosen);
+  REQUIRE(chosen >= 0.69);
+  REQUIRE(chosen <= 0.70);
+  const RigResult full = render_impulse_scaled(lo);
+  const RigResult half = render_impulse_scaled(lo * 0.5f);
+  for (size_t o = 0; o < 2; ++o) {
+    REQUIRE(full.outlets[o][0].size() == half.outlets[o][0].size());
+    for (size_t i = 0; i < full.outlets[o][0].size(); ++i)
+      CHECK(full.outlets[o][0][i] == 2.0f * half.outlets[o][0][i]);
+  }
+}
+
+TEST_CASE("modal levels: a steady 0 dBFS sine on each first 8 Modes stays under +6 dBFS") {
+  constexpr int kFrames = 48000;
+  const double f0 = double(pmo::math::note_to_freq(60.0f));
+  Json table{{"format", 1}, {"shape", "sin"}, {"modes", Json::array()}};
+  for (int i = 0; i < 8; ++i)
+    table["modes"].push_back({{"ratio", i + 1}, {"gain", 1.0}, {"t60", 1.0}, {"k", i + 1}});
+  for (int m = 0; m < 8; ++m) {
+    const double hz = f0 * double(m + 1);
+    Settings s;
+    s.set(Modal::kModes, 7.0f).set(Modal::kPitch, 60.0f).set(Modal::kDecay, 10.0f)
+        .set(Modal::kDamping, 0.0f).set(Modal::kTone, 0.0f).set(Modal::kStretch, 0.0f)
+        .set(Modal::kPosition, 0.137f).set(Modal::kWidth, 0.0f);
+    const LaneSignals in = sine_lanes(1, kFrames, hz, 48000.0, 1.0);
+    const RigResult r = render(table, kFrames, 48000.0f, s, &in, 16);
+    double peak = 0.0;
+    for (size_t o = 0; o < 2; ++o) {
+      require_clean(r.outlets[o][0]);
+      peak = std::max(peak, pmo::analyze::measure_levels(r.outlets[o][0]).peak);
+    }
+    const double peak_db = db20(peak);
+    CAPTURE(m);
+    CAPTURE(hz);
+    CAPTURE(peak_db);
+    CHECK(peak > 0.0);
+    CHECK(peak_db < 6.0);
+  }
+}
+
+TEST_CASE("modal levels: noise and audio-rate modulation of every Parameter stay finite and bounded") {
+  constexpr int kFrames = 48000;
+  std::mt19937 rng(63);
+  LaneSignals input(1, std::vector<float>(size_t(kFrames), 0.0f));
+  {
+    std::uniform_real_distribution<float> dist(-1.0f, 1.0f);
+    for (float& x : input[0]) x = dist(rng);
+  }
+  Json a{{"format", 1}, {"formula", {{"name", "series"}, {"step", 1.0}, {"power", 1.0}, {"B", 0.0004}, {"count", 16}}}};
+  Json b{{"format", 1}, {"formula", {{"name", "bar"}, {"ends", "free"}, {"count", 16}}}};
+  ModuleRig rig = ModuleRig::of<Modal>(RigConfig{.lanes = 1, .block = 16, .sample_rate = 48000.0f, .seed = 34});
+  rig.set_inlet(Modal::kIn, input);
+  rig.set_data(with_table_b(a, b).dump());
+  {
+    LaneSignals modes(1, std::vector<float>(size_t(kFrames), 0.0f));
+    std::uniform_int_distribution<int> choice(0, 31);
+    for (int base = 0; base < kFrames; base += 16) {
+      const float v = float(choice(rng));
+      for (int i = 0; i < 16; ++i) modes[0][size_t(base + i)] = v;
+    }
+    rig.set_param(Modal::kModes, modes);
+  }
+  for (int p : {int(Modal::kPitch), int(Modal::kDecay), int(Modal::kDamping), int(Modal::kTone),
+                int(Modal::kStretch), int(Modal::kPosition), int(Modal::kWidth),
+                int(Modal::kBRatio), int(Modal::kCoupling)}) {
+    const auto& info = Modal::info.params[size_t(p)];
+    std::uniform_real_distribution<float> dist(info.min, info.max);
+    LaneSignals v(1, std::vector<float>(size_t(kFrames), 0.0f));
+    for (float& x : v[0]) x = dist(rng);
+    rig.set_param(p, v);
+  }
+  const RigResult r = rig.run(kFrames);
+  double peak = 0.0;
+  for (size_t o = 0; o < r.outlets.size(); ++o) {
+    require_clean(r.outlets[o][0]);
+    peak = std::max(peak, pmo::analyze::measure_levels(r.outlets[o][0]).peak);
+  }
+  MESSAGE("noise modulation peak=" << peak);
+  CHECK(peak <= 2.0);
+}
+
+TEST_CASE("modal levels: a silent Modal Voice still ends") {
+  constexpr int kFrames = 4 * 48000;
+  pmo::CompileResult compiled =
+      pmo::compile(strike_modal_patch("default", 0, 2.0f), pmo::Registry::global(), 48000.0);
+  REQUIRE_MESSAGE(compiled.schedule != nullptr, compiled.error);
+  pmo::Engine engine(std::move(compiled.schedule));
+  struct EndState {
+    int count = 0;
+    int frame = -1;
+  } end;
+  engine.set_note_end_callback(&end, [](void* ctx, const pmo::NoteEnd& note) {
+    auto* state = static_cast<EndState*>(ctx);
+    ++state->count;
+    state->frame = note.frame;
+  });
+  std::vector<float> in_l(size_t(kFrames), 0.0f), in_r(size_t(kFrames), 0.0f);
+  std::vector<float> out_l(size_t(kFrames), 0.0f), out_r(size_t(kFrames), 0.0f);
+  std::vector<pmo::Event> pending;
+  pmo::Event on;
+  on.kind = pmo::Event::NoteOn;
+  on.frame = 0;
+  on.key = 60;
+  on.note_id = 1;
+  on.velocity = 0.8f;
+  pending.push_back(on);
+  int at = 0;
+  while (at < kFrames) {
+    const int n = std::min(512, kFrames - at);
+    std::vector<pmo::Event> events;
+    for (pmo::Event e : pending) {
+      if (e.frame >= at && e.frame < at + n) {
+        e.frame -= at;
+        events.push_back(e);
+      }
+    }
+    pending.erase(std::remove_if(pending.begin(), pending.end(),
+                                 [&](const pmo::Event& e) { return e.frame < at + n; }),
+                  pending.end());
+    if (4800 >= at && 4800 < at + n) {
+      pmo::Event off;
+      off.kind = pmo::Event::NoteOff;
+      off.frame = 4800 - at;
+      off.key = 60;
+      off.note_id = 1;
+      off.release_velocity = 0.4f;
+      events.push_back(off);
+    }
+    const float* in[2] = {in_l.data() + at, in_r.data() + at};
+    float* out[2] = {out_l.data() + at, out_r.data() + at};
+    engine.process(in, out, n, pmo::Transport{}, events);
+    at += n;
+  }
+  CAPTURE(end.frame);
+  CHECK(end.count == 1);
+  CHECK(end.frame >= 0);
+  CHECK(end.frame < 192000);
+}
+
+TEST_CASE("modal levels: CPU per Voice stays within the Modal budget with limiter and Decay gain") {
+  constexpr int kFrames = 48000;
+  Json table{{"format", 1}, {"formula", {{"name", "series"}, {"step", 1.0}, {"power", 1.0}, {"B", 0.0}, {"count", 32}}}};
+  {
+    ModuleRig rig = ModuleRig::of<Modal>(RigConfig{.lanes = 16, .block = 16, .sample_rate = 48000.0f, .seed = 34});
+    rig.set_inlet(Modal::kIn, sine_lanes(16, kFrames, 1000.0, 48000.0));
+    rig.set_data(table.dump());
+    rig.set_param(Modal::kModes, const_lanes(16, kFrames, 31.0f));
+    rig.set_param(Modal::kPitch, const_lanes(16, kFrames, 57.0f));
+    rig.set_param(Modal::kDecay, const_lanes(16, kFrames, 2.0f));
+    const double ns = rig.bench(1.0);
+    std::printf("BENCH modal-levels-32-steady ns_per_lane_second=%.1f percent_one_core_per_voice=%.5f\n",
+                ns, percent_of_one_core(ns));
+    CHECK(std::isfinite(ns));
+    CHECK(ns > 0.0);
+#ifndef PMO_MODULE_CHECKS_SANITIZED
+    CHECK(ns <= 1.0e7);
+#endif
+  }
+  {
+    ModuleRig rig = ModuleRig::of<Modal>(RigConfig{.lanes = 16, .block = 16, .sample_rate = 48000.0f, .seed = 34});
+    rig.set_inlet(Modal::kIn, sine_lanes(16, kFrames, 1000.0, 48000.0));
+    rig.set_data(table.dump());
+    rig.set_param(Modal::kModes, const_lanes(16, kFrames, 31.0f));
+    rig.set_param(Modal::kPitch, const_lanes(16, kFrames, 57.0f));
+    rig.set_param(Modal::kDecay, sweep_lanes(16, kFrames, 0.05f, 8.0f));
+    const double ns = rig.bench(1.0);
+    std::printf("BENCH modal-levels-32-moving-decay ns_per_lane_second=%.1f percent_one_core_per_voice=%.5f\n",
+                ns, percent_of_one_core(ns));
+    CHECK(std::isfinite(ns));
+    CHECK(ns > 0.0);
+#ifndef PMO_MODULE_CHECKS_SANITIZED
+    CHECK(ns <= 3.0e7);
+#endif
   }
 }

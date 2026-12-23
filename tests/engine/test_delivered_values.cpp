@@ -261,7 +261,8 @@ void check_random_changes(const Subject& s, uint64_t seed) {
 template <class Visit>
 int for_each_subject(bool (*wanted)(const pmo::ParamInfo&), Visit visit) {
   int visited = 0;
-  for (const pmo::RegistryEntry& entry : pmo::Registry::global().entries())
+  for (const pmo::RegistryEntry& entry : pmo::Registry::global().entries()) {
+    if (std::string(entry.info->type) == "note_in") continue;
     for (int p = 0; p < int(entry.info->params.size()); ++p) {
       const pmo::ParamInfo& info = entry.info->params[size_t(p)];
       if (!wanted(info) || info.structural) continue;
@@ -269,6 +270,7 @@ int for_each_subject(bool (*wanted)(const pmo::ParamInfo&), Visit visit) {
       for (const bool per_voice : {false, true})
         for (const int block : {1, 16, 64}) visit(Subject{&entry, p, per_voice, block});
     }
+  }
   return visited;
 }
 

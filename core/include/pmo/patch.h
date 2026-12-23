@@ -20,6 +20,9 @@ inline constexpr int kMaxPatchDepth = 100;
 
 enum class NotePriority : uint8_t { Last, Low, High };
 enum class RateClass : uint8_t { Eco, Normal, High };
+enum class ModuleDensity : uint8_t { Expanded, Compact, Minimal };
+enum class ControlWidget : uint8_t { Knob, VerticalSlider, TickSlider, Dropdown, Switcher };
+enum class ControlCurve : uint8_t { Linear, Log, Exp };
 
 struct PatchSettings {
   int polyphony = 8;
@@ -37,6 +40,10 @@ struct PatchSettings {
 struct PatchModule {
   uint32_t id = 0;
   std::string type;
+  std::optional<std::string> label;
+  std::optional<bool> bypass;
+  std::optional<ModuleDensity> density;
+  std::optional<std::string> density_raw;
   std::map<std::string, double> params;
   std::optional<Json> data;
   std::array<double, 2> pos{};
@@ -67,6 +74,12 @@ struct ExposedControl {
   uint32_t module = 0;
   std::string param, label;
   int slot = 0;
+  std::optional<std::string> group;
+  std::optional<ControlWidget> widget;
+  std::optional<std::string> widget_raw;
+  std::optional<ControlCurve> curve;
+  std::optional<std::string> curve_raw;
+  std::optional<bool> visible;
   Json unknown = Json::object();
 };
 
@@ -75,6 +88,10 @@ struct Patch {
   std::vector<PatchModule> modules;
   std::vector<PatchCable> cables;
   std::vector<ExposedControl> exposed;
+  std::optional<std::string> name;
+  std::optional<std::string> author;
+  std::optional<std::vector<std::string>> tags;
+  std::optional<std::string> notes;
   Json unknown = Json::object();
 };
 

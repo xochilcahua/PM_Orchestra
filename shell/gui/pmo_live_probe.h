@@ -15,6 +15,9 @@ typedef struct pmo_live_probe {
   bool (*edit_param)(const clap_plugin_t*, uint32_t, const char*, double);
   bool (*read_param)(const clap_plugin_t*, uint32_t, const char*, double*);
   uint64_t (*edit_revision)(const clap_plugin_t*);
+  void (*set_controller)(const clap_plugin_t*, int, float);
+  void (*release_controller)(const clap_plugin_t*, int);
+  float (*controller_position)(const clap_plugin_t*, int);
 } pmo_live_probe_t;
 
 #ifdef __cplusplus

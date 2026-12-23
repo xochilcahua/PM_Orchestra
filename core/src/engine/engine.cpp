@@ -197,6 +197,7 @@ struct Engine::Impl {
           ni.glide_time != schedule->glide_time || ni.note_priority != schedule->note_priority;
       if (replace_all) {
         ni.notes.copy_sustain_from(schedule->notes);
+        ni.notes.copy_controllers_from(schedule->notes);
         schedule->end_all_voices();
         CompiledSchedule* old = owner.release();
         owner = std::move(next);
@@ -279,6 +280,15 @@ struct Engine::Impl {
                                 event.value, frame);
     } else if (event.kind == Event::Sustain) {
       schedule->sustain(event.port, event.channel, event.value > 0.5f, frame);
+    } else if (event.kind == Event::PitchBend) {
+      schedule->controller(event.port, event.channel, event.key, event.note_id, 0, event.value,
+                           event.bend_semitones, frame);
+    } else if (event.kind == Event::ModWheel) {
+      schedule->controller(event.port, event.channel, event.key, event.note_id, 1, event.value,
+                           0.0f, frame);
+    } else if (event.kind == Event::Expression) {
+      schedule->controller(event.port, event.channel, event.key, event.note_id, 2, event.value,
+                           0.0f, frame);
     }
   }
 

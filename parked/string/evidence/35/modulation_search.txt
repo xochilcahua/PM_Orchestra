@@ -1,0 +1,17 @@
+goal regrowth from 20 Hz up: worst random -0.3105, worst after local search 0.6525
+  finite=1 regrowth=0.65 dB final=-200.00 dB peak=0.296 fs=96000 pitch=33.37 decay=60 brightness=99.513 position=0.41543(steps 28.6181Hz depth 0.2734 phase 0.129) ends=1 dispersion=0.68688 tension_glide=0.96451(saw 570.002Hz depth 0.01562 phase 0.093)
+  finite=1 regrowth=0.63 dB final=-200.00 dB peak=0.296 fs=96000 pitch=33.37 decay=60 brightness=99.495 position=0.4152(steps 28.6181Hz depth 0.272 phase 0.780) ends=1 dispersion=0.68696 tension_glide=0.96481(steps 569.821Hz depth 0.01557 phase 0.061)
+  finite=1 regrowth=0.62 dB final=-200.00 dB peak=0.296 fs=96000 pitch=33.37 decay=59.97 brightness=99.562 position=0.41539(steps 28.6181Hz depth 0.2734 phase 0.542) ends=1 dispersion=0.68673 tension_glide=0.96451(steps 570.002Hz depth 0.01574 phase 0.000)
+goal regrowth from 0.5 Hz up: worst random 8.168, worst after local search 19.41
+  finite=1 regrowth=19.41 dB final=-200.00 dB peak=0.134 fs=96000 pitch=59.58(square 1.03784Hz depth 43.19 phase 0.920) decay=60(sine 1862.45Hz depth 2.117 phase 0.003) brightness=99.676 position=0.22707 ends=1 dispersion=0.044338 tension_glide=0
+  finite=1 regrowth=19.40 dB final=-200.00 dB peak=0.134 fs=96000 pitch=59.536(square 1.03784Hz depth 43.19 phase 0.920) decay=60(sine 1862.45Hz depth 2.117 phase 0.003) brightness=99.672 position=0.22717 ends=1 dispersion=0.044548 tension_glide=0
+  finite=1 regrowth=19.37 dB final=-200.00 dB peak=0.133 fs=96000 pitch=59.592(square 1.03784Hz depth 43.19 phase 0.920) decay=60(sine 1862.45Hz depth 2.117 phase 0.003) brightness=99.633 position=0.22702 ends=1 dispersion=0.044589 tension_glide=0
+goal final level: worst random -34.49, worst after local search -30.73
+  finite=1 regrowth=-0.29 dB final=-30.73 dB peak=0.655 fs=48000 pitch=41.631 decay=59.707 brightness=100(steps 75.755Hz depth 0.161 phase 0.507) position=0.34413 ends=1 dispersion=0.97934 tension_glide=0.3215(noise 220.164Hz depth 0.03099 phase 0.576)
+  finite=1 regrowth=-0.29 dB final=-30.73 dB peak=0.655 fs=48000 pitch=41.631 decay=59.73 brightness=100(steps 75.7814Hz depth 0.161 phase 0.507) position=0.34413 ends=1 dispersion=0.97934 tension_glide=0.32126(noise 220.164Hz depth 0.03099 phase 0.576)
+  finite=1 regrowth=-0.29 dB final=-30.75 dB peak=0.655 fs=48000 pitch=41.631 decay=59.721 brightness=99.977(steps 75.755Hz depth 0.1594 phase 0.507) position=0.34413 ends=1 dispersion=0.97953 tension_glide=0.3215(noise 220.164Hz depth 0.03126 phase 0.912)
+goal peak: worst random 1.96, worst after local search 2.25
+  finite=1 regrowth=-200.00 dB final=-200.00 dB peak=2.250 fs=48000 pitch=71.419(sine 497.062Hz depth 69.68 phase 0.117) decay=3.53 brightness=6.4464 position=0.11463 ends=0 dispersion=0.0014257 tension_glide=0.098828
+  finite=1 regrowth=-200.00 dB final=-200.00 dB peak=2.250 fs=48000 pitch=71.361(sine 497.148Hz depth 69.72 phase 0.117) decay=3.5806 brightness=6.4464 position=0.11463 ends=0 dispersion=0.0012127 tension_glide=0.098828
+  finite=1 regrowth=-200.00 dB final=-200.00 dB peak=2.249 fs=48000 pitch=71.399(sine 497.062Hz depth 69.68 phase 0.117) decay=3.5529 brightness=6.4412 position=0.11463 ends=0 dispersion=0.0017398 tension_glide=0.098828
+renders 12800 of 30 s, non-finite 0

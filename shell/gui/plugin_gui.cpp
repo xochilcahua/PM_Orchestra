@@ -13,6 +13,8 @@
 #include <controlbay/controlbay.h>
 #include <meter/meter.h>
 #include <modetable/mode_table_editor.h>
+#include <tad/font.h>
+#include <tad/theme.h>
 #include <patchbay/patchbay.h>
 #include <wavetable/wavetable_picker.h>
 
@@ -48,6 +50,7 @@ std::atomic<uint32_t> g_imgui_contexts{0};
 struct PluginGui::Impl {
   ui::PatchEditor& ed_;
   ui::MeterFeed* meter_feed = nullptr;
+  [[maybe_unused]] LiveControllers* controllers = nullptr;
   ui::MeterLevels shown_meter{};
   ImGuiContext* ctx = nullptr;
   PuglWorld* world = nullptr;
@@ -77,8 +80,11 @@ struct PluginGui::Impl {
   int settle_frames = 4;
   bool text_focus = false;
   std::array<char, 512> file_path{};
+  ui::Theme tad_theme;
+  ui::FontSet tad_fonts;
 
-  Impl(ui::PatchEditor& editor, ui::MeterFeed* meter) : ed_(editor), meter_feed(meter) {
+  Impl(ui::PatchEditor& editor, ui::MeterFeed* meter, LiveControllers* live_controllers)
+      : ed_(editor), meter_feed(meter), controllers(live_controllers) {
     ctx = ImGui::CreateContext();
     if (ctx == nullptr) return;
     g_imgui_contexts.fetch_add(1, std::memory_order_relaxed);
@@ -94,6 +100,7 @@ struct PluginGui::Impl {
     ImGui::GetStyle().AntiAliasedLinesUseTex = false;
     io.UserData = &current;
     io.Fonts->AddFontDefault();
+    tad_fonts = ui::load_tad_fonts(io);
 
     world = puglNewWorld(PUGL_MODULE, 0);
     if (world == nullptr) return;
@@ -325,8 +332,8 @@ struct PluginGui::Impl {
   }
 };
 
-PluginGui::PluginGui(ui::PatchEditor& editor, ui::MeterFeed* meter)
-    : impl_(std::make_unique<Impl>(editor, meter)) {}
+PluginGui::PluginGui(ui::PatchEditor& editor, ui::MeterFeed* meter, LiveControllers* controllers)
+    : impl_(std::make_unique<Impl>(editor, meter, controllers)) {}
 PluginGui::~PluginGui() = default;
 
 bool PluginGui::ok() const { return impl_ && impl_->ctx != nullptr && impl_->world != nullptr && impl_->view != nullptr; }

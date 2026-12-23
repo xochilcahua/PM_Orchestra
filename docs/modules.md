@@ -679,7 +679,7 @@ Type: `note_in`
 
 Group: Voices and I/O
 
-Turns notes into per-Voice signals: Pitch, Gate, Velocity, Pressure, Slide, Release Velocity.
+Turns notes into per-Voice signals: Pitch, Gate, Velocity, Pressure, Slide, Release Velocity, Pitch Bend, Mod Wheel, Expression.
 
 ### Inlets
 
@@ -695,10 +695,21 @@ None.
 | `pressure` | Pressure |
 | `slide` | Slide |
 | `release_velocity` | Release Velocity |
+| `pitch_bend` | Pitch Bend |
+| `mod_wheel` | Mod Wheel |
+| `expression` | Expression |
 
 ### Parameters
 
-None.
+| Id | Label | Range | Unit | Default | Taper |
+| --- | --- | --- | --- | --- | --- |
+| `bend_to_pitch` | Bend to Pitch | 0 .. 1 | Choice | 1 | Linear |
+
+### Choices
+
+| Parameter | Options |
+| --- | --- |
+| `bend_to_pitch` (Bend to Pitch) | 0 = Off; 1 = On |
 
 ## Operator
 

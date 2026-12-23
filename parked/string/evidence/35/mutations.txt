@@ -1,0 +1,51 @@
+0 steady ignores Dispersion: killed(1) each Parameter moved alone is heard and does 
+1 steady ignores Brightness: killed(1) each Parameter moved alone is heard and does 
+2 steady ignores Decay: killed(1) each Parameter moved alone is heard and does 
+3 steady ignores Pitch: killed(2) a Pitch step lands on target from every frame
+4 steady ignores Ends: killed(1) Ends switched while the string rings turns to
+5 cutoff .45: killed(1) a still string matches a direct solve of its 
+6 glide cap 80: killed(1) Tension Glide never starts more than 100 cent
+7 glide unclamped: killed(1) Tension Glide never starts more than 100 cent
+8 4-point reads A: killed(10) Dispersion through 0 replays nothing and ramp
+9 no power gain: killed(5) Dispersion through 0 replays nothing and ramp
+10 no account: killed(3) modulating each Parameter at and around the s
+11 account only window: killed(4) a moving delay never emits more energy than i
+12 no window cap: killed(3) a moving delay never emits more energy than i
+13 slew .95: killed(2) Tension Glide never starts more than 100 cent
+14 slew .05: killed(1) a Pitch step lands on target from every frame
+15 no rounding margin: killed by module.string string: Fixed ends contain every Mode
+16 large rounding margin: killed(3) a moving delay never emits more energy than i
+17 largest gain above 1: killed(2) a still string matches a direct solve of its 
+18 ring keep 1: SURVIVED
+19 no leak: killed(2) Dispersion through 0 replays nothing and ramp
+20 leak x10: killed(2) T60 follows Decay at every Dispersion and bot
+21 no group delay: killed(2) T60 follows Decay at every Dispersion and bot
+22 no room share: killed(3) a still string matches a direct solve of its 
+23 no half turn: killed(2) a still string matches a direct solve of its 
+24 no length share: killed(2) Dispersion through 0 replays nothing and ramp
+25 no dc norm: killed(1) a still string matches a direct solve of its 
+26 dc rot: killed(2) a still string matches a direct solve of its 
+27 ends sign: killed(3) T60 follows Decay at every Dispersion and bot
+28 open floor: killed(1) an Open string above its range dies at once
+29 glide release x3: killed(1) Tension Glide never starts more than 100 cent
+30 ring not reset: killed(1) a reset string is a new string
+31 out state not reset: killed(1) a reset string is a new string
+32 in state not reset: killed(1) a reset string is a new string
+33 dc state not reset: killed(1) a reset string is a new string
+34 loss state not reset: killed(1) a reset string is a new string
+35 level not reset: killed(1) a reset string is a new string
+36 reserve not reset: killed(1) a reset delay holds no energy, even after input
+37 delay not reset: killed(1) a reset string is a new string
+38 entered not reset: killed(1) a reset string is a new string
+39 mirror not cleared: killed(1) a reset string is a new string
+40 edge ignores Ends: killed(1) a still string matches a direct solve of its 
+41 dc pole: killed(1) a still string matches a direct solve of its 
+42 over exponent: killed(2) T60 follows Decay at every Dispersion and bot
+43 silent frames period only: killed(1) the longest silence covers the period and the
+44 silent frames stored only: killed(1) the longest silence covers the period and the
+45 loss state grows: killed(4) T60 follows Decay at every Dispersion and bot
+46 length law: killed(1) a still string matches a direct solve of its
+47 dc lead cubic: killed by module.string string: worked tuning example
+48 one tap enters: killed(4) a glide moves the level with the square root
+
+18 survives: the Dispersion ring keeps 1 instead of 1 - 2^-20. It is a rounding margin of 8 millionths of a dB per pass, below what a float output can show.
