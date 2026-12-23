@@ -6,9 +6,9 @@ PM Orchestra is a modular synthesis plugin. It combines physical-modeling, class
 
 ## Status
 
-In development. Early test versions for Mac are on the [releases page](https://github.com/xochilcahua/PM_Orchestra/releases).
+Version 1.0 is out for testing. Downloads for Mac (Apple Silicon) and Linux (x86-64) are on the [releases page](https://github.com/xochilcahua/PM_Orchestra/releases), with 14 example Patches from `gallery/`.
 
-The build produces CLAP, VST3, AUv2 and a standalone app on macOS, and CLAP, VST3 and a standalone app on Linux. A Windows build is in progress.
+The build produces CLAP, VST3, AUv2 and a standalone app on macOS, and CLAP, VST3 and a standalone app on Linux. A Windows build comes after version 1.
 
 ## Build and test
 

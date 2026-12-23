@@ -17,11 +17,13 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <thread>
 #include <cmath>
 #include <random>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -745,6 +747,14 @@ const pmo::ParamInfo& audit_vca_gain() {
   return entry->info->params[0];
 }
 
+const pmo::ParamInfo& audit_audio_out_gain() {
+  const pmo::RegistryEntry* entry = pmo::Registry::global().find("audio_out");
+  REQUIRE(entry != nullptr);
+  const int index = pmo::index_of(entry->info->params, "gain");
+  REQUIRE(index >= 0);
+  return entry->info->params[size_t(index)];
+}
+
 }
 
 TEST_CASE("shell: undoing a structural edit after host automation restores Engine, Slot and saved Patch") {
@@ -917,6 +927,437 @@ TEST_CASE("shell: open and state load restore Engine and Slot after a knob turn 
   CHECK(live == doctest::Approx(1.0).epsilon(1e-5));
   CHECK(host_slot(plug, 0) == doctest::Approx(1.0).epsilon(1e-5));
   CHECK(buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5));
+}
+
+namespace {
+
+std::atomic<bool> compile_hook_armed{false};
+std::atomic<bool> compile_hook_entered{false};
+std::atomic<bool> compile_hook_release{false};
+
+struct CompileHook {
+  enum In { kIn };
+  enum Out { kOut };
+  static constexpr pmo::PortInfo inlets[] = {{"in", "In"}};
+  static constexpr pmo::PortInfo outlets[] = {{"out", "Out"}};
+  static constexpr std::array<pmo::ParamInfo, 0> params{};
+  static constexpr pmo::ModuleInfo info = {"compile_hook", "Compile Hook", inlets, outlets, params, "Test", ""};
+  void prepare(const pmo::Setup&) {
+    if (!compile_hook_armed.exchange(false)) return;
+    compile_hook_entered.store(true);
+    while (!compile_hook_release.load()) std::this_thread::yield();
+  }
+  void reset() {}
+  void process(const pmo::LaneIo& io) {
+    const float* in = io.in(kIn);
+    float* out = io.out(kOut);
+    for (int i = 0; i < io.frames; ++i) out[i] = in[i];
+  }
+};
+
+const char* kCompileHookPatch = R"({
+  "format": 1,
+  "settings": {"polyphony": 1, "block_size": 16, "seed": 0, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "audio_in"},
+    {"id": 9, "type": "compile_hook"},
+    {"id": 2, "type": "vca", "params": {"gain": 1.0}},
+    {"id": 3, "type": "audio_out", "params": {"gain": 0.0}}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "left"}, "to": {"module": 9, "inlet": "in"}},
+    {"from": {"module": 9, "outlet": "out"}, "to": {"module": 2, "inlet": "in"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "left"}}
+  ],
+  "exposed": [{"module": 2, "param": "gain", "label": "LEVEL", "slot": 0}]
+})";
+
+const char* kNoCompileHookPatch = R"({
+  "format": 1,
+  "settings": {"polyphony": 1, "block_size": 16, "seed": 0, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "audio_in"},
+    {"id": 2, "type": "vca", "params": {"gain": 1.0}},
+    {"id": 3, "type": "audio_out", "params": {"gain": 0.0}}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "left"}, "to": {"module": 2, "inlet": "in"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "left"}}
+  ],
+  "exposed": [{"module": 2, "param": "gain", "label": "LEVEL", "slot": 0}]
+})";
+
+}
+
+TEST_CASE("shell: a re-sent Slot value never replaces newer host automation") {
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(kAuditPatch)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  REQUIRE(probe->editor != nullptr);
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  Buffers buf(2048);
+  size_t at = 0;
+  auto run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, 0.1f);
+      at += 16;
+    }
+  };
+  run(8);
+  {
+    EventList slot;
+    slot.slot_value(0, 0, 0.75);
+    process(plug, 16, at, slot, buf, 0.1f);
+    at += 16;
+  }
+  for (int i = 0; i < 2043; ++i) REQUIRE(editor->set_param(3, "gain", double(i % 100) / 100.0));
+  REQUIRE(editor->set_cable_amount(0, 0.5));
+  {
+    EventList slot;
+    slot.slot_value(0, 0, 0.25);
+    process(plug, 16, at, slot, buf, 0.1f);
+    at += 16;
+  }
+  plug.p->on_main_thread(plug.p);
+  run(32);
+  double live = 0.0;
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(-0.5).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(0.25).epsilon(1e-5));
+}
+
+TEST_CASE("shell: a queued Slot edit keeps its value when its control is unexposed or rebound") {
+  {
+    Plugin plug;
+    REQUIRE(plug.load_state(patch_text(kAuditPatch)));
+    plug.activate();
+    const pmo_live_probe_t* probe = plug.probe();
+    auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+    Buffers buf(2048);
+    size_t at = 0;
+    auto run = [&](size_t blocks) {
+      for (size_t i = 0; i < blocks; ++i) {
+        EventList none;
+        process(plug, 16, at, none, buf, 0.1f);
+        at += 16;
+      }
+    };
+    run(8);
+    REQUIRE(editor->set_param(2, "gain", 0.5));
+    REQUIRE(editor->set_param(2, "gain", 1.0));
+    REQUIRE(editor->unexpose(2, "gain"));
+    run(32);
+    double live = 0.0;
+    REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+    CHECK(live == doctest::Approx(1.0).epsilon(1e-5));
+    CHECK(editor->find_module(2)->params.at("gain") == doctest::Approx(1.0));
+  }
+  {
+    Plugin plug;
+    REQUIRE(plug.load_state(patch_text(kAuditPatch)));
+    plug.activate();
+    const pmo_live_probe_t* probe = plug.probe();
+    auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+    Buffers buf(2048);
+    size_t at = 0;
+    auto run = [&](size_t blocks) {
+      for (size_t i = 0; i < blocks; ++i) {
+        EventList none;
+        process(plug, 16, at, none, buf, 0.1f);
+        at += 16;
+      }
+    };
+    run(8);
+    REQUIRE(editor->set_param(2, "gain", 0.5));
+    REQUIRE(editor->set_param(2, "gain", 1.0));
+    REQUIRE(editor->unexpose(2, "gain"));
+    REQUIRE(editor->expose(3, "gain") >= 0);
+    run(32);
+    double live = 0.0;
+    REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+    CHECK(live == doctest::Approx(1.0).epsilon(1e-5));
+    CHECK(editor->find_module(2)->params.at("gain") == doctest::Approx(1.0));
+  }
+}
+
+TEST_CASE("shell: unexposing after host automation keeps its value in Patch and Engine") {
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(kAuditPatch)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  Buffers buf(2048);
+  size_t at = 0;
+  auto run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, 0.1f);
+      at += 16;
+    }
+  };
+  run(8);
+  {
+    EventList slot;
+    slot.slot_value(0, 0, 0.25);
+    process(plug, 16, at, slot, buf, 0.1f);
+    at += 16;
+  }
+  REQUIRE(editor->unexpose(2, "gain"));
+  run(32);
+  double live = 0.0;
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(-0.5).epsilon(1e-5));
+  CHECK(editor->find_module(2)->params.at("gain") == doctest::Approx(-0.5));
+}
+
+TEST_CASE("shell: exposing onto an automated free Slot starts at the control value") {
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(kAuditPatch)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  Buffers buf(2048);
+  size_t at = 0;
+  auto run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, 0.1f);
+      at += 16;
+    }
+  };
+  run(8);
+  {
+    EventList slot;
+    slot.slot_value(0, 1, 0.9);
+    process(plug, 16, at, slot, buf, 0.1f);
+    at += 16;
+  }
+  REQUIRE(editor->expose(3, "gain") == 1);
+  const double expected = double(pmo::slot_from_param(audit_audio_out_gain(), 0.0f));
+  CHECK(host_slot(plug, 1) == doctest::Approx(expected).epsilon(1e-5));
+  CHECK(host_slot(plug, 1) != doctest::Approx(0.9));
+  run(32);
+  double live = 0.0;
+  REQUIRE(probe->engine_param(plug.p, 3, "gain", &live));
+  CHECK(live == doctest::Approx(0.0).epsilon(1e-5));
+  CHECK(editor->find_module(3)->params.at("gain") == doctest::Approx(0.0));
+}
+
+TEST_CASE("shell: exposing a second control while the host automates the first keeps Slot, Patch and Engine in agreement") {
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(kAuditPatch)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  Buffers buf(128);
+  auto run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, 0, none, buf, 0.1f);
+    }
+  };
+  run(8);
+  bool exposed = false;
+  std::atomic<int> go{0};
+  std::atomic<int> done{0};
+  std::atomic<bool> quit{false};
+  std::thread audio([&] {
+    int seen = 0;
+    while (!quit.load(std::memory_order_acquire)) {
+      const int g = go.load(std::memory_order_acquire);
+      if (g == seen) continue;
+      seen = g;
+      for (int k = 0; k < (g % 97) * 4; ++k) std::atomic_signal_fence(std::memory_order_seq_cst);
+      EventList slot;
+      slot.slot_value(0, 0, 0.25 + 0.5 * double((g * 37) % 101) / 101.0);
+      process(plug, 16, 0, slot, buf, 0.1f);
+      done.store(g, std::memory_order_release);
+    }
+  });
+  for (int i = 1; i <= 1000; ++i) {
+    CAPTURE(i);
+    const double value = 0.25 + 0.5 * double((i * 37) % 101) / 101.0;
+    go.store(i, std::memory_order_release);
+    if (exposed) editor->unexpose(3, "gain");
+    else editor->expose(3, "gain");
+    exposed = !exposed;
+    while (done.load(std::memory_order_acquire) != i) std::this_thread::yield();
+    timer_tick(plug);
+    run(32);
+    const double gain = double(pmo::param_from_slot(audit_vca_gain(), float(value)));
+    double live = 0.0;
+    REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+    CHECK(host_slot(plug, 0) == doctest::Approx(value).epsilon(1e-5));
+    CHECK(editor->find_module(2)->params.at("gain") == doctest::Approx(gain).epsilon(1e-4));
+    CHECK(live == doctest::Approx(gain).epsilon(1e-4));
+  }
+  quit.store(true, std::memory_order_release);
+  audio.join();
+}
+
+TEST_CASE("shell: host automation that lands during a schedule compile survives in Slot, Patch and Engine") {
+  pmo::ensure_builtin_modules();
+  if (pmo::Registry::global().find("compile_hook") == nullptr)
+    pmo::Registry::global().add(pmo::entry_of<CompileHook>());
+  const std::string with_hook = patch_text(kCompileHookPatch);
+  const std::string without_hook = patch_text(kNoCompileHookPatch);
+  Plugin plug;
+  REQUIRE(plug.load_state(with_hook));
+  plug.activate();
+  REQUIRE(plug.load_state(without_hook));
+  const pmo_live_probe_t* probe = plug.probe();
+  REQUIRE(probe->editor != nullptr);
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  Buffers buf(1024);
+  compile_hook_armed.store(true);
+  compile_hook_entered.store(false);
+  compile_hook_release.store(false);
+  std::thread audio([&] {
+    for (int i = 0; i < 2000000 && !compile_hook_entered.load(); ++i) std::this_thread::yield();
+    if (!compile_hook_entered.load()) {
+      compile_hook_release.store(true);
+      return;
+    }
+    EventList slot;
+    slot.slot_value(0, 0, 0.25);
+    process(plug, 16, 0, slot, buf, 0.25f);
+    compile_hook_release.store(true);
+  });
+  REQUIRE(plug.load_state(with_hook));
+  audio.join();
+  REQUIRE(compile_hook_entered.load());
+  timer_tick(plug);
+  size_t at = 0;
+  for (int i = 0; i < 48; ++i) {
+    EventList none;
+    process(plug, 16, at, none, buf, 0.25f);
+    at += 16;
+  }
+  double live = 0.0;
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(-0.5).epsilon(1e-5));
+  CHECK(editor->find_module(2)->params.at("gain") == doctest::Approx(-0.5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(0.25).epsilon(1e-5));
+}
+
+TEST_CASE("shell: exposing another control before the timer keeps host automation in Slot, Patch and Engine") {
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(kAuditPatch)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  REQUIRE(probe->editor != nullptr);
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  Buffers buf(512);
+  size_t at = 0;
+  auto run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, 0.25f);
+      at += 16;
+    }
+  };
+  {
+    EventList slot;
+    slot.slot_value(0, 0, 0.25);
+    process(plug, 16, at, slot, buf, 0.25f);
+    at += 16;
+  }
+  REQUIRE(editor->expose(3, "gain") >= 0);
+  run(24);
+  double live = 0.0;
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(-0.5).epsilon(1e-5));
+  CHECK(editor->find_module(2)->params.at("gain") == doctest::Approx(-0.5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(0.25).epsilon(1e-5));
+}
+
+TEST_CASE("shell: a load keeps host automation only on the same Slot binding") {
+  pmo::ensure_builtin_modules();
+  if (pmo::Registry::global().find("compile_hook") == nullptr)
+    pmo::Registry::global().add(pmo::entry_of<CompileHook>());
+  const std::string with_hook = patch_text(kCompileHookPatch);
+  const std::string without_hook = patch_text(kNoCompileHookPatch);
+  auto hook_patch = [](uint32_t module, const char* param, double gain) {
+    nlohmann::json doc = nlohmann::json::parse(kCompileHookPatch);
+    for (auto& m : doc.at("modules"))
+      if (m.at("id") == 2) m["params"]["gain"] = gain;
+    doc.at("exposed").at(0)["module"] = module;
+    doc.at("exposed").at(0)["param"] = param;
+    return patch_text(doc.dump().c_str());
+  };
+  {
+    Plugin plug;
+    REQUIRE(plug.load_state(with_hook));
+    plug.activate();
+    REQUIRE(plug.load_state(without_hook));
+    const pmo_live_probe_t* probe = plug.probe();
+    auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+    Buffers buf(1024);
+    compile_hook_armed.store(true);
+    compile_hook_entered.store(false);
+    compile_hook_release.store(false);
+    std::thread audio([&] {
+      for (int i = 0; i < 2000000 && !compile_hook_entered.load(); ++i) std::this_thread::yield();
+      if (!compile_hook_entered.load()) {
+        compile_hook_release.store(true);
+        return;
+      }
+      EventList slot;
+      slot.slot_value(0, 0, 0.25);
+      process(plug, 16, 0, slot, buf, 0.25f);
+      compile_hook_release.store(true);
+    });
+    REQUIRE(plug.load_state(hook_patch(2, "gain", 0.5)));
+    audio.join();
+    REQUIRE(compile_hook_entered.load());
+    for (int i = 0; i < 32; ++i) {
+      EventList none;
+      process(plug, 16, 0, none, buf, 0.25f);
+    }
+    double live = 0.0;
+    REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+    CHECK(live == doctest::Approx(-0.5).epsilon(1e-5));
+    CHECK(editor->find_module(2)->params.at("gain") == doctest::Approx(-0.5));
+    CHECK(host_slot(plug, 0) == doctest::Approx(0.25).epsilon(1e-5));
+  }
+  {
+    Plugin plug;
+    REQUIRE(plug.load_state(with_hook));
+    plug.activate();
+    REQUIRE(plug.load_state(without_hook));
+    const pmo_live_probe_t* probe = plug.probe();
+    auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+    Buffers buf(1024);
+    compile_hook_armed.store(true);
+    compile_hook_entered.store(false);
+    compile_hook_release.store(false);
+    std::thread audio([&] {
+      for (int i = 0; i < 2000000 && !compile_hook_entered.load(); ++i) std::this_thread::yield();
+      if (!compile_hook_entered.load()) {
+        compile_hook_release.store(true);
+        return;
+      }
+      EventList slot;
+      slot.slot_value(0, 0, 0.25);
+      process(plug, 16, 0, slot, buf, 0.25f);
+      compile_hook_release.store(true);
+    });
+    REQUIRE(plug.load_state(hook_patch(3, "gain", 1.0)));
+    audio.join();
+    REQUIRE(compile_hook_entered.load());
+    for (int i = 0; i < 32; ++i) {
+      EventList none;
+      process(plug, 16, 0, none, buf, 0.25f);
+    }
+    double live = 0.0;
+    REQUIRE(probe->engine_param(plug.p, 3, "gain", &live));
+    CHECK(live == doctest::Approx(0.0).epsilon(1e-5));
+    CHECK(editor->find_module(3)->params.at("gain") == doctest::Approx(0.0));
+    CHECK(host_slot(plug, 0) ==
+          doctest::Approx(double(pmo::slot_from_param(audit_audio_out_gain(), 0.0f))).epsilon(1e-5));
+  }
 }
 
 TEST_CASE("shell: an ordinary structure edit keeps the live automated Parameter value") {
@@ -1372,4 +1813,198 @@ TEST_CASE("shell: knob turns and restores made while the audio thread runs end i
   audio.join();
   rig.settle();
   rig.check(rig.patch());
+}
+
+namespace {
+
+struct ChoiceHook {
+  enum In { kIn };
+  enum Out { kOut };
+  static constexpr pmo::PortInfo inlets[] = {{"in", "In"}};
+  static constexpr pmo::PortInfo outlets[] = {{"out", "Out"}};
+  static constexpr const char* const kOptions[] = {"A", "B"};
+  static constexpr std::array<pmo::ParamInfo, 1> params{
+      pmo::ParamInfo{"kind", "Kind", 0.0f, 1.0f, 0.0f, pmo::Unit::Choice, kOptions, pmo::Taper::Linear, true}};
+  static constexpr pmo::ModuleInfo info = {"choice_hook", "Choice Hook", inlets, outlets, params, "Test", ""};
+  CompileHook hook;
+  void prepare(const pmo::Setup& setup) { hook.prepare(setup); }
+  void reset() {}
+  void process(const pmo::LaneIo& io) { hook.process(io); }
+};
+
+void ensure_hooks() {
+  pmo::ensure_builtin_modules();
+  if (pmo::Registry::global().find("compile_hook") == nullptr)
+    pmo::Registry::global().add(pmo::entry_of<CompileHook>());
+  if (pmo::Registry::global().find("choice_hook") == nullptr)
+    pmo::Registry::global().add(pmo::entry_of<ChoiceHook>());
+}
+
+void automate(OrderRig& rig, int slot, double value) {
+  EventList events;
+  events.slot_value(0, uint32_t(slot), value);
+  process(rig.plug, 16, 0, events, rig.buf, 0.1f);
+}
+
+template <class Act>
+void automate_during_compile(OrderRig& rig, double value, Act&& act) {
+  compile_hook_entered.store(false);
+  compile_hook_release.store(false);
+  compile_hook_armed.store(true);
+  std::atomic<bool> finished{false};
+  std::thread audio([&] {
+    while (!compile_hook_entered.load() && !finished.load()) std::this_thread::yield();
+    if (compile_hook_entered.load()) automate(rig, 0, value);
+    compile_hook_release.store(true);
+  });
+  act();
+  finished.store(true);
+  audio.join();
+  compile_hook_armed.store(false);
+  REQUIRE(compile_hook_entered.load());
+}
+
+template <class Act>
+void race_automation(const std::string& name, bool bound, Act&& act) {
+  using Clock = std::chrono::steady_clock;
+  OrderRig rig(0);
+  std::atomic<double> typical{1e-4};
+  std::atomic<int> go{0};
+  std::atomic<int> done{0};
+  std::atomic<bool> quit{false};
+  auto seconds_since = [](Clock::time_point from) {
+    return std::chrono::duration<double>(Clock::now() - from).count();
+  };
+  std::thread audio([&] {
+    int seen = 0;
+    while (!quit.load()) {
+      const int now = go.load();
+      if (now == seen) continue;
+      seen = now;
+      const auto start = Clock::now();
+      const double wait = typical.load() * 1.3 * double(now % 503) / 503.0;
+      while (seconds_since(start) < wait) {
+      }
+      automate(rig, 0, 0.25 + 0.5 * double((now * 37) % 101) / 101.0);
+      done.store(now);
+    }
+  });
+  int rounds = 0;
+  int disagreements = 0;
+  const auto begin = Clock::now();
+  while (rounds < 1000 && seconds_since(begin) < 1.6) {
+    ++rounds;
+    const auto start = Clock::now();
+    go.store(rounds);
+    act(rig, rounds);
+    typical.store(0.9 * typical.load() + 0.1 * seconds_since(start));
+    while (done.load() != rounds) std::this_thread::yield();
+    rig.plug.p->on_main_thread(rig.plug.p);
+    rig.settle();
+    const double engine = double(pmo::slot_from_param(audit_vca_gain(), float(rig.engine())));
+    const double patch = double(pmo::slot_from_param(audit_vca_gain(), float(rig.patch())));
+    const double slot = bound ? host_slot(rig.plug, 0) : patch;
+    if (std::abs(engine - slot) > 1e-4 || std::abs(patch - slot) > 1e-4) ++disagreements;
+  }
+  quit.store(true);
+  audio.join();
+  CAPTURE(name);
+  CAPTURE(rounds);
+  CHECK(rounds > 0);
+  CHECK(disagreements == 0);
+}
+
+}
+
+TEST_CASE("shell: automation during the compile of an added Cable reaches Slot, Patch and Engine") {
+  ensure_hooks();
+  OrderRig rig(0);
+  const uint32_t hook = rig.editor->add_module("compile_hook", 10, 10);
+  rig.settle();
+  automate(rig, 0, 0.6);
+  rig.settle();
+  automate_during_compile(rig, 0.25, [&] { rig.editor->add_cable(hook, "out", 3, "right", ""); });
+  rig.settle();
+  rig.check(-0.5);
+}
+
+TEST_CASE("shell: automation during the compile of a load or an undo reaches Slot, Patch and Engine") {
+  ensure_hooks();
+  for (bool undo : {false, true}) {
+    CAPTURE(undo);
+    OrderRig rig(0);
+    pmo::ui::PatchHistory history(*rig.editor);
+    uint32_t hook = 0;
+    history.group("ADD", [&] {
+      hook = rig.editor->add_module("compile_hook", 10, 10);
+      rig.editor->add_cable(hook, "out", 3, "right", "");
+    });
+    rig.settle();
+    const std::string with_hook = rig.plug.save_state();
+    history.group("DELETE", [&] { rig.editor->delete_module(hook); });
+    rig.settle();
+    automate(rig, 0, 0.6);
+    rig.settle();
+    automate_during_compile(rig, 0.25, [&] {
+      if (undo)
+        CHECK(history.undo());
+      else
+        CHECK(rig.plug.load_state(with_hook));
+    });
+    rig.settle();
+    rig.check(-0.5);
+  }
+}
+
+TEST_CASE("shell: automation during a compile on the main thread callback reaches Slot, Patch and Engine") {
+  ensure_hooks();
+  OrderRig rig(0);
+  const uint32_t hook = rig.editor->add_module("choice_hook", 10, 10);
+  rig.editor->add_cable(hook, "out", 3, "right", "");
+  const int choice_slot = rig.editor->expose(hook, "kind");
+  REQUIRE(choice_slot > 0);
+  rig.settle();
+  automate(rig, 0, 0.6);
+  rig.settle();
+  automate(rig, choice_slot, 1.0);
+  automate(rig, 0, 0.7);
+  automate_during_compile(rig, 0.25, [&] { rig.plug.p->on_main_thread(rig.plug.p); });
+  rig.settle();
+  rig.check(-0.5);
+}
+
+TEST_CASE("shell: automation of an unbound Slot survives a structural edit and a reload") {
+  OrderRig rig(0);
+  automate(rig, 5, 0.7);
+  rig.editor->add_module("vca", 1, 1);
+  rig.settle();
+  CHECK(host_slot(rig.plug, 5) == doctest::Approx(0.7));
+  const std::string saved = rig.plug.save_state();
+  REQUIRE(rig.plug.load_state(rig.base));
+  REQUIRE(rig.plug.load_state(saved));
+  CHECK(host_slot(rig.plug, 5) == doctest::Approx(0.7));
+}
+
+TEST_CASE("shell: automation racing edits, loads and undo ends with Slot, Patch and Engine in agreement") {
+  race_automation("cable amount", true,
+                  [](OrderRig& rig, int i) { rig.editor->set_cable_amount(0, i % 2 != 0 ? 0.5 : 0.7); });
+  race_automation("add module", true, [](OrderRig& rig, int) { rig.editor->add_module("vca", 1, 1); });
+  race_automation("load", true, [](OrderRig& rig, int) { rig.plug.load_state(rig.base); });
+  std::unique_ptr<pmo::ui::PatchHistory> history;
+  race_automation("undo and redo", true, [&](OrderRig& rig, int i) {
+    if (!history) {
+      history = std::make_unique<pmo::ui::PatchHistory>(*rig.editor);
+      history->group("X", [&] { rig.editor->expose(3, "gain"); });
+    } else if (i % 2 != 0) {
+      history->redo();
+    } else {
+      history->undo();
+    }
+  });
+  race_automation("unexpose", false, [](OrderRig& rig, int i) {
+    if (i % 2 != 0)
+      rig.editor->unexpose(2, "gain");
+    else
+      rig.editor->expose(2, "gain");
+  });
 }

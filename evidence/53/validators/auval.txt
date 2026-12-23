@@ -1,0 +1,574 @@
+
+    AU Validation Tool
+    Version: 1.10.0 
+    Copyright 2003-2019, Apple Inc. All Rights Reserved.
+    Specify -h (-help) for command options
+
+--------------------------------------------------
+VALIDATING AUDIO UNIT: 'aumu' - 'Pmor' - 'PmOA'
+--------------------------------------------------
+Manufacturer String: PM Orchestra
+AudioUnit Name: PM Orchestra
+Component Version: 0.0.1 (0x1)
+
+* * PASS
+--------------------------------------------------
+TESTING OPEN TIMES:
+COLD:
+[clap-wrapper] auv2: Initialized 'org.pmorchestra.pm-orchestra' / 'PM Orchestra' / '0.0.1'
+Time to open AudioUnit:         144.063 ms
+WARM:
+[clap-wrapper] auv2: Initialized 'org.pmorchestra.pm-orchestra' / 'PM Orchestra' / '0.0.1'
+Time to open AudioUnit:         0.120  ms
+This AudioUnit is a version 2 implementation.
+FIRST TIME:
+Time for initialization:        0.215 ms
+
+* * PASS
+--------------------------------------------------
+VERIFYING DEFAULT SCOPE FORMATS:
+Input Scope Bus Configuration:
+ Default Bus Count:1
+    Bus Name: Audio In
+    Default Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+
+Output Scope Bus Configuration:
+ Default Bus Count:1
+    Bus Name: Audio Out
+    Default Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+
+* * PASS
+--------------------------------------------------
+VERIFYING REQUIRED PROPERTIES:
+
+* * PASS
+--------------------------------------------------
+VERIFYING RECOMMENDED PROPERTIES:
+  VERIFYING PROPERTY: Latency
+    PASS
+
+* * PASS
+--------------------------------------------------
+VERIFYING OPTIONAL PROPERTIES:
+
+* * PASS
+--------------------------------------------------
+VERIFYING SPECIAL PROPERTIES:
+
+VERIFYING CUSTOM UI
+Cocoa Views Available: 1
+  wrapAsAUV2_inst_cocoaUI_____rchestra_aumu__mor_____rchestra__m_A
+    PASS
+
+VERIFYING CLASS INFO
+    PASS
+
+TESTING HOST CALLBACKS
+    PASS
+
+* * PASS
+--------------------------------------------------
+PUBLISHED PARAMETER INFO:
+
+# # # 64 Global Scope Parameters:
+Parameter ID:1
+Name: Slot 1
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:2
+Name: Slot 2
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:3
+Name: Slot 3
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:4
+Name: Slot 4
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:5
+Name: Slot 5
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:6
+Name: Slot 6
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:7
+Name: Slot 7
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:8
+Name: Slot 8
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:9
+Name: Slot 9
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:10
+Name: Slot 10
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:11
+Name: Slot 11
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:12
+Name: Slot 12
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:13
+Name: Slot 13
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:14
+Name: Slot 14
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:15
+Name: Slot 15
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:16
+Name: Slot 16
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:17
+Name: Slot 17
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:18
+Name: Slot 18
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:19
+Name: Slot 19
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:20
+Name: Slot 20
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:21
+Name: Slot 21
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:22
+Name: Slot 22
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:23
+Name: Slot 23
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:24
+Name: Slot 24
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:25
+Name: Slot 25
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:26
+Name: Slot 26
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:27
+Name: Slot 27
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:28
+Name: Slot 28
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:29
+Name: Slot 29
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:30
+Name: Slot 30
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:31
+Name: Slot 31
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:32
+Name: Slot 32
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:33
+Name: Slot 33
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:34
+Name: Slot 34
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:35
+Name: Slot 35
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:36
+Name: Slot 36
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:37
+Name: Slot 37
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:38
+Name: Slot 38
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:39
+Name: Slot 39
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:40
+Name: Slot 40
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:41
+Name: Slot 41
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:42
+Name: Slot 42
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:43
+Name: Slot 43
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:44
+Name: Slot 44
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:45
+Name: Slot 45
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:46
+Name: Slot 46
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:47
+Name: Slot 47
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:48
+Name: Slot 48
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:49
+Name: Slot 49
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:50
+Name: Slot 50
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:51
+Name: Slot 51
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:52
+Name: Slot 52
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:53
+Name: Slot 53
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:54
+Name: Slot 54
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:55
+Name: Slot 55
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:56
+Name: Slot 56
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:57
+Name: Slot 57
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:58
+Name: Slot 58
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:59
+Name: Slot 59
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:60
+Name: Slot 60
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:61
+Name: Slot 61
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:62
+Name: Slot 62
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:63
+Name: Slot 63
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Parameter ID:64
+Name: Slot 64
+Parameter Type: Generic
+Values: Minimum = 0.000, Default = 0.000, Maximum = 1.000
+Flags: Values Have Strings, High Resolution, Readable, Writable 
+  -parameter PASS
+
+Testing that parameters retain value across reset and initialization
+  PASS
+
+* * PASS
+--------------------------------------------------
+FORMAT TESTS:
+
+Reported Channel Capabilities (explicit):
+      [2, 2]  
+
+Input/Output Channel Handling:
+1-1   1-2   1-4   1-5   1-6   1-7   1-8   2-2   2-4   2-5   2-6   2-7   2-8   4-4   4-5   5-5   6-6   7-7   8-8
+                                          X                                                                       
+
+* * PASS
+--------------------------------------------------
+RENDER TESTS:
+
+Input Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Output Format: AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+Render Test at 512 frames
+Slicing Render Test at 64 frames
+  PASS
+
+
+Render Test at 64 frames, sample rate: 22050 Hz
+Render Test at 137 frames, sample rate: 96000 Hz
+Render Test at 4096 frames, sample rate: 48000 Hz
+Render Test at 4096 frames, sample rate: 192000 Hz
+Render Test at 4096 frames, sample rate: 11025 Hz
+Render Test at 512 frames, sample rate: 44100 Hz
+  PASS
+
+Checking connection semantics:
+Connection format:
+AudioStreamBasicDescription:  2 ch,  44100 Hz, Float32, deinterleaved
+  PASS
+
+Bad Max Frames - Render should fail
+  PASS
+
+Checking parameter setting
+Using AudioUnitSetParameter
+Using AudioUnitScheduleParameter
+  PASS
+
+Test MIDI
+  PASS
+
+* * PASS
+--------------------------------------------------
+AU VALIDATION SUCCEEDED.
+--------------------------------------------------

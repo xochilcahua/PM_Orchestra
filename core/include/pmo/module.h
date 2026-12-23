@@ -126,6 +126,9 @@ class GroupIo {
   inline const f4* param(int p) const;
   f4 value(int p) const { return param(p)[frames - 1]; }
   inline bool steady(int p) const;
+  inline LaneBits steady_lanes(int p) const;
+  inline LaneBits fresh() const;
+  inline const GroupSignals& signals() const;
   inline f4* out(int outlet) const;
   inline GroupRng rng() const;
   inline const Transport& transport() const;
@@ -149,6 +152,7 @@ class GateReader {
     return high_ == was ? Edge::None : high_ ? Edge::Rise : Edge::Fall;
   }
   bool high() const { return high_; }
+  void set_high(bool high) { high_ = high; }
   void reset() { high_ = false; }
 
  private:

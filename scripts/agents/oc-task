@@ -67,6 +67,7 @@ def api(method, path, body=None):
 
 DEFAULT_MODEL = "opencode-go/deepseek-v4.1-flash"
 FREE_DEEPSEEK = "opencode/deepseek-v4.1-flash-free"
+FREE_ON_GO = {"opencode-go/subq-savant-1.4-free"}
 
 
 def alive(pid):
@@ -103,8 +104,8 @@ def bg_running(tree):
 
 
 def permitted(provider, mid):
-    """The default model from the human's OpenCode Go plan, NVIDIA's free API, and ids marked free elsewhere."""
-    return f"{provider}/{mid}" == DEFAULT_MODEL or provider == "nvidia" or (provider == "opencode" and mid.endswith("-free")) or \
+    """The default and the free model of the human's OpenCode Go plan, NVIDIA's free API, and ids marked free elsewhere."""
+    return f"{provider}/{mid}" in FREE_ON_GO | {DEFAULT_MODEL} or provider == "nvidia" or (provider == "opencode" and mid.endswith("-free")) or \
         (provider == "openrouter" and (mid.endswith(":free") or mid == "openrouter/free"))
 
 

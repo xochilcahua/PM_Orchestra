@@ -140,7 +140,9 @@
 #include <pmo/math.h>
 #include <pmo/module.h>
 
+#include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <type_traits>
 #include <vector>
 
@@ -198,13 +200,31 @@ inline void sincos(double x, double& s, double& c) {
 }
 
 inline double cos(double x) {
-  double s = 0.0, c = 0.0;
-  sincos(x, s, c);
-  return c;
+  const long long turns = static_cast<long long>(x * (1.0 / kTwoPi) + (x >= 0.0 ? 0.5 : -0.5));
+  const double r = x - double(turns) * kTwoPi;
+  const long long q = static_cast<long long>(r * (2.0 / kPi) + (r >= 0.0 ? 0.5 : -0.5));
+  const double y = r - double(q) * (kPi * 0.5);
+  const int m = int((q % 4 + 4) % 4);
+  if (m == 0) return cos_poly(y);
+  if (m == 1) return -sin_poly(y);
+  if (m == 2) return -cos_poly(y);
+  return sin_poly(y);
 }
 
 inline double sqrt(double x) {
   if (!(x > 0.0)) return 0.0;
+  if (x >= 1.0e-11) {
+    const double y = std::sqrt(x);
+    const double q = x / y;
+    uint64_t yb = 0, qb = 0;
+    std::memcpy(&yb, &y, sizeof(yb));
+    std::memcpy(&qb, &q, sizeof(qb));
+    const uint64_t mask = uint64_t(0) - (yb & 1u);
+    const uint64_t out = (yb & ~mask) | (qb & mask);
+    double result = 0.0;
+    std::memcpy(&result, &out, sizeof(result));
+    return result;
+  }
   double y = x >= 1.0 ? x * 0.5 : 1.0;
   for (int i = 0; i < 24; ++i) y = 0.5 * (y + x / y);
   return y;
@@ -227,6 +247,58 @@ inline double atan_positive(double a) {
 inline double atan_ratio(double y, double x) {
   if (x <= 0.0) return kPi * 0.5;
   return atan_positive(y / x);
+}
+
+inline void atan_ratio_pair(double y0, double x0, double y1, double x1, double& out0, double& out1) {
+  const bool nonpos0 = x0 <= 0.0;
+  const bool nonpos1 = x1 <= 0.0;
+  const simde__m128d ones = simde_mm_set1_pd(1.0);
+  const simde__m128d av =
+      simde_mm_div_pd(simde_mm_set_pd(y1, y0),
+                      simde_mm_set_pd(nonpos1 ? 1.0 : x1, nonpos0 ? 1.0 : x0));
+  const simde__m128d inv_mask = simde_mm_cmpgt_pd(av, ones);
+  const simde__m128d inv_av = simde_mm_div_pd(ones, av);
+  const simde__m128d u = simde_mm_or_pd(simde_mm_and_pd(inv_mask, inv_av),
+                                        simde_mm_andnot_pd(inv_mask, av));
+  const simde__m128d sq = simde_mm_add_pd(ones, simde_mm_mul_pd(u, u));
+  const simde__m128d sy = simde_mm_sqrt_pd(sq);
+  const simde__m128d qv = simde_mm_div_pd(sq, sy);
+  double sqa[2], sya[2], qa[2], sra[2];
+  simde_mm_storeu_pd(sqa, sq);
+  simde_mm_storeu_pd(sya, sy);
+  simde_mm_storeu_pd(qa, qv);
+  for (int l = 0; l < 2; ++l) {
+    uint64_t yb = 0, qb = 0;
+    std::memcpy(&yb, &sya[l], sizeof(yb));
+    std::memcpy(&qb, &qa[l], sizeof(qb));
+    const uint64_t mask = uint64_t(0) - (yb & 1u);
+    const uint64_t ob = (yb & ~mask) | (qb & mask);
+    std::memcpy(&sra[l], &ob, sizeof(sra[l]));
+  }
+  const simde__m128d sv = simde_mm_loadu_pd(sra);
+  const simde__m128d z = simde_mm_div_pd(u, simde_mm_add_pd(ones, sv));
+  const simde__m128d z2 = simde_mm_mul_pd(z, z);
+  simde__m128d p = simde_mm_set1_pd(1.0 / 25.0);
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(-1.0 / 23.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(1.0 / 21.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(-1.0 / 19.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(1.0 / 17.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(-1.0 / 15.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(1.0 / 13.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(-1.0 / 11.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(1.0 / 9.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(-1.0 / 7.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(1.0 / 5.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(-1.0 / 3.0));
+  p = simde_mm_add_pd(simde_mm_mul_pd(p, z2), simde_mm_set1_pd(1.0));
+  const simde__m128d r = simde_mm_mul_pd(simde_mm_mul_pd(simde_mm_set1_pd(2.0), z), p);
+  alignas(16) double rv[2], aval[2];
+  simde_mm_storeu_pd(rv, r);
+  simde_mm_storeu_pd(aval, av);
+  const bool inv0 = aval[0] > 1.0;
+  const bool inv1 = aval[1] > 1.0;
+  out0 = nonpos0 ? kPi * 0.5 : (inv0 ? kPi * 0.5 - rv[0] : rv[0]);
+  out1 = nonpos1 ? kPi * 0.5 : (inv1 ? kPi * 0.5 - rv[1] : rv[1]);
 }
 
 }
@@ -315,6 +387,137 @@ struct BlownInfo {
       {"level", "Level", 0.0f, 2.0f, 1.0f}};
 };
 
+struct BlownCoeffs {
+  double f0 = 440.0;
+  double pM = 0.0;
+  double s = 0.0;
+  double out_scale = 0.0;
+  double pole = 0.5;
+  double lp_gain = 0.5;
+  double dc_r = 0.999;
+  double pd_loss = 0.0;
+  double pd_dc = 0.0;
+  double bore_delay = 100.0;
+  double jet_delay = 10.0;
+  double reed_delay_a = 100.0;
+  double reed_delay_b = 10.0;
+  double lip_a1 = 0.0;
+  double lip_a2 = 0.0;
+  double lip_gain = 0.0;
+};
+
+using v2 = simde__m128d;
+
+inline v2 v2_set(double lo, double hi) { return simde_mm_set_pd(hi, lo); }
+inline v2 v2_load(const double* p) { return simde_mm_loadu_pd(p); }
+inline void v2_store(v2 v, double* p) { simde_mm_storeu_pd(p, v); }
+inline v2 v2_add(v2 a, v2 b) { return simde_mm_add_pd(a, b); }
+inline v2 v2_sub(v2 a, v2 b) { return simde_mm_sub_pd(a, b); }
+inline v2 v2_mul(v2 a, v2 b) { return simde_mm_mul_pd(a, b); }
+inline v2 v2_div(v2 a, v2 b) { return simde_mm_div_pd(a, b); }
+inline v2 v2_select(simde__m128d mask, v2 a, v2 b) {
+  return simde_mm_or_pd(simde_mm_and_pd(mask, a), simde_mm_andnot_pd(mask, b));
+}
+inline v2 v2_max(v2 a, v2 b) { return v2_select(simde_mm_cmplt_pd(a, b), b, a); }
+inline v2 v2_min(v2 a, v2 b) { return v2_select(simde_mm_cmplt_pd(b, a), b, a); }
+
+inline v2 sin_poly_v(v2 x) {
+  const v2 x2 = v2_mul(x, x);
+  v2 p = v2_set(1.0 / 6227020800.0, 1.0 / 6227020800.0);
+  p = v2_add(v2_mul(p, x2), v2_set(-1.0 / 39916800.0, -1.0 / 39916800.0));
+  p = v2_add(v2_mul(p, x2), v2_set(1.0 / 362880.0, 1.0 / 362880.0));
+  p = v2_add(v2_mul(p, x2), v2_set(-1.0 / 5040.0, -1.0 / 5040.0));
+  p = v2_add(v2_mul(p, x2), v2_set(1.0 / 120.0, 1.0 / 120.0));
+  p = v2_add(v2_mul(p, x2), v2_set(-1.0 / 6.0, -1.0 / 6.0));
+  p = v2_add(v2_mul(p, x2), v2_set(1.0, 1.0));
+  return v2_mul(p, x);
+}
+
+inline v2 cos_poly_v(v2 x) {
+  const v2 x2 = v2_mul(x, x);
+  v2 p = v2_set(1.0 / 479001600.0, 1.0 / 479001600.0);
+  p = v2_add(v2_mul(p, x2), v2_set(-1.0 / 3628800.0, -1.0 / 3628800.0));
+  p = v2_add(v2_mul(p, x2), v2_set(1.0 / 40320.0, 1.0 / 40320.0));
+  p = v2_add(v2_mul(p, x2), v2_set(-1.0 / 720.0, -1.0 / 720.0));
+  p = v2_add(v2_mul(p, x2), v2_set(1.0 / 24.0, 1.0 / 24.0));
+  p = v2_add(v2_mul(p, x2), v2_set(-0.5, -0.5));
+  return v2_add(v2_mul(p, x2), v2_set(1.0, 1.0));
+}
+
+inline void range_reduce2(v2 x, double* y, int* m) {
+  double xv[2];
+  v2_store(x, xv);
+  for (int l = 0; l < 2; ++l) {
+    const long long turns =
+        static_cast<long long>(xv[l] * (1.0 / dmath::kTwoPi) + (xv[l] >= 0.0 ? 0.5 : -0.5));
+    const double r = xv[l] - double(turns) * dmath::kTwoPi;
+    const long long q = static_cast<long long>(r * (2.0 / dmath::kPi) + (r >= 0.0 ? 0.5 : -0.5));
+    y[l] = r - double(q) * (dmath::kPi * 0.5);
+    m[l] = int((q % 4 + 4) % 4);
+  }
+}
+
+inline v2 cos_pair(v2 x) {
+  double y[2];
+  int m[2];
+  range_reduce2(x, y, m);
+  const v2 yv = v2_load(y);
+  if (m[0] == m[1]) {
+    const int q = m[0];
+    const v2 p = (q == 0 || q == 2) ? cos_poly_v(yv) : sin_poly_v(yv);
+    return (q == 1 || q == 2) ? v2_sub(v2_set(0.0, 0.0), p) : p;
+  }
+  double sp[2], cp[2], out[2];
+  v2_store(sin_poly_v(yv), sp);
+  v2_store(cos_poly_v(yv), cp);
+  for (int l = 0; l < 2; ++l) {
+    if (m[l] == 0) out[l] = cp[l];
+    else if (m[l] == 1) out[l] = -sp[l];
+    else if (m[l] == 2) out[l] = -cp[l];
+    else out[l] = sp[l];
+  }
+  return v2_load(out);
+}
+
+inline void sincos_pair(v2 x, v2& sout, v2& cout) {
+  double y[2];
+  int m[2];
+  range_reduce2(x, y, m);
+  const v2 yv = v2_load(y);
+  double sp[2], cp[2], sv[2], cv[2];
+  v2_store(sin_poly_v(yv), sp);
+  v2_store(cos_poly_v(yv), cp);
+  for (int l = 0; l < 2; ++l) {
+    if (m[l] == 0) { sv[l] = sp[l]; cv[l] = cp[l]; }
+    else if (m[l] == 1) { sv[l] = cp[l]; cv[l] = -sp[l]; }
+    else if (m[l] == 2) { sv[l] = -sp[l]; cv[l] = -cp[l]; }
+    else { sv[l] = -cp[l]; cv[l] = sp[l]; }
+  }
+  sout = v2_load(sv);
+  cout = v2_load(cv);
+}
+
+inline v2 sqrt_pair_exact(v2 x) {
+  double xa[2];
+  v2_store(x, xa);
+  if (!(xa[0] >= 1.0e-11 && xa[1] >= 1.0e-11))
+    return v2_set(dmath::sqrt(xa[0]), dmath::sqrt(xa[1]));
+  const v2 y = simde_mm_sqrt_pd(x);
+  const v2 q = v2_div(x, y);
+  double ya[2], qa[2], ra[2];
+  v2_store(y, ya);
+  v2_store(q, qa);
+  for (int l = 0; l < 2; ++l) {
+    uint64_t yb = 0, qb = 0;
+    std::memcpy(&yb, &ya[l], sizeof(yb));
+    std::memcpy(&qb, &qa[l], sizeof(qb));
+    const uint64_t mask = uint64_t(0) - (yb & 1u);
+    const uint64_t outbits = (yb & ~mask) | (qb & mask);
+    std::memcpy(&ra[l], &outbits, sizeof(ra[l]));
+  }
+  return v2_load(ra);
+}
+
 class BlownEngine {
  public:
   void prepare(const Setup& setup) {
@@ -340,11 +543,14 @@ class BlownEngine {
     lip_y1_ = 0.0;
     lip_y2_ = 0.0;
     active_model_ = -1;
-    cached_model_ = -1;
+    cache_model_ = -1;
+    cache_tension_ = -1.0f;
+    cur_ = BlownCoeffs{};
   }
   int max_silent_frames() const {
-    if (!(f0_ > 0.0)) return 0;
-    const double period = double(sample_rate_) / f0_;
+    const double f0 = cur_.f0;
+    if (!(f0 > 0.0)) return 0;
+    const double period = double(sample_rate_) / f0;
     int p = int(period);
     if (double(p) < period) ++p;
     return p + 4;
@@ -354,106 +560,242 @@ class BlownEngine {
  private:
   template <bool Guarded>
   void process_frames(const LaneIo& io);
-  void compute_coeffs(float pitch, float tension, float taper, float brightness, int model);
+  void compute_coeffs(BlownCoeffs& c, float pitch, float tension, float taper, float brightness,
+                      int model);
+  void compute_coeffs2(BlownCoeffs& c0, BlownCoeffs& c1, float pitch0, float pitch1,
+                       float tension0, float tension1, float taper0, float taper1,
+                       float brightness0, float brightness1, int model);
   Delay bore_;
   Delay jet_;
   pmo::dsp::DelayLine<float> reed_a_;
   pmo::dsp::DelayLine<float> reed_b_;
   float sample_rate_ = 48000.0f;
   int active_model_ = -1;
-  int cached_model_ = -1;
-  float cached_pitch_ = -1.0f;
-  float cached_tension_ = -1.0f;
-  float cached_taper_ = -1.0f;
-  float cached_brightness_ = -1.0f;
+  int cache_model_ = -1;
+  float cache_tension_ = -1.0f;
+  double cache_s_ = 0.0;
+  double cache_pM_ = 0.0;
+  double cache_out_ = 0.0;
+  double cache_jr_ = 0.0;
+  double cache_tf_ = 0.0;
+  BlownCoeffs cur_;
   double lp_state_ = 0.0;
   double dc_x1_ = 0.0;
   double dc_y1_ = 0.0;
   double lip_y1_ = 0.0;
   double lip_y2_ = 0.0;
-  double f0_ = 440.0;
-  double pM_ = 0.0;
-  double s_ = 0.0;
-  double out_scale_ = 0.0;
-  double pole_ = 0.5;
-  double lp_gain_ = 0.5;
-  double dc_r_ = 0.999;
-  double pd_loss_ = 0.0;
-  double pd_dc_ = 0.0;
-  double bore_delay_ = 100.0;
-  double jet_delay_ = 10.0;
-  double reed_delay_a_ = 100.0;
-  double reed_delay_b_ = 10.0;
-  double lip_a1_ = 0.0;
-  double lip_a2_ = 0.0;
-  double lip_gain_ = 0.0;
 };
 
-inline void BlownEngine::compute_coeffs(float pitch, float tension, float taper, float brightness,
-                                        int model) {
+inline void BlownEngine::compute_coeffs(BlownCoeffs& c, float pitch, float tension, float taper,
+                                        float brightness, int model) {
   const double sr = double(sample_rate_);
-  f0_ = double(math::note_to_freq(pitch));
-  const double period = sr / f0_;
-  const double fc = math::min(brightness * float(f0_), 0.48f * sample_rate_);
+  c.f0 = double(math::note_to_freq(pitch));
+  const double f0 = c.f0;
+  const double period = sr / f0;
+  const double fc = math::min(brightness * float(f0), 0.48f * sample_rate_);
   const double z = 2.0 * kPi * fc / sr;
   const double x = 2.0 - dmath::cos(z);
   double rad = x * x - 1.0;
   if (rad < 0.0) rad = 0.0;
-  pole_ = x - dmath::sqrt(rad);
-  lp_gain_ = 1.0 - pole_;
-  dc_r_ = 1.0 - 2.0 * kPi * (f0_ / 100.0) / sr;
-  if (dc_r_ > 0.999999) dc_r_ = 0.999999;
-  if (dc_r_ < 0.0) dc_r_ = 0.0;
-  const double w = 2.0 * kPi * f0_ / sr;
+  c.pole = x - dmath::sqrt(rad);
+  c.lp_gain = 1.0 - c.pole;
+  c.dc_r = 1.0 - 2.0 * kPi * (f0 / 100.0) / sr;
+  if (c.dc_r > 0.999999) c.dc_r = 0.999999;
+  if (c.dc_r < 0.0) c.dc_r = 0.0;
+  const double w = 2.0 * kPi * f0 / sr;
   double sinw = 0.0, cosw = 0.0;
   dmath::sincos(w, sinw, cosw);
-  const double theta_loss = dmath::atan_ratio(pole_ * sinw, 1.0 - pole_ * cosw);
-  pd_loss_ = theta_loss / w;
-  const double theta_dc = dmath::atan_ratio(dc_r_ * sinw, 1.0 - dc_r_ * cosw);
+  double theta_loss = 0.0, theta_dc = 0.0;
+  dmath::atan_ratio_pair(c.pole * sinw, 1.0 - c.pole * cosw, c.dc_r * sinw,
+                         1.0 - c.dc_r * cosw, theta_loss, theta_dc);
+  c.pd_loss = theta_loss / w;
   const double num_phase = kPi * 0.5 - 0.5 * w;
-  pd_dc_ = -(num_phase - theta_dc) / w;
+  c.pd_dc = -(num_phase - theta_dc) / w;
   if (model == 0) {
-    s_ = 0.44 - 0.26 * double(tension);
-    pM_ = 0.3 / s_;
-    const double total = period - pd_loss_ - pd_dc_;
+    c.s = 0.44 - 0.26 * double(tension);
+    c.pM = 0.3 / c.s;
+    c.out_scale = kReedRawGain * kTargetRms / (kReedRawRms * c.pM);
+    const double total = period - c.pd_loss - c.pd_dc;
     const double min_seg = total > 4.0 ? 2.0 : 0.5 * total;
     double seg_b = double(taper) * total;
     if (seg_b < min_seg) seg_b = min_seg;
     if (seg_b > total - min_seg) seg_b = total - min_seg;
-    reed_delay_a_ = (total - seg_b) - 1.0;
-    reed_delay_b_ = seg_b - 1.0;
-    if (reed_delay_a_ < 1.0) reed_delay_a_ = 1.0;
-    if (reed_delay_b_ < 1.0) reed_delay_b_ = 1.0;
-    out_scale_ = kReedRawGain * kTargetRms / (kReedRawRms * pM_);
+    c.reed_delay_a = (total - seg_b) - 1.0;
+    c.reed_delay_b = seg_b - 1.0;
+    if (c.reed_delay_a < 1.0) c.reed_delay_a = 1.0;
+    if (c.reed_delay_b < 1.0) c.reed_delay_b = 1.0;
   } else if (model == 1) {
     const double bore_len = double(kJetBorePeriods) * period;
-    bore_delay_ = bore_len - pd_loss_ - pd_dc_ - 1.0;
-    if (bore_delay_ < 1.0) bore_delay_ = 1.0;
+    c.bore_delay = bore_len - c.pd_loss - c.pd_dc - 1.0;
+    if (c.bore_delay < 1.0) c.bore_delay = 1.0;
     const double jet_ratio = double(kJetDelayOfBore) * (0.5 + double(tension));
-    jet_delay_ = jet_ratio * bore_len;
-    if (jet_delay_ < 0.0) jet_delay_ = 0.0;
-    out_scale_ = kJetRawGain * kTargetRms / kJetRawRms;
+    c.jet_delay = jet_ratio * bore_len;
+    if (c.jet_delay < 0.0) c.jet_delay = 0.0;
+    c.out_scale = kJetRawGain * kTargetRms / kJetRawRms;
   } else {
     const double len = kLipBorePeriods * kLipLengthTrim * period;
-    bore_delay_ = len - pd_loss_ - pd_dc_ - 1.0;
-    if (bore_delay_ < 1.0) bore_delay_ = 1.0;
+    c.bore_delay = len - c.pd_loss - c.pd_dc - 1.0;
+    if (c.bore_delay < 1.0) c.bore_delay = 1.0;
     const double tension_factor = 0.5 * double(math::exp2(2.0f * tension));
-    const double f_res = f0_ * tension_factor * kLipResonance;
-    const double u = (f0_ / 440.0) * (44100.0 / sr);
+    const double f_res = f0 * tension_factor * kLipResonance;
+    const double u = (f0 / 440.0) * (44100.0 / sr);
     double r = 1.0 - 0.003 * u;
     if (r < 0.0) r = 0.0;
     if (r > 0.999999) r = 0.999999;
     const double w0 = 2.0 * kPi * f_res / sr;
-    lip_a1_ = 2.0 * r * dmath::cos(w0);
-    lip_a2_ = -r * r;
-    lip_gain_ = 0.012 * u * u;
-    out_scale_ = kLipRawGain * kTargetRms / kLipRawRms;
+    c.lip_a1 = 2.0 * r * dmath::cos(w0);
+    c.lip_a2 = -r * r;
+    c.lip_gain = 0.012 * u * u;
+    c.out_scale = kLipRawGain * kTargetRms / kLipRawRms;
   }
-  cached_pitch_ = pitch;
-  cached_tension_ = tension;
-  cached_taper_ = taper;
-  cached_brightness_ = brightness;
-  cached_model_ = model;
+}
+
+inline void BlownEngine::compute_coeffs2(BlownCoeffs& c0, BlownCoeffs& c1, float pitch0,
+                                         float pitch1, float tension0, float tension1,
+                                         float taper0, float taper1, float brightness0,
+                                         float brightness1, int model) {
+  const double sr = double(sample_rate_);
+  alignas(16) float pv[4] = {pitch0, pitch1, pitch0, pitch0};
+  alignas(16) float fv[4] = {};
+  math::note_to_freq(f4::load(pv)).store(fv);
+  c0.f0 = double(fv[0]);
+  c1.f0 = double(fv[1]);
+  const double f0a[2] = {c0.f0, c1.f0};
+  const float bra[2] = {brightness0, brightness1};
+  double fca[2];
+  for (int l = 0; l < 2; ++l)
+    fca[l] = double(math::min(bra[l] * float(f0a[l]), 0.48f * sample_rate_));
+  const v2 f0 = v2_load(f0a);
+  const v2 fc = v2_load(fca);
+  const v2 period = v2_div(v2_set(sr, sr), f0);
+  const v2 two_pi = v2_set(2.0 * kPi, 2.0 * kPi);
+  const v2 srv = v2_set(sr, sr);
+  const v2 z = v2_div(v2_mul(two_pi, fc), srv);
+  const v2 x = v2_sub(v2_set(2.0, 2.0), cos_pair(z));
+  const v2 rad = v2_max(v2_sub(v2_mul(x, x), v2_set(1.0, 1.0)), v2_set(0.0, 0.0));
+  const v2 pole = v2_sub(x, sqrt_pair_exact(rad));
+  const v2 lp_gain = v2_sub(v2_set(1.0, 1.0), pole);
+  const v2 dc_r_raw = v2_sub(v2_set(1.0, 1.0),
+                             v2_div(v2_mul(two_pi, v2_div(f0, v2_set(100.0, 100.0))), srv));
+  const v2 dc_r =
+      v2_min(v2_max(dc_r_raw, v2_set(0.0, 0.0)), v2_set(0.999999, 0.999999));
+  const v2 w = v2_div(v2_mul(two_pi, f0), srv);
+  v2 sinw, cosw;
+  sincos_pair(w, sinw, cosw);
+  double polea[2], dcra[2], sinwa[2], coswa[2], wa[2], pdla[2], pdca[2];
+  v2_store(pole, polea);
+  v2_store(dc_r, dcra);
+  v2_store(sinw, sinwa);
+  v2_store(cosw, coswa);
+  v2_store(w, wa);
+  for (int l = 0; l < 2; ++l) {
+    double tl = 0.0, td = 0.0;
+    dmath::atan_ratio_pair(polea[l] * sinwa[l], 1.0 - polea[l] * coswa[l],
+                           dcra[l] * sinwa[l], 1.0 - dcra[l] * coswa[l], tl, td);
+    pdla[l] = tl / wa[l];
+    const double np = kPi * 0.5 - 0.5 * wa[l];
+    pdca[l] = -(np - td) / wa[l];
+  }
+  const v2 pd_loss = v2_load(pdla);
+  const v2 pd_dc = v2_load(pdca);
+  auto set = [&](double BlownCoeffs::*member, v2 v) {
+    double t[2];
+    v2_store(v, t);
+    c0.*member = t[0];
+    c1.*member = t[1];
+  };
+  set(&BlownCoeffs::pole, pole);
+  set(&BlownCoeffs::lp_gain, lp_gain);
+  set(&BlownCoeffs::dc_r, dc_r);
+  set(&BlownCoeffs::pd_loss, pd_loss);
+  set(&BlownCoeffs::pd_dc, pd_dc);
+  const double ta[2] = {double(tension0), double(tension1)};
+  const double tpa[2] = {double(taper0), double(taper1)};
+  const v2 tens = v2_load(ta);
+  const v2 tap = v2_load(tpa);
+  const v2 ones = v2_set(1.0, 1.0);
+  const v2 zeros = v2_set(0.0, 0.0);
+  const bool cache_ok = tension0 == tension1;
+  if (cache_ok && (cache_model_ != model || tension0 != cache_tension_)) {
+    const double t = double(tension0);
+    if (model == 0) {
+      cache_s_ = 0.44 - 0.26 * t;
+      cache_pM_ = 0.3 / cache_s_;
+      cache_out_ = kReedRawGain * kTargetRms / (kReedRawRms * cache_pM_);
+    } else if (model == 1) {
+      cache_jr_ = double(kJetDelayOfBore) * (0.5 + t);
+    } else {
+      cache_tf_ = 0.5 * double(math::exp2(2.0f * tension0));
+    }
+    cache_model_ = model;
+    cache_tension_ = tension0;
+  }
+  if (model == 0) {
+    v2 s, pM, oscale;
+    if (cache_ok) {
+      s = v2_set(cache_s_, cache_s_);
+      pM = v2_set(cache_pM_, cache_pM_);
+      oscale = v2_set(cache_out_, cache_out_);
+    } else {
+      s = v2_sub(v2_set(0.44, 0.44), v2_mul(v2_set(0.26, 0.26), tens));
+      pM = v2_div(v2_set(0.3, 0.3), s);
+      oscale = v2_div(v2_set(kReedRawGain * kTargetRms, kReedRawGain * kTargetRms),
+                      v2_mul(v2_set(kReedRawRms, kReedRawRms), pM));
+    }
+    const v2 total = v2_sub(v2_sub(period, pd_loss), pd_dc);
+    const v2 min_seg =
+        v2_select(simde_mm_cmpgt_pd(total, v2_set(4.0, 4.0)), v2_set(2.0, 2.0),
+                  v2_mul(v2_set(0.5, 0.5), total));
+    v2 seg_b = v2_mul(tap, total);
+    seg_b = v2_max(seg_b, min_seg);
+    seg_b = v2_min(seg_b, v2_sub(total, min_seg));
+    v2 da = v2_max(v2_sub(v2_sub(total, seg_b), ones), ones);
+    v2 db = v2_max(v2_sub(seg_b, ones), ones);
+    set(&BlownCoeffs::s, s);
+    set(&BlownCoeffs::pM, pM);
+    set(&BlownCoeffs::out_scale, oscale);
+    set(&BlownCoeffs::reed_delay_a, da);
+    set(&BlownCoeffs::reed_delay_b, db);
+  } else if (model == 1) {
+    const v2 bore_len = v2_mul(v2_set(double(kJetBorePeriods), double(kJetBorePeriods)), period);
+    const v2 bd = v2_max(v2_sub(v2_sub(v2_sub(bore_len, pd_loss), pd_dc), ones), ones);
+    const v2 jr = cache_ok ? v2_set(cache_jr_, cache_jr_)
+                           : v2_mul(v2_set(double(kJetDelayOfBore), double(kJetDelayOfBore)),
+                                    v2_add(v2_set(0.5, 0.5), tens));
+    const v2 jd = v2_max(v2_mul(jr, bore_len), zeros);
+    c0.out_scale = kJetRawGain * kTargetRms / kJetRawRms;
+    c1.out_scale = c0.out_scale;
+    set(&BlownCoeffs::bore_delay, bd);
+    set(&BlownCoeffs::jet_delay, jd);
+  } else {
+    const v2 len = v2_mul(v2_mul(v2_set(kLipBorePeriods, kLipBorePeriods),
+                                 v2_set(kLipLengthTrim, kLipLengthTrim)),
+                          period);
+    const v2 bd = v2_max(v2_sub(v2_sub(v2_sub(len, pd_loss), pd_dc), ones), ones);
+    double tf[2];
+    if (cache_ok) {
+      tf[0] = cache_tf_;
+      tf[1] = cache_tf_;
+    } else {
+      for (int l = 0; l < 2; ++l) tf[l] = 0.5 * double(math::exp2(2.0f * float(ta[l])));
+    }
+    const v2 tfv = v2_load(tf);
+    const v2 fres = v2_mul(v2_mul(f0, tfv), v2_set(kLipResonance, kLipResonance));
+    const v2 u = v2_mul(v2_div(f0, v2_set(440.0, 440.0)),
+                        v2_set(44100.0 / sr, 44100.0 / sr));
+    const v2 r = v2_min(v2_max(v2_sub(ones, v2_mul(v2_set(0.003, 0.003), u)), zeros),
+                        v2_set(0.999999, 0.999999));
+    const v2 w0 = v2_div(v2_mul(two_pi, fres), srv);
+    const v2 a1 = v2_mul(v2_mul(v2_set(2.0, 2.0), r), cos_pair(w0));
+    const v2 a2 = v2_sub(zeros, v2_mul(r, r));
+    const v2 lg = v2_mul(v2_mul(v2_set(0.012, 0.012), u), u);
+    c0.out_scale = kLipRawGain * kTargetRms / kLipRawRms;
+    c1.out_scale = c0.out_scale;
+    set(&BlownCoeffs::bore_delay, bd);
+    set(&BlownCoeffs::lip_a1, a1);
+    set(&BlownCoeffs::lip_a2, a2);
+    set(&BlownCoeffs::lip_gain, lg);
+  }
 }
 
 template <bool Guarded>
@@ -493,48 +835,39 @@ PMO_BLOWN_NOINLINE inline void BlownEngine::process_frames(const LaneIo& io) {
       lip_y2_ = 0.0;
     }
     active_model_ = model;
-    cached_model_ = -1;
   }
-  bool steady = io.steady(BlownInfo::kPitch) && io.steady(BlownInfo::kTension) &&
-                io.steady(BlownInfo::kTaper) && io.steady(BlownInfo::kBrightness);
-  if (steady) {
-    const float pitch = io.value(BlownInfo::kPitch);
-    const float tension = io.value(BlownInfo::kTension);
-    const float taper = io.value(BlownInfo::kTaper);
-    const float brightness = io.value(BlownInfo::kBrightness);
-    if (model != cached_model_ || pitch != cached_pitch_ || tension != cached_tension_ ||
-        taper != cached_taper_ || brightness != cached_brightness_) {
-      compute_coeffs(pitch, tension, taper, brightness, model);
-    }
-  }
-  for (int i = 0; i < io.frames; ++i) {
-    if (!steady)
-      compute_coeffs(pitch_p[i], tension_p[i], taper_p[i], bright_p[i], model);
+  const bool steady = io.steady(BlownInfo::kPitch) && io.steady(BlownInfo::kTension) &&
+                      io.steady(BlownInfo::kTaper) && io.steady(BlownInfo::kBrightness);
+  BlownCoeffs steady_c;
+  if (steady)
+    compute_coeffs(steady_c, io.value(BlownInfo::kPitch), io.value(BlownInfo::kTension),
+                   io.value(BlownInfo::kTaper), io.value(BlownInfo::kBrightness), model);
+  auto frame = [&](const BlownCoeffs& c, int i) {
     const float noise = noise_p[i] * io.rng().uniform_signed();
     const float closed = math::min(math::max(1.0f - breath_p[i] * 10.0f, 0.0f), 1.0f);
     const float damp = 1.0f - 0.9f * closed;
     float p_in = 0.0f;
     if (model == 0) {
-      const float d0 = reed_read<Guarded>(reed_a_, float(reed_delay_a_));
-      const float d1 = reed_read<Guarded>(reed_b_, float(reed_delay_b_));
-      const double lp = lp_gain_ * double(d0) + pole_ * lp_state_;
+      const float d0 = reed_read<Guarded>(reed_a_, float(c.reed_delay_a));
+      const float d1 = reed_read<Guarded>(reed_b_, float(c.reed_delay_b));
+      const double lp = c.lp_gain * double(d0) + c.pole * lp_state_;
       lp_state_ = lp;
-      const double dc = (lp - dc_x1_) + dc_r_ * dc_y1_;
+      const double dc = (lp - dc_x1_) + c.dc_r * dc_y1_;
       dc_x1_ = lp;
       dc_y1_ = dc;
       const float temp = float(-double(kReedLoss) * dc) * damp;
       const float last = temp - d1 * damp;
-      const float mouth = math::min(0.85f * breath_p[i], 1.0f) * float(pM_) * (1.0f + noise);
+      const float mouth = math::min(0.85f * breath_p[i], 1.0f) * float(c.pM) * (1.0f + noise);
       const float delta = mouth - last;
-      const float rr = math::min(math::max(0.7f + float(s_) * delta, -1.0f), 1.0f);
+      const float rr = math::min(math::max(0.7f + float(c.s) * delta, -1.0f), 1.0f);
       reed_b_.push(temp);
       reed_a_.push(mouth - delta * rr - temp + in[i]);
       p_in = last;
     } else if (model == 1) {
-      const float ret = bore_.read(float(bore_delay_));
-      const double lp = lp_gain_ * double(ret) + pole_ * lp_state_;
+      const float ret = bore_.read(float(c.bore_delay));
+      const double lp = c.lp_gain * double(ret) + c.pole * lp_state_;
       lp_state_ = lp;
-      const double dc = (lp - dc_x1_) + dc_r_ * dc_y1_;
+      const double dc = (lp - dc_x1_) + c.dc_r * dc_y1_;
       dc_x1_ = lp;
       dc_y1_ = dc;
       p_in = float(double(kJetBell) * dc) * damp;
@@ -543,21 +876,21 @@ PMO_BLOWN_NOINLINE inline void BlownEngine::process_frames(const LaneIo& io) {
       float jet = diff * (diff * diff - 1.0f);
       jet = math::min(math::max(jet, -1.0f), 1.0f);
       jet_.push(jet);
-      const float jd = jet_.read(float(jet_delay_));
+      const float jd = jet_.read(float(c.jet_delay));
       const float bore_in = kJetReflection * p_in + jd + in[i];
       bore_.push(bore_in);
     } else {
-      const float ret = bore_.read(float(bore_delay_));
-      const double lp = lp_gain_ * double(ret) + pole_ * lp_state_;
+      const float ret = bore_.read(float(c.bore_delay));
+      const double lp = c.lp_gain * double(ret) + c.pole * lp_state_;
       lp_state_ = lp;
-      const double dc = (lp - dc_x1_) + dc_r_ * dc_y1_;
+      const double dc = (lp - dc_x1_) + c.dc_r * dc_y1_;
       dc_x1_ = lp;
       dc_y1_ = dc;
       p_in = float(dc) * damp;
       const float mouth = 0.3f * breath_p[i] * (1.0f + noise);
       const double x = kLipLoss * double(p_in);
       const double delta = double(mouth) - x;
-      const double y = lip_gain_ * delta + lip_a1_ * lip_y1_ + lip_a2_ * lip_y2_;
+      const double y = c.lip_gain * delta + c.lip_a1 * lip_y1_ + c.lip_a2 * lip_y2_;
       lip_y2_ = lip_y1_;
       lip_y1_ = y;
       double a = y * y;
@@ -565,7 +898,29 @@ PMO_BLOWN_NOINLINE inline void BlownEngine::process_frames(const LaneIo& io) {
       const double p_out = a * double(mouth) + (1.0 - a) * x + double(in[i]);
       bore_.push(float(p_out));
     }
-    out[i] = float(double(p_in) * out_scale_ * double(level_p[i]));
+    out[i] = float(double(p_in) * c.out_scale * double(level_p[i]));
+  };
+  if (steady) {
+    cur_ = steady_c;
+    for (int i = 0; i < io.frames; ++i) frame(steady_c, i);
+  } else {
+    for (int i = 0; i < io.frames;) {
+      BlownCoeffs pair[2];
+      if (i + 1 < io.frames) {
+        compute_coeffs2(pair[0], pair[1], pitch_p[i], pitch_p[i + 1], tension_p[i],
+                        tension_p[i + 1], taper_p[i], taper_p[i + 1], bright_p[i],
+                        bright_p[i + 1], model);
+        frame(pair[0], i);
+        frame(pair[1], i + 1);
+        cur_ = pair[1];
+        i += 2;
+      } else {
+        compute_coeffs(pair[0], pitch_p[i], tension_p[i], taper_p[i], bright_p[i], model);
+        frame(pair[0], i);
+        cur_ = pair[0];
+        ++i;
+      }
+    }
   }
 }
 

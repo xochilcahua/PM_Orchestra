@@ -1,0 +1,87 @@
+host: Linux 5.14.0-741.28.1.el9_9.x86_64 x86_64
+commit: f08e23f66becd1657d1e43153a2622938f3a5a26
+package: /tmp/pmo-package-52.tcl17T/pm-orchestra-0.0.1-linux-x86_64.tar.gz
+top: pm-orchestra-0.0.1-linux-x86_64
+standalone: /home/dev/pmo-build/t-52-gallery/pm_orchestra_assets/PM Orchestra
+licence files: 21
+archive: /tmp/pmo-package-52.tcl17T/pm-orchestra-0.0.1-linux-x86_64.tar.gz
+9c59c7b37c508ee3fc48a15f03b65eb35a7c97a40cb9f56375792c7261febca1  /tmp/pmo-package-52.tcl17T/pm-orchestra-0.0.1-linux-x86_64.tar.gz
+contents:
+pm-orchestra-0.0.1-linux-x86_64/
+pm-orchestra-0.0.1-linux-x86_64/LICENSE
+pm-orchestra-0.0.1-linux-x86_64/PM Orchestra
+pm-orchestra-0.0.1-linux-x86_64/PM Orchestra.clap
+pm-orchestra-0.0.1-linux-x86_64/PM Orchestra.vst3/
+pm-orchestra-0.0.1-linux-x86_64/PM Orchestra.vst3/Contents/
+pm-orchestra-0.0.1-linux-x86_64/PM Orchestra.vst3/Contents/x86_64-linux/
+pm-orchestra-0.0.1-linux-x86_64/PM Orchestra.vst3/Contents/x86_64-linux/PM Orchestra.so
+pm-orchestra-0.0.1-linux-x86_64/THIRD_PARTY.md
+pm-orchestra-0.0.1-linux-x86_64/licences/
+pm-orchestra-0.0.1-linux-x86_64/licences/core/
+pm-orchestra-0.0.1-linux-x86_64/licences/core/modetable/
+pm-orchestra-0.0.1-linux-x86_64/licences/core/modetable/tables/
+pm-orchestra-0.0.1-linux-x86_64/licences/core/modetable/tables/STK_LICENSE
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/analog_filter/
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/analog_filter/DAISYSP_LICENSE
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/blown/
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/blown/STK_LICENSE.txt
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/chorus/
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/chorus/DAISYSP_LICENSE
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/particles/
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/particles/STK_LICENSE
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/reverb/
+pm-orchestra-0.0.1-linux-x86_64/licences/modules/reverb/AIRWINDOWS_LICENSE
+pm-orchestra-0.0.1-linux-x86_64/licences/shell/
+pm-orchestra-0.0.1-linux-x86_64/licences/shell/ui/
+pm-orchestra-0.0.1-linux-x86_64/licences/shell/ui/fonts/
+pm-orchestra-0.0.1-linux-x86_64/licences/shell/ui/fonts/OFL.txt
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/akwf/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/akwf/LICENSE.txt
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/doctest/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/doctest/LICENSE.txt
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/imgui/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/imgui/LICENSE.txt
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/imgui-node-editor/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/imgui-node-editor/LICENSE
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/nlohmann_json/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/nlohmann_json/LICENSE.MIT
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/pocketfft/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/pocketfft/LICENSE.md
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/pugl/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/pugl/COPYING
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/pugl/LICENSES/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/pugl/LICENSES/ISC.txt
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/readerwriterqueue/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/readerwriterqueue/LICENSE.md
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/simde/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/simde/COPYING
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/sst-cpputils/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/sst-cpputils/LICENSE.md
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/sst-voicemanager/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/sst-voicemanager/LICENSE.md
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/stb_image_write/
+pm-orchestra-0.0.1-linux-x86_64/licences/third_party/stb_image_write/LICENSE
+unpacked: /tmp/pmo-unpack-52.97zPL2/pm-orchestra-0.0.1-linux-x86_64
+total 15124
+drwxr-xr-x. 4 dev dev     129 Dec 23 03:34 .
+drwx------. 3 dev dev      45 Dec 23 03:34 ..
+-rw-r--r--. 1 dev dev   35149 Dec 18 14:50 LICENSE
+-rwxr-xr-x. 1 dev dev 7947608 Dec 23 03:34 PM Orchestra
+-rwxr-xr-x. 1 dev dev 7482784 Dec 23 03:34 PM Orchestra.clap
+drwxr-xr-x. 3 dev dev      22 Dec 22 13:12 PM Orchestra.vst3
+-rw-r--r--. 1 dev dev   15297 Dec 22 22:02 THIRD_PARTY.md
+drwxr-xr-x. 6 dev dev      65 Dec 23 03:34 licences
+clap binary: /tmp/pmo-unpack-52.97zPL2/pm-orchestra-0.0.1-linux-x86_64/PM Orchestra.clap
+vst3 binary: /tmp/pmo-unpack-52.97zPL2/pm-orchestra-0.0.1-linux-x86_64/PM Orchestra.vst3/Contents/x86_64-linux/PM Orchestra.so
+standalone binary: /tmp/pmo-unpack-52.97zPL2/pm-orchestra-0.0.1-linux-x86_64/PM Orchestra
+test host: /home/dev/pmo-build/t-52-gallery/tools/testhost/pmo-testhost
+render: /home/dev/pmo-build/t-52-gallery/tools/pmo-render
+bench: 0.135694 s CPU per second of audio
+package CLAP load: host output bit-identical to pmo-render
+73acc23e148120bdacc88e7b4e0efd171efaf32933784808cc1aaf0108667993  /tmp/pmo-unpack-52.97zPL2/render.wav
+73acc23e148120bdacc88e7b4e0efd171efaf32933784808cc1aaf0108667993  /tmp/pmo-unpack-52.97zPL2/host.wav
+fa2e6eb61883a0fd1be494f43e1cd454034b131da3320319d9ed25d15395fe94  /tmp/pmo-unpack-52.97zPL2/state.json
+fa2e6eb61883a0fd1be494f43e1cd454034b131da3320319d9ed25d15395fe94  /home/dev/pmo/gallery/reed/patch.json
+state matches Patch JSON: True

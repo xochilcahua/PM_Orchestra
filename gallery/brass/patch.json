@@ -1,0 +1,322 @@
+{
+  "format": 1,
+  "name": "Brass Lip",
+  "author": "PM Orchestra",
+  "tags": [
+    "physical-modeling",
+    "wind",
+    "blown",
+    "brass"
+  ],
+  "notes": "Blown's lip model with a bright brass attack and pressure-opened brightness.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 21,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        56,
+        56
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "params": {
+        "attack": 0.06,
+        "attack_curve": 0,
+        "decay": 0.15,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.25,
+        "release_curve": 0,
+        "sustain": 1,
+        "velocity_amount": 0.15
+      },
+      "pos": [
+        428,
+        56
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 5.2,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        56,
+        292
+      ]
+    },
+    {
+      "id": 4,
+      "type": "blown",
+      "params": {
+        "breath": 0,
+        "breath_noise": 0.03,
+        "brightness": 25,
+        "level": 0.4,
+        "model": 2,
+        "pitch": 0,
+        "taper": 0.35,
+        "tension": 0.5
+      },
+      "pos": [
+        808,
+        56
+      ]
+    },
+    {
+      "id": 5,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 1
+      },
+      "pos": [
+        56,
+        636
+      ]
+    },
+    {
+      "id": 6,
+      "type": "reverb",
+      "params": {
+        "buildup": 0.6,
+        "damping": 0.4,
+        "decay": 1.8,
+        "diffusion": 0.8,
+        "mix": 0.15,
+        "model": 1,
+        "modulation": 0.3,
+        "predelay": 0.01,
+        "size": 0.5,
+        "width": 0.85
+      },
+      "pos": [
+        344,
+        636
+      ]
+    },
+    {
+      "id": 7,
+      "type": "audio_out",
+      "params": {
+        "gain": -6.018627055941963
+      },
+      "pos": [
+        724,
+        636
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "param": "breath"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 4,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 4,
+        "param": "brightness"
+      },
+      "amount": 20
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "param": "pitch"
+      },
+      "amount": 0.05
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 4,
+        "param": "level"
+      },
+      "amount": 0.8
+    }
+  ],
+  "exposed": [
+    {
+      "module": 4,
+      "param": "breath_noise",
+      "label": "Breath Noise",
+      "slot": 0,
+      "group": "Wind"
+    },
+    {
+      "module": 4,
+      "param": "tension",
+      "label": "Tension",
+      "slot": 1,
+      "group": "Wind"
+    },
+    {
+      "module": 4,
+      "param": "taper",
+      "label": "Taper",
+      "slot": 2,
+      "group": "Wind"
+    },
+    {
+      "module": 4,
+      "param": "brightness",
+      "label": "Brightness",
+      "slot": 3,
+      "group": "Wind"
+    },
+    {
+      "module": 4,
+      "param": "level",
+      "label": "Level",
+      "slot": 4,
+      "group": "Wind"
+    },
+    {
+      "module": 2,
+      "param": "attack",
+      "label": "Attack",
+      "slot": 5,
+      "group": "Envelope"
+    },
+    {
+      "module": 6,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 6,
+      "group": "Space"
+    },
+    {
+      "module": 7,
+      "param": "gain",
+      "label": "Master",
+      "slot": 7,
+      "group": "Output"
+    }
+  ]
+}

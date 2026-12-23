@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "note_in"},
+    {"id": 2, "type": "strike", "params": {"model": 0, "hardness": 80, "velocity_to_hardness": 0, "length": 0.01, "level": 1}},
+    {"id": 3, "type": "modal", "params": {"modes": 11, "pitch": 0, "decay": 0.5, "damping": 0.2, "tone": 0, "stretch": 0, "position": 0.25, "width": 0, "b_ratio": 1, "coupling": 0}},
+    {"id": 4, "type": "voice_mix", "params": {"max_tail": 20}},
+    {"id": 5, "type": "audio_out", "params": {"gain": 0}}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "gate"}, "to": {"module": 2, "inlet": "gate"}},
+    {"from": {"module": 1, "outlet": "velocity"}, "to": {"module": 2, "inlet": "velocity"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "in"}},
+    {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 3, "param": "pitch"}},
+    {"from": {"module": 3, "outlet": "left"}, "to": {"module": 4, "inlet": "left"}},
+    {"from": {"module": 3, "outlet": "right"}, "to": {"module": 4, "inlet": "right"}},
+    {"from": {"module": 4, "outlet": "left"}, "to": {"module": 5, "inlet": "left"}},
+    {"from": {"module": 4, "outlet": "right"}, "to": {"module": 5, "inlet": "right"}}
+  ],
+  "exposed": []
+}

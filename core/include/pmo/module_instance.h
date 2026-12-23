@@ -48,6 +48,9 @@ inline const f4* GroupIo::in(int inlet) const { return s_->inlets[inlet]; }
 inline bool GroupIo::connected(int inlet) const { return s_->connected[inlet]; }
 inline const f4* GroupIo::param(int p) const { return s_->params[p]; }
 inline bool GroupIo::steady(int p) const { return fresh_ == 0 && (s_->steady[p] & kAllLanes) == kAllLanes; }
+inline LaneBits GroupIo::steady_lanes(int p) const { return s_->steady[p]; }
+inline LaneBits GroupIo::fresh() const { return fresh_; }
+inline const GroupSignals& GroupIo::signals() const { return *s_; }
 inline f4* GroupIo::out(int outlet) const { return s_->outlets[outlet]; }
 inline GroupRng GroupIo::rng() const { return GroupRng(s_->rngs); }
 inline const Transport& GroupIo::transport() const { return *s_->transport; }

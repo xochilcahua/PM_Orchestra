@@ -1,0 +1,1 @@
+A drawbar organ voice from Additive's Organ model with a smooth envelope and light vibrato. Velocity and pressure shape the harmonic balance before the stereo chorus and reverb.

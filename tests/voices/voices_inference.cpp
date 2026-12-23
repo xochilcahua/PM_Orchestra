@@ -116,3 +116,32 @@ TEST_CASE("voices: automatic summing is the exact sum over active Voices") {
     REQUIRE(audio.channels[1][i] == expected);
   }
 }
+
+TEST_CASE("voices: a real shared LFO runs once per Patch and matches when Voices sound") {
+  Scratch tmp;
+  const std::string patch = fixture("shared_lfo_real.json");
+  const std::string dump = tmp("shared_lfo_real.dump");
+  const std::string dump_err = tmp("shared_lfo_real.err");
+  REQUIRE_MESSAGE(run_render_test(fq(patch) + " --dump-schedule", dump, dump_err) == 0, slurp(dump_err));
+  const Sets sets = read_dump(slurp(dump));
+  CHECK(sets.per_voice == std::set<int>{1, 2});
+  CHECK(sets.once == std::set<int>{3, 4});
+  const std::string empty = tmp("empty.notes");
+  spit(empty, "");
+  const std::string notes = tmp("notes.notes");
+  spit(notes, "0 note_on 60 0.8\n0 note_on 64 0.8\n0 note_on 67 0.8\n");
+  const std::string out0 = tmp("lfo_real_0.wav");
+  const std::string out1 = tmp("lfo_real_1.wav");
+  REQUIRE_MESSAGE(run_render_test(fq(patch) + " " + fq(empty) + " --seconds 0.05 --rate 48000 --out " + fq(out0),
+                                  "/dev/null", tmp("lfo_real_0.err")) == 0,
+                  slurp(tmp("lfo_real_0.err")));
+  REQUIRE_MESSAGE(run_render_test(fq(patch) + " " + fq(notes) + " --seconds 0.05 --rate 48000 --out " + fq(out1),
+                                  "/dev/null", tmp("lfo_real_1.err")) == 0,
+                  slurp(tmp("lfo_real_1.err")));
+  const auto a = read_audio(out0);
+  const auto b = read_audio(out1);
+  CHECK(a.channels[1] == b.channels[1]);
+  CHECK(a.channels[1][16] == 1.0f);
+  CHECK(a.channels[1][257] == -1.0f);
+  CHECK(a.channels[0][16] == 0.0f);
+}

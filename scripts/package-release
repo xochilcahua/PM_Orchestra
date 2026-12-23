@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+import argparse
+import os
+import platform
+import re
+import shutil
+import stat
+import subprocess
+import tarfile
+from pathlib import Path
+
+
+def fail(message):
+    raise SystemExit("package-release: " + message)
+
+
+def is_executable_file(path):
+    return path.is_file() and os.access(path, os.X_OK)
+
+
+def find_artifact(build, name, want_dir=None, executable=False):
+    direct = build / "pm_orchestra_assets" / name
+    if want_dir is True and direct.is_dir():
+        return direct
+    if want_dir is False and direct.exists() and not direct.is_dir():
+        return direct
+    matches = []
+    for path in sorted(build.rglob(name)):
+        if "CMakeFiles" in path.parts or "validator-build" in path.parts:
+            continue
+        if want_dir is True and not path.is_dir():
+            continue
+        if want_dir is False and path.is_dir():
+            continue
+        if executable and not is_executable_file(path):
+            continue
+        matches.append(path)
+    if not matches:
+        fail(f"cannot find {name} under {build}")
+    return matches[0]
+
+
+def find_standalone(build):
+    direct = build / "pm_orchestra_assets" / "PM Orchestra"
+    if is_executable_file(direct):
+        return direct
+    app = build / "pm_orchestra_assets" / "PM Orchestra.app"
+    if app.is_dir():
+        return app
+    for path in sorted(build.rglob("PM Orchestra")):
+        if ".clap" in path.parts or ".vst3" in path.parts or "CMakeFiles" in path.parts:
+            continue
+        if is_executable_file(path):
+            return path
+    fail(f"cannot find standalone executable under {build}")
+
+
+def licence_files(root):
+    names = []
+    try:
+        result = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, text=True)
+        if result.returncode == 0:
+            names = [line for line in result.stdout.splitlines() if line]
+    except OSError:
+        names = []
+    if not names:
+        for current, dirs, files in os.walk(root):
+            dirs[:] = [d for d in dirs if d not in {".git", "build", ".worktrees", ".cache", ".scratch"}]
+            for name in files:
+                names.append((Path(current) / name).relative_to(root).as_posix())
+    pattern = re.compile(r"^(LICEN[CS]E(?:\..*)?|COPYING(?:\..*)?|OFL\.txt|.*_LICEN[CS]E(?:\..*)?)$")
+    return sorted(Path(name) for name in names if pattern.match(Path(name).name) or "LICENSES" in Path(name).parts)
+
+
+def copy_artifact(source, destination):
+    if source.is_dir():
+        shutil.copytree(source, destination, symlinks=True)
+    else:
+        shutil.copy2(source, destination)
+        if is_executable_file(source):
+            destination.chmod(destination.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--build", type=Path, default=Path("build/oc"))
+    parser.add_argument("--out", type=Path, default=Path("build/package"))
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parent.parent
+    build = (root / args.build).resolve() if not args.build.is_absolute() else args.build.resolve()
+    out = (root / args.out).resolve() if not args.out.is_absolute() else args.out.resolve()
+    text = (root / "CMakeLists.txt").read_text()
+    match = re.search(r"project\(PMOrchestra VERSION ([0-9.]+)", text)
+    if not match:
+        fail("cannot read the project version from CMakeLists.txt")
+    version = match.group(1)
+    if platform.system() != "Linux":
+        fail("this package is for Linux")
+    machine = platform.machine().lower()
+    arch = {"amd64": "x86_64", "x86_64": "x86_64", "aarch64": "aarch64", "arm64": "aarch64"}.get(machine, machine)
+    top = f"pm-orchestra-{version}-linux-{arch}"
+    clap = find_artifact(build, "PM Orchestra.clap")
+    vst3 = find_artifact(build, "PM Orchestra.vst3", want_dir=True)
+    standalone = find_standalone(build)
+    if standalone.is_dir():
+        fail("expected a Linux standalone executable, not an app bundle")
+    licences = licence_files(root)
+    if not licences:
+        fail("no licence texts found")
+    stage = out / "stage" / top
+    if stage.parent.exists():
+        shutil.rmtree(stage.parent)
+    stage.mkdir(parents=True)
+    copy_artifact(clap, stage / "PM Orchestra.clap")
+    copy_artifact(vst3, stage / "PM Orchestra.vst3")
+    copy_artifact(standalone, stage / "PM Orchestra")
+    shutil.copy2(root / "THIRD_PARTY.md", stage / "THIRD_PARTY.md")
+    for rel in licences:
+        if rel.as_posix() == "LICENSE":
+            shutil.copy2(root / rel, stage / "LICENSE")
+            continue
+        destination = stage / "licences" / rel
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / rel, destination)
+    out.mkdir(parents=True, exist_ok=True)
+    archive = out / (top + ".tar.gz")
+    if archive.exists():
+        archive.unlink()
+    with tarfile.open(archive, "w:gz") as tar:
+        tar.add(stage, arcname=top)
+    shutil.rmtree(stage.parent)
+    print(f"package: {archive}")
+    print(f"top: {top}")
+    print(f"standalone: {standalone.relative_to(root) if standalone.is_relative_to(root) else standalone}")
+    print(f"licence files: {len(licences)}")
+
+
+if __name__ == "__main__":
+    main()

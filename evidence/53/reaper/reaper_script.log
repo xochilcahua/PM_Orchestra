@@ -1,0 +1,7 @@
+resource /src/pm-orchestra/.worktrees/52-gallery/build/reaper_cfg
+fx 0
+set_chunk true
+get_chunk true 7048
+item true note true
+saved true
+ok true true

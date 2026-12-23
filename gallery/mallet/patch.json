@@ -1,0 +1,443 @@
+{
+  "format": 1,
+  "name": "Marimba Mallet",
+  "author": "PM Orchestra",
+  "tags": [
+    "physical-modeling",
+    "mallet",
+    "modal",
+    "tuned-percussion"
+  ],
+  "notes": "A marimba bar Modal table struck by a velocity-sensitive mallet.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 12,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        56,
+        56
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "params": {
+        "attack": 0.002,
+        "attack_curve": 0,
+        "decay": 0,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.12,
+        "release_curve": 0,
+        "sustain": 1,
+        "velocity_amount": 0.2
+      },
+      "pos": [
+        344,
+        56
+      ]
+    },
+    {
+      "id": 3,
+      "type": "strike",
+      "params": {
+        "hardness": 62,
+        "length": 0.01,
+        "level": 2,
+        "model": 0,
+        "velocity_to_hardness": 1.5
+      },
+      "pos": [
+        344,
+        460
+      ]
+    },
+    {
+      "id": 4,
+      "type": "modal",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.4,
+        "decay": 3.6,
+        "modes": 3,
+        "pitch": 0,
+        "position": 0.15,
+        "stretch": 0,
+        "tone": 0.8,
+        "width": 0.25
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 4.563539192969423,
+            "k": 2,
+            "ratio": 1,
+            "t60": 1.0
+          },
+          {
+            "gain": 1.1408847982423558,
+            "k": 3,
+            "ratio": 3.99,
+            "t60": 0.67
+          },
+          {
+            "gain": 1.1408847982423558,
+            "k": 4,
+            "ratio": 10.65,
+            "t60": 0.67
+          },
+          {
+            "gain": 0.9127078385938847,
+            "hz": 2443,
+            "k": 4,
+            "t60": 0.157
+          }
+        ],
+        "name": "Marimba",
+        "shape": "cos"
+      },
+      "pos": [
+        724,
+        56
+      ]
+    },
+    {
+      "id": 11,
+      "type": "vca",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1104,
+        56
+      ]
+    },
+    {
+      "id": 8,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 4
+      },
+      "pos": [
+        56,
+        792
+      ]
+    },
+    {
+      "id": 9,
+      "type": "eq",
+      "params": {
+        "bell1_freq": 62.9,
+        "bell1_gain": 0,
+        "bell1_q": 1,
+        "bell2_freq": 102.2,
+        "bell2_gain": 0,
+        "bell2_q": 1,
+        "high_freq": 119.2,
+        "high_gain": -1,
+        "low_freq": 43.35,
+        "low_gain": 1
+      },
+      "pos": [
+        344,
+        792
+      ]
+    },
+    {
+      "id": 10,
+      "type": "audio_out",
+      "params": {
+        "gain": -7.21
+      },
+      "pos": [
+        724,
+        792
+      ]
+    },
+    {
+      "id": 12,
+      "type": "vca",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1104,
+        252
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 4,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 4,
+        "param": "tone"
+      },
+      "amount": -0.4
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 4,
+      "param": "decay",
+      "label": "Decay",
+      "slot": 0,
+      "group": "Bar"
+    },
+    {
+      "module": 4,
+      "param": "damping",
+      "label": "Damping",
+      "slot": 1,
+      "group": "Bar"
+    },
+    {
+      "module": 4,
+      "param": "tone",
+      "label": "Tone",
+      "slot": 2,
+      "group": "Bar"
+    },
+    {
+      "module": 4,
+      "param": "position",
+      "label": "Position",
+      "slot": 3,
+      "group": "Bar"
+    },
+    {
+      "module": 3,
+      "param": "hardness",
+      "label": "Hardness",
+      "slot": 4,
+      "group": "Exciter"
+    },
+    {
+      "module": 2,
+      "param": "release",
+      "label": "Release",
+      "slot": 5,
+      "group": "Envelope"
+    },
+    {
+      "module": 9,
+      "param": "high_gain",
+      "label": "High Gain",
+      "slot": 6,
+      "group": "Tone"
+    },
+    {
+      "module": 10,
+      "param": "gain",
+      "label": "Master",
+      "slot": 7,
+      "group": "Output"
+    }
+  ]
+}

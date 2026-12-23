@@ -1,0 +1,72 @@
+[
+  {
+    "patch": "additive_organ",
+    "log": "gallery additive_organ: peak 0.2579 rms 0.0794 sha256 7cfe3107111a3f32c3451df45cfc76610829a1d367757ee4ec6f02f11f4b3001",
+    "sha256": "7cfe3107111a3f32c3451df45cfc76610829a1d367757ee4ec6f02f11f4b3001"
+  },
+  {
+    "patch": "bell",
+    "log": "gallery bell: peak 0.2308 rms 0.0309 sha256 8467000eea037af196bd8b2f05ec4773372f1abfffae5f4566b6e6ed6df7ba22",
+    "sha256": "8467000eea037af196bd8b2f05ec4773372f1abfffae5f4566b6e6ed6df7ba22"
+  },
+  {
+    "patch": "brass",
+    "log": "gallery brass: peak 0.2973 rms 0.0794 sha256 ca7f80a9199211523ed2b8fef1bf1ee3676c054be6f8051612a9c7a441eec7b1",
+    "sha256": "ca7f80a9199211523ed2b8fef1bf1ee3676c054be6f8051612a9c7a441eec7b1"
+  },
+  {
+    "patch": "drum_kit",
+    "log": "gallery drum_kit: peak 0.2688 rms 0.0462 sha256 4c048f5c0a6707a72d0128dc2cb80df7649a1647b8cce442010ff37872e6a1a3",
+    "sha256": "4c048f5c0a6707a72d0128dc2cb80df7649a1647b8cce442010ff37872e6a1a3"
+  },
+  {
+    "patch": "effects_on_audio_in",
+    "log": "gallery effects_on_audio_in: peak 0.4537 rms 0.0794 sha256 d8b060863ceea955c82d4cf41ece9b86a7fb268c795ac8529745dc59f20caa81",
+    "sha256": "d8b060863ceea955c82d4cf41ece9b86a7fb268c795ac8529745dc59f20caa81"
+  },
+  {
+    "patch": "expressive_lead",
+    "log": "gallery expressive_lead: peak 0.3144 rms 0.0794 sha256 f64cca5eee60c0f3e4d346327864a8b00c5f6ac204068bfcd6b4a879af0c81d2",
+    "sha256": "f64cca5eee60c0f3e4d346327864a8b00c5f6ac204068bfcd6b4a879af0c81d2"
+  },
+  {
+    "patch": "flute",
+    "log": "gallery flute: peak 0.1304 rms 0.0794 sha256 9d697e63450772eb73575ce893ba9d8569a12ce3dfdc5859bd1bfa9216aea4f2",
+    "sha256": "9d697e63450772eb73575ce893ba9d8569a12ce3dfdc5859bd1bfa9216aea4f2"
+  },
+  {
+    "patch": "fm_keys",
+    "log": "gallery fm_keys: peak 0.2135 rms 0.0794 sha256 7a426fe8585e6a78568c5a46b3dfddbfc5f1412bebfd05183c7ec34b118a46f0",
+    "sha256": "7a426fe8585e6a78568c5a46b3dfddbfc5f1412bebfd05183c7ec34b118a46f0"
+  },
+  {
+    "patch": "mallet",
+    "log": "gallery mallet: peak 0.1898 rms 0.0316 sha256 ecf7cdc90f0aba28b997036310dafc080dedbe3d2f259ff5ff246659f52108ca",
+    "sha256": "ecf7cdc90f0aba28b997036310dafc080dedbe3d2f259ff5ff246659f52108ca"
+  },
+  {
+    "patch": "plucked",
+    "log": "gallery plucked: peak 0.2100 rms 0.0320 sha256 f581e03dea3bece1b65b91440c7684afb54ad433b31e143928a2bbc30b61b1a4",
+    "sha256": "f581e03dea3bece1b65b91440c7684afb54ad433b31e143928a2bbc30b61b1a4"
+  },
+  {
+    "patch": "reed",
+    "log": "gallery reed: peak 0.1714 rms 0.0794 sha256 73acc23e148120bdacc88e7b4e0efd171efaf32933784808cc1aaf0108667993",
+    "sha256": "73acc23e148120bdacc88e7b4e0efd171efaf32933784808cc1aaf0108667993"
+  },
+  {
+    "patch": "shaker",
+    "log": "gallery shaker: peak 0.5419 rms 0.0794 sha256 6d0b65ca30a6bcb24679e5bf6b10b489e05ad4b824699a4947fcf60efad5040e",
+    "sha256": "6d0b65ca30a6bcb24679e5bf6b10b489e05ad4b824699a4947fcf60efad5040e"
+  },
+  {
+    "patch": "subtractive_pad",
+    "log": "gallery subtractive_pad: peak 0.2991 rms 0.0794 sha256 a1cf1c15876e34fa524292d07072d4637d026bc045f444174685f0c5301c89d4",
+    "sha256": "a1cf1c15876e34fa524292d07072d4637d026bc045f444174685f0c5301c89d4"
+  },
+  {
+    "patch": "wavetable",
+    "log": "gallery wavetable: peak 0.2272 rms 0.0794 sha256 4d1e91c585d4bc9e98ae1d7af583e34cba6f331d29764436e01858b80755afca",
+    "sha256": "4d1e91c585d4bc9e98ae1d7af583e34cba6f331d29764436e01858b80755afca"
+  }
+]

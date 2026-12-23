@@ -1,0 +1,96 @@
+0 note_on 60 0.60
+0 expr 60 pressure 0.64
+900 note_off 60 0.3
+6000 note_on 60 0.82
+6000 expr 60 pressure 0.40
+6900 note_off 60 0.3
+12000 note_on 60 0.72
+12000 expr 60 pressure 0.48
+12900 note_off 60 0.3
+18000 note_on 60 0.78
+18000 expr 60 pressure 0.62
+18900 note_off 60 0.3
+24000 note_on 60 0.58
+24000 expr 60 pressure 0.31
+24900 note_off 60 0.3
+30000 note_on 60 0.84
+30000 expr 60 pressure 0.47
+30900 note_off 60 0.3
+36000 note_on 60 0.82
+36000 expr 60 pressure 0.30
+36900 note_off 60 0.3
+42000 note_on 60 0.71
+42000 expr 60 pressure 0.59
+42900 note_off 60 0.3
+48000 note_on 60 0.63
+48000 expr 60 pressure 0.68
+48900 note_off 60 0.3
+54000 note_on 60 0.87
+54000 expr 60 pressure 0.31
+54900 note_off 60 0.3
+60000 note_on 60 0.56
+60000 expr 60 pressure 0.52
+60900 note_off 60 0.3
+66000 note_on 60 0.88
+66000 expr 60 pressure 0.45
+66900 note_off 60 0.3
+72000 note_on 60 0.63
+72000 expr 60 pressure 0.47
+72900 note_off 60 0.3
+78000 note_on 60 0.56
+78000 expr 60 pressure 0.39
+78900 note_off 60 0.3
+84000 note_on 60 0.70
+84000 expr 60 pressure 0.50
+84900 note_off 60 0.3
+90000 note_on 60 0.63
+90000 expr 60 pressure 0.39
+90900 note_off 60 0.3
+96000 note_on 60 0.63
+96000 expr 60 pressure 0.48
+96900 note_off 60 0.3
+102000 note_on 60 0.65
+102000 expr 60 pressure 0.31
+102900 note_off 60 0.3
+108000 note_on 60 0.84
+108000 expr 60 pressure 0.52
+108900 note_off 60 0.3
+114000 note_on 60 0.77
+114000 expr 60 pressure 0.37
+114900 note_off 60 0.3
+120000 note_on 60 0.90
+120000 expr 60 pressure 0.64
+120900 note_off 60 0.3
+126000 note_on 60 0.59
+126000 expr 60 pressure 0.43
+126900 note_off 60 0.3
+132000 note_on 60 0.80
+132000 expr 60 pressure 0.58
+132900 note_off 60 0.3
+138000 note_on 60 0.88
+138000 expr 60 pressure 0.47
+138900 note_off 60 0.3
+144000 note_on 60 0.84
+144000 expr 60 pressure 0.57
+144900 note_off 60 0.3
+150000 note_on 60 0.66
+150000 expr 60 pressure 0.54
+150900 note_off 60 0.3
+156000 note_on 60 0.86
+156000 expr 60 pressure 0.64
+156900 note_off 60 0.3
+162000 note_on 60 0.73
+162000 expr 60 pressure 0.54
+162900 note_off 60 0.3
+168000 note_on 60 0.56
+168000 expr 60 pressure 0.40
+168900 note_off 60 0.3
+174000 note_on 60 0.83
+174000 expr 60 pressure 0.47
+174900 note_off 60 0.3
+180000 note_on 60 0.61
+180000 expr 60 pressure 0.52
+180900 note_off 60 0.3
+186000 note_on 60 0.80
+186000 expr 60 pressure 0.57
+186900 note_off 60 0.3

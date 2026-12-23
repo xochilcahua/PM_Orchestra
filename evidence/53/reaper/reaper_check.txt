@@ -1,0 +1,3 @@
+channels:
+  ch0: peak=0.1273000836 rms=0.04928733825 onset_sample=4925 silent=False nan=0 pos_inf=0 neg_inf=0 denormal=0
+  ch1: peak=0.1189848483 rms=0.04712570145 onset_sample=4925 silent=False nan=0 pos_inf=0 neg_inf=0 denormal=0

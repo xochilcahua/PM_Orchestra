@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "settings": {"polyphony": 8, "block_size": 16, "seed": 7, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "note_in"},
+    {"id": 2, "type": "filter"},
+    {"id": 3, "type": "lfo", "params": {"shape": 3, "rate": 100.0, "sync": 0, "division": 10, "phase_offset": 0}},
+    {"id": 4, "type": "audio_out"}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "pitch"}, "to": {"module": 2, "param": "cutoff"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 4, "inlet": "left"}},
+    {"from": {"module": 3, "outlet": "out"}, "to": {"module": 4, "inlet": "right"}}
+  ]
+}

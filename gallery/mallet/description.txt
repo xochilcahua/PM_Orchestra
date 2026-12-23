@@ -1,0 +1,1 @@
+A marimba mallet voice built from Strike's mallet hit and Modal's marimba Mode Table. Velocity hardens the hit, pressure brightens the bar, and the envelope lets note-off damp the ring.

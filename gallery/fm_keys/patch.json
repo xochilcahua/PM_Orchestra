@@ -1,0 +1,492 @@
+{
+  "format": 1,
+  "name": "FM Electric Keys",
+  "author": "PM Orchestra",
+  "tags": [
+    "fm",
+    "operator",
+    "keys",
+    "digital"
+  ],
+  "notes": "An FM electric-piano voice with two modulating Operators, feedback and vibrato.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 51,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        56,
+        56
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "params": {
+        "attack": 0.005,
+        "attack_curve": 0,
+        "decay": 0.3,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.4,
+        "release_curve": 0,
+        "sustain": 0.5,
+        "velocity_amount": 0.5
+      },
+      "pos": [
+        428,
+        56
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 5,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        56,
+        292
+      ]
+    },
+    {
+      "id": 4,
+      "type": "operator",
+      "params": {
+        "feedback": 0.35,
+        "fine": 0,
+        "level": 1,
+        "quality": 2,
+        "ratio": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        808,
+        56
+      ]
+    },
+    {
+      "id": 5,
+      "type": "operator",
+      "params": {
+        "feedback": 0.3,
+        "fine": 0,
+        "level": 0.4,
+        "quality": 2,
+        "ratio": 2,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        428,
+        460
+      ]
+    },
+    {
+      "id": 11,
+      "type": "operator",
+      "params": {
+        "feedback": 0,
+        "fine": 0,
+        "level": 0.2,
+        "quality": 2,
+        "ratio": 5,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        428,
+        816
+      ]
+    },
+    {
+      "id": 6,
+      "type": "vca",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1188,
+        56
+      ]
+    },
+    {
+      "id": 7,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 2
+      },
+      "pos": [
+        56,
+        1212
+      ]
+    },
+    {
+      "id": 8,
+      "type": "chorus",
+      "params": {
+        "amount": 0.2,
+        "delay": 0.003,
+        "feedback": 0,
+        "mix": 0.15,
+        "model": 0,
+        "rate": 0.6
+      },
+      "pos": [
+        344,
+        1212
+      ]
+    },
+    {
+      "id": 9,
+      "type": "reverb",
+      "params": {
+        "buildup": 0.6,
+        "damping": 0.4,
+        "decay": 1.8,
+        "diffusion": 0.85,
+        "mix": 0.2,
+        "model": 1,
+        "modulation": 0.35,
+        "predelay": 0.015,
+        "size": 0.45,
+        "width": 0.9
+      },
+      "pos": [
+        724,
+        1212
+      ]
+    },
+    {
+      "id": 10,
+      "type": "audio_out",
+      "params": {
+        "gain": -7.465686185933784
+      },
+      "pos": [
+        1104,
+        1212
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "pm"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 5,
+        "param": "level"
+      },
+      "amount": 1.2
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "param": "fine"
+      },
+      "amount": 2.5
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "param": "fine"
+      },
+      "amount": 2.5
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "param": "fine"
+      },
+      "amount": 2.5
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "pm"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 11,
+        "param": "level"
+      },
+      "amount": 1.2
+    }
+  ],
+  "exposed": [
+    {
+      "module": 4,
+      "param": "ratio",
+      "label": "Carrier Ratio",
+      "slot": 0,
+      "group": "FM"
+    },
+    {
+      "module": 5,
+      "param": "ratio",
+      "label": "Modulator Ratio",
+      "slot": 1,
+      "group": "FM"
+    },
+    {
+      "module": 4,
+      "param": "feedback",
+      "label": "Feedback",
+      "slot": 2,
+      "group": "FM"
+    },
+    {
+      "module": 2,
+      "param": "attack",
+      "label": "Attack",
+      "slot": 3,
+      "group": "Envelope"
+    },
+    {
+      "module": 2,
+      "param": "decay",
+      "label": "Decay",
+      "slot": 4,
+      "group": "Envelope"
+    },
+    {
+      "module": 2,
+      "param": "release",
+      "label": "Release",
+      "slot": 5,
+      "group": "Envelope"
+    },
+    {
+      "module": 8,
+      "param": "mix",
+      "label": "Mix",
+      "slot": 6,
+      "group": "Space"
+    },
+    {
+      "module": 10,
+      "param": "gain",
+      "label": "Master",
+      "slot": 7,
+      "group": "Output"
+    }
+  ]
+}

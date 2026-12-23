@@ -1,0 +1,447 @@
+{
+  "format": 1,
+  "name": "Plucked Strings",
+  "author": "PM Orchestra",
+  "tags": [
+    "physical-modeling",
+    "string",
+    "pluck",
+    "modal"
+  ],
+  "notes": "Strike excites a Modal string table; velocity and pressure shape the pluck.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 11,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        56,
+        56
+      ]
+    },
+    {
+      "id": 2,
+      "type": "lfo",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 5.2,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        56,
+        292
+      ]
+    },
+    {
+      "id": 3,
+      "type": "strike",
+      "params": {
+        "hardness": 82,
+        "length": 0.0001,
+        "level": 2,
+        "model": 1,
+        "velocity_to_hardness": 1.2
+      },
+      "pos": [
+        428,
+        56
+      ]
+    },
+    {
+      "id": 4,
+      "type": "modal",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.5,
+        "decay": 4,
+        "modes": 19,
+        "pitch": 0,
+        "position": 0.25,
+        "stretch": 0.0015,
+        "tone": 0.3,
+        "width": 0.25
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 2.8323248213317727,
+            "k": 1,
+            "ratio": 1.0000499987500624,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.3540406026664716,
+            "k": 2,
+            "ratio": 2.000399960007998,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.10490091930858417,
+            "k": 3,
+            "ratio": 3.0013496963866104,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.04425507533330895,
+            "k": 4,
+            "ratio": 4.003198721022978,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.022658598570654182,
+            "k": 5,
+            "ratio": 5.006246098625197,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.013112614913573021,
+            "k": 6,
+            "ratio": 6.010790297456733,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.00825750676773112,
+            "k": 7,
+            "ratio": 7.0171290425643456,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.0055318844166636185,
+            "k": 8,
+            "ratio": 8.02555917055005,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.003885219233651266,
+            "k": 9,
+            "ratio": 9.036376486180732,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.0028323248213317728,
+            "k": 10,
+            "ratio": 10.04987562112089,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.0021279675592274783,
+            "k": 11,
+            "ratio": 11.06634989506477,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.0016390768641966276,
+            "k": 12,
+            "ratio": 12.086091179533604,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.0012891783438014443,
+            "k": 13,
+            "ratio": 13.1093897645924,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.00103218834596639,
+            "k": 14,
+            "ratio": 14.13653422872806,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.0008392073544686734,
+            "k": 15,
+            "ratio": 15.167811312117513,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.0006914855520829523,
+            "k": 16,
+            "ratio": 16.20350579350037,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.0005764959945719057,
+            "k": 17,
+            "ratio": 17.243900370855776,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.00048565240420640824,
+            "k": 18,
+            "ratio": 18.289275546067973,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.00041293553307067686,
+            "k": 19,
+            "ratio": 19.339909513749024,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.0003540406026664716,
+            "k": 20,
+            "ratio": 20.39607805437114,
+            "t60": 1.0
+          }
+        ],
+        "name": "Pluck string",
+        "shape": "sin"
+      },
+      "pos": [
+        800,
+        56
+      ]
+    },
+    {
+      "id": 8,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 4
+      },
+      "pos": [
+        56,
+        636
+      ]
+    },
+    {
+      "id": 9,
+      "type": "eq",
+      "params": {
+        "bell1_freq": 62.9,
+        "bell1_gain": 0,
+        "bell1_q": 1,
+        "bell2_freq": 102.2,
+        "bell2_gain": 0,
+        "bell2_q": 1,
+        "high_freq": 119.2,
+        "high_gain": -1.5,
+        "low_freq": 43.35,
+        "low_gain": 1.5
+      },
+      "pos": [
+        344,
+        636
+      ]
+    },
+    {
+      "id": 10,
+      "type": "audio_out",
+      "params": {
+        "gain": -6.57
+      },
+      "pos": [
+        724,
+        636
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 4,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 4,
+        "param": "tone"
+      },
+      "amount": -0.35
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "param": "pitch"
+      },
+      "amount": 0.02
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 4,
+      "param": "decay",
+      "label": "Decay",
+      "slot": 0,
+      "group": "Body"
+    },
+    {
+      "module": 4,
+      "param": "damping",
+      "label": "Damping",
+      "slot": 1,
+      "group": "Body"
+    },
+    {
+      "module": 4,
+      "param": "tone",
+      "label": "Tone",
+      "slot": 2,
+      "group": "Body"
+    },
+    {
+      "module": 4,
+      "param": "position",
+      "label": "Position",
+      "slot": 3,
+      "group": "Body"
+    },
+    {
+      "module": 3,
+      "param": "hardness",
+      "label": "Hardness",
+      "slot": 4,
+      "group": "Exciter"
+    },
+    {
+      "module": 2,
+      "param": "rate",
+      "label": "Rate",
+      "slot": 5,
+      "group": "Modulation"
+    },
+    {
+      "module": 9,
+      "param": "high_gain",
+      "label": "High Gain",
+      "slot": 6,
+      "group": "Tone"
+    },
+    {
+      "module": 10,
+      "param": "gain",
+      "label": "Master",
+      "slot": 7,
+      "group": "Output"
+    }
+  ]
+}

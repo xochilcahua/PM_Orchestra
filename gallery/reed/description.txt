@@ -1,0 +1,1 @@
+A reed wind voice from Blown's Reed model, with breath driven by an envelope and pitch vibrato from the LFO. Velocity and pressure change the breath level and reed tension before the stereo reverb.

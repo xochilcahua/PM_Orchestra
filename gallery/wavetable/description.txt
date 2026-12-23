@@ -1,0 +1,1 @@
+A morphing wavetable synth voice using the factory sine-to-saw table and a moving frame LFO. Velocity and pressure shape the envelope and warp before the stereo chorus and reverb.

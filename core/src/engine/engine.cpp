@@ -45,6 +45,7 @@ struct QueuedEdit {
   uint32_t module = 0;
   int index = 0;
   float value = 0.0f;
+  uint64_t slot_state = 0;
   bool reset_values = false;
 };
 
@@ -80,13 +81,11 @@ struct Engine::Impl {
   moodycamel::ReaderWriterQueue<QueuedEdit> edit_queue;
   moodycamel::ReaderWriterQueue<CompiledSchedule*> return_queue;
   std::atomic<int> queued_swaps{0};
-  struct HeldSlot {
-    uint64_t after = 0;
-    float value = 0.0f;
-  };
-  std::array<HeldSlot, kControlSlots> held_slots{};
+  std::array<uint64_t, kControlSlots> held_until{};
   uint64_t held_mask = 0;
   uint64_t edits_taken = 0;
+  std::array<std::atomic<uint64_t>, kControlSlots> own_slots{};
+  const std::atomic<uint64_t>* host_slots = own_slots.data();
   std::atomic<bool> structural_notify{false};
   std::shared_ptr<MailboxStats> mailbox_stats = std::make_shared<MailboxStats>();
   std::vector<std::weak_ptr<StructuralMailbox>> mailbox_refs;
@@ -184,10 +183,34 @@ struct Engine::Impl {
     }
   }
 
-  void hold_slot(int slot, float value) {
+  uint64_t slot_state(int slot) const {
+    return host_slots[slot].load(std::memory_order_acquire);
+  }
+
+  void apply_present_slot(int slot, int frame, bool at_block_start) {
+    schedule->set_slot_value(slot, SlotState::value(slot_state(slot)), frame, at_block_start);
+  }
+
+  void apply_newer_slots(const SlotCounts& snapshot) {
+    for (int slot = 0; slot < kControlSlots; ++slot)
+      if (SlotState::count(slot_state(slot)) != snapshot[size_t(slot)]) apply_present_slot(slot, 0, true);
+  }
+
+  void restore_unbound_params(const std::vector<ParamSource*>& before, int slot) {
+    const std::vector<ParamSource*>& bound = schedule->slots[size_t(slot)];
+    for (const ParamSource* old : before) {
+      ParamSource* param = schedule->find_param(old->module(), old->index());
+      if (param == nullptr || param->info().structural ||
+          std::find(bound.begin(), bound.end(), param) != bound.end())
+        continue;
+      param->set_all(param->initial_value(), 0, true);
+    }
+  }
+
+  void hold_slot(int slot) {
     const size_t pending = edit_queue.size_approx();
     if (pending == 0) return;
-    held_slots[size_t(slot)] = {edits_taken + uint64_t(pending), value};
+    held_until[size_t(slot)] = edits_taken + uint64_t(pending);
     held_mask |= uint64_t(1) << slot;
   }
 
@@ -195,9 +218,9 @@ struct Engine::Impl {
     if (held_mask == 0) return;
     for (int slot = 0; slot < kControlSlots; ++slot) {
       const uint64_t bit = uint64_t(1) << slot;
-      if ((held_mask & bit) == 0 || held_slots[size_t(slot)].after > edits_taken) continue;
+      if ((held_mask & bit) == 0 || held_until[size_t(slot)] > edits_taken) continue;
       held_mask &= ~bit;
-      schedule->set_slot_value(slot, held_slots[size_t(slot)].value, 0, true);
+      apply_present_slot(slot, 0, true);
     }
   }
 
@@ -216,7 +239,9 @@ struct Engine::Impl {
       return;
     }
     if (edit.kind == QueuedEdit::Kind::Slot) {
-      schedule->set_slot_value(edit.index, edit.value, 0, true);
+      const uint64_t present = slot_state(edit.index);
+      const bool newer = SlotState::count(present) != SlotState::count(edit.slot_state);
+      schedule->set_slot_value(edit.index, SlotState::value(newer ? present : edit.slot_state), 0, true);
       return;
     }
     queued_swaps.fetch_sub(1, std::memory_order_acq_rel);
@@ -253,10 +278,14 @@ struct Engine::Impl {
       schedule->note_end_ctx = note_end_ctx;
       schedule->note_end_fn = note_end_fn;
       schedule->note_end_frame = frame;
+      apply_newer_slots(schedule->snapshot_counts);
       guard_seen = schedule->guard_events;
       push_return(old, 0);
     } else {
       const bool keep_old = schedule->take_graph_from(ni, edit.reset_values);
+      for (int slot = 0; slot < kControlSlots; ++slot)
+        restore_unbound_params(ni.slots[size_t(slot)], slot);
+      apply_newer_slots(ni.snapshot_counts);
       guard_seen = schedule->guard_events;
       if (voice_settings_changed)
         schedule->apply_voice_settings(ni.mono, ni.legato, ni.note_priority, ni.glide_time);
@@ -302,8 +331,10 @@ struct Engine::Impl {
       set_param(event.module, event.index, event.value, frame, at_block_start);
     } else if (event.kind == Event::Slot) {
       if (event.index >= 0 && event.index < kControlSlots) {
-        schedule->set_slot_value(event.index, event.value, frame, at_block_start);
-        hold_slot(event.index, event.value);
+        if (host_slots == own_slots.data())
+          SlotState::write_host(own_slots[size_t(event.index)], event.value);
+        apply_present_slot(event.index, frame, at_block_start);
+        hold_slot(event.index);
       }
     } else if (event.kind == Event::ParamMod) {
       schedule->set_param_mod(event.index, event.value, event.port, event.channel, event.key,
@@ -418,8 +449,11 @@ struct Engine::Impl {
   }
 };
 
-Engine::Engine(std::unique_ptr<CompiledSchedule> schedule, std::size_t edit_queue_capacity)
-    : impl_(std::make_unique<Impl>(std::move(schedule), edit_queue_capacity)) {}
+Engine::Engine(std::unique_ptr<CompiledSchedule> schedule, std::size_t edit_queue_capacity,
+               const std::atomic<uint64_t>* host_slots)
+    : impl_(std::make_unique<Impl>(std::move(schedule), edit_queue_capacity)) {
+  if (host_slots != nullptr) impl_->host_slots = host_slots;
+}
 Engine::~Engine() {
   if (!impl_) return;
   QueuedEdit edit;
@@ -476,7 +510,19 @@ void Engine::set_note_end_callback(void* context, NoteEndFn callback) {
   impl_->schedule->note_end_fn = callback;
 }
 
+SlotCounts Engine::slot_counts() const {
+  SlotCounts counts;
+  for (int slot = 0; slot < kControlSlots; ++slot)
+    counts[size_t(slot)] = SlotState::count(impl_->slot_state(slot));
+  return counts;
+}
+
 bool Engine::post_schedule(std::unique_ptr<CompiledSchedule> next, bool reset_values) {
+  return post_schedule(std::move(next), reset_values, slot_counts());
+}
+
+bool Engine::post_schedule(std::unique_ptr<CompiledSchedule> next, bool reset_values,
+                           const SlotCounts& counts) {
   if (!next) return false;
   const CompiledSchedule::Impl& ni = next->impl();
   if (ni.block != impl_->shape_block || ni.octaves != impl_->shape_octaves ||
@@ -487,6 +533,7 @@ bool Engine::post_schedule(std::unique_ptr<CompiledSchedule> next, bool reset_va
   auto mailbox = std::make_shared<StructuralMailbox>(
       size_t(std::max(1, next->impl().structural_count)) + 1, &impl_->structural_notify,
       impl_->mailbox_stats);
+  next->impl().snapshot_counts = counts;
   next->impl().mailbox_holder = mailbox;
   next->impl().mailbox = mailbox.get();
   CompiledSchedule* raw = next.release();
@@ -516,12 +563,12 @@ bool Engine::post_param(uint32_t module, int index, float value) {
   return impl_->edit_queue.try_enqueue(edit);
 }
 
-bool Engine::post_slot(int slot, float value) {
+bool Engine::post_slot(int slot, uint64_t state) {
   if (slot < 0 || slot >= kControlSlots) return false;
   QueuedEdit edit;
   edit.kind = QueuedEdit::Kind::Slot;
   edit.index = slot;
-  edit.value = value;
+  edit.slot_state = state;
   return impl_->edit_queue.try_enqueue(edit);
 }
 

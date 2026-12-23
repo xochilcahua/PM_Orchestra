@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <cstdio>
 #include <span>
 #include <string>
@@ -559,6 +560,39 @@ TEST_CASE("blown: own cos and sincos match std:: in double across all quadrants"
   CHECK(max_cos <= 1.0e-9);
 }
 
+TEST_CASE("blown: dmath sqrt and paired atan keep the reference fixed point bits") {
+  auto bits64 = [](double x) {
+    uint64_t u = 0;
+    std::memcpy(&u, &x, sizeof(u));
+    return u;
+  };
+  auto ref_sqrt = [](double x) {
+    if (!(x > 0.0)) return 0.0;
+    double y = x >= 1.0 ? x * 0.5 : 1.0;
+    for (int i = 0; i < 24; ++i) y = 0.5 * (y + x / y);
+    return y;
+  };
+  int sqrt_mismatch = 0;
+  for (int i = 0; i < 20000; ++i) {
+    const double e = -11.0 + 16.0 * double(i) / 20000.0;
+    const double x = std::pow(10.0, e);
+    sqrt_mismatch += bits64(pmo::blown::dmath::sqrt(x)) != bits64(ref_sqrt(x));
+  }
+  int atan_mismatch = 0;
+  for (int i = 0; i < 10000; ++i) {
+    const double y0 = double((i * 7919) % 2000001 - 1000000) * 0.001;
+    const double x0 = double((i * 104729) % 2000001 - 1000000) * 0.001;
+    const double y1 = double((i * 15485863) % 2000001 - 1000000) * 0.001;
+    const double x1 = double((i * 32452843) % 2000001 - 1000000) * 0.001;
+    double a0 = 0.0, a1 = 0.0;
+    pmo::blown::dmath::atan_ratio_pair(y0, x0, y1, x1, a0, a1);
+    atan_mismatch += bits64(a0) != bits64(pmo::blown::dmath::atan_ratio(y0, x0));
+    atan_mismatch += bits64(a1) != bits64(pmo::blown::dmath::atan_ratio(y1, x1));
+  }
+  CHECK(sqrt_mismatch == 0);
+  CHECK(atan_mismatch == 0);
+}
+
 TEST_CASE("blown: Lip Breath 1 level holds a tight calibration against bore gain") {
   const float fs = 48000.0f;
   const int frames = aligned(int(fs * 2.5f));
@@ -572,14 +606,16 @@ TEST_CASE("blown: Lip Breath 1 level holds a tight calibration against bore gain
   CHECK(std::fabs(level - 0.25) <= 0.0008);
 }
 
-TEST_CASE("blown: CPU bench at 48 kHz, block 16, 16 Lanes is within 0.5 percent of one core per Voice for each Model") {
+TEST_CASE("blown: CPU bench at 48 kHz, block 16, 16 Lanes with audio-rate Pitch is within 0.5 percent of one core per Voice for each Model") {
   const int frames = 48000;
+  const float pitch_note = note_for_hz(220.0);
+  const LaneSignals pitch = sweep_lanes(16, frames, pitch_note - 0.05f, pitch_note + 0.05f);
   for (int model = 0; model < 3; ++model) {
     ModuleRig rig = ModuleRig::of<Blown>(
         RigConfig{.lanes = 16, .block = 16, .sample_rate = 48000.0f, .seed = 53});
     rig.set_inlet(Blown::kIn, const_lanes(16, frames, 0.0f));
     rig.set_param(Blown::kModel, const_lanes(16, frames, float(model)));
-    rig.set_param(Blown::kPitch, const_lanes(16, frames, float(note_for_hz(220.0))));
+    rig.set_param(Blown::kPitch, pitch);
     rig.set_param(Blown::kBreath, const_lanes(16, frames, 1.0f));
     rig.set_param(Blown::kBreathNoise, const_lanes(16, frames, 0.02f));
     rig.set_param(Blown::kTension, const_lanes(16, frames, 0.5f));

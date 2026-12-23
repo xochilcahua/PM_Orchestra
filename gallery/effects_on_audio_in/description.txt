@@ -1,0 +1,1 @@
+A stereo effects chain on the Audio In signal with drive, a swept resonant filter, chorus, ping-pong delay and reverb. The notes script moves Exposed Controls while the mono input WAV comes from the gallery input script.

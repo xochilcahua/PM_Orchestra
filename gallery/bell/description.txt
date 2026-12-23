@@ -1,0 +1,1 @@
+A struck bell voice with inharmonic Modal partials that ring for several seconds. Velocity controls the strike hardness, pressure shifts the tone, and note-off damps the tail with the envelope.

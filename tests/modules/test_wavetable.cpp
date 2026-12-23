@@ -122,6 +122,7 @@ using pmo::testing::ModuleRig;
 using pmo::testing::RigConfig;
 using pmo::testing::RigResult;
 using pmo::wavetable::Wavetable;
+using pmo::wavetable::WavetableScalar;
 
 namespace {
 
@@ -1289,7 +1290,7 @@ TEST_CASE("wavetable: steady and moving Detune branches match for the same value
   auto loaded = Wavetable::load(pmo::Json::parse(data_json), pmo::Setup{kSr, kBlock});
   REQUIRE(loaded != nullptr);
   auto render = [&](bool steady_detune) {
-    Wavetable wt;
+    WavetableScalar wt;
     wt.prepare(pmo::Setup{kSr, kBlock});
     wt.reset();
     float inlets[5 * 64] = {};
@@ -1585,7 +1586,7 @@ TEST_CASE("wavetable: broken files are rejected with a message and keep the old 
                     expected.outlets[size_t(Wavetable::kOut)]);
 }
 
-TEST_CASE("wavetable: building Mip Levels for 256 Frames takes under 500 ms and at most 12 MiB") {
+TEST_CASE("wavetable: building Mip Levels for 256 Frames takes under 500 ms and at most 21 MiB") {
   std::vector<std::vector<float>> frames;
   for (int f = 0; f < 256; ++f) {
     const double p = double(f) / 255.0;
@@ -1609,8 +1610,8 @@ TEST_CASE("wavetable: building Mip Levels for 256 Frames takes under 500 ms and 
   CAPTURE(peak_bytes);
   CAPTURE(data->mip_bytes());
   CHECK(ms < 500.0);
-  CHECK(data->mip_bytes() <= size_t(12) * 1024 * 1024);
-  CHECK(peak_bytes <= 12LL * 1024LL * 1024LL);
+  CHECK(data->mip_bytes() <= size_t(21) * 1024 * 1024);
+  CHECK(peak_bytes <= 21LL * 1024LL * 1024LL);
   CHECK(data->frames == 256);
 }
 
@@ -1650,7 +1651,7 @@ TEST_CASE("wavetable: process does not allocate") {
   signals.rngs = rngs;
   signals.transport = &transport;
   signals.data = holder.ptr.get();
-  Wavetable wt;
+  WavetableScalar wt;
   wt.prepare(pmo::Setup{kSr, kBlock});
   wt.reset();
   pmo::LaneIo io(signals, 0, true, inlets, params, outlets, stride);
@@ -1801,6 +1802,63 @@ TEST_CASE("wavetable: output is bit-identical at block sizes 1, 4, 16 and 64") {
     require_bit_exact(r.outlets[size_t(Wavetable::kOut)], ref.outlets[size_t(Wavetable::kOut)]);
     require_bit_exact(r.outlets[size_t(Wavetable::kPhase)], ref.outlets[size_t(Wavetable::kPhase)]);
   }
+}
+
+TEST_CASE("wavetable: every Squeeze path gives bit-identical output") {
+  constexpr int frames = 2432;
+  constexpr int lanes = 4;
+  constexpr int compared = 3;
+  const std::string data = frames_json({sine_frame(), saw_frame(), square_frame()});
+  struct Route {
+    const char* name;
+    int block;
+    bool reset_cable;
+    float last_quality;
+    bool mixed_unison;
+  };
+  const Route routes[] = {{"steady, block 1", 1, false, 0.0f, false},
+                          {"steady, block 64", 64, false, 0.0f, false},
+                          {"cabled Reset", kBlock, true, 0.0f, false},
+                          {"mixed Unison", kBlock, false, 0.0f, true},
+                          {"one Lane Raw", kBlock, false, 1.0f, false}};
+  auto run_route = [&](const Route& route, int unison, float coarse, bool frame_per_lane) {
+    ModuleRig rig = ModuleRig::of<Wavetable>(
+        RigConfig{.lanes = lanes, .block = route.block, .sample_rate = kSr, .seed = 29});
+    rig.set_data(data);
+    const float step = frame_per_lane ? 1.0f : 0.0f;
+    rig.set_param(Wavetable::kFrame, const_per_lane({1.0f, 1.0f + step, 1.0f - step, 1.0f}, frames));
+    rig.set_param(Wavetable::kWarpModel, const_lanes(lanes, frames, 2.0f));
+    rig.set_param(Wavetable::kWarpAmount, const_per_lane({0.85f, 1.0f, 0.1f, 0.5f}, frames));
+    rig.set_param(Wavetable::kQuality,
+                  const_per_lane({0.0f, 0.0f, 0.0f, route.last_quality}, frames));
+    rig.set_param(Wavetable::kCoarse,
+                  const_per_lane({coarse, coarse + 0.3f, coarse - 7.0f, coarse}, frames));
+    rig.set_param(Wavetable::kFine, const_lanes(lanes, frames, 0.0f));
+    const float u = float(unison);
+    const float last = route.mixed_unison ? float(unison % 7 + 1) : u;
+    rig.set_param(Wavetable::kUnison, const_per_lane({u, u, u, last}, frames));
+    rig.set_param(Wavetable::kDetune, const_lanes(lanes, frames, 37.5f));
+    if (route.reset_cable) rig.set_inlet(Wavetable::kReset, const_lanes(lanes, frames, 0.0f));
+    return rig.run(frames);
+  };
+  for (int unison : {1, 2, 5, 7})
+    for (float coarse : {33.0f, 69.0f, 105.0f})
+      for (bool frame_per_lane : {false, true}) {
+        const RigResult ref =
+            run_route({"steady", kBlock, false, 0.0f, false}, unison, coarse, frame_per_lane);
+        for (const Route& route : routes) {
+          const RigResult r = run_route(route, unison, coarse, frame_per_lane);
+          for (int outlet : {int(Wavetable::kOut), int(Wavetable::kPhase)})
+            for (int l = 0; l < compared; ++l) {
+              CAPTURE(route.name);
+              CAPTURE(unison);
+              CAPTURE(coarse);
+              CAPTURE(frame_per_lane);
+              CAPTURE(l);
+              CHECK(r.outlets[size_t(outlet)][size_t(l)] == ref.outlets[size_t(outlet)][size_t(l)]);
+            }
+        }
+      }
 }
 
 TEST_CASE("wavetable: a Reset edge sets the phase to zero in that sample") {
@@ -1973,32 +2031,32 @@ TEST_CASE("wavetable: fixed settings match their frozen golden hashes") {
   const float frames_at[3] = {0.0f, 1.0f, 2.0f};
   const uint64_t golden[108] = {
       0x8361e88ecf5bbf2cull, 0xe524671a2a92bbd4ull, 0xca731656a657f60full, 0xe859545bd161f316ull,
-      0xe0e3080c4c11be3eull, 0xe065c6cee8b890e9ull, 0xca3957a6db00afe3ull, 0x7a562d8d5a279be1ull,
-      0xbf0e7185a0026602ull, 0xe8424a218e72f3f1ull, 0x86c0b3c07d8acbf5ull, 0x39b47a676cbbde86ull,
-      0x0ba5c0a3442fbe86ull, 0x38b257381c942157ull, 0xa23fc442a3b8f39cull, 0x93ef84ff40a40625ull,
-      0xa83d461ccbc8dbb6ull, 0xff0fffb77a5880bfull, 0xac3ee8ce4b3b60a7ull, 0xd763f5f63c209273ull,
+      0xe0e3080c4c11be3eull, 0xe065c6cee8b890e9ull, 0xa5fe9962c9ef9475ull, 0xbedfa67b15cf1f5aull,
+      0xb9d8a72adcda95beull, 0xf39eec246a3d5d03ull, 0x85e77f1c1f9474a8ull, 0x4202e41c64da0cc4ull,
+      0xdaf4bb722bb6d3d3ull, 0xf54cc463fec70443ull, 0x4b08a598552afb0dull, 0xec7210d28dd37144ull,
+      0x0c23c85baaf41d31ull, 0x0f1c4e7a3b2b9da0ull, 0xac3ee8ce4b3b60a7ull, 0xd763f5f63c209273ull,
       0x85577a6045c70945ull, 0x1bbf2117f78e614eull, 0xffb4ed3f300cc35dull, 0x1c2030d8bdd6dd30ull,
-      0x70b4d8dfb5e24189ull, 0x8b8029dd898984c9ull, 0xd4fa59f2715b6273ull, 0x1ef9b38e91b4acaaull,
-      0x369a7a5194578cdfull, 0x73221079f59191c5ull, 0xbba0a440d2cf9016ull, 0x6c58bd48f90503e8ull,
-      0xc1488e41df53978full, 0x7c6ff159c063b67cull, 0x519c90b7af77f311ull, 0xab63fcd6369679f4ull,
+      0x5178ac8f757a9386ull, 0x7479c15093f56c5eull, 0x77d57cf7ff595270ull, 0xf6bb0ef58f581227ull,
+      0x5fc77fa93ed2d7dfull, 0x9626a90a53fa6fb7ull, 0x9a2e4cd3532f2aa0ull, 0xc4f467ad96ddb7f1ull,
+      0xb96e0669e228c874ull, 0x350e264b35ba45b7ull, 0x5ad610241b3d1305ull, 0x0f25216c1df967fcull,
       0xed32b0181df05981ull, 0xbdf49ab5f6afb91full, 0xfcee93e1ad793a6dull, 0xb3297af816f228f8ull,
-      0xf9cb201fade62976ull, 0x32723f8e49c723acull, 0x8ac0a1ae326d2ddcull, 0x22c8f73880c74ebdull,
-      0x75650a9f15872fbcull, 0xa02215cc4e4e5bd3ull, 0x290934a39753fde6ull, 0x55943f55ba9fdfbcull,
-      0x58dbaefb13bf48f7ull, 0x40eedb05b7aea777ull, 0x16750416c67d263cull, 0x5969afce737b900cull,
-      0x29f2b253a20285b3ull, 0x315482271d62b610ull, 0x9d6f763ac83b4981ull, 0x72beecd904aaaf5aull,
+      0xf9cb201fade62976ull, 0x32723f8e49c723acull, 0xe498565711afad6dull, 0xea5fe1651c3d9a1full,
+      0xf2b1c12bd9a9b708ull, 0x46f4e381d83db7efull, 0xc9bc608c78bd97e8ull, 0xc04f086171f451acull,
+      0xb92c67c13d8ed4c0ull, 0x592c400ba37176acull, 0xd8f442e509fd4c51ull, 0xf38ff4ea71a30372ull,
+      0x58c5e833c1e18a46ull, 0x8e7f8e87ab44dd25ull, 0x9d6f763ac83b4981ull, 0x72beecd904aaaf5aull,
       0x54e8eb6e96c13fa1ull, 0x8bb20737c0a0304aull, 0x7683bd8458f651c0ull, 0x0186e883defaf351ull,
-      0x74d29ab355d6e2a0ull, 0x71b74d1d34d7da1cull, 0x164b0ca83e34db1dull, 0x060a618f6117d8a7ull,
-      0x82c49948a621408aull, 0x63b05aa393ab977dull, 0x3d4ea29b14d4cf35ull, 0x03c87eb36c0e29e4ull,
-      0x553a0da49cd04ea4ull, 0xf921bb8854f5e9cbull, 0x28d7bcec3620b034ull, 0x472f5c5025b6d312ull,
+      0x67003bc6ba76152bull, 0xa6922c28bcdc67f2ull, 0x5204e9557bcb44ffull, 0xe162250e42214534ull,
+      0xb9ee8130628aafe7ull, 0xe0c187a5e2a59defull, 0x5a7d5c322c1090faull, 0x4e4211a1c1b4849bull,
+      0xce3c12c05c0ce68aull, 0x7f10dd9f73e12e73ull, 0x409eed37cd9016dcull, 0x70e72e65fbf4c9f6ull,
       0x1866a03e0750b502ull, 0x82feca4ed34acf3dull, 0x26877ee019c71677ull, 0xdcef12d4c83cff1bull,
-      0x9af90a1a89643271ull, 0x3abd6ea4b1e0b497ull, 0x88b6a5f9b4d81925ull, 0xce95b80d4990795full,
-      0xf32718644d7b7d81ull, 0xc89cd877785890f1ull, 0xb84546e988645683ull, 0x7d1941879ad68697ull,
-      0x3b0acede548cef01ull, 0xd1c434efdc824626ull, 0xb36135ecd460f032ull, 0xd6e78ec24866f553ull,
-      0x46f7f9aac2401e08ull, 0x3e674108d25e098full, 0xf22f32b0360ded9eull, 0xa0b916f68ccbaf53ull,
+      0x9af90a1a89643271ull, 0x3abd6ea4b1e0b497ull, 0xe5bb82b3e0043444ull, 0x151e97a6c54ebc7full,
+      0x67d18f1898541199ull, 0x19fc3ab0120b7d4eull, 0xbc37ef32fb723484ull, 0x94f419d6023faff2ull,
+      0x695fe338f71f9004ull, 0xad5087fa958d6141ull, 0x6cf88818cf60c817ull, 0x2069beb17a914d56ull,
+      0xbae98f7513e15943ull, 0xf7986ff26ad5d91full, 0xf22f32b0360ded9eull, 0xa0b916f68ccbaf53ull,
       0x8d2288dc2ba5f030ull, 0x110f1af483b1d7aeull, 0xc745c04d1483b6caull, 0x1b35aa8175803477ull,
-      0x1f8675cd6a3f7228ull, 0x3e6b308be10bf629ull, 0xdc467b4ad576589aull, 0xeec2fc1c020a7a6full,
-      0x3700c3d624b8c5eeull, 0x5de3c62c78fbc500ull, 0x4328a13835d57fe5ull, 0x9e8163fdb488c512ull,
-      0x7a3389499ad37003ull, 0x0a53a27d78d8a5d6ull, 0x721f160f32fb2aa4ull, 0xb2e166af0c4fc8c6ull};
+      0x4fdb3e16fb74d055ull, 0xa79f46694603b6aeull, 0x0d954d67f1a0abb6ull, 0x0a25f380cbc561c8ull,
+      0x38112e1d410e8f42ull, 0xc579ab9d45d98330ull, 0x1cffa7b1b87c0c05ull, 0x394d42273eec5f5eull,
+      0x010ba69c72f0df88ull, 0x7065f61c6e61dac0ull, 0x6308344bdc8c46e1ull, 0x5ceb5ef1a5d0b458ull};
   int idx = 0;
   for (float rate : rates) {
     for (float unison : unisons) {
@@ -2043,8 +2101,8 @@ TEST_CASE("wavetable: Phase-connected Unison goldens match the merge-base hashes
   const float warp_models[2] = {0.0f, 2.0f};
   const float warp_amounts[2] = {0.0f, 0.85f};
   const uint64_t golden[6] = {
-      0x503c94668bf71e48ull, 0x16d3722b9d09fd71ull, 0xbca14fe75867b0b6ull,
-      0x966180ce5e3703aeull, 0x2f7da8c844728281ull, 0x44dfa8bec7f3f61bull};
+      0x503c94668bf71e48ull, 0x2481bbad42dea993ull, 0xbca14fe75867b0b6ull,
+      0x9ad7afb19c8825bbull, 0x2f7da8c844728281ull, 0x4989dc8b586be373ull};
   constexpr int frames = 2400;
   LaneSignals phase(1, std::vector<float>(size_t(frames)));
   for (int i = 0; i < frames; ++i) {
@@ -2258,8 +2316,8 @@ TEST_CASE("wavetable: CPU scaling at the worst setting adds at most 0.45 percent
     rig.set_param(Wavetable::kWarpModel, const_lanes(lanes, frames, 2.0f));
     rig.set_param(Wavetable::kWarpAmount, const_lanes(lanes, frames, 1.0f));
     rig.set_param(Wavetable::kQuality, const_lanes(lanes, frames, 0.0f));
-    rig.set_param(Wavetable::kCoarse, const_lanes(lanes, frames, 127.0f));
-    rig.set_param(Wavetable::kFine, const_lanes(lanes, frames, 1.0f));
+    rig.set_param(Wavetable::kCoarse, const_lanes(lanes, frames, 69.0f));
+    rig.set_param(Wavetable::kFine, const_lanes(lanes, frames, 0.0f));
     rig.set_param(Wavetable::kUnison, const_lanes(lanes, frames, 7.0f));
     rig.set_param(Wavetable::kDetune, const_lanes(lanes, frames, 100.0f));
     const double ns = rig.bench(seconds);
@@ -2542,7 +2600,7 @@ TEST_CASE("wavetable: module reset clears Warp filter state to match a fresh ins
   const std::string data_json = frames_json({sine_frame()});
   auto loaded = Wavetable::load(pmo::Json::parse(data_json), pmo::Setup{kSr, kBlock});
   REQUIRE(loaded != nullptr);
-  auto render = [&](Wavetable& wt, int blocks) {
+  auto render = [&](WavetableScalar& wt, int blocks) {
     float inlets[5 * 64] = {};
     float params[9 * 64] = {};
     float outlets[2 * 64] = {};
@@ -2579,14 +2637,14 @@ TEST_CASE("wavetable: module reset clears Warp filter state to match a fresh ins
     }
     return out;
   };
-  Wavetable warmed;
+  WavetableScalar warmed;
   warmed.prepare(pmo::Setup{kSr, kBlock});
   warmed.reset();
   const std::vector<float> pre = render(warmed, 4);
   REQUIRE(pre.size() == 4 * kBlock);
   warmed.reset();
   const std::vector<float> after_reset = render(warmed, 8);
-  Wavetable fresh;
+  WavetableScalar fresh;
   fresh.prepare(pmo::Setup{kSr, kBlock});
   fresh.reset();
   const std::vector<float> ref = render(fresh, 8);

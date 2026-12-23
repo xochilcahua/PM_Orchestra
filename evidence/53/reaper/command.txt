@@ -1,0 +1,5 @@
+isolated resource: build/reaper_cfg (reaper.ini created there by REAPER 7.86; user resource untouched)
+script: PMO_ROOT=$PWD CLAP_PATH=$PWD/build/oc/pm_orchestra_assets /Applications/REAPER.app/Contents/MacOS/REAPER -nosplash -new -cfgfile "$PWD/build/reaper_cfg/reaper.ini" "$PWD/scripts/reaper_render_53.lua"
+render: CLAP_PATH=$PWD/build/oc/pm_orchestra_assets /Applications/REAPER.app/Contents/MacOS/REAPER -nosplash -newinst -ignoreerrors -cfgfile "$PWD/build/reaper_cfg/reaper.ini" -renderproject "$PWD/evidence/53/reaper/reaper.rpp"
+patch: gallery/reed/patch.json
+analyze: build/oc/tools/pmo-analyze evidence/53/reaper/reaper.wav --json evidence/53/reaper/reaper_analysis.json

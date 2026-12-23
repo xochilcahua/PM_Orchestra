@@ -262,7 +262,7 @@ void AppSettings::set_accent(std::string_view hex) {
     accent_light = norm;
 }
 
-std::string app_version_string() { return "v0.0.1 (27 MODULES)"; }
+std::string app_version_string() { return "v1.0.0 (27 MODULES)"; }
 
 void apply_app_settings(const AppSettings& settings, Theme& theme) {
   theme.set_mode(settings.theme_mode);

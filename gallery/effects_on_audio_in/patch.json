@@ -1,0 +1,326 @@
+{
+  "format": 1,
+  "name": "Audio In FX Chain",
+  "author": "PM Orchestra",
+  "tags": [
+    "effects",
+    "audio-in",
+    "stereo",
+    "delay"
+  ],
+  "notes": "Drive, swept filter, chorus, ping-pong delay and reverb on the Audio In signal.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 81,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "params": {},
+      "pos": [
+        56,
+        56
+      ]
+    },
+    {
+      "id": 2,
+      "type": "lfo",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 0.25,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        56,
+        180
+      ]
+    },
+    {
+      "id": 3,
+      "type": "drive",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "model": 0
+      },
+      "pos": [
+        428,
+        56
+      ]
+    },
+    {
+      "id": 4,
+      "type": "filter",
+      "params": {
+        "cutoff": 75,
+        "gain": 0,
+        "resonance": 0.25,
+        "response": 0,
+        "slope": 1
+      },
+      "pos": [
+        800,
+        56
+      ]
+    },
+    {
+      "id": 5,
+      "type": "chorus",
+      "params": {
+        "amount": 0.3,
+        "delay": 0.0035,
+        "feedback": 0,
+        "mix": 0.3,
+        "model": 3,
+        "rate": 0.3
+      },
+      "pos": [
+        1172,
+        56
+      ]
+    },
+    {
+      "id": 6,
+      "type": "delay",
+      "params": {
+        "division": 7,
+        "drive": 0,
+        "feedback": 0.35,
+        "high_cut": 127,
+        "low_cut": 0,
+        "mix": 0.28,
+        "model": 1,
+        "sync": 0,
+        "time": 0.375
+      },
+      "pos": [
+        1552,
+        56
+      ]
+    },
+    {
+      "id": 7,
+      "type": "reverb",
+      "params": {
+        "buildup": 0.6,
+        "damping": 0.4,
+        "decay": 2.5,
+        "diffusion": 0.85,
+        "mix": 0.22,
+        "model": 1,
+        "modulation": 0.4,
+        "predelay": 0.02,
+        "size": 0.55,
+        "width": 0.9
+      },
+      "pos": [
+        1932,
+        56
+      ]
+    },
+    {
+      "id": 8,
+      "type": "audio_out",
+      "params": {
+        "gain": -0.536234609287888
+      },
+      "pos": [
+        2312,
+        56
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "param": "cutoff"
+      },
+      "amount": 18
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 3,
+      "param": "drive",
+      "label": "Drive",
+      "slot": 0,
+      "group": "Drive"
+    },
+    {
+      "module": 4,
+      "param": "cutoff",
+      "label": "Cutoff",
+      "slot": 1,
+      "group": "Filter"
+    },
+    {
+      "module": 4,
+      "param": "resonance",
+      "label": "Resonance",
+      "slot": 2,
+      "group": "Filter"
+    },
+    {
+      "module": 2,
+      "param": "rate",
+      "label": "Sweep Rate",
+      "slot": 3,
+      "group": "Modulation"
+    },
+    {
+      "module": 5,
+      "param": "mix",
+      "label": "Chorus Mix",
+      "slot": 4,
+      "group": "Chorus"
+    },
+    {
+      "module": 6,
+      "param": "feedback",
+      "label": "Delay Feedback",
+      "slot": 5,
+      "group": "Delay"
+    },
+    {
+      "module": 7,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 6,
+      "group": "Space"
+    },
+    {
+      "module": 8,
+      "param": "gain",
+      "label": "Master",
+      "slot": 7,
+      "group": "Output"
+    }
+  ]
+}

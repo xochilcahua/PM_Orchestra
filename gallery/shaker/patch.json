@@ -1,0 +1,323 @@
+{
+  "format": 1,
+  "name": "Shaker Roll",
+  "author": "PM Orchestra",
+  "tags": [
+    "physical-modeling",
+    "particles",
+    "percussion",
+    "noise"
+  ],
+  "notes": "Particles collision noise through a high-pass filter into a small room.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 14,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        56,
+        56
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "params": {
+        "attack": 0.002,
+        "attack_curve": 0,
+        "decay": 0.1,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.25,
+        "release_curve": 0,
+        "sustain": 0.75,
+        "velocity_amount": 0.6
+      },
+      "pos": [
+        344,
+        56
+      ]
+    },
+    {
+      "id": 3,
+      "type": "particles",
+      "params": {
+        "decay": 0.2,
+        "density": 12000,
+        "grain": 0.55,
+        "grain_decay": 0.004,
+        "level": 1
+      },
+      "pos": [
+        724,
+        56
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "params": {
+        "bias": 0,
+        "crush": 1,
+        "drive": 18,
+        "level": 1,
+        "model": 7
+      },
+      "pos": [
+        1096,
+        56
+      ]
+    },
+    {
+      "id": 5,
+      "type": "filter",
+      "params": {
+        "cutoff": 82,
+        "gain": 0,
+        "resonance": 0.15,
+        "response": 1,
+        "slope": 0
+      },
+      "pos": [
+        1468,
+        56
+      ]
+    },
+    {
+      "id": 6,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 1
+      },
+      "pos": [
+        56,
+        500
+      ]
+    },
+    {
+      "id": 7,
+      "type": "reverb",
+      "params": {
+        "buildup": 0.6,
+        "damping": 0.5,
+        "decay": 0.8,
+        "diffusion": 0.7,
+        "mix": 0.14,
+        "model": 0,
+        "modulation": 0.2,
+        "predelay": 0.005,
+        "size": 0.35,
+        "width": 0.9
+      },
+      "pos": [
+        344,
+        500
+      ]
+    },
+    {
+      "id": 8,
+      "type": "audio_out",
+      "params": {
+        "gain": -3.764447741372731
+      },
+      "pos": [
+        724,
+        500
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "shake"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 3,
+        "param": "density"
+      },
+      "amount": 4000
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 3,
+      "param": "density",
+      "label": "Density",
+      "slot": 0,
+      "group": "Shaker"
+    },
+    {
+      "module": 3,
+      "param": "decay",
+      "label": "Particle Decay",
+      "slot": 1,
+      "group": "Shaker"
+    },
+    {
+      "module": 3,
+      "param": "grain",
+      "label": "Grain",
+      "slot": 2,
+      "group": "Shaker"
+    },
+    {
+      "module": 2,
+      "param": "decay",
+      "label": "Envelope Decay",
+      "slot": 3,
+      "group": "Envelope"
+    },
+    {
+      "module": 5,
+      "param": "cutoff",
+      "label": "Cutoff",
+      "slot": 4,
+      "group": "Tone"
+    },
+    {
+      "module": 7,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 5,
+      "group": "Space"
+    },
+    {
+      "module": 7,
+      "param": "decay",
+      "label": "Reverb Decay",
+      "slot": 6,
+      "group": "Space"
+    },
+    {
+      "module": 8,
+      "param": "gain",
+      "label": "Master",
+      "slot": 7,
+      "group": "Output"
+    }
+  ]
+}

@@ -4,6 +4,9 @@
 #include <pmo/patch.h>
 #include <pmo/registry.h>
 
+#include <array>
+#include <atomic>
+#include <bit>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -62,6 +65,29 @@ std::string dump(const CompiledSchedule& schedule);
 int output_converter_delay(int octaves);
 bool can_bypass(std::string_view type);
 
+struct SlotState {
+  static constexpr uint64_t kDirty = uint64_t(1) << 32;
+  static constexpr int kCountShift = 33;
+  static constexpr uint32_t kCountMask = 0x7fffffffu;
+  static uint64_t pack(float value, bool dirty, uint32_t count) {
+    return uint64_t(std::bit_cast<uint32_t>(value)) | (dirty ? kDirty : uint64_t(0)) |
+           (uint64_t(count & kCountMask) << kCountShift);
+  }
+  static float value(uint64_t state) { return std::bit_cast<float>(uint32_t(state)); }
+  static bool dirty(uint64_t state) { return (state & kDirty) != 0; }
+  static uint32_t count(uint64_t state) { return uint32_t(state >> kCountShift) & kCountMask; }
+  static void write_host(std::atomic<uint64_t>& slot, float value) {
+    uint64_t old = slot.load(std::memory_order_relaxed);
+    while (!slot.compare_exchange_weak(old, pack(value, true, count(old) + 1), std::memory_order_release,
+                                       std::memory_order_relaxed)) {
+    }
+  }
+};
+
+using SlotCounts = std::array<uint32_t, kControlSlots>;
+
+static_assert(std::atomic<uint64_t>::is_always_lock_free);
+
 struct Event {
   enum Kind : uint8_t {
     Param,
@@ -102,7 +128,8 @@ using NoteEndFn = void (*)(void* context, const NoteEnd& note);
 
 class Engine {
  public:
-  explicit Engine(std::unique_ptr<CompiledSchedule> schedule, std::size_t edit_queue_capacity = 64);
+  explicit Engine(std::unique_ptr<CompiledSchedule> schedule, std::size_t edit_queue_capacity = 64,
+                  const std::atomic<uint64_t>* host_slots = nullptr);
   ~Engine();
 
   void process(const float* const in[2], float* const out[2], int frames, const Transport& transport,
@@ -114,8 +141,10 @@ class Engine {
   uint64_t voice_guard_events() const;
   void set_note_end_callback(void* context, NoteEndFn callback);
   bool post_schedule(std::unique_ptr<CompiledSchedule> next, bool reset_values = false);
+  bool post_schedule(std::unique_ptr<CompiledSchedule> next, bool reset_values, const SlotCounts& counts);
+  SlotCounts slot_counts() const;
   bool post_param(uint32_t module, int index, float value);
-  bool post_slot(int slot, float value);
+  bool post_slot(int slot, uint64_t state);
   std::size_t queued_edits() const;
   std::unique_ptr<CompiledSchedule> poll_replaced();
   bool has_structural_request() const;

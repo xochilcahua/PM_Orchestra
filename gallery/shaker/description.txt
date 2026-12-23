@@ -1,0 +1,1 @@
+A bright shaker roll built from Particles' collision bursts, a high-pass filter and a small room. Velocity and pressure vary the shake energy and density across the pattern.

@@ -1,0 +1,1 @@
+Electric-piano style FM keys with a carrier and two modulating Operators through an envelope. Velocity and pressure set the brightness while the LFO adds subtle vibrato before the stereo chorus and reverb.

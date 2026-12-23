@@ -114,12 +114,13 @@ bool PatchEditor::set_bypass(uint32_t module_id, bool bypass) {
 
 bool PatchEditor::flush(Engine& engine) {
   if (!dirty_) return true;
+  const SlotCounts counts = engine.slot_counts();
   CompileResult result = compile(patch_, *registry_, host_rate_, &cache_);
   if (!result.schedule) {
     error_ = result.error;
     return false;
   }
-  if (!engine.post_schedule(std::move(result.schedule))) {
+  if (!engine.post_schedule(std::move(result.schedule), false, counts)) {
     error_ = "the edit queue is full, or the edit changes block size or sample rate and needs a restart";
     return false;
   }

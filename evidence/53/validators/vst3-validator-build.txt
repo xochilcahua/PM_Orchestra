@@ -1,0 +1,1266 @@
+[0/2] Re-checking globbed directories...
+[1/2] Running utility command for vst3_validator
+-- [SMTG] Check C++ compiler
+-- Looking for a CXX compiler
+-- Looking for a CXX compiler - NOTFOUND
+-- [SMTG] Building with Xcode version: 27.3
+-- The C compiler identification is AppleClang 21.0.0.21000503
+-- The CXX compiler identification is AppleClang 21.0.0.21000503
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- [SMTG] SMTG_AAX_SDK_PATH is not set. If you need it, please download the AAX SDK!
+-- Could NOT find LIBJACK (missing: LIBJACK_LIBRARIES LIBJACK_INCLUDE_DIR) 
+-- Performing Test SMTG_USE_STDATOMIC_H
+-- Performing Test SMTG_USE_STDATOMIC_H - Success
+[SMTG] * To enable building the AudioUnit wrapper, you need to use the Xcode generator and set SMTG_COREAUDIO_SDK_PATH to the path of your installation of the CoreAudio SDK!
+-- Configuring done (1.6s)
+-- Generating done (0.0s)
+CMake Warning (unused-cli):
+  Manually-specified variables were not used by the project:
+
+    SMTG_ADD_VST3_HOSTING_SAMPLES
+    SMTG_ADD_VST3_PLUGINS_SAMPLES
+    SMTG_ADD_VSTGUI
+
+
+-- Build files have been written to: /src/pm-orchestra/.worktrees/52-gallery/build/oc/validator-build
+[1/90] Building CXX object CMakeFiles/base.dir/base/source/baseiids.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/baseiids.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[2/90] Building CXX object CMakeFiles/base.dir/base/thread/source/flock.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/thread/source/flock.cpp:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/thread/include/flock.h:26:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fobject.h:25:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[3/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/common/commoniids.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/commoniids.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/gui/iplugview.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[4/90] Building CXX object CMakeFiles/pluginterfaces.dir/pluginterfaces/base/coreiids.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/coreiids.cpp:16:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[5/90] Building CXX object CMakeFiles/base.dir/base/source/fbuffer.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fbuffer.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fbuffer.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[6/90] Building CXX object CMakeFiles/base.dir/base/source/fstreamer.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fstreamer.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fstreamer.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[7/90] Building CXX object CMakeFiles/pluginterfaces.dir/pluginterfaces/base/ustring.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ustring.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ustring.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[8/90] Building CXX object CMakeFiles/base.dir/base/source/fdynlib.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fdynlib.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fdynlib.h:24:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[9/90] Building CXX object CMakeFiles/pluginterfaces.dir/pluginterfaces/base/funknown.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[10/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/common/openurl.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/openurl.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/openurl.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fstring.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[11/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/common/threadchecker_linux.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/threadchecker_linux.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/threadchecker.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[12/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/common/threadchecker_win32.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/threadchecker_win32.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/threadchecker.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[13/90] Building CXX object CMakeFiles/base.dir/base/thread/source/fcondition.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/thread/source/fcondition.cpp:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/thread/include/fcondition.h:26:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[14/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/common/systemclipboard_win32.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/systemclipboard_win32.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/systemclipboard.h:19:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/string:594:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__algorithm/max.h:12:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__algorithm/comp.h:12:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[15/90] Building CXX object CMakeFiles/base.dir/base/source/fdebug.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fdebug.cpp:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fdebug.h:33:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[16/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/common/systemclipboard_linux.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/systemclipboard_linux.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/systemclipboard.h:19:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/string:594:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__algorithm/max.h:12:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__algorithm/comp.h:12:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[17/90] Building CXX object CMakeFiles/base.dir/base/source/fobject.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fobject.cpp:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fobject.h:25:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[18/90] Building CXX object CMakeFiles/sdk_hosting.dir/public.sdk/source/vst/hosting/eventlist.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/eventlist.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/eventlist.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstevents.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstprocesscontext.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[19/90] Building CXX object CMakeFiles/base.dir/base/source/timer.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/timer.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/timer.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fobject.h:25:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[20/90] Building CXX object CMakeFiles/sdk_hosting.dir/public.sdk/source/vst/hosting/connectionproxy.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/connectionproxy.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/connectionproxy.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstmessage.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstattributes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[21/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/vst/vstpresetfile.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/vstpresetfile.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/vstpresetfile.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[22/90] Building CXX object CMakeFiles/sdk_hosting.dir/public.sdk/source/vst/hosting/processdata.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[23/90] Building CXX object CMakeFiles/sdk_hosting.dir/public.sdk/source/vst/vstinitiids.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/vstinitiids.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[24/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/common/commonstringconvert.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/commonstringconvert.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/commonstringconvert.h:20:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstdint:146:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/commonstringconvert.cpp:21:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/istream:1417:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/ostream:201:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/format:248:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/locale:203:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__locale_dir/wstring_convert.h:179:1: warning: 'wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>' is deprecated [-Wdeprecated-declarations]
+  179 | wstring_convert<_Codecvt, _Elem, _WideAlloc, _ByteAlloc>::to_bytes(const _Elem* __frm, const _Elem* __frm_end) {
+      | ^
+/src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/commonstringconvert.cpp:72:22: note: in instantiation of member function 'std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>::to_bytes' requested here
+   72 |         return converter ().to_bytes (reinterpret_cast<const UTF16Type*> (str.data ()),
+      |                             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__locale_dir/wstring_convert.h:34:7: note: 'wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>' has been explicitly marked deprecated here
+   34 | class _LIBCPP_DEPRECATED_IN_CXX17 wstring_convert {
+      |       ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:540:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  540 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:504:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  504 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+2 warnings generated.
+[25/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/common/memorystream.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/memorystream.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/memorystream.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ibstream.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[26/90] Building CXX object CMakeFiles/pluginterfaces.dir/pluginterfaces/base/conststringtable.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/conststringtable.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/conststringtable.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[27/90] Building CXX object CMakeFiles/base.dir/base/source/updatehandler.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/updatehandler.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/updatehandler.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fobject.h:25:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[28/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/common/readfile.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/readfile.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/readfile.h:20:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/string:594:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__algorithm/max.h:12:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__algorithm/comp.h:12:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[29/90] Linking CXX static library lib/Debug/libpluginterfaces.a
+[30/90] Building CXX object CMakeFiles/base.dir/base/source/fstring.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fstring.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fstring.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fstring.cpp:21:
+/src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:51:31: warning: first argument in call to 'memset' is a pointer to non-trivially copyable type 'Steinberg::FVariant' [-Wnontrivial-memcall]
+   51 |         inline FVariant () { memset (this, 0, sizeof (FVariant)); }
+      |                                      ^
+/src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:51:31: note: explicitly cast the pointer to silence this warning
+   51 |         inline FVariant () { memset (this, 0, sizeof (FVariant)); }
+      |                                      ^
+      |                                      (void*)
+/src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:260:10: warning: first argument in call to 'memset' is a pointer to non-trivially copyable type 'Steinberg::FVariant' [-Wnontrivial-memcall]
+  260 |         memset (this, 0, sizeof (FVariant));
+      |                 ^
+/src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:260:10: note: explicitly cast the pointer to silence this warning
+  260 |         memset (this, 0, sizeof (FVariant));
+      |                 ^
+      |                 (void*)
+/src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/base/source/fstring.cpp:3371:46: warning: implicit conversion from 'type' (aka 'long long') to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 3371 |         const bool withinInt64Boundaries = value <= std::numeric_limits<int64>::max () &&
+      |                                                  ~~ ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+4 warnings generated.
+[31/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/common/threadchecker_mac.mm.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/threadchecker_mac.mm:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/threadchecker.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[32/90] Building CXX object CMakeFiles/sdk_hosting.dir/public.sdk/source/vst/hosting/pluginterfacesupport.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/pluginterfacesupport.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/pluginterfacesupport.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstpluginterfacesupport.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[33/90] Building CXX object CMakeFiles/sdk_hosting.dir/public.sdk/source/vst/hosting/parameterchanges.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/parameterchanges.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/parameterchanges.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstparameterchanges.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[34/90] Linking CXX static library lib/Debug/libbase.a
+[35/90] Building CXX object CMakeFiles/sdk_hosting.dir/public.sdk/source/vst/hosting/hostclasses.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/hostclasses.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/hostclasses.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/pluginterfacesupport.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstpluginterfacesupport.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[36/90] Building CXX object CMakeFiles/sdk_hosting.dir/public.sdk/source/vst/utility/stringconvert.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/utility/stringconvert.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/utility/stringconvert.cpp:29:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/istream:1417:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/ostream:201:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/format:248:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/locale:203:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__locale_dir/wstring_convert.h:179:1: warning: 'wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>' is deprecated [-Wdeprecated-declarations]
+  179 | wstring_convert<_Codecvt, _Elem, _WideAlloc, _ByteAlloc>::to_bytes(const _Elem* __frm, const _Elem* __frm_end) {
+      | ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__locale_dir/wstring_convert.h:80:12: note: in instantiation of member function 'std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>::to_bytes' requested here
+   80 |     return to_bytes(__wptr, __wptr + char_traits<_Elem>::length(__wptr));
+      |            ^
+/src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/utility/stringconvert.cpp:100:22: note: in instantiation of member function 'std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>::to_bytes' requested here
+  100 |         return converter ().to_bytes (reinterpret_cast<const UTF16Type*> (str));
+      |                             ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__locale_dir/wstring_convert.h:34:7: note: 'wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>' has been explicitly marked deprecated here
+   34 | class _LIBCPP_DEPRECATED_IN_CXX17 wstring_convert {
+      |       ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:540:41: note: expanded from macro '_LIBCPP_DEPRECATED_IN_CXX17'
+  540 | #    define _LIBCPP_DEPRECATED_IN_CXX17 _LIBCPP_DEPRECATED
+      |                                         ^
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:504:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  504 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+2 warnings generated.
+[37/90] Building CXX object CMakeFiles/sdk_hosting.dir/public.sdk/source/vst/hosting/module.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/module.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/module.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/../utility/uid.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/../utility/optional.h:19:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cassert:22:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[38/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/bus/busactivation.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/busactivation.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/busactivation.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[39/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/main/moduleinit.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/main/moduleinit.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/main/moduleinit.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[40/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/bus/busconsistency.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/busconsistency.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/busconsistency.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[41/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/hosting/test/pluginterfacesupporttest.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/test/pluginterfacesupporttest.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/main/moduleinit.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[42/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/hosting/test/eventlisttest.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/test/eventlisttest.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/main/moduleinit.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[43/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/bus/checkaudiobusarrangement.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/checkaudiobusarrangement.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/checkaudiobusarrangement.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[44/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/bus/businvalidindex.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/businvalidindex.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/businvalidindex.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[45/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/hosting/test/connectionproxytest.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/test/connectionproxytest.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/main/moduleinit.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[46/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/hosting/test/hostclassestest.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/test/hostclassestest.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/main/moduleinit.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[47/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/hosting/test/parameterchangestest.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/test/parameterchangestest.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/main/moduleinit.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[48/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/bus/sidechainarrangement.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/sidechainarrangement.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/sidechainarrangement.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[49/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/bus/scanbusses.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/scanbusses.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/bus/scanbusses.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[50/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/general/editorclasses.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/editorclasses.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/editorclasses.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[51/90] Building CXX object CMakeFiles/sdk_common.dir/public.sdk/source/common/systemclipboard_mac.mm.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/systemclipboard_mac.mm:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/common/systemclipboard.h:19:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/string:594:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__algorithm/max.h:12:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__algorithm/comp.h:12:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[52/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/moduleinfo/moduleinfoparser.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/moduleinfo/moduleinfoparser.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/moduleinfo/moduleinfoparser.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/moduleinfo/moduleinfo.h:20:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstdint:146:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[53/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/hosting/test/processdatatest.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/test/processdatatest.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/main/moduleinit.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ftypes.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[54/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/hosting/plugprovider.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/plugprovider.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/plugprovider.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/module.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/../utility/uid.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/../utility/optional.h:19:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cassert:22:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[55/90] Linking CXX static library lib/Debug/libsdk_common.a
+[56/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/general/midilearn.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/midilearn.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/midilearn.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[57/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/noteexpression/keyswitch.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/noteexpression/keyswitch.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/noteexpression/keyswitch.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[58/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/general/suspendresume.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/suspendresume.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/suspendresume.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[59/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/general/terminit.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/terminit.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/terminit.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[60/90] Linking CXX static library lib/Debug/libsdk_hosting.a
+[61/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/noteexpression/noteexpression.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/noteexpression/noteexpression.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/noteexpression/noteexpression.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[62/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/process.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[63/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/processinputoverwriting.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/processinputoverwriting.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/processinputoverwriting.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[64/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/general/midimapping.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/midimapping.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/midimapping.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[65/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/processformat.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/processformat.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/processformat.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[66/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/automation.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/automation.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/automation.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[67/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/general/plugcompat.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/plugcompat.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/plugcompat.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/module.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/../utility/uid.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/../utility/optional.h:19:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cassert:22:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[68/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/processtail.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/processtail.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/processtail.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[69/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/silenceflags.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/silenceflags.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/silenceflags.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[70/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/silenceprocessing.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/silenceprocessing.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/silenceprocessing.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[71/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/vsttestsuite.cpp.o
+[72/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/processcontextrequirements.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/processcontextrequirements.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/processcontextrequirements.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[73/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/speakerarrangement.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/speakerarrangement.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/speakerarrangement.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[74/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/variableblocksize.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/variableblocksize.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/variableblocksize.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[75/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/state/invalidstatetransition.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/state/invalidstatetransition.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/state/invalidstatetransition.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[76/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/state/repeatidenticalstatetransition.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/state/repeatidenticalstatetransition.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/state/repeatidenticalstatetransition.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[77/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/source/usediids.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/samples/vst-hosting/validator/source/usediids.cpp:24:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[78/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/general/scanparameters.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/scanparameters.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/general/scanparameters.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[79/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/state/bypasspersistence.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/state/bypasspersistence.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/state/bypasspersistence.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/automation.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[80/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/processing/processthreaded.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/processthreaded.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/processthreaded.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[81/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/state/validstatetransition.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/state/validstatetransition.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/state/validstatetransition.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/processing/process.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/processdata.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstcomponent.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/ipluginbase.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[82/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/testbase.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[83/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/unit/checkunitstructure.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/unit/checkunitstructure.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/unit/checkunitstructure.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[84/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/unit/scanunits.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/unit/scanunits.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/unit/scanunits.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[85/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/testsuite/unit/scanprograms.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/unit/scanprograms.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/unit/scanprograms.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/testsuite/testbase.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[86/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/source/main.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/samples/vst-hosting/validator/source/main.cpp:17:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/samples/vst-hosting/validator/source/validator.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/hostclasses.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/pluginterfacesupport.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstpluginterfacesupport.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[87/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/utility/testing.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/utility/testing.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/utility/testing.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/test/itest.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[88/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/source/validator.cpp.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/samples/vst-hosting/validator/source/validator.cpp:18:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/samples/vst-hosting/validator/source/validator.h:20:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/hostclasses.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/pluginterfacesupport.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/vst/ivstpluginterfacesupport.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/funknown.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/pluginterfaces/base/fplatform.h:255:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cstddef:39:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[89/90] Building CXX object public.sdk/samples/vst-hosting/validator/CMakeFiles/validator.dir/__/__/__/source/vst/hosting/module_mac.mm.o
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/module_mac.mm:16:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/module.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/../utility/uid.h:19:
+In file included from /src/pm-orchestra/.worktrees/52-gallery/build/oc/_deps/vst3sdk-src/public.sdk/source/vst/hosting/../utility/optional.h:19:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/cassert:22:
+In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__config:15:
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+  204 | #  warning "The selected platform is no longer supported by libc++."
+      |    ^
+1 warning generated.
+[90/90] Linking CXX executable bin/Debug/validator; [SMTG] Adhoc codesign workaround for Xcode 15
+/src/pm-orchestra/.worktrees/52-gallery/build/oc/validator-build/bin/Debug/validator: replacing existing signature
+/src/pm-orchestra/.worktrees/52-gallery/build/oc/validator-build/bin/Debug/validator: signed Mach-O thin (arm64) [validator-55554944a966368e70fc38dba2e0795e6c9a0169]
+Running validator selftest:
+
+[ConnectionProxy: Connect and disconnect]
+[Succeeded]
+
+[ConnectionProxy: Disconnect wrong object]
+[Succeeded]
+
+[ConnectionProxy: Send message on UI thread]
+[Succeeded]
+
+[ConnectionProxy: Send message on 2nd thread]
+[Succeeded]
+
+[EventList: Set and get single event]
+[Succeeded]
+
+[EventList: Count events]
+[Succeeded]
+
+[EventList: Overflow]
+[Succeeded]
+
+[EventList: Get unknown event]
+[Succeeded]
+
+[EventList: Resize]
+[Succeeded]
+
+[HostApplication: Create instance of IAttributeList]
+[Succeeded]
+
+[HostApplication: Create instance of IMessage]
+[Succeeded]
+
+[HostAttributeList: Int]
+[Succeeded]
+
+[HostAttributeList: Float]
+[Succeeded]
+
+[HostAttributeList: String]
+[Succeeded]
+
+[HostAttributeList: Binary]
+[Succeeded]
+
+[HostAttributeList: Multiple Set]
+[Succeeded]
+
+[ParameterValueQueue: Set paramID]
+[Succeeded]
+
+[ParameterValueQueue: Set/get point]
+[Succeeded]
+
+[ParameterValueQueue: Set/get multiple points]
+[Succeeded]
+
+[ParameterValueQueue: Ordered points]
+[Succeeded]
+
+[ParameterValueQueue: Clear]
+[Succeeded]
+
+[ParameterChanges: Parameter count]
+[Succeeded]
+
+[ParameterChanges: Clear queue]
+[Succeeded]
+
+[ParameterChanges: Increase max parameters]
+[Succeeded]
+
+[ParameterChanges: Get parameter data]
+[Succeeded]
+
+[ParameterChangeTransfer: Add/get change]
+[Succeeded]
+
+[ParameterChangeTransfer: Remove changes]
+[Succeeded]
+
+[ParameterChangeTransfer: Transfer changes to]
+[Succeeded]
+
+[ParameterChangeTransfer: Transfer changes from]
+[Succeeded]
+
+[PlugInterfaceSupport: Initial interfaces]
+[Succeeded]
+
+[PlugInterfaceSupport: Add interface]
+[Succeeded]
+
+[PlugInterfaceSupport: Remove interface]
+[Succeeded]
+
+[HostProcessData: No bus]
+[Succeeded]
+
+[HostProcessData: 1 out bus no channels]
+[Succeeded]
+
+[HostProcessData: 1 out bus 2 channels]
+[Succeeded]
+
+[HostProcessData: 1 in & out bus 2 channels]
+[Succeeded]
+
+[HostProcessData: 2 in & out bus dif channels]
+[Succeeded]
+
+[HostProcessData: Set all channel buffers 32]
+[Succeeded]
+
+[HostProcessData: Set all channel buffers 64]
+[Succeeded]
+
+[HostProcessData: Set individual channel buffers 32]
+[Succeeded]
+
+[HostProcessData: Set individual channel buffers 32 combined]
+[Succeeded]
+
+[HostProcessData: Set individual channel buffers 64]
+[Succeeded]
+
+[HostProcessData: Set individual channel buffers 64 combined]
+[Succeeded]
+
+Executed 43 Tests.
+0 failed test(s).

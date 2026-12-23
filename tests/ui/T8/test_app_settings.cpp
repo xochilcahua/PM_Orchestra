@@ -136,7 +136,7 @@ TEST_CASE("app settings: defaults, theme apply, version and per-user path") {
   apply_app_settings(m, theme);
   CHECK(theme.scale_percent() == 75);
 
-  CHECK(app_version_string() == "v0.0.1 (27 MODULES)");
+  CHECK(app_version_string() == "v1.0.0 (27 MODULES)");
   CHECK_FALSE(app_version_string().find("29") != std::string::npos);
 
   auto clear_env = [](const char* name) {

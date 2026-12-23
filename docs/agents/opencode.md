@@ -39,10 +39,12 @@ The Go plan has a limit too, so don't waste it:
 | Modules, tests, fixes, cross-checks | `opencode-go/deepseek-v4.1-flash@high` |
 | Small, clear edits: documents, lists, renames | `opencode/deepseek-v4.1-flash-free@high`, or a free OpenRouter model. Their limits are small, so go back to the default when one stops |
 | One hard task per day that nothing waits for | `nvidia/moonshotai/kimi-k3.1-pro@high`, started in the evening to run overnight. Good but slow |
+| Clear fixes and first drafts, also when the Go quota is used up | `opencode-go/subq-savant-1.4-free@high`: free without a limit on the Go plan, trains on what it reads. Found a real cross-thread fault and its right fix in a trial on 2026-12-23. Audit its work like any other |
+| Same, second choice | `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor`: also free without a limit on the Go plan, but blocked until the human allows endpoints that train on request data in OpenCode's privacy settings. `opencode/*-free` is another route: its free models share a limit that resets at 18:00 |
 
 Continue the session that already knows the code instead of starting a new one. Run a check by script instead of by model where possible. `oc-task cost` shows what the sessions have used at the plan's prices; report it with each wave. An overnight brief must avoid every command that asks for permission, because nobody is there to answer.
 
-If DeepSeek is unavailable or fails a task twice, use a free model: first `opencode/muse-ember-1.1-free`, then `nvidia/moonshotai/kimi-k3.1-pro`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b` or `openrouter/z-ai/glm-5.3:free`. The last three are often saturated, and a session may stop until someone says "continue". Name those sessions in the report so that the human can restart them.
+If DeepSeek is unavailable or fails a task twice, use a free model: first `opencode-go/subq-savant-1.4-free`, then `opencode/muse-ember-1.1-free`, then `nvidia/moonshotai/kimi-k3.1-pro`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b` or `openrouter/z-ai/glm-5.3:free`. The last three are often saturated, and a session may stop until someone says "continue". Name those sessions in the report so that the human can restart them.
 
 When one route to a model is saturated, try another: OpenRouter also has Muse Ember and Nemotron 3 Ultra for free.
 

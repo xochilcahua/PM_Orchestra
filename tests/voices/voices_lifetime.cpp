@@ -87,3 +87,24 @@ TEST_CASE("voices: the default 20 s Max Tail stops a drone at note-off plus 20 s
   CAPTURE(band_db);
   CHECK(band_db <= -85.0);
 }
+
+TEST_CASE("voices: a ringing real Modal keeps its Voice until silent") {
+  Scratch tmp;
+  const std::string wav = render_case(tmp, "ring_modal", 2.0, "ring_modal.wav");
+  const auto audio = read_audio(wav);
+  constexpr size_t kLatency = 16;
+  const size_t last = last_nonzero(audio.channels[0]);
+  REQUIRE(last != size_t(-1));
+  const double duration = double(last + 1) - double(kLatency);
+  CAPTURE(duration);
+  CHECK(duration > 0.5 * 48000.0);
+  CHECK(duration < 1.0 * 48000.0);
+  CHECK(rms_range(audio.channels[0], kLatency + size_t(0.2 * 48000.0), 2400) > 1e-4);
+  CHECK(max_abs_range(audio.channels[0], kLatency + size_t(1.0 * 48000.0), 4800) < 1e-6);
+  CHECK(all_finite(audio.channels[0]));
+  CHECK(all_finite(audio.channels[1]));
+  const auto j = analyze(tmp, wav);
+  CHECK(j["channels"][0]["nan_count"] == 0);
+  CHECK(j["channels"][0]["pos_inf_count"] == 0);
+  CHECK(j["channels"][0]["neg_inf_count"] == 0);
+}

@@ -98,6 +98,7 @@ struct Options {
   std::optional<std::string> rate_class;
   double tempo = 120.0;
   std::string host_buffer = "512";
+  std::string state_out;
 };
 
 Options parse_options(int argc, char** argv) {
@@ -111,7 +112,7 @@ Options parse_options(int argc, char** argv) {
       continue;
     }
     constexpr const char* known[] = {"--clap", "--out", "--seconds", "--rate", "--seed",
-                                     "--tempo", "--rate-class", "--host-buffer", "--in"};
+                                     "--tempo", "--rate-class", "--host-buffer", "--in", "--state-out"};
     bool ok = false;
     for (const char* k : known)
       if (arg == k) ok = true;
@@ -127,6 +128,7 @@ Options parse_options(int argc, char** argv) {
     else if (arg == "--tempo") o.tempo = number_in("--tempo", value, 1e-6, 1e6);
     else if (arg == "--rate-class") o.rate_class = value;
     else if (arg == "--host-buffer") o.host_buffer = value;
+    else if (arg == "--state-out") o.state_out = value;
   }
   if (o.clap.empty()) fail("--clap is required");
   if (o.patch.empty()) fail("a Patch JSON is required");
@@ -254,6 +256,13 @@ struct MemIn {
   const std::string* bytes = nullptr;
   size_t pos = 0;
 };
+struct MemOut {
+  std::string bytes;
+};
+int64_t mem_write(const clap_ostream_t* s, const void* buf, uint64_t size) {
+  static_cast<MemOut*>(s->ctx)->bytes.append(static_cast<const char*>(buf), size_t(size));
+  return int64_t(size);
+}
 int64_t mem_read(const clap_istream_t* s, void* buf, uint64_t size) {
   auto* i = static_cast<MemIn*>(s->ctx);
   const size_t left = i->bytes->size() - i->pos;
@@ -346,6 +355,22 @@ void run(const Options& o) {
   MemIn in_state{&state_text, 0};
   clap_istream_t is = {&in_state, mem_read};
   if (!state->load(plugin, &is)) fail("plugin refused the Patch state");
+  if (!o.state_out.empty()) {
+    MemOut saved;
+    clap_ostream_t os = {&saved, mem_write};
+    if (!state->save(plugin, &os)) fail("plugin refused to save its state");
+    MemIn reload{&saved.bytes, 0};
+    clap_istream_t ris = {&reload, mem_read};
+    if (!state->load(plugin, &ris)) fail("plugin refused its saved state");
+    MemOut again;
+    clap_ostream_t os2 = {&again, mem_write};
+    if (!state->save(plugin, &os2)) fail("plugin refused to save its reloaded state");
+    if (saved.bytes != again.bytes) fail("plugin state changed after reload");
+    std::ofstream out(o.state_out, std::ios::binary);
+    if (!out) fail("cannot write " + o.state_out);
+    out.write(again.bytes.data(), std::streamsize(again.bytes.size()));
+    if (!out) fail("cannot write " + o.state_out);
+  }
 
   constexpr uint32_t kMaxBuffer = 4096;
   if (!plugin->activate(plugin, rate, 1, kMaxBuffer)) fail("plugin activate failed");

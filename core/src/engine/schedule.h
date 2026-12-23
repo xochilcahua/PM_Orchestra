@@ -369,6 +369,7 @@ struct CompiledSchedule::Impl {
   MonoResponder mono_responder;
   std::unique_ptr<VoiceManager> vm;
   std::shared_ptr<StructuralMailbox> mailbox_holder;
+  SlotCounts snapshot_counts{};
   StructuralMailbox* mailbox = nullptr;
   int structural_count = 0;
   int fade_frames = 0;

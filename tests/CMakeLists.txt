@@ -203,6 +203,22 @@ target_link_libraries(test_module_wavetable PRIVATE pmo_modules_wavetable)
 target_link_libraries(t15_evidence_wavetable PRIVATE pmo_modules_wavetable)
 target_compile_definitions(test_module_wavetable PRIVATE PMO_MAKE_WAVETABLES_EXE="$<TARGET_FILE:pmo-make-wavetables>")
 add_dependencies(test_module_wavetable pmo-make-wavetables)
+add_library(pmo_wavetable_reference STATIC support/wavetable_reference.cpp)
+target_link_libraries(pmo_wavetable_reference PRIVATE pmo_core)
+target_include_directories(pmo_wavetable_reference PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/support
+  ${CMAKE_SOURCE_DIR}/third_party/pocketfft)
+target_compile_definitions(pmo_wavetable_reference PRIVATE
+  POCKETFFT_NO_MULTITHREADING POCKETFFT_CACHE_SIZE=0)
+add_executable(test_wavetable_equivalence modules/test_wavetable_equivalence.cpp)
+target_link_libraries(test_wavetable_equivalence PRIVATE
+  pmo_core pmo_analyze pmo_testing pmo_modules_wavetable pmo_wavetable_reference
+  nlohmann_json::nlohmann_json doctest::doctest)
+target_include_directories(test_wavetable_equivalence PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_test(NAME wavetable_equivalence COMMAND test_wavetable_equivalence)
+set_tests_properties(wavetable_equivalence PROPERTIES TIMEOUT 600 RUN_SERIAL TRUE)
 string(JOIN "," _t15_expected ${_t15_modules})
 add_executable(test_module_registry modules/test_all_modules.cpp)
 target_compile_definitions(test_module_registry PRIVATE PMO_EXPECTED_MODULES="${_t15_expected}")
@@ -348,6 +364,33 @@ add_test(NAME third_party_audit_test COMMAND ${Python3_EXECUTABLE}
 set_tests_properties(third_party_audit_test PROPERTIES TIMEOUT 120)
 
 add_subdirectory(mcp)
+
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
+add_executable(test_gallery gallery/test_gallery.cpp)
+target_link_libraries(test_gallery PRIVATE pmo_core pmo_analyze pmo_modules nlohmann_json::nlohmann_json)
+target_include_directories(test_gallery PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(test_gallery PRIVATE
+  PMO_GALLERY_DIR="${CMAKE_SOURCE_DIR}/gallery"
+  PMO_GALLERY_TMP_DIR="${CMAKE_CURRENT_BINARY_DIR}/gallery"
+  PMO_RENDER_EXE="$<TARGET_FILE:pmo-render>"
+  PMO_TESTHOST_EXE="$<TARGET_FILE:pmo-testhost>"
+  PMO_CLAP_ASSET="${CMAKE_BINARY_DIR}/pm_orchestra_assets/PM Orchestra.clap"
+  PMO_PYTHON_EXE="${Python3_EXECUTABLE}")
+pmo_link_modules(test_gallery)
+add_dependencies(test_gallery pmo-render pmo-testhost)
+if(TARGET pm_orchestra_clap)
+  add_dependencies(test_gallery pm_orchestra_clap)
+endif()
+if(TARGET pm_orchestra)
+  add_dependencies(test_gallery pm_orchestra)
+endif()
+file(GLOB _pmo_gallery_patches CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/gallery/*/patch.json")
+foreach(_patch IN LISTS _pmo_gallery_patches)
+  get_filename_component(_patch_dir "${_patch}" DIRECTORY)
+  get_filename_component(_patch_name "${_patch_dir}" NAME)
+  add_test(NAME gallery_${_patch_name} COMMAND test_gallery ${_patch_name})
+  set_tests_properties(gallery_${_patch_name} PROPERTIES LABELS gallery TIMEOUT 600)
+endforeach()
 
 add_executable(test_tad_theme ui/T1/test_tad_theme.cpp ui/T1/specimen.cpp)
 target_link_libraries(test_tad_theme PRIVATE pmo_tad pmo_gui_harness doctest::doctest)

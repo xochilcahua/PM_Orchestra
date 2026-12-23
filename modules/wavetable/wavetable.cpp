@@ -79,6 +79,20 @@ void build_mips_frame(WavetableData& data, int f, std::vector<float>& level0) {
   l0[kFrameSize] = l0[0];
   l0[kFrameSize + 1] = l0[1];
   l0[kFrameSize + 2] = l0[2];
+  f4* cubic = data.cubic.data() + size_t(f) * size_t(kFrameSize);
+  for (int i = 0; i < kFrameSize; ++i) {
+    const double c = (double(l0[i + 1]) - double(l0[i - 1])) * 0.5;
+    const double v = double(l0[i]) - double(l0[i + 1]);
+    const double c3 = c + 2.0 * v + (double(l0[i + 2]) - double(l0[i])) * 0.5;
+    const double c2 = -(c + v + c3);
+    alignas(16) const float row[4] = {
+        float(double(l0[i]) + 0.5 * c + 0.25 * c2 + 0.125 * c3),
+        float(c + c2 + 0.75 * c3),
+        float(c2 + 1.5 * c3),
+        float(c3),
+    };
+    cubic[i] = f4::load(row);
+  }
   std::vector<float>().swap(level0);
   std::vector<fcplx> spec(size_t(kFrameSize / 2 + 1));
   pocketfft::r2c(pocketfft::shape_t{size_t(kFrameSize)}, pocketfft::stride_t{ptrdiff_t(sizeof(float))},
@@ -329,6 +343,7 @@ std::shared_ptr<const WavetableData> make_wavetable(const std::vector<std::vecto
   data->frames = int(frames.size());
   data->source_size = int(len);
   data->mip.assign(size_t(data->frames) * size_t(kMipFloatsPerFrame), 0.0f);
+  data->cubic.resize(size_t(data->frames) * size_t(kFrameSize));
   for (int f = 0; f < data->frames; ++f) {
     std::vector<float> level0 = resample_bandlimited(frames[size_t(f)]);
     build_mips_frame(*data, f, level0);
@@ -533,7 +548,7 @@ std::vector<std::vector<float>> factory_frames(const FactoryTable& table) {
 
 }
 
-std::shared_ptr<const WavetableData> Wavetable::load(const pmo::Json& data, const pmo::Setup&) {
+std::shared_ptr<const WavetableData> WavetableScalar::load(const pmo::Json& data, const pmo::Setup&) {
   if (!data.is_object()) throw std::runtime_error("wavetable: data must be an object");
   if (data.contains("factory")) {
     if (!data.at("factory").is_string())

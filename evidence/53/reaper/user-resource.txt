@@ -1,0 +1,8 @@
+isolated resource: build/reaper_cfg
+user resource hashes before:
+b94cb5e80a28498e6bd731209f92c24e4e63e5f3a03575b38c91fcdcd834a453  /home/dev/Library/Application Support/REAPER/reaper.ini
+160b527ff491f38eaf5928281e5258a547a875a3cc8f9b101d4ff071ac90e78a  /home/dev/Library/Application Support/REAPER/reaper-clap-macos-aarch64.ini
+after:
+b94cb5e80a28498e6bd731209f92c24e4e63e5f3a03575b38c91fcdcd834a453  /home/dev/Library/Application Support/REAPER/reaper.ini
+160b527ff491f38eaf5928281e5258a547a875a3cc8f9b101d4ff071ac90e78a  /home/dev/Library/Application Support/REAPER/reaper-clap-macos-aarch64.ini
+diff: none (user REAPER settings untouched)

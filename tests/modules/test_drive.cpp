@@ -29,6 +29,11 @@ constexpr int kBlock = 16;
 constexpr double kPi = 3.141592653589793;
 constexpr double kSr = 48000.0;
 
+float limited_start(float y) {
+  const float a = std::abs(y);
+  return a > 1.0f ? y * (0.999f / std::max(a, 1e-30f)) : y;
+}
+
 const double kFolderX[] = {-10.0, -2.0, -1.0919091909190919, -0.815881588158816, -0.5986598659865987,
                            -0.3598359835983597, -0.11981198119811971, 0.11981198119811971,
                            0.3598359835983597, 0.5986598659865987, 0.8158815881588157,
@@ -310,7 +315,7 @@ TEST_CASE("drive: crushers apply Drive, Bias, Level and fractional Crush to thei
                                     : -std::floor(-u0 * steps0 + 0.5f) / steps0;
         y0 = std::min(1.0f, std::max(-1.0f, q0));
       }
-      float bx1 = pmo::drive::steady_limited(y0, 1.0f);
+      float bx1 = limited_start(y0);
       float by1 = 0.0f;
       int mismatches = 0;
       int first_bad = -1;
@@ -390,7 +395,7 @@ TEST_CASE("drive: moving crusher Parameters match the reference formulas") {
                                   : -std::floor(-u0 * steps0 + 0.5f) / steps0;
       y0 = std::min(1.0f, std::max(-1.0f, q0));
     }
-    float bx1 = pmo::drive::steady_limited(y0, 1.0f);
+    float bx1 = limited_start(y0);
     float by1 = 0.0f;
     int mismatches = 0;
     int first_bad = -1;

@@ -1,0 +1,86 @@
+[
+  {
+    "patch": "additive_organ",
+    "host_sha256": "7cfe3107111a3f32c3451df45cfc76610829a1d367757ee4ec6f02f11f4b3001",
+    "state_identical": true,
+    "state_sha256": "ed8f0516abba1fe906f7768f7084a417eed0d4ca8dea6a3d493826b13995edb0"
+  },
+  {
+    "patch": "bell",
+    "host_sha256": "8467000eea037af196bd8b2f05ec4773372f1abfffae5f4566b6e6ed6df7ba22",
+    "state_identical": true,
+    "state_sha256": "5449303b9547cfe5165251f21b69dc34b9def683d1c0eab998feebdc0144c70d"
+  },
+  {
+    "patch": "brass",
+    "host_sha256": "ca7f80a9199211523ed2b8fef1bf1ee3676c054be6f8051612a9c7a441eec7b1",
+    "state_identical": true,
+    "state_sha256": "de6cc419131d064f7cbcacd7a37b7afa1d833816b9bde6a9a75d9cbccc95ca35"
+  },
+  {
+    "patch": "drum_kit",
+    "host_sha256": "4c048f5c0a6707a72d0128dc2cb80df7649a1647b8cce442010ff37872e6a1a3",
+    "state_identical": true,
+    "state_sha256": "77859fd2c68b331167df742621aab9df4d29fc1b9e14e81d2dc5ad11d36bc7ac"
+  },
+  {
+    "patch": "effects_on_audio_in",
+    "host_sha256": "d8b060863ceea955c82d4cf41ece9b86a7fb268c795ac8529745dc59f20caa81",
+    "state_identical": true,
+    "state_sha256": "9f9b35d31ec05a3fb4c04bf00240020e60d1658b6176dd4b87f8ca05bc4aa767"
+  },
+  {
+    "patch": "expressive_lead",
+    "host_sha256": "f64cca5eee60c0f3e4d346327864a8b00c5f6ac204068bfcd6b4a879af0c81d2",
+    "state_identical": true,
+    "state_sha256": "bdf0ce42fdcb67895d2c0a0024fb3166ae7625f28dfb7250961736770df3bad9"
+  },
+  {
+    "patch": "flute",
+    "host_sha256": "9d697e63450772eb73575ce893ba9d8569a12ce3dfdc5859bd1bfa9216aea4f2",
+    "state_identical": true,
+    "state_sha256": "ef8ba3c3a16d48ae8211a8f662db834738e8febdeb154eff1b2091d49799557c"
+  },
+  {
+    "patch": "fm_keys",
+    "host_sha256": "7a426fe8585e6a78568c5a46b3dfddbfc5f1412bebfd05183c7ec34b118a46f0",
+    "state_identical": true,
+    "state_sha256": "70e2b9bf4987fb6f0372a5da8246108e395787caf4d2d46f9a77ddc5d74eab0b"
+  },
+  {
+    "patch": "mallet",
+    "host_sha256": "ecf7cdc90f0aba28b997036310dafc080dedbe3d2f259ff5ff246659f52108ca",
+    "state_identical": true,
+    "state_sha256": "5447df8ae62301911a4228a659fc6aeb6809d1988d694ab7e92b20847a25665a"
+  },
+  {
+    "patch": "plucked",
+    "host_sha256": "f581e03dea3bece1b65b91440c7684afb54ad433b31e143928a2bbc30b61b1a4",
+    "state_identical": true,
+    "state_sha256": "72a1f6c7f025af0639f23396c3b21b00df5f23de2820ce1b666db80c2086796d"
+  },
+  {
+    "patch": "reed",
+    "host_sha256": "73acc23e148120bdacc88e7b4e0efd171efaf32933784808cc1aaf0108667993",
+    "state_identical": true,
+    "state_sha256": "fa2e6eb61883a0fd1be494f43e1cd454034b131da3320319d9ed25d15395fe94"
+  },
+  {
+    "patch": "shaker",
+    "host_sha256": "6d0b65ca30a6bcb24679e5bf6b10b489e05ad4b824699a4947fcf60efad5040e",
+    "state_identical": true,
+    "state_sha256": "af69922e450f8da0ffb18a7c3a789ffb5752fc6d0b05464eb622a6ff07e03d97"
+  },
+  {
+    "patch": "subtractive_pad",
+    "host_sha256": "a1cf1c15876e34fa524292d07072d4637d026bc045f444174685f0c5301c89d4",
+    "state_identical": true,
+    "state_sha256": "1337d80bbc230b05ce4cb33f25e2619dc17bd77d0bc0a00639c10b72b6c01357"
+  },
+  {
+    "patch": "wavetable",
+    "host_sha256": "e14c836858f9724124da70d1d85f7b9e7944f398ab2d8bd295489180db663b67",
+    "state_identical": true,
+    "state_sha256": "8866aa12107b1515fad4dec7d1828da55f61afa0e8012a35cb33ef2c99a6ed08"
+  }
+]

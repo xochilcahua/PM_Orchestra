@@ -1,0 +1,1 @@
+A warm subtractive pad of two detuned Analog Osc voices through a resonant low-pass filter. Slow envelope and filter LFO movement feed the stereo chorus and reverb once per Patch.

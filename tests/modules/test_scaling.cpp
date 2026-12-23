@@ -219,7 +219,7 @@ class PreparedRig {
     for (size_t o = 0; o < info_.outlets.size(); ++o) out_ptrs_[o] = out_buf_[o].data();
     connected_ = std::make_unique<bool[]>(info_.inlets.size());
     for (size_t i = 0; i < info_.inlets.size(); ++i) connected_[size_t(i)] = true;
-    steady_.assign(info_.params.size(), kAllLanes);
+    steady_.assign(info_.params.size(), 0);
     rngs_.resize(size_t(groups_) * kLanes);
     signals_.frames = kBlock;
     signals_.inlets = in_ptrs_.data();
@@ -237,17 +237,33 @@ class PreparedRig {
     std::vector<std::vector<std::vector<f4>>> param_blocks(info_.params.size());
     for (size_t p = 0; p < info_.params.size(); ++p) {
       const ParamInfo& pi = info_.params[p];
+      const bool constant = pi.unit == Unit::Choice || pi.structural || !(pi.max > pi.min) ||
+                           held_still_in_moving(info_, p);
+      if (constant) steady_[p] = kAllLanes;
+      const double span = double(pi.max) - double(pi.min);
       param_blocks[p].resize(size_t(groups_));
       for (int g = 0; g < groups_; ++g) {
-        float v[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-        for (int l = 0; l < kLanes; ++l) {
-          const int lane = g * kLanes + l;
-          if (lane < lanes_)
-            v[l] = lane_param_value(pi, base_values[p], lane, lanes_);
-          else
-            v[l] = std::clamp(pi.def, pi.min, pi.max);
+        std::vector<f4> block(size_t(kBlock), f4(0.0f));
+        for (int i = 0; i < kBlock; ++i) {
+          float v[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+          for (int l = 0; l < kLanes; ++l) {
+            const int lane = g * kLanes + l;
+            const float base = lane < lanes_ ? lane_param_value(pi, base_values[p], lane, lanes_)
+                                             : std::clamp(pi.def, pi.min, pi.max);
+            float value = base;
+            if (!constant) {
+              const double phase = 6.283185307179586 *
+                  (double(i) / double(kBlock) + double(lane) * 0.125 + double(p) * 0.07);
+              const double wave = 0.5 - 0.5 * std::cos(phase);
+              if (double(base) <= double(pi.min)) value = float(double(base) + 0.04 * span * wave);
+              else if (double(base) >= double(pi.max)) value = float(double(base) - 0.04 * span * wave);
+              else value = float(double(base) + 0.04 * span * std::sin(phase));
+            }
+            v[l] = value;
+          }
+          block[size_t(i)] = f4(v[0], v[1], v[2], v[3]);
         }
-        param_blocks[p][size_t(g)].assign(size_t(kBlock), f4(v[0], v[1], v[2], v[3]));
+        param_blocks[p][size_t(g)] = std::move(block);
       }
     }
     const auto pass = [&]() {
@@ -369,31 +385,40 @@ std::vector<Setting> candidate_settings(const ModuleInfo& info) {
 void scaling_report(const RegistryEntry& entry) {
   const ModuleInfo& info = *entry.info;
   const std::vector<DataVariant> variants = data_variants(entry, Setup{kSampleRate, kBlock});
-  const DataVariant* data = &variants[0];
-  for (const DataVariant& v : variants)
-    if (v.loaded) data = &v;
-  const void* data_ptr = data->loaded.get();
   const uint64_t module_seed = 0xB0A2D123ull ^ fnv1a(info.type);
   std::vector<Setting> candidates = candidate_settings(info);
-  std::vector<double> scores(candidates.size(), 0.0);
-  {
-    PreparedRig pick(entry, 64, data_ptr, module_seed);
-    for (size_t i = 0; i < candidates.size(); ++i)
-      scores[i] = pick.measure(candidates[i].values, 5, 0.005);
+  const DataVariant* data = &variants[0];
+  double data_score = -1.0;
+  for (const DataVariant& v : variants) {
+    PreparedRig probe(entry, 64, v.loaded.get(), module_seed);
+    const double score = probe.measure(candidates[0].values, 3, 0.003);
+    if (score > data_score) {
+      data_score = score;
+      data = &v;
+    }
   }
+  const void* data_ptr = data->loaded.get();
   int worst_index = 0;
   double best_score = -1.0;
-  for (size_t i = 0; i < candidates.size(); ++i)
-    if (scores[i] > best_score) {
-      best_score = scores[i];
-      worst_index = int(i);
+  {
+    PreparedRig pick(entry, 64, data_ptr, module_seed);
+    for (size_t i = 0; i < candidates.size(); ++i) {
+      const double score = pick.measure(candidates[i].values, 5, 0.005);
+      if (score > best_score) {
+        best_score = score;
+        worst_index = int(i);
+      }
     }
+  }
   if (worst_index == 0)
-    for (size_t i = 1; i < candidates.size(); ++i)
-      if (scores[i] >= best_score * 0.95) {
+    for (size_t i = 1; i < candidates.size(); ++i) {
+      PreparedRig pick(entry, 64, data_ptr, module_seed);
+      const double score = pick.measure(candidates[i].values, 5, 0.005);
+      if (score >= best_score * 0.95) {
         worst_index = int(i);
         break;
       }
+    }
   const Setting& default_setting = candidates[0];
   const Setting& worst_setting = candidates[size_t(worst_index)];
   const Setting* settings[2] = {&default_setting, &worst_setting};
@@ -409,6 +434,7 @@ void scaling_report(const RegistryEntry& entry) {
   }
   for (int s = 0; s < 2; ++s) {
     const double t1 = times[s][size_index(1)];
+    const double t4 = times[s][size_index(4)];
     const double t16 = times[s][size_index(16)];
     const double t64 = times[s][size_index(64)];
     const double t128 = times[s][size_index(128)];
@@ -416,11 +442,12 @@ void scaling_report(const RegistryEntry& entry) {
     const double fixed = t1 - per_voice;
     const double growth = t16 > 0.0 ? (t128 * 16.0) / (t16 * 128.0) : 0.0;
     std::printf(
-        "BENCH-SCALING %s %s one=%.5f at64=%.5f fixed=%.5f per_voice=%.6f growth=%.4f "
+        "BENCH-SCALING %s %s one=%.5f at4=%.5f at16=%.5f at64=%.5f at128=%.5f "
+        "fixed=%.5f per_voice=%.6f growth=%.4f "
         "mem_per_lane_1=%.1f mem_per_lane_4=%.1f mem_per_lane_16=%.1f mem_per_lane_64=%.1f "
         "mem_per_lane_128=%.1f\n",
-        info.type, settings[s]->name.c_str(), t1, t64, fixed, per_voice, growth, mem[0], mem[1],
-        mem[2], mem[3], mem[4]);
+        info.type, settings[s]->name.c_str(), t1, t4, t16, t64, t128, fixed, per_voice, growth,
+        mem[0], mem[1], mem[2], mem[3], mem[4]);
   }
 }
 

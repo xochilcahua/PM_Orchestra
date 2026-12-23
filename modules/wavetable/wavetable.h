@@ -46,11 +46,16 @@
 #include <pmo/module.h>
 
 #include <array>
+#include <bit>
 #include <cstdint>
 #include <memory>
 #include <span>
 #include <string>
 #include <vector>
+
+#if defined(__aarch64__)
+#include <arm_neon.h>
+#endif
 
 #if defined(__x86_64__) && (defined(__GNUC__) || defined(__clang__))
 #include <immintrin.h>
@@ -72,6 +77,8 @@ namespace pmo::wavetable {
 #else
 #define PMO_WT_HOT inline
 #endif
+#define PMO_WT_FORCE __attribute__((always_inline)) inline
+#define PMO_WT_APART __attribute__((noinline)) inline
 
 #if defined(__SSE4_1__)
 PMO_WT_HOT float floor_f(float x) {
@@ -155,6 +162,27 @@ PMO_WT_HOT f4 frac4_pd(simde__m128d rd0, simde__m128d rd1, simde__m128d st0,
   return f4(simde_mm_movelh_ps(simde_mm_cvtpd_ps(v0), simde_mm_cvtpd_ps(v1)));
 }
 
+PMO_WT_HOT f4 sin_poly_y2(f4 arg, f4 y2) {
+  f4 p = f4(float(1.0 / 6227020800.0));
+  p = p * y2 + f4(float(-1.0 / 39916800.0));
+  p = p * y2 + f4(float(1.0 / 362880.0));
+  p = p * y2 + f4(float(-1.0 / 5040.0));
+  p = p * y2 + f4(float(1.0 / 120.0));
+  p = p * y2 + f4(float(-1.0 / 6.0));
+  p = p * y2 + f4(1.0f);
+  return p * arg;
+}
+
+PMO_WT_HOT f4 cos_poly_y2(f4 y2) {
+  f4 p = f4(float(1.0 / 479001600.0));
+  p = p * y2 + f4(float(-1.0 / 3628800.0));
+  p = p * y2 + f4(float(1.0 / 40320.0));
+  p = p * y2 + f4(float(-1.0 / 720.0));
+  p = p * y2 + f4(float(1.0 / 24.0));
+  p = p * y2 + f4(float(-0.5));
+  return p * y2 + f4(1.0f);
+}
+
 PMO_WT_HOT f4 sin_two_pi_unit(f4 r) {
   const f4 x = f4(6.283185307179586f) * r;
   const m4 n1 = r >= f4(0.49999997f);
@@ -165,15 +193,81 @@ PMO_WT_HOT f4 sin_two_pi_unit(f4 r) {
   f4 t = ((f4(math::detail::kPiHi) - a) + f4(math::detail::kPiMid)) + f4(math::detail::kPiLo);
   t = f4(simde_mm_xor_ps(t.v, simde_mm_and_ps(rr.v, simde_mm_set1_ps(-0.0f))));
   const f4 arg = select(a > f4(1.57079637f), t, rr);
+  return sin_poly_y2(arg, arg * arg);
+}
+
+PMO_WT_HOT void sincos_two_pi_signed(f4 r, f4& s_out, f4& c_out) {
+  const f4 a_r = abs(r);
+  const m4 gt = a_r > f4(0.25f);
+  const f4 q = select(gt, f4(0.5f) - a_r, a_r);
+  const f4 arg = q * f4(6.283185307179586f);
   const f4 y2 = arg * arg;
-  f4 p = f4(float(1.0 / 6227020800.0));
-  p = p * y2 + f4(float(-1.0 / 39916800.0));
-  p = p * y2 + f4(float(1.0 / 362880.0));
-  p = p * y2 + f4(float(-1.0 / 5040.0));
-  p = p * y2 + f4(float(1.0 / 120.0));
-  p = p * y2 + f4(float(-1.0 / 6.0));
-  p = p * y2 + f4(1.0f);
-  return p * arg;
+  const f4 s_abs = sin_poly_y2(arg, y2);
+  s_out = f4(simde_mm_xor_ps(s_abs.v, simde_mm_and_ps(r.v, simde_mm_set1_ps(-0.0f))));
+  const f4 c_abs = cos_poly_y2(y2);
+  c_out = select(gt, -c_abs, c_abs);
+}
+
+PMO_WT_HOT f4 rd_to_signed_f4(const double* rd) {
+  const simde__m128d zero = simde_mm_setzero_pd();
+  const simde__m128d half = simde_mm_set1_pd(0.5);
+  const simde__m128d one = simde_mm_set1_pd(1.0);
+  const simde__m128d d0 = simde_mm_loadu_pd(rd);
+  const simde__m128d d1 = simde_mm_loadu_pd(rd + 2);
+  const simde__m128d r0 = simde_mm_sub_pd(d0, floor_pd2(d0));
+  const simde__m128d r1 = simde_mm_sub_pd(d1, floor_pd2(d1));
+  const simde__m128d v0 = simde_mm_and_pd(
+      r0, simde_mm_and_pd(simde_mm_cmpge_pd(r0, zero), simde_mm_cmplt_pd(r0, one)));
+  const simde__m128d v1 = simde_mm_and_pd(
+      r1, simde_mm_and_pd(simde_mm_cmpge_pd(r1, zero), simde_mm_cmplt_pd(r1, one)));
+  const simde__m128d s0 = simde_mm_sub_pd(v0, simde_mm_and_pd(simde_mm_cmpge_pd(v0, half), one));
+  const simde__m128d s1 = simde_mm_sub_pd(v1, simde_mm_and_pd(simde_mm_cmpge_pd(v1, half), one));
+  return f4(simde_mm_movelh_ps(simde_mm_cvtpd_ps(s0), simde_mm_cvtpd_ps(s1)));
+}
+
+PMO_WT_HOT void subphases_f4(const double* rd, const double* step, f4* out_r) {
+  const simde__m128d zero = simde_mm_setzero_pd();
+  const simde__m128d one = simde_mm_set1_pd(1.0);
+  const simde__m128d d0_in = simde_mm_loadu_pd(rd);
+  const simde__m128d d1_in = simde_mm_loadu_pd(rd + 2);
+  const simde__m128d r0_in = simde_mm_sub_pd(d0_in, floor_pd2(d0_in));
+  const simde__m128d r1_in = simde_mm_sub_pd(d1_in, floor_pd2(d1_in));
+  simde__m128d d0 = simde_mm_and_pd(
+      r0_in, simde_mm_and_pd(simde_mm_cmpge_pd(r0_in, zero), simde_mm_cmplt_pd(r0_in, one)));
+  simde__m128d d1 = simde_mm_and_pd(
+      r1_in, simde_mm_and_pd(simde_mm_cmpge_pd(r1_in, zero), simde_mm_cmplt_pd(r1_in, one)));
+  bool fast_pos = true;
+  bool fast_signed = true;
+  for (int l = 0; l < 4; ++l) {
+    const double st = step[l];
+    if (!(st >= 0.0 && st < 0.0625)) fast_pos = false;
+    if (!(st > -0.0625 && st < 0.0625)) fast_signed = false;
+  }
+  const simde__m128d st0 = simde_mm_loadu_pd(step);
+  const simde__m128d st1 = simde_mm_loadu_pd(step + 2);
+  if (fast_pos) {
+    out_r[0] = f4(simde_mm_movelh_ps(simde_mm_cvtpd_ps(d0), simde_mm_cvtpd_ps(d1)));
+    for (int j = 1; j < 16; ++j) {
+      d0 = simde_mm_add_pd(d0, st0);
+      d1 = simde_mm_add_pd(d1, st1);
+      d0 = simde_mm_sub_pd(d0, simde_mm_and_pd(simde_mm_cmpge_pd(d0, one), one));
+      d1 = simde_mm_sub_pd(d1, simde_mm_and_pd(simde_mm_cmpge_pd(d1, one), one));
+      out_r[j] = f4(simde_mm_movelh_ps(simde_mm_cvtpd_ps(d0), simde_mm_cvtpd_ps(d1)));
+    }
+  } else if (fast_signed) {
+    out_r[0] = f4(simde_mm_movelh_ps(simde_mm_cvtpd_ps(d0), simde_mm_cvtpd_ps(d1)));
+    for (int j = 1; j < 16; ++j) {
+      d0 = simde_mm_add_pd(d0, st0);
+      d1 = simde_mm_add_pd(d1, st1);
+      d0 = simde_mm_add_pd(d0, simde_mm_and_pd(simde_mm_cmplt_pd(d0, zero), one));
+      d1 = simde_mm_add_pd(d1, simde_mm_and_pd(simde_mm_cmplt_pd(d1, zero), one));
+      d0 = simde_mm_sub_pd(d0, simde_mm_and_pd(simde_mm_cmpge_pd(d0, one), one));
+      d1 = simde_mm_sub_pd(d1, simde_mm_and_pd(simde_mm_cmpge_pd(d1, one), one));
+      out_r[j] = f4(simde_mm_movelh_ps(simde_mm_cvtpd_ps(d0), simde_mm_cvtpd_ps(d1)));
+    }
+  } else {
+    for (int j = 0; j < 16; ++j) out_r[j] = frac4_pd(d0_in, d1_in, st0, st1, j);
+  }
 }
 
 inline constexpr int kFrameSize = 2048;
@@ -189,12 +283,16 @@ struct WavetableData {
   int frames = 0;
   int source_size = 0;
   std::vector<float> mip;
+  std::vector<f4> cubic;
 
   const float* level(int frame, int lvl) const {
     return mip.data() + size_t(frame) * size_t(kMipFloatsPerFrame) + size_t(kLevelOffsets[lvl]);
   }
   float level0(int frame, int i) const { return level(frame, 0)[size_t(i)]; }
-  size_t mip_bytes() const { return mip.size() * sizeof(float); }
+  const f4* level0_cubic(int frame) const {
+    return cubic.data() + size_t(frame) * size_t(kFrameSize);
+  }
+  size_t mip_bytes() const { return mip.size() * sizeof(float) + cubic.size() * sizeof(f4); }
 };
 
 struct MipSelection {
@@ -610,6 +708,166 @@ PMO_WT_HOT f4 read_frame_clean_lanes4(const WavetableData& data, int frame, cons
   return select(mask, lo + (hi - lo) * f4::load(mix_l), lo);
 }
 
+struct CubicRows {
+  f4 c0, c1, c2, c3;
+};
+
+PMO_WT_FORCE CubicRows cubic_transpose(f4 r0, f4 r1, f4 r2, f4 r3) {
+  const f4 t0(simde_mm_unpacklo_ps(r0.v, r1.v));
+  const f4 t2(simde_mm_unpackhi_ps(r0.v, r1.v));
+  const f4 t1(simde_mm_unpacklo_ps(r2.v, r3.v));
+  const f4 t3(simde_mm_unpackhi_ps(r2.v, r3.v));
+  return {f4(simde_mm_movelh_ps(t0.v, t1.v)), f4(simde_mm_movehl_ps(t1.v, t0.v)),
+          f4(simde_mm_movelh_ps(t2.v, t3.v)), f4(simde_mm_movehl_ps(t3.v, t2.v))};
+}
+
+inline constexpr float kRoundToIndex = 12582912.0f;
+inline constexpr uint32_t kIndexMask = uint32_t(kFrameSize - 1);
+#if defined(__aarch64__)
+inline constexpr int kReadsTogether = 4;
+#else
+inline constexpr int kReadsTogether = 1;
+#endif
+
+template <bool SameTable, class Emit>
+PMO_WT_FORCE void cubic_read16(const f4* const* cubics, const f4* xs, Emit&& emit) {
+  constexpr int n = kReadsTogether;
+  alignas(16) uint32_t index[16][4];
+  f4 g[16];
+  for (int j = 0; j < 16; ++j) {
+    const f4 rounded = xs[j] + f4(kRoundToIndex);
+    rounded.store(reinterpret_cast<float*>(index[j]));
+    g[j] = xs[j] - (rounded - f4(kRoundToIndex));
+  }
+  const f4* t0 = cubics[0];
+  const f4* t1 = SameTable ? t0 : cubics[1];
+  const f4* t2 = SameTable ? t0 : cubics[2];
+  const f4* t3 = SameTable ? t0 : cubics[3];
+  for (int j = 0; j < 16; j += n) {
+    CubicRows rows[n];
+    f4 y[n];
+    for (int q = 0; q < n; ++q) {
+      const uint32_t* at = index[j + q];
+      rows[q] = cubic_transpose(t0[at[0] & kIndexMask], t1[at[1] & kIndexMask],
+                                t2[at[2] & kIndexMask], t3[at[3] & kIndexMask]);
+    }
+    for (int q = 0; q < n; ++q) y[q] = rows[q].c3 * g[j + q];
+    for (int q = 0; q < n; ++q) y[q] = y[q] + rows[q].c2;
+    for (int q = 0; q < n; ++q) y[q] = y[q] * g[j + q];
+    for (int q = 0; q < n; ++q) y[q] = y[q] + rows[q].c1;
+    for (int q = 0; q < n; ++q) y[q] = y[q] * g[j + q];
+    for (int q = 0; q < n; ++q) y[q] = y[q] + rows[q].c0;
+    for (int q = 0; q < n; ++q) emit(j + q, y[q]);
+  }
+}
+
+PMO_WT_APART void cubic_read_lanes16(const f4* const* cubics, bool same_table, const f4* xs,
+                                     f4* out) {
+  if (same_table) cubic_read16<true>(cubics, xs, [&](int j, f4 y) { out[j] = y; });
+  else cubic_read16<false>(cubics, xs, [&](int j, f4 y) { out[j] = y; });
+}
+
+PMO_WT_APART void cubic_read_frames16(const f4* const* lo, bool same_lo, const f4* const* hi,
+                                      bool same_hi, bool blend, f4 frac, const f4* xs, f4* out) {
+  cubic_read_lanes16(lo, same_lo, xs, out);
+  if (!blend) return;
+  f4 upper[16];
+  cubic_read_lanes16(hi, same_hi, xs, upper);
+  for (int j = 0; j < 16; ++j) out[j] = out[j] + (upper[j] - out[j]) * frac;
+}
+
+PMO_WT_FORCE f4 table_position(f4 phase) {
+  const f4 zero(0.0f);
+  const f4 one(1.0f);
+  f4 p = select(phase < zero, phase + one, phase);
+  p = select(p >= one, p - one, p);
+  return p * f4(float(kFrameSize)) - f4(0.5f);
+}
+
+inline constexpr float kSqueezeSamples = 0.07957747155f * float(kFrameSize);
+
+struct SqueezeSteps {
+  f4 sine[8];
+  f4 cosine[8];
+  f4 offset[8];
+};
+
+PMO_WT_FORCE void squeeze_steps(f4 step_f, SqueezeSteps& out) {
+  const f4 h = step_f * f4(3.141592653589793f);
+  const f4 h2 = h * h;
+  const f4 sh = sin_poly_y2(h, h2);
+  const f4 ch = cos_poly_y2(h2);
+  const f4 two_sh = sh + sh;
+  const f4 ss = two_sh * ch;
+  const f4 dm = two_sh * sh;
+  const f4 step_x = step_f * f4(float(kFrameSize));
+  f4 s = sh;
+  f4 c = ch;
+  for (int k = 0; k < 8; ++k) {
+    out.sine[k] = s;
+    out.cosine[k] = c;
+    out.offset[k] = f4(float(k) + 0.5f) * step_x;
+    const f4 ns = s + (c * ss - s * dm);
+    const f4 nc = c - (s * ss + c * dm);
+    s = ns;
+    c = nc;
+  }
+}
+
+struct SqueezeCentre {
+  f4 x;
+  f4 sine;
+  f4 cosine;
+};
+
+PMO_WT_FORCE SqueezeCentre squeeze_centre(f4 mid, f4 coef_x) {
+  f4 s;
+  f4 c;
+  sincos_two_pi_signed(mid, s, c);
+  return {mid * f4(float(kFrameSize)) - f4(0.5f), coef_x * s, coef_x * c};
+}
+
+PMO_WT_FORCE void squeeze_spread(const SqueezeCentre& centre, const SqueezeSteps& steps, f4* xs) {
+  for (int k = 0; k < 8; ++k) {
+    const f4 a = centre.x - centre.sine * steps.cosine[k];
+    const f4 b = steps.offset[k] - centre.cosine * steps.sine[k];
+    xs[8 + k] = a + b;
+    xs[7 - k] = a - b;
+  }
+}
+
+PMO_WT_HOT void squeeze_positions(const double* rd, const double* step, f4 coef_x, f4* xs) {
+  alignas(16) float st_l[4];
+  double mid_l[4];
+  for (int l = 0; l < 4; ++l) {
+    double st = step[l];
+    if (!(st > -1e9 && st < 1e9)) st = 0.0;
+    if (st >= 0.5 || st < -0.5) st -= floor_d(st + 0.5);
+    st_l[l] = float(st);
+    mid_l[l] = rd[l] + 7.5 * double(st_l[l]);
+  }
+  SqueezeSteps steps;
+  squeeze_steps(f4::load(st_l), steps);
+  squeeze_spread(squeeze_centre(rd_to_signed_f4(mid_l), coef_x), steps, xs);
+}
+
+PMO_WT_APART void warp_positions(int model, f4 amount, const double* rd, const double* step, f4 inc,
+                                 f4* xs) {
+  if (model == 2 && !any(amount <= f4(0.0f))) {
+    squeeze_positions(rd, step, min(amount, f4(1.0f)) * f4(kSqueezeSamples), xs);
+    return;
+  }
+  f4 r_sub[16];
+  subphases_f4(rd, step, r_sub);
+  for (int j = 0; j < 16; ++j)
+    xs[j] = table_position(warp_phase_clean4(model, amount, r_sub[j], inc));
+}
+
+PMO_WT_HOT float phase_to_out(double phase) {
+  const float p = float(phase);
+  return p >= 1.0f ? 0.0f : p;
+}
+
 PMO_WT_HOT f4 hermite_read4(const float* table, int size, f4 phase) {
   const f4 x = phase * f4(float(size));
   const f4 fl = pmo::floor(x);
@@ -658,27 +916,7 @@ inline constexpr float kInvSqrtUnison[7] = {1.0f,
                                             0.3779644730092272f};
 
 #if defined(PMO_WT_HAS_AVX2)
-inline constexpr std::array<float, 8> f8_splat(float v) {
-  return {v, v, v, v, v, v, v, v};
-}
-
-inline constexpr std::array<std::array<float, 8>, 6> f8_kA = {
-    f8_splat(pmo::dsp::halfband_detail::kA[0]), f8_splat(pmo::dsp::halfband_detail::kA[1]),
-    f8_splat(pmo::dsp::halfband_detail::kA[2]), f8_splat(pmo::dsp::halfband_detail::kA[3]),
-    f8_splat(pmo::dsp::halfband_detail::kA[4]), f8_splat(pmo::dsp::halfband_detail::kA[5])};
-inline constexpr std::array<std::array<float, 8>, 6> f8_kB = {
-    f8_splat(pmo::dsp::halfband_detail::kB[0]), f8_splat(pmo::dsp::halfband_detail::kB[1]),
-    f8_splat(pmo::dsp::halfband_detail::kB[2]), f8_splat(pmo::dsp::halfband_detail::kB[3]),
-    f8_splat(pmo::dsp::halfband_detail::kB[4]), f8_splat(pmo::dsp::halfband_detail::kB[5])};
-
 struct alignas(32) Squeeze7AvxState {
-  alignas(32) float ax[4][6][8] = {};
-  alignas(32) float ay[4][6][8] = {};
-  alignas(32) float bx[4][6][8] = {};
-  alignas(32) float by[4][6][8] = {};
-  alignas(32) float pb[4][8] = {};
-  alignas(32) float lps1[4][8] = {};
-  alignas(32) float lps2[4][8] = {};
   alignas(32) float prev_read[8] = {};
   alignas(32) float peak_slope[8] = {};
   alignas(32) float have_prev[8] = {};
@@ -715,8 +953,7 @@ PMO_WT_AVX2 __m256 f8_sin_reduce(__m256 r) {
   return arg;
 }
 
-PMO_WT_AVX2 __m256 f8_sin_poly(__m256 arg) {
-  const __m256 y2 = _mm256_mul_ps(arg, arg);
+PMO_WT_AVX2 __m256 f8_sin_poly_y2(__m256 arg, __m256 y2) {
   __m256 p = _mm256_set1_ps(float(1.0 / 6227020800.0));
   p = _mm256_add_ps(_mm256_mul_ps(p, y2), _mm256_set1_ps(float(-1.0 / 39916800.0)));
   p = _mm256_add_ps(_mm256_mul_ps(p, y2), _mm256_set1_ps(float(1.0 / 362880.0)));
@@ -727,18 +964,90 @@ PMO_WT_AVX2 __m256 f8_sin_poly(__m256 arg) {
   return _mm256_mul_ps(p, arg);
 }
 
+PMO_WT_AVX2 __m256 f8_cos_poly_y2(__m256 y2) {
+  __m256 p = _mm256_set1_ps(float(1.0 / 479001600.0));
+  p = _mm256_add_ps(_mm256_mul_ps(p, y2), _mm256_set1_ps(float(-1.0 / 3628800.0)));
+  p = _mm256_add_ps(_mm256_mul_ps(p, y2), _mm256_set1_ps(float(1.0 / 40320.0)));
+  p = _mm256_add_ps(_mm256_mul_ps(p, y2), _mm256_set1_ps(float(-1.0 / 720.0)));
+  p = _mm256_add_ps(_mm256_mul_ps(p, y2), _mm256_set1_ps(float(1.0 / 24.0)));
+  p = _mm256_add_ps(_mm256_mul_ps(p, y2), _mm256_set1_ps(float(-0.5)));
+  return _mm256_add_ps(_mm256_mul_ps(p, y2), _mm256_set1_ps(1.0f));
+}
+
+PMO_WT_AVX2 void f8_sincos_two_pi_signed(__m256 r, __m256& s_out, __m256& c_out) {
+  const __m256 sign = _mm256_set1_ps(-0.0f);
+  const __m256 a_r = _mm256_andnot_ps(sign, r);
+  const __m256 gt = f8_gt(a_r, _mm256_set1_ps(0.25f));
+  const __m256 q = f8_select(gt, _mm256_sub_ps(_mm256_set1_ps(0.5f), a_r), a_r);
+  const __m256 arg = _mm256_mul_ps(q, _mm256_set1_ps(6.283185307179586f));
+  const __m256 y2 = _mm256_mul_ps(arg, arg);
+  const __m256 s_abs = f8_sin_poly_y2(arg, y2);
+  s_out = _mm256_xor_ps(s_abs, _mm256_and_ps(r, sign));
+  const __m256 c_abs = f8_cos_poly_y2(y2);
+  c_out = f8_select(gt, _mm256_xor_ps(c_abs, sign), c_abs);
+}
+
+PMO_WT_AVX2 __m256 f8_sin_poly(__m256 arg) {
+  return f8_sin_poly_y2(arg, _mm256_mul_ps(arg, arg));
+}
+
 PMO_WT_AVX2 __m256 f8_sin_unit(__m256 r) {
   return f8_sin_poly(f8_sin_reduce(r));
 }
 
-PMO_WT_AVX2 __m256 f8_frac_off(__m256d rd0, __m256d rd1, __m256d o0, __m256d o1) {
-  const __m256d d0 = _mm256_add_pd(rd0, o0);
-  const __m256d d1 = _mm256_add_pd(rd1, o1);
-  const __m256d r0 = _mm256_sub_pd(d0, _mm256_floor_pd(d0));
-  const __m256d r1 = _mm256_sub_pd(d1, _mm256_floor_pd(d1));
-  const __m128 f0 = _mm256_cvtpd_ps(r0);
-  const __m128 f1 = _mm256_cvtpd_ps(r1);
-  return _mm256_insertf128_ps(_mm256_castps128_ps256(f0), f1, 1);
+PMO_WT_AVX2 __m128 f8_mid_signed(__m256d p) {
+  const __m256d one = _mm256_set1_pd(1.0);
+  return _mm256_cvtpd_ps(_mm256_sub_pd(
+      p, _mm256_and_pd(_mm256_cmp_pd(p, _mm256_set1_pd(0.5), _CMP_GE_OQ), one)));
+}
+
+PMO_WT_AVX2 __m256 f8_pair(f4 lo, f4 hi) {
+  return _mm256_insertf128_ps(_mm256_castps128_ps256(lo.v), hi.v, 1);
+}
+
+template <bool SameTable>
+PMO_WT_AVX2 __m256 f8_cubic_eval_offsets(const char* b0, const char* b1, const char* b2,
+                                         const char* b3, const uint32_t* off, __m256 f) {
+  const __m256 r0 = _mm256_insertf128_ps(
+      _mm256_castps128_ps256(_mm_load_ps(reinterpret_cast<const float*>(b0 + off[0]))),
+      _mm_load_ps(reinterpret_cast<const float*>(b0 + off[4])), 1);
+  const __m256 r1 = _mm256_insertf128_ps(
+      _mm256_castps128_ps256(_mm_load_ps(reinterpret_cast<const float*>(b1 + off[1]))),
+      _mm_load_ps(reinterpret_cast<const float*>(b1 + off[5])), 1);
+  const __m256 r2 = _mm256_insertf128_ps(
+      _mm256_castps128_ps256(_mm_load_ps(reinterpret_cast<const float*>(b2 + off[2]))),
+      _mm_load_ps(reinterpret_cast<const float*>(b2 + off[6])), 1);
+  const __m256 r3 = _mm256_insertf128_ps(
+      _mm256_castps128_ps256(_mm_load_ps(reinterpret_cast<const float*>(b3 + off[3]))),
+      _mm_load_ps(reinterpret_cast<const float*>(b3 + off[7])), 1);
+  const __m256 u0 = _mm256_unpacklo_ps(r0, r1);
+  const __m256 u2 = _mm256_unpackhi_ps(r0, r1);
+  const __m256 u1 = _mm256_unpacklo_ps(r2, r3);
+  const __m256 u3 = _mm256_unpackhi_ps(r2, r3);
+  const __m256 c3 = _mm256_shuffle_ps(u2, u3, _MM_SHUFFLE(3, 2, 3, 2));
+  const __m256 c2 = _mm256_shuffle_ps(u2, u3, _MM_SHUFFLE(1, 0, 1, 0));
+  __m256 y = _mm256_add_ps(_mm256_mul_ps(c3, f), c2);
+  const __m256 c1 = _mm256_shuffle_ps(u0, u1, _MM_SHUFFLE(3, 2, 3, 2));
+  const __m256 c0 = _mm256_shuffle_ps(u0, u1, _MM_SHUFFLE(1, 0, 1, 0));
+  y = _mm256_add_ps(_mm256_mul_ps(y, f), c1);
+  return _mm256_add_ps(_mm256_mul_ps(y, f), c0);
+}
+
+template <bool SameTable>
+PMO_WT_AVX2 __m256 f8_cubic_read(const f4* const* cubics, __m256 x) {
+  static_assert(sizeof(f4) == 16);
+  const __m256 round_c = _mm256_set1_ps(kRoundToIndex);
+  const __m256 rounded = _mm256_add_ps(x, round_c);
+  const __m256 f = _mm256_sub_ps(x, _mm256_sub_ps(rounded, round_c));
+  const __m256i idx = _mm256_and_si256(_mm256_slli_epi32(_mm256_castps_si256(rounded), 4),
+                                       _mm256_set1_epi32((kFrameSize - 1) << 4));
+  alignas(32) uint32_t off[8];
+  _mm256_store_si256(reinterpret_cast<__m256i*>(off), idx);
+  const char* b0 = reinterpret_cast<const char*>(cubics[0]);
+  const char* b1 = SameTable ? b0 : reinterpret_cast<const char*>(cubics[1]);
+  const char* b2 = SameTable ? b0 : reinterpret_cast<const char*>(cubics[2]);
+  const char* b3 = SameTable ? b0 : reinterpret_cast<const char*>(cubics[3]);
+  return f8_cubic_eval_offsets<SameTable>(b0, b1, b2, b3, off, f);
 }
 
 PMO_WT_AVX2 __m256 f8_hermite_eval(__m256 x, __m256 fl, __m256 xm1, __m256 x0, __m256 x1,
@@ -795,10 +1104,6 @@ PMO_WT_AVX2 __m256 f8_hermite_padded(const float* table, int size, __m256 phase)
   const __m256 x1 = _mm256_shuffle_ps(t2, t3, _MM_SHUFFLE(1, 0, 1, 0));
   const __m256 x2 = _mm256_shuffle_ps(t2, t3, _MM_SHUFFLE(3, 2, 3, 2));
   return f8_hermite_eval(x, fl, xm1, x0, x1, x2);
-}
-
-PMO_WT_AVX2_NOINLINE inline void f8_hermite_16(const float* table, const __m256* warped, __m256* subs) {
-  for (int j = 0; j < 16; ++j) subs[j] = f8_hermite_padded(table, kFrameSize, warped[j]);
 }
 
 PMO_WT_AVX2 __m256 f8_hermite_same(const float* table, int size, __m256 phase) {
@@ -938,163 +1243,6 @@ PMO_WT_AVX2 bool f8_mip_selection(__m256 abs_inc, int* lo, int* hi, float* mix) 
   return false;
 }
 
-template <int Pairs>
-PMO_WT_AVX2_STREAM void f8_down_stream(Squeeze7AvxState& st, int s, const __m256* in, __m256* out,
-                                int samples) {
-  __m256 syA0 = _mm256_load_ps(&st.ay[s][0][0]);
-  __m256 syA1 = _mm256_load_ps(&st.ay[s][1][0]);
-  __m256 syA2 = _mm256_load_ps(&st.ay[s][2][0]);
-  __m256 syA3 = _mm256_load_ps(&st.ay[s][3][0]);
-  __m256 syA4 = _mm256_load_ps(&st.ay[s][4][0]);
-  __m256 syA5 = _mm256_load_ps(&st.ay[s][5][0]);
-  __m256 syB0 = _mm256_load_ps(&st.by[s][0][0]);
-  __m256 syB1 = _mm256_load_ps(&st.by[s][1][0]);
-  __m256 syB2 = _mm256_load_ps(&st.by[s][2][0]);
-  __m256 syB3 = _mm256_load_ps(&st.by[s][3][0]);
-  __m256 syB4 = _mm256_load_ps(&st.by[s][4][0]);
-  __m256 syB5 = _mm256_load_ps(&st.by[s][5][0]);
-  const int total = samples * Pairs;
-  const __m256 first_ax = _mm256_load_ps(&st.ax[s][0][0]);
-  const __m256 first_bx = _mm256_load_ps(&st.bx[s][0][0]);
-  const __m256* const first_in = in;
-  __m256 prev_b = _mm256_load_ps(&st.pb[s][0]);
-#pragma GCC unroll 1
-  for (int g = 0; g < total; ++g) {
-    {
-      __m256 x = first_in[2 * g];
-      __m256 old = g == 0 ? first_ax : first_in[2 * g - 2];
-      {
-        const __m256 t = syA0;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kA[0].data())), old);
-        syA0 = x;
-        old = t;
-      }
-      {
-        const __m256 t = syA1;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kA[1].data())), old);
-        syA1 = x;
-        old = t;
-      }
-      {
-        const __m256 t = syA2;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kA[2].data())), old);
-        syA2 = x;
-        old = t;
-      }
-      {
-        const __m256 t = syA3;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kA[3].data())), old);
-        syA3 = x;
-        old = t;
-      }
-      {
-        const __m256 t = syA4;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kA[4].data())), old);
-        syA4 = x;
-        old = t;
-      }
-      {
-        const __m256 t = syA5;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kA[5].data())), old);
-        syA5 = x;
-        old = t;
-      }
-      out[g] = x;
-    }
-    {
-      __m256 x = first_in[2 * g + 1];
-      __m256 old = g == 0 ? first_bx : first_in[2 * g - 1];
-      {
-        const __m256 t = syB0;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kB[0].data())), old);
-        syB0 = x;
-        old = t;
-      }
-      {
-        const __m256 t = syB1;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kB[1].data())), old);
-        syB1 = x;
-        old = t;
-      }
-      {
-        const __m256 t = syB2;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kB[2].data())), old);
-        syB2 = x;
-        old = t;
-      }
-      {
-        const __m256 t = syB3;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kB[3].data())), old);
-        syB3 = x;
-        old = t;
-      }
-      {
-        const __m256 t = syB4;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kB[4].data())), old);
-        syB4 = x;
-        old = t;
-      }
-      {
-        const __m256 t = syB5;
-        x = _mm256_add_ps(_mm256_mul_ps(_mm256_sub_ps(x, t), _mm256_load_ps(f8_kB[5].data())), old);
-        syB5 = x;
-        old = t;
-      }
-      const __m256 aout = out[g];
-      out[g] = _mm256_mul_ps(_mm256_add_ps(aout, prev_b), _mm256_set1_ps(0.5f));
-      prev_b = x;
-    }
-  }
-  _mm256_store_ps(&st.ay[s][0][0], syA0);
-  _mm256_store_ps(&st.ay[s][1][0], syA1);
-  _mm256_store_ps(&st.ay[s][2][0], syA2);
-  _mm256_store_ps(&st.ay[s][3][0], syA3);
-  _mm256_store_ps(&st.ay[s][4][0], syA4);
-  _mm256_store_ps(&st.ay[s][5][0], syA5);
-  _mm256_store_ps(&st.by[s][0][0], syB0);
-  _mm256_store_ps(&st.by[s][1][0], syB1);
-  _mm256_store_ps(&st.by[s][2][0], syB2);
-  _mm256_store_ps(&st.by[s][3][0], syB3);
-  _mm256_store_ps(&st.by[s][4][0], syB4);
-  _mm256_store_ps(&st.by[s][5][0], syB5);
-  _mm256_store_ps(&st.ax[s][0][0], first_in[2 * total - 2]);
-  _mm256_store_ps(&st.bx[s][0][0], first_in[2 * total - 1]);
-  _mm256_store_ps(&st.pb[s][0], prev_b);
-}
-
-PMO_WT_AVX2_NOINLINE inline void f8_lowpass_stream(Squeeze7AvxState& st, const __m256* lb0,
-                                               const __m256* lb1, const __m256* lb2,
-                                               const __m256* la1, const __m256* la2,
-                                               const __m256* in, float* out, int ns) {
-  __m256 p1[4];
-  __m256 p2[4];
-  for (int s = 0; s < 4; ++s) {
-    p1[s] = _mm256_load_ps(&st.lps1[s][0]);
-    p2[s] = _mm256_load_ps(&st.lps2[s][0]);
-  }
-  for (int i = 0; i < ns; ++i) {
-    __m256 x = in[i];
-    for (int s = 0; s < 4; ++s) {
-      const __m256 y = _mm256_add_ps(_mm256_mul_ps(lb0[s], x), p1[s]);
-      const __m256 s1 = _mm256_add_ps(
-          _mm256_sub_ps(_mm256_mul_ps(lb1[s], x), _mm256_mul_ps(la1[s], y)), p2[s]);
-      p2[s] = _mm256_sub_ps(_mm256_mul_ps(lb2[s], x), _mm256_mul_ps(la2[s], y));
-      p1[s] = s1;
-      x = y;
-    }
-    __m256 value = _mm256_min_ps(_mm256_set1_ps(1.5f), _mm256_max_ps(_mm256_set1_ps(-1.5f), x));
-    alignas(32) float vals[8];
-    _mm256_store_ps(vals, value);
-    float sum = 0.0f;
-    for (int v = 0; v < 7; ++v) sum += vals[v];
-    out[i] = sum * kInvSqrtUnison[6];
-  }
-  for (int s = 0; s < 4; ++s) {
-    _mm256_store_ps(&st.lps1[s][0], p1[s]);
-    _mm256_store_ps(&st.lps2[s][0], p2[s]);
-  }
-}
-
 #endif
 
 inline float read_frame_clean(const WavetableData& data, int frame, int lvl_lo, int lvl_hi,
@@ -1167,28 +1315,6 @@ inline const char* generated_name(int kind) {
 
 const char* generated_filename(int kind);
 bool write_wt_file(const std::string& path, const std::vector<std::vector<float>>& frames);
-
-__attribute__((noinline)) inline void warp_squeeze_phases(
-    const double* rd, const double* step, f4 squeeze_coef, f4* phases) {
-  const simde__m128d rd0 = simde_mm_loadu_pd(rd);
-  const simde__m128d rd1 = simde_mm_loadu_pd(rd + 2);
-  const simde__m128d st0 = simde_mm_loadu_pd(step);
-  const simde__m128d st1 = simde_mm_loadu_pd(step + 2);
-  for (int j = 0; j < 16; j += 4) {
-    const f4 r0 = frac4_pd(rd0, rd1, st0, st1, j);
-    const f4 r1 = frac4_pd(rd0, rd1, st0, st1, j + 1);
-    const f4 r2 = frac4_pd(rd0, rd1, st0, st1, j + 2);
-    const f4 r3 = frac4_pd(rd0, rd1, st0, st1, j + 3);
-    const f4 s0 = sin_two_pi_unit(r0);
-    const f4 s1 = sin_two_pi_unit(r1);
-    const f4 s2 = sin_two_pi_unit(r2);
-    const f4 s3 = sin_two_pi_unit(r3);
-    phases[j] = r0 - squeeze_coef * s0;
-    phases[j + 1] = r1 - squeeze_coef * s1;
-    phases[j + 2] = r2 - squeeze_coef * s2;
-    phases[j + 3] = r3 - squeeze_coef * s3;
-  }
-}
 
 inline f4 f4_set_lane(f4 dst, int lane, float v) {
   alignas(16) float t[4];
@@ -1309,6 +1435,7 @@ struct WavetableState {
   float fade_old_amount = 0.0f;
   float last_warp_amount = 0.0f;
   bool clear_filters = false;
+  bool per_copy_filters = false;
   bool fresh = true;
   int prev_unison = 0;
   int hold_frames = 0;
@@ -1319,35 +1446,8 @@ struct WavetableState {
   bool avx_active = false;
 
   void sync_f4_to_avx() {
-    for (int s = 0; s < 4; ++s) {
-      for (int g = 0; g < 2; ++g) {
-        alignas(16) float t[4];
-        down[s][g].ax1[0].store(t);
-        for (int l = 0; l < 4; ++l) avx.ax[s][0][g * 4 + l] = t[l];
-        for (int l = 0; l < 4; ++l) avx.ax[s][1][g * 4 + l] = t[l];
-        for (int i = 0; i < 6; ++i) {
-          down[s][g].ay1[i].store(t);
-          for (int l = 0; l < 4; ++l) avx.ay[s][i][g * 4 + l] = t[l];
-        }
-        down[s][g].bx1[0].store(t);
-        for (int l = 0; l < 4; ++l) avx.bx[s][0][g * 4 + l] = t[l];
-        for (int l = 0; l < 4; ++l) avx.bx[s][1][g * 4 + l] = t[l];
-        for (int i = 0; i < 6; ++i) {
-          down[s][g].by1[i].store(t);
-          for (int l = 0; l < 4; ++l) avx.by[s][i][g * 4 + l] = t[l];
-        }
-        down[s][g].prev_b.store(t);
-        for (int l = 0; l < 4; ++l) avx.pb[s][g * 4 + l] = t[l];
-      }
-    }
     for (int g = 0; g < 2; ++g) {
       alignas(16) float t[4];
-      for (int s = 0; s < 4; ++s) {
-        lp_s1[g][s].store(t);
-        for (int l = 0; l < 4; ++l) avx.lps1[s][g * 4 + l] = t[l];
-        lp_s2[g][s].store(t);
-        for (int l = 0; l < 4; ++l) avx.lps2[s][g * 4 + l] = t[l];
-      }
       prev_read[g].store(t);
       for (int l = 0; l < 4; ++l) avx.prev_read[g * 4 + l] = t[l];
       peak_slope[g].store(t);
@@ -1360,42 +1460,8 @@ struct WavetableState {
   }
 
   void sync_avx_to_f4() {
-    for (int s = 0; s < 4; ++s) {
-      for (int g = 0; g < 2; ++g) {
-        alignas(16) float t[4];
-        alignas(16) float prev[4];
-        for (int l = 0; l < 4; ++l) t[l] = avx.ax[s][0][g * 4 + l];
-        down[s][g].ax1[0] = f4::load(t);
-        for (int i = 0; i < 6; ++i) {
-          for (int l = 0; l < 4; ++l) t[l] = avx.ay[s][i][g * 4 + l];
-          down[s][g].ay1[i] = f4::load(t);
-          if (i > 0) {
-            for (int l = 0; l < 4; ++l) prev[l] = avx.ay[s][i - 1][g * 4 + l];
-            down[s][g].ax1[i] = f4::load(prev);
-          }
-        }
-        for (int l = 0; l < 4; ++l) t[l] = avx.bx[s][0][g * 4 + l];
-        down[s][g].bx1[0] = f4::load(t);
-        for (int i = 0; i < 6; ++i) {
-          for (int l = 0; l < 4; ++l) t[l] = avx.by[s][i][g * 4 + l];
-          down[s][g].by1[i] = f4::load(t);
-          if (i > 0) {
-            for (int l = 0; l < 4; ++l) prev[l] = avx.by[s][i - 1][g * 4 + l];
-            down[s][g].bx1[i] = f4::load(prev);
-          }
-        }
-        for (int l = 0; l < 4; ++l) t[l] = avx.pb[s][g * 4 + l];
-        down[s][g].prev_b = f4::load(t);
-      }
-    }
     for (int g = 0; g < 2; ++g) {
       alignas(16) float t[4];
-      for (int s = 0; s < 4; ++s) {
-        for (int l = 0; l < 4; ++l) t[l] = avx.lps1[s][g * 4 + l];
-        lp_s1[g][s] = f4::load(t);
-        for (int l = 0; l < 4; ++l) t[l] = avx.lps2[s][g * 4 + l];
-        lp_s2[g][s] = f4::load(t);
-      }
       for (int l = 0; l < 4; ++l) t[l] = avx.prev_read[g * 4 + l];
       prev_read[g] = f4::load(t);
       for (int l = 0; l < 4; ++l) t[l] = avx.peak_slope[g * 4 + l];
@@ -1407,6 +1473,42 @@ struct WavetableState {
     }
   }
 #endif
+
+  void enter_per_copy_filters(int prev_n_uni) {
+    if (per_copy_filters) return;
+    if (prev_n_uni > 1) {
+      const float inv = 1.0f / float(prev_n_uni);
+      auto scale_lane0 = [&](f4 v) {
+        alignas(16) float t[4];
+        v.store(t);
+        t[0] *= inv;
+        return f4::load(t);
+      };
+      for (int s = 0; s < 4; ++s) {
+        for (int i = 0; i < 6; ++i) {
+          down[s][0].ax1[i] = scale_lane0(down[s][0].ax1[i]);
+          down[s][0].ay1[i] = scale_lane0(down[s][0].ay1[i]);
+          down[s][0].bx1[i] = scale_lane0(down[s][0].bx1[i]);
+          down[s][0].by1[i] = scale_lane0(down[s][0].by1[i]);
+        }
+        down[s][0].prev_b = scale_lane0(down[s][0].prev_b);
+      }
+      for (int s = 0; s < 4; ++s) {
+        lp_s1[0][s] = scale_lane0(lp_s1[0][s]);
+        lp_s2[0][s] = scale_lane0(lp_s2[0][s]);
+      }
+      for (int v = 1; v < prev_n_uni; ++v) {
+        const int g1 = v / 4;
+        const int l1 = v % 4;
+        for (int s = 0; s < 4; ++s) down[s][g1].copy_lane_from(down[s][0], 0, l1);
+        for (int s = 0; s < 4; ++s) {
+          lp_s1[g1][s] = f4_copy_lane(lp_s1[g1][s], l1, lp_s1[0][s], 0);
+          lp_s2[g1][s] = f4_copy_lane(lp_s2[g1][s], l1, lp_s2[0][s], 0);
+        }
+      }
+    }
+    per_copy_filters = true;
+  }
 
   f4 lowpass_vec(int g, f4 x) {
     for (int s = 0; s < 4; ++s) {
@@ -1473,6 +1575,7 @@ struct WavetableState {
     fade_old_amount = 0.0f;
     last_warp_amount = 0.0f;
     clear_filters = false;
+    per_copy_filters = false;
     fresh = true;
 #if defined(PMO_WT_HAS_AVX2)
     avx = Squeeze7AvxState{};
@@ -1516,13 +1619,15 @@ struct WavetableInfo {
       {"detune", "Detune", 0.0f, 100.0f, 0.0f, Unit::Plain}};
 };
 
-struct Wavetable : WavetableInfo {
+struct WavetableScalar : WavetableInfo {
   static constexpr ModuleInfo info = {"wavetable", "Wavetable", inlets, outlets, params, "Oscillators", "Wavetables with Warp; factory tables and user .wav / .wt import."};
 
   static std::shared_ptr<const WavetableData> load(const pmo::Json& data, const pmo::Setup& setup);
 
   void prepare(const pmo::Setup& setup) { state_.prepare_state(setup.sample_rate); }
   void reset() { state_.reset_all(); }
+  WavetableState& state() { return state_; }
+  const WavetableState& state() const { return state_; }
 
   void process(const pmo::LaneIo& io) {
     const WavetableData* data = io.data<WavetableData>();
@@ -1624,17 +1729,19 @@ struct Wavetable : WavetableInfo {
     const bool fast_warp_now = block_inc < 0.06f;
     const bool fast_path =
         data != nullptr && n_frames > 0 && cache_inc && pre_detune && n_uni_block == 7 &&
+        unison_p[0] == 7.0f && !state_.per_copy_filters &&
+        (state_.fresh || state_.prev_unison == 7) &&
         frame_steady && block_frame_frac == 0.0f && block_frame_hi == block_frame_lo && !raw &&
-        model == 2 && warp_steady && fast_warp_amount > 0.0f && std::isfinite(block_inc) &&
+        !fast_warp_now && model == 2 && warp_steady && fast_warp_amount > 0.0f && std::isfinite(block_inc) &&
         block_inc > 0.0f && std::isfinite(fast_warp_amount) && !pitch_connected && !fm_connected &&
         !pm_connected && !phase_connected && !io.connected(kReset) && state_.fade_left == 0 &&
-        (!state_.have_out || state_.path_warp == fast_warp_now);
+        (!state_.have_out || !state_.path_warp);
     if (fast_path && __builtin_cpu_supports("avx2")) {
       if (!state_.avx_active) {
         state_.sync_f4_to_avx();
         state_.avx_active = true;
       }
-      process_squeeze7(io, *data, block_frame_lo, block_inc, fast_warp_amount, inc_vs);
+      process_squeeze7(io, *data, block_frame_lo, fast_warp_amount, inc_vs);
       return;
     }
     if (state_.avx_active) {
@@ -1645,8 +1752,10 @@ struct Wavetable : WavetableInfo {
 
     for (int i = 0; i < io.frames; ++i) {
       const bool rise = state_.gate.step(reset_in[i]) == Edge::Rise;
+      const float raw_uni = unison_p[i];
       float uni_f = pre_detune && n_uni_block > 0 ? float(n_uni_block)
-                                                   : floor_f(unison_p[i] + 0.5f);
+                                                   : floor_f(raw_uni + 0.5f);
+      if (uni_f < 1.0f) uni_f = 1.0f;
       if (uni_f > 7.0f) uni_f = 7.0f;
       const int n_uni = int(uni_f);
       if (i == 0 && state_.fresh) {
@@ -1671,6 +1780,10 @@ struct Wavetable : WavetableInfo {
         state_.fade_old_amount = 0.0f;
         state_.last_warp_amount = 0.0f;
         state_.clear_filters = true;
+        state_.per_copy_filters = false;
+      }
+      if (!state_.per_copy_filters && (n_uni != state_.prev_unison || raw_uni != float(n_uni))) {
+        state_.enter_per_copy_filters(state_.prev_unison);
       }
       if (n_uni > state_.prev_unison) {
         for (int v = state_.prev_unison; v != n_uni; ++v) state_.copy_voice(0, v);
@@ -1711,7 +1824,7 @@ struct Wavetable : WavetableInfo {
         frame_frac = frame_now - float(frame_lo);
         frame_hi = frame_lo + 1 < n_frames ? frame_lo + 1 : frame_lo;
       }
-      phase_out[i] = float(state_.phase[0] - double(floor_f(float(state_.phase[0]))));
+      phase_out[i] = phase_to_out(state_.phase[0]);
       const int padded_uni = (n_uni + 3) & ~3;
       double read_ds[8] = {};
       float rfs[8];
@@ -1855,6 +1968,8 @@ struct Wavetable : WavetableInfo {
       float warp_vals[8] = {};
       float mip_vals[8] = {};
       float raw_vals[8] = {};
+      float warp_sum = 0.0f;
+      bool have_warp_sum = false;
       if (data != nullptr && n_frames > 0) {
         if (raw) {
           for (int v = 0; v < n_uni; ++v) {
@@ -1877,14 +1992,13 @@ struct Wavetable : WavetableInfo {
             state_.clear_filters = false;
           }
           const float warp_render_amount = warp_now ? warp_amount : state_.fade_old_amount;
-          const float warp_a = warp_render_amount < 1.0f ? warp_render_amount : 1.0f;
-          const f4 squeeze_coef = f4(warp_a) * f4(0.07957747155f);
-          const bool fast_squeeze = model == 2 && warp_render_amount > 0.0f;
           const f4 amount_f(warp_render_amount);
-          const float* lo_table = data->level(frame_lo, 0);
+          const f4* lo_table = data->level0_cubic(frame_lo);
           const bool frame_blend = frame_frac > 0.0f && frame_hi != frame_lo;
-          const float* hi_table = frame_blend ? data->level(frame_hi, 0) : lo_table;
+          const f4* hi_table = frame_blend ? data->level0_cubic(frame_hi) : lo_table;
           const f4 frame_frac_f(frame_frac);
+          const bool shared_filter = !state_.per_copy_filters;
+          float sum_subs[16] = {};
           for (int g = 0; g * 4 < n_uni; ++g) {
             const int base = g * 4;
             double rd_l[4];
@@ -1899,63 +2013,54 @@ struct Wavetable : WavetableInfo {
               steps_l[l] = step;
             }
             const f4 inc_f = f4::load(inc_l);
-            f4 phases[16];
-            if (fast_squeeze) {
-              warp_squeeze_phases(rd_l, steps_l, squeeze_coef, phases);
-            } else {
-              const simde__m128d rd0 = simde_mm_loadu_pd(rd_l);
-              const simde__m128d rd1 = simde_mm_loadu_pd(rd_l + 2);
-              const simde__m128d st0 = simde_mm_loadu_pd(steps_l);
-              const simde__m128d st1 = simde_mm_loadu_pd(steps_l + 2);
-              for (int j = 0; j < 16; j += 4) {
-                const f4 p0 = warp_phase_clean4(model, amount_f, frac4_pd(rd0, rd1, st0, st1, j), inc_f);
-                const f4 p1 =
-                    warp_phase_clean4(model, amount_f, frac4_pd(rd0, rd1, st0, st1, j + 1), inc_f);
-                const f4 p2 =
-                    warp_phase_clean4(model, amount_f, frac4_pd(rd0, rd1, st0, st1, j + 2), inc_f);
-                const f4 p3 =
-                    warp_phase_clean4(model, amount_f, frac4_pd(rd0, rd1, st0, st1, j + 3), inc_f);
-                phases[j] = p0;
-                phases[j + 1] = p1;
-                phases[j + 2] = p2;
-                phases[j + 3] = p3;
-              }
-            }
+            f4 xs[16];
+            warp_positions(model, amount_f, rd_l, steps_l, inc_f, xs);
             f4 subs[16];
-            if (frame_blend) {
-              for (int j = 0; j < 16; j += 4) {
-                for (int k = 0; k < 4; ++k) {
-                  const f4 ph = phases[j + k];
-                  const f4 a_ = hermite_read4(lo_table, kFrameSize, ph);
-                  const f4 b_ = hermite_read4(hi_table, kFrameSize, ph);
-                  subs[j + k] = a_ + (b_ - a_) * frame_frac_f;
-                }
+            cubic_read_frames16(&lo_table, true, &hi_table, true, frame_blend, frame_frac_f, xs,
+                                subs);
+            if (shared_filter) {
+              const int ng = n_uni - base < 4 ? n_uni - base : 4;
+              for (int j = 0; j < 16; ++j) {
+                alignas(16) float sl[4];
+                subs[j].store(sl);
+                float acc = sum_subs[j];
+                for (int l = 0; l < ng; ++l) acc += sl[l];
+                sum_subs[j] = acc;
               }
             } else {
-              for (int j = 0; j < 16; j += 4) {
-                const f4 s0 = hermite_read4(lo_table, kFrameSize, phases[j]);
-                const f4 s1 = hermite_read4(lo_table, kFrameSize, phases[j + 1]);
-                const f4 s2 = hermite_read4(lo_table, kFrameSize, phases[j + 2]);
-                const f4 s3 = hermite_read4(lo_table, kFrameSize, phases[j + 3]);
-                subs[j] = s0;
-                subs[j + 1] = s1;
-                subs[j + 2] = s2;
-                subs[j + 3] = s3;
-              }
+              f4 stage[8];
+              for (int j = 0; j < 8; ++j)
+                stage[j] = state_.down[0][g].process(subs[2 * j], subs[2 * j + 1]);
+              f4 st4[4];
+              for (int j = 0; j < 4; ++j)
+                st4[j] = state_.down[1][g].process(stage[2 * j], stage[2 * j + 1]);
+              const f4 s0 = state_.down[2][g].process(st4[0], st4[1]);
+              const f4 s1 = state_.down[2][g].process(st4[2], st4[3]);
+              f4 value = state_.lowpass_vec(g, state_.down[3][g].process(s0, s1));
+              value = min(f4(1.5f), max(f4(-1.5f), value));
+              alignas(16) float vf[4];
+              value.store(vf);
+              for (int l = 0; l < 4; ++l) warp_vals[base + l] = vf[l];
             }
+          }
+          if (shared_filter) {
             f4 stage[8];
             for (int j = 0; j < 8; ++j)
-              stage[j] = state_.down[0][g].process(subs[2 * j], subs[2 * j + 1]);
+              stage[j] = state_.down[0][0].process(f4(sum_subs[2 * j]), f4(sum_subs[2 * j + 1]));
             f4 st4[4];
             for (int j = 0; j < 4; ++j)
-              st4[j] = state_.down[1][g].process(stage[2 * j], stage[2 * j + 1]);
-            const f4 s0 = state_.down[2][g].process(st4[0], st4[1]);
-            const f4 s1 = state_.down[2][g].process(st4[2], st4[3]);
-            f4 value = state_.lowpass_vec(g, state_.down[3][g].process(s0, s1));
-            value = min(f4(1.5f), max(f4(-1.5f), value));
+              st4[j] = state_.down[1][0].process(stage[2 * j], stage[2 * j + 1]);
+            const f4 s0 = state_.down[2][0].process(st4[0], st4[1]);
+            const f4 s1 = state_.down[2][0].process(st4[2], st4[3]);
+            const f4 value = state_.lowpass_vec(0, state_.down[3][0].process(s0, s1));
+            const float lim = 1.5f * float(n_uni);
             alignas(16) float vf[4];
             value.store(vf);
-            for (int l = 0; l < 4; ++l) warp_vals[base + l] = vf[l];
+            float v0 = vf[0];
+            if (v0 > lim) v0 = lim;
+            if (v0 < -lim) v0 = -lim;
+            warp_sum = v0;
+            have_warp_sum = true;
           }
         }
         if (need_mip) {
@@ -2011,14 +2116,17 @@ struct Wavetable : WavetableInfo {
         for (int v = 0; v < n_uni; ++v) sum += raw_vals[v];
         outv = sum * kInvSqrtUnison[n_uni - 1];
       } else if (fade_active) {
-        float new_sum = 0.0f;
-        float old_sum = 0.0f;
-        for (int v = 0; v < n_uni; ++v) {
-          new_sum += warp_now ? warp_vals[v] : mip_vals[v];
-          old_sum += state_.fade_old_warp ? warp_vals[v] : mip_vals[v];
+        float mip_sum = 0.0f;
+        if (need_mip) {
+          for (int v = 0; v < n_uni; ++v) mip_sum += mip_vals[v];
         }
-        const float new_out = new_sum * kInvSqrtUnison[n_uni - 1];
-        const float old_out = old_sum * kInvSqrtUnison[n_uni - 1];
+        float w_sum = warp_sum;
+        if (need_warp && !have_warp_sum) {
+          w_sum = 0.0f;
+          for (int v = 0; v < n_uni; ++v) w_sum += warp_vals[v];
+        }
+        const float new_out = (warp_now ? w_sum : mip_sum) * kInvSqrtUnison[n_uni - 1];
+        const float old_out = (state_.fade_old_warp ? w_sum : mip_sum) * kInvSqrtUnison[n_uni - 1];
         const float w = float(state_.fade_left) * (1.0f / float(kPathFadeFrames));
         outv = state_.fade_left >= kPathFadeFrames
                    ? old_out
@@ -2026,7 +2134,15 @@ struct Wavetable : WavetableInfo {
         --state_.fade_left;
       } else {
         float sum = 0.0f;
-        for (int v = 0; v < n_uni; ++v) sum += warp_now ? warp_vals[v] : mip_vals[v];
+        if (warp_now) {
+          if (have_warp_sum) {
+            sum = warp_sum;
+          } else {
+            for (int v = 0; v < n_uni; ++v) sum += warp_vals[v];
+          }
+        } else {
+          for (int v = 0; v < n_uni; ++v) sum += mip_vals[v];
+        }
         outv = sum * kInvSqrtUnison[n_uni - 1];
       }
       out[i] = outv;
@@ -2036,9 +2152,8 @@ struct Wavetable : WavetableInfo {
  private:
 #if defined(PMO_WT_HAS_AVX2)
   PMO_WT_AVX2_FN void process_squeeze7(const pmo::LaneIo& io, const WavetableData& data,
-                                       int frame_lo, float block_inc, float warp_amount,
+                                       int frame_lo, float warp_amount,
                                        const float* inc_vs) {
-    const bool warp_now = block_inc < 0.06f;
     if (state_.fresh) {
       for (int v = 1; v < WavetableState::kVoices; ++v)
         state_.phase[v] = double(io.rng().uniform());
@@ -2047,44 +2162,15 @@ struct Wavetable : WavetableInfo {
     state_.gate.reset();
     state_.prev_unison = 7;
     if (!state_.have_out) {
-      state_.path_warp = warp_now;
+      state_.path_warp = false;
       state_.have_out = true;
     }
     state_.last_warp_amount = warp_amount;
-    if (warp_now && state_.clear_filters) {
-      for (int s = 0; s < 4; ++s) {
-        for (int i = 0; i < 6; ++i) {
-          for (int l = 0; l < 8; ++l) {
-            state_.avx.ax[s][i][l] = 0.0f;
-            state_.avx.ay[s][i][l] = 0.0f;
-            state_.avx.bx[s][i][l] = 0.0f;
-            state_.avx.by[s][i][l] = 0.0f;
-          }
-        }
-        for (int l = 0; l < 8; ++l) state_.avx.pb[s][l] = 0.0f;
-      }
-      for (int s = 0; s < 4; ++s) {
-        for (int l = 0; l < 8; ++l) {
-          state_.avx.lps1[s][l] = 0.0f;
-          state_.avx.lps2[s][l] = 0.0f;
-        }
-      }
-      state_.clear_filters = false;
-    }
     const float warp_a = warp_amount < 1.0f ? warp_amount : 1.0f;
     const __m256 coef =
         _mm256_mul_ps(_mm256_set1_ps(warp_a), _mm256_set1_ps(0.07957747155f));
     const __m256d inc0 = _mm256_cvtps_pd(_mm_loadu_ps(inc_vs));
     const __m256d inc1 = _mm256_cvtps_pd(_mm_loadu_ps(inc_vs + 4));
-    const __m256d step0 = _mm256_mul_pd(inc0, _mm256_set1_pd(0.0625));
-    const __m256d step1 = _mm256_mul_pd(inc1, _mm256_set1_pd(0.0625));
-    alignas(32) __m256d off0[16];
-    alignas(32) __m256d off1[16];
-    for (int j = 0; j < 16; ++j) {
-      const __m256d jv = _mm256_set1_pd(double(j));
-      off0[j] = _mm256_mul_pd(jv, step0);
-      off1[j] = _mm256_mul_pd(jv, step1);
-    }
     const __m256 inc_f = _mm256_loadu_ps(inc_vs);
     const __m256 zero = _mm256_setzero_ps();
     const __m256 one = _mm256_set1_ps(1.0f);
@@ -2093,148 +2179,1235 @@ struct Wavetable : WavetableInfo {
     const __m256 sign = _mm256_set1_ps(-0.0f);
     const __m256 release_factor = _mm256_set1_ps(1.0f - state_.release);
     const __m256 hold_frames_f = _mm256_set1_ps(float(state_.hold_frames));
-    const float* table = data.level(frame_lo, 0);
-    alignas(32) __m256 lb0[4], lb1[4], lb2[4], la1[4], la2[4];
-    if (warp_now) {
-      for (int s = 0; s < 4; ++s) {
-        lb0[s] = _mm256_set1_ps(state_.lp_b0[s]);
-        lb1[s] = _mm256_set1_ps(state_.lp_b1[s]);
-        lb2[s] = _mm256_set1_ps(state_.lp_b2[s]);
-        la1[s] = _mm256_set1_ps(state_.lp_a1[s]);
-        la2[s] = _mm256_set1_ps(state_.lp_a2[s]);
-      }
+    __m256 prev_read = _mm256_load_ps(state_.avx.prev_read);
+    __m256 peak_slope = _mm256_load_ps(state_.avx.peak_slope);
+    __m256 have_prev = _mm256_load_ps(state_.avx.have_prev);
+    __m256 hold_left = _mm256_load_ps(state_.avx.hold_left);
+    float* out = io.out(WavetableScalar::kOut);
+    float* phase_out = io.out(WavetableScalar::kPhase);
+    for (int i = 0; i < io.frames; ++i) {
+      phase_out[i] = phase_to_out(state_.phase[0]);
+      const __m256d p0 = _mm256_loadu_pd(&state_.phase[0]);
+      const __m256d p1 = _mm256_loadu_pd(&state_.phase[4]);
+      const __m256 rfs = _mm256_insertf128_ps(
+          _mm256_castps128_ps256(_mm256_cvtpd_ps(p0)), _mm256_cvtpd_ps(p1), 1);
+      const __m256 warped_hard = _mm256_sub_ps(rfs, _mm256_mul_ps(coef, f8_sin_unit(rfs)));
+      __m256 d = _mm256_sub_ps(warped_hard, prev_read);
+      d = f8_select(f8_gt(d, half), _mm256_sub_ps(d, one), d);
+      d = f8_select(f8_lt(d, nhalf), _mm256_add_ps(d, one), d);
+      const __m256 dabs = f8_select(f8_lt(d, zero), _mm256_xor_ps(d, sign), d);
+      __m256 slope = f8_select(f8_lt(inc_f, zero), _mm256_xor_ps(inc_f, sign), inc_f);
+      slope = f8_select(f8_gt(have_prev, half), dabs, slope);
+      prev_read = warped_hard;
+      have_prev = one;
+      const __m256 cond = f8_ge(slope, _mm256_mul_ps(peak_slope, _mm256_set1_ps(0.95f)));
+      const __m256 peak_max = f8_select(f8_gt(slope, peak_slope), slope, peak_slope);
+      const __m256 held = _mm256_mul_ps(peak_slope, release_factor);
+      const __m256 fallback = f8_select(f8_gt(slope, held), slope, held);
+      const __m256 hold_pos = f8_gt(hold_left, zero);
+      const __m256 new_peak =
+          f8_select(cond, peak_max, f8_select(hold_pos, peak_slope, fallback));
+      const __m256 new_hold = f8_select(
+          cond, hold_frames_f,
+          f8_select(hold_pos, _mm256_sub_ps(hold_left, one), hold_left));
+      peak_slope = new_peak;
+      hold_left = new_hold;
+      int lvl_lo[8];
+      int lvl_hi[8];
+      float mix_l[8];
+      const bool capped = f8_mip_selection(new_peak, lvl_lo, lvl_hi, mix_l);
+      const __m256 value =
+          capped ? f8_hermite_padded(data.level(frame_lo, 10), kLevelSizes[10], warped_hard)
+                 : f8_read_frame_clean(data, frame_lo, lvl_lo, lvl_hi, mix_l, warped_hard);
+      alignas(32) float vals[8];
+      _mm256_store_ps(vals, value);
+      float sum = 0.0f;
+      for (int v = 0; v < 7; ++v) sum += vals[v];
+      out[i] = sum * kInvSqrtUnison[6];
+      const __m256d zero_d = _mm256_setzero_pd();
+      const __m256d one_d = _mm256_set1_pd(1.0);
+      const __m256d raw0 = _mm256_add_pd(p0, inc0);
+      const __m256d np0 = _mm256_sub_pd(raw0, _mm256_floor_pd(raw0));
+      const __m256d valid0 = _mm256_and_pd(
+          _mm256_cmp_pd(np0, zero_d, _CMP_GE_OQ), _mm256_cmp_pd(np0, one_d, _CMP_LT_OQ));
+      _mm256_storeu_pd(&state_.phase[0], _mm256_and_pd(np0, valid0));
+      const __m256d raw1 = _mm256_add_pd(p1, inc1);
+      const __m256d np1 = _mm256_sub_pd(raw1, _mm256_floor_pd(raw1));
+      const __m256d valid1 = _mm256_and_pd(
+          _mm256_cmp_pd(np1, zero_d, _CMP_GE_OQ), _mm256_cmp_pd(np1, one_d, _CMP_LT_OQ));
+      _mm256_storeu_pd(&state_.phase[4], _mm256_and_pd(np1, valid1));
     }
-    __m256 prev_read = zero;
-    __m256 peak_slope = zero;
-    __m256 have_prev = zero;
-    __m256 hold_left = zero;
-    if (!warp_now) {
-      prev_read = _mm256_load_ps(state_.avx.prev_read);
-      peak_slope = _mm256_load_ps(state_.avx.peak_slope);
-      have_prev = _mm256_load_ps(state_.avx.have_prev);
-      hold_left = _mm256_load_ps(state_.avx.hold_left);
-    }
-    float* out = io.out(Wavetable::kOut);
-    float* phase_out = io.out(Wavetable::kPhase);
-    if (warp_now) {
-      constexpr int kChunk = 16;
-      alignas(32) __m256 subs_buf[kChunk * 16];
-      alignas(32) __m256 stage_buf[kChunk * 8];
-      alignas(32) __m256 st4_buf[kChunk * 4];
-      alignas(32) __m256 st2_buf[kChunk * 2];
-      alignas(32) __m256 st1_buf[kChunk];
-      for (int base = 0; base < io.frames; base += kChunk) {
-        const int ns = io.frames - base < kChunk ? io.frames - base : kChunk;
-        for (int sidx = 0; sidx < ns; ++sidx) {
-          const int i = base + sidx;
-          phase_out[i] = float(state_.phase[0] - double(floor_f(float(state_.phase[0]))));
-          const __m256d p0 = _mm256_loadu_pd(&state_.phase[0]);
-          const __m256d p1 = _mm256_loadu_pd(&state_.phase[4]);
-          alignas(32) __m256 rstore[16];
-          alignas(32) __m256 argstore[16];
-          alignas(32) __m256 warped[16];
-          for (int j = 0; j < 16; j += 8) {
-            const __m256 r0 = f8_frac_off(p0, p1, off0[j], off1[j]);
-            const __m256 r1 = f8_frac_off(p0, p1, off0[j + 1], off1[j + 1]);
-            const __m256 r2 = f8_frac_off(p0, p1, off0[j + 2], off1[j + 2]);
-            const __m256 r3 = f8_frac_off(p0, p1, off0[j + 3], off1[j + 3]);
-            const __m256 r4 = f8_frac_off(p0, p1, off0[j + 4], off1[j + 4]);
-            const __m256 r5 = f8_frac_off(p0, p1, off0[j + 5], off1[j + 5]);
-            const __m256 r6 = f8_frac_off(p0, p1, off0[j + 6], off1[j + 6]);
-            const __m256 r7 = f8_frac_off(p0, p1, off0[j + 7], off1[j + 7]);
-            rstore[j] = r0;
-            rstore[j + 1] = r1;
-            rstore[j + 2] = r2;
-            rstore[j + 3] = r3;
-            rstore[j + 4] = r4;
-            rstore[j + 5] = r5;
-            rstore[j + 6] = r6;
-            rstore[j + 7] = r7;
-            argstore[j] = f8_sin_reduce(r0);
-            argstore[j + 1] = f8_sin_reduce(r1);
-            argstore[j + 2] = f8_sin_reduce(r2);
-            argstore[j + 3] = f8_sin_reduce(r3);
-            argstore[j + 4] = f8_sin_reduce(r4);
-            argstore[j + 5] = f8_sin_reduce(r5);
-            argstore[j + 6] = f8_sin_reduce(r6);
-            argstore[j + 7] = f8_sin_reduce(r7);
-          }
-          for (int j = 0; j < 16; ++j)
-            warped[j] = _mm256_sub_ps(rstore[j], _mm256_mul_ps(coef, f8_sin_poly(argstore[j])));
-          f8_hermite_16(table, warped, subs_buf + sidx * 16);
-          const __m256d raw0 = _mm256_add_pd(p0, inc0);
-          const __m256d np0 = _mm256_sub_pd(raw0, _mm256_floor_pd(raw0));
-          _mm256_storeu_pd(&state_.phase[0], np0);
-          const __m256d raw1 = _mm256_add_pd(p1, inc1);
-          const __m256d np1 = _mm256_sub_pd(raw1, _mm256_floor_pd(raw1));
-          _mm256_storeu_pd(&state_.phase[4], np1);
-        }
-        f8_down_stream<8>(state_.avx, 0, subs_buf, stage_buf, ns);
-        f8_down_stream<4>(state_.avx, 1, stage_buf, st4_buf, ns);
-        f8_down_stream<2>(state_.avx, 2, st4_buf, st2_buf, ns);
-        f8_down_stream<1>(state_.avx, 3, st2_buf, st1_buf, ns);
-        f8_lowpass_stream(state_.avx, lb0, lb1, lb2, la1, la2, st1_buf, out + base, ns);
-      }
-    } else {
-      for (int i = 0; i < io.frames; ++i) {
-        phase_out[i] = float(state_.phase[0] - double(floor_f(float(state_.phase[0]))));
-        const __m256d p0 = _mm256_loadu_pd(&state_.phase[0]);
-        const __m256d p1 = _mm256_loadu_pd(&state_.phase[4]);
-        const __m256 rfs = _mm256_insertf128_ps(
-            _mm256_castps128_ps256(_mm256_cvtpd_ps(p0)), _mm256_cvtpd_ps(p1), 1);
-        const __m256 warped_hard = _mm256_sub_ps(rfs, _mm256_mul_ps(coef, f8_sin_unit(rfs)));
-        __m256 d = _mm256_sub_ps(warped_hard, prev_read);
-        d = f8_select(f8_gt(d, half), _mm256_sub_ps(d, one), d);
-        d = f8_select(f8_lt(d, nhalf), _mm256_add_ps(d, one), d);
-        const __m256 dabs = f8_select(f8_lt(d, zero), _mm256_xor_ps(d, sign), d);
-        __m256 slope = f8_select(f8_lt(inc_f, zero), _mm256_xor_ps(inc_f, sign), inc_f);
-        slope = f8_select(f8_gt(have_prev, half), dabs, slope);
-        prev_read = warped_hard;
-        have_prev = one;
-        const __m256 cond = f8_ge(slope, _mm256_mul_ps(peak_slope, _mm256_set1_ps(0.95f)));
-        const __m256 peak_max = f8_select(f8_gt(slope, peak_slope), slope, peak_slope);
-        const __m256 held = _mm256_mul_ps(peak_slope, release_factor);
-        const __m256 fallback = f8_select(f8_gt(slope, held), slope, held);
-        const __m256 hold_pos = f8_gt(hold_left, zero);
-        const __m256 new_peak =
-            f8_select(cond, peak_max, f8_select(hold_pos, peak_slope, fallback));
-        const __m256 new_hold = f8_select(
-            cond, hold_frames_f,
-            f8_select(hold_pos, _mm256_sub_ps(hold_left, one), hold_left));
-        peak_slope = new_peak;
-        hold_left = new_hold;
-        int lvl_lo[8];
-        int lvl_hi[8];
-        float mix_l[8];
-        const bool capped = f8_mip_selection(new_peak, lvl_lo, lvl_hi, mix_l);
-        const __m256 value =
-            capped ? f8_hermite_padded(data.level(frame_lo, 10), kLevelSizes[10], warped_hard)
-                   : f8_read_frame_clean(data, frame_lo, lvl_lo, lvl_hi, mix_l, warped_hard);
-        alignas(32) float vals[8];
-        _mm256_store_ps(vals, value);
-        float sum = 0.0f;
-        for (int v = 0; v < 7; ++v) sum += vals[v];
-        out[i] = sum * kInvSqrtUnison[6];
-        const __m256d zero_d = _mm256_setzero_pd();
-        const __m256d one_d = _mm256_set1_pd(1.0);
-        const __m256d raw0 = _mm256_add_pd(p0, inc0);
-        const __m256d np0 = _mm256_sub_pd(raw0, _mm256_floor_pd(raw0));
-        const __m256d valid0 = _mm256_and_pd(
-            _mm256_cmp_pd(np0, zero_d, _CMP_GE_OQ), _mm256_cmp_pd(np0, one_d, _CMP_LT_OQ));
-        _mm256_storeu_pd(&state_.phase[0], _mm256_and_pd(np0, valid0));
-        const __m256d raw1 = _mm256_add_pd(p1, inc1);
-        const __m256d np1 = _mm256_sub_pd(raw1, _mm256_floor_pd(raw1));
-        const __m256d valid1 = _mm256_and_pd(
-            _mm256_cmp_pd(np1, zero_d, _CMP_GE_OQ), _mm256_cmp_pd(np1, one_d, _CMP_LT_OQ));
-        _mm256_storeu_pd(&state_.phase[4], _mm256_and_pd(np1, valid1));
-      }
-    }
+    _mm256_store_ps(state_.avx.prev_read, prev_read);
+    _mm256_store_ps(state_.avx.peak_slope, peak_slope);
+    _mm256_store_ps(state_.avx.have_prev, have_prev);
+    _mm256_store_ps(state_.avx.hold_left, hold_left);
   }
 #endif
 
   WavetableState state_;
 };
 
-using WavetableScalar = Wavetable;
+
+struct Wavetable : WavetableInfo {
+  static constexpr ModuleInfo info = {"wavetable", "Wavetable", inlets, outlets, params, "Oscillators", "Wavetables with Warp; factory tables and user .wav / .wt import."};
+
+  static std::shared_ptr<const WavetableData> load(const pmo::Json& data, const pmo::Setup& setup) {
+    return WavetableScalar::load(data, setup);
+  }
+
+  void prepare(const pmo::Setup& setup) {
+    for (WavetableScalar& lane : lanes_) lane.prepare(setup);
+  }
+
+  void reset(m4 lanes) {
+    for (int l = 0; l < 4; ++l)
+      if (lanes[l]) lanes_[size_t(l)].reset();
+  }
+
+  void process(const GroupIo& io) {
+    if (try_unison1_warp(io)) return;
+    if (try_group_warp(io)) return;
+    fallback(io);
+  }
+
+ private:
+  static float lane0_of(const f4& v) {
+    alignas(16) float t[4];
+    v.store(t);
+    return t[0];
+  }
+
+  static f4 set_lane0(f4 v, float x) {
+    alignas(16) float t[4];
+    v.store(t);
+    t[0] = x;
+    return f4::load(t);
+  }
+
+  bool try_unison1_warp(const GroupIo& io) {
+    const WavetableData* data = io.data<WavetableData>();
+    const int frames = io.frames;
+    if (!data || data->frames < 1 || frames < 1 || frames > kMaxFrames) return false;
+    const int model = int(io.value(kWarpModel)[0] + 0.5f);
+    if (model < 1 || model > 5) return false;
+    const f4 model_f = io.value(kWarpModel);
+    alignas(16) float model_l[4];
+    model_f.store(model_l);
+    for (int l = 0; l < 4; ++l)
+      if (int(model_l[l] + 0.5f) != model) return false;
+    const f4 quality_f = io.value(kQuality);
+    alignas(16) float quality_l[4];
+    quality_f.store(quality_l);
+    for (int l = 0; l < 4; ++l)
+      if (quality_l[l] > 0.5f) return false;
+    const f4* unison_p = io.param(kUnison);
+    for (int i = 0; i < frames; ++i) {
+      alignas(16) float unison_l[4];
+      unison_p[i].store(unison_l);
+      for (int l = 0; l < 4; ++l) {
+        if (unison_l[l] != 1.0f) return false;
+      }
+    }
+    const LaneBits fresh = io.fresh();
+    for (int l = 0; l < 4; ++l) {
+      WavetableState& st = lanes_[size_t(l)].state();
+      if (st.fresh || !st.have_out || !st.path_warp || st.fade_left != 0 || st.clear_filters ||
+          st.per_copy_filters)
+        return false;
+#if defined(PMO_WT_HAS_AVX2)
+      if (st.avx_active) return false;
+#endif
+      if (st.prev_unison != 1) return false;
+    }
+    const bool pitch_connected = io.connected(kPitch);
+    const bool fm_connected = io.connected(kFm);
+    const LaneBits coarse_steady = io.steady_lanes(kCoarse);
+    const LaneBits fine_steady = io.steady_lanes(kFine);
+    const f4* coarse_p = io.param(kCoarse);
+    const f4* fine_p = io.param(kFine);
+    const f4* pitch_p = io.in(kPitch);
+    const f4* fm_p = io.in(kFm);
+    const f4* frame_p = io.param(kFrame);
+    const f4* warp_p = io.param(kWarpAmount);
+    const float sr = lanes_[0].state().sample_rate;
+    f4 block_inc(0.0f);
+    m4 block_pitch_mask(false, false, false, false);
+    {
+      const f4 note = io.value(kCoarse) + io.value(kFine);
+      block_inc = math::note_to_freq(note) / f4(sr);
+      alignas(16) bool bp[4];
+      for (int l = 0; l < 4; ++l) {
+        const bool lane_fresh = ((fresh >> l) & 1u) != 0;
+        const bool cs = !lane_fresh && ((coarse_steady >> l) & 1u) != 0;
+        const bool fs = !lane_fresh && ((fine_steady >> l) & 1u) != 0;
+        bp[l] = !pitch_connected && cs && fs;
+      }
+      block_pitch_mask = m4(bp[0], bp[1], bp[2], bp[3]);
+    }
+    for (int i = 0; i < frames; ++i) {
+      f4 inc_base = math::note_to_freq(coarse_p[i] + fine_p[i] + pitch_p[i]) / f4(sr);
+      inc_base = select(block_pitch_mask, block_inc, inc_base);
+      const f4 warp = warp_p[i];
+      alignas(16) float base_l[4], warp_l[4];
+      inc_base.store(base_l);
+      warp.store(warp_l);
+      for (int l = 0; l < 4; ++l)
+        if (!(warp_l[l] > 0.0f) || !(base_l[l] < 0.06f)) return false;
+      f4 inc = inc_base;
+      if (fm_connected) inc = inc * (f4(1.0f) + fm_p[i]);
+      inc_buf_[i] = inc;
+    }
+    process_unison1_warp(io, *data, model, frame_p, warp_p, fm_connected);
+    return true;
+  }
+
+  void process_unison1_warp(const GroupIo& io, const WavetableData& data, int model,
+                            const f4* frame_p, const f4* warp_p, bool fm_connected) {
+    (void)fm_connected;
+    const int frames = io.frames;
+    const float frame_max = float(data.frames - 1);
+    WavetableState gs;
+    for (int s = 0; s < 6; ++s) {
+      gs.lp_b0[s] = lanes_[0].state().lp_b0[s];
+      gs.lp_b1[s] = lanes_[0].state().lp_b1[s];
+      gs.lp_b2[s] = lanes_[0].state().lp_b2[s];
+      gs.lp_a1[s] = lanes_[0].state().lp_a1[s];
+      gs.lp_a2[s] = lanes_[0].state().lp_a2[s];
+    }
+    {
+      auto pack_down = [&](auto get) {
+        alignas(16) float t[4];
+        for (int l = 0; l < 4; ++l) t[l] = get(lanes_[size_t(l)].state());
+        return f4::load(t);
+      };
+      for (int s = 0; s < 4; ++s) {
+        for (int i = 0; i < 6; ++i) {
+          gs.down[s][0].ax1[i] = pack_down([&](const WavetableState& st) { return lane0_of(st.down[s][0].ax1[i]); });
+          gs.down[s][0].ay1[i] = pack_down([&](const WavetableState& st) { return lane0_of(st.down[s][0].ay1[i]); });
+          gs.down[s][0].bx1[i] = pack_down([&](const WavetableState& st) { return lane0_of(st.down[s][0].bx1[i]); });
+          gs.down[s][0].by1[i] = pack_down([&](const WavetableState& st) { return lane0_of(st.down[s][0].by1[i]); });
+        }
+        gs.down[s][0].prev_b = pack_down([&](const WavetableState& st) { return lane0_of(st.down[s][0].prev_b); });
+      }
+      for (int i = 0; i < 6; ++i) {
+        gs.lp_s1[0][i] = pack_down([&](const WavetableState& st) { return lane0_of(st.lp_s1[0][i]); });
+        gs.lp_s2[0][i] = pack_down([&](const WavetableState& st) { return lane0_of(st.lp_s2[0][i]); });
+      }
+    }
+    double phase[4] = {lanes_[0].state().phase[0], lanes_[1].state().phase[0],
+                       lanes_[2].state().phase[0], lanes_[3].state().phase[0]};
+    alignas(16) float gate_l[4];
+    for (int l = 0; l < 4; ++l) gate_l[l] = lanes_[size_t(l)].state().gate.high() ? 1.0f : 0.0f;
+    m4 gate_high(gate_l[0] > 0.5f, gate_l[1] > 0.5f, gate_l[2] > 0.5f, gate_l[3] > 0.5f);
+    const f4* reset_p = io.in(kReset);
+    const f4* phase_p = io.in(kPhaseIn);
+    const f4* pm_p = io.in(kPm);
+    const bool phase_connected = io.connected(kPhaseIn);
+    m4 any_rise(false, false, false, false);
+    f4* out = io.out(kOut);
+    f4* phase_out = io.out(kPhase);
+    for (int i = 0; i < frames; ++i) {
+      alignas(16) float reset_l[4];
+      reset_p[i].store(reset_l);
+      m4 gate_now(reset_l[0] > 0.5f, reset_l[1] > 0.5f, reset_l[2] > 0.5f, reset_l[3] > 0.5f);
+      const m4 rise = (~gate_high) & gate_now;
+      gate_high = gate_now;
+      if (any(rise)) {
+        for (int l = 0; l < 4; ++l)
+          if (rise[l]) phase[l] = 0.0;
+        any_rise = any_rise | rise;
+        const f4 zero(0.0f);
+        for (int s = 0; s < 4; ++s) {
+          for (int t = 0; t < 6; ++t) {
+            gs.down[s][0].ax1[t] = select(rise, zero, gs.down[s][0].ax1[t]);
+            gs.down[s][0].ay1[t] = select(rise, zero, gs.down[s][0].ay1[t]);
+            gs.down[s][0].bx1[t] = select(rise, zero, gs.down[s][0].bx1[t]);
+            gs.down[s][0].by1[t] = select(rise, zero, gs.down[s][0].by1[t]);
+          }
+          gs.down[s][0].prev_b = select(rise, zero, gs.down[s][0].prev_b);
+        }
+        for (int s = 0; s < 6; ++s) {
+          gs.lp_s1[0][s] = select(rise, zero, gs.lp_s1[0][s]);
+          gs.lp_s2[0][s] = select(rise, zero, gs.lp_s2[0][s]);
+        }
+      }
+      alignas(16) float pho[4];
+      for (int l = 0; l < 4; ++l) pho[l] = phase_to_out(phase[l]);
+      phase_out[i] = f4::load(pho);
+      alignas(16) float inc_l[4], phase_in_l[4], pm_in_l[4];
+      inc_buf_[i].store(inc_l);
+      phase_p[i].store(phase_in_l);
+      pm_p[i].store(pm_in_l);
+      double rd_l[4];
+      double steps_l[4];
+      for (int l = 0; l < 4; ++l) {
+        const double p0 = phase[l];
+        const double read0 = (phase_connected ? double(phase_in_l[l]) + (p0 - p0) : p0) +
+                             double(pm_in_l[l]);
+        rd_l[l] = read0;
+        steps_l[l] = double(inc_l[l]) * 0.0625;
+        double np0 = p0 + double(inc_l[l]);
+        np0 -= floor_d(np0);
+        phase[l] = np0 >= 0.0 && np0 < 1.0 ? np0 : 0.0;
+      }
+      const f4 warp_render_amount = warp_p[i];
+      const f4 inc_f = f4::load(inc_l);
+      f4 xs[16];
+      warp_positions(model, warp_render_amount, rd_l, steps_l, inc_f, xs);
+      alignas(16) float frame_l[4];
+      frame_p[i].store(frame_l);
+      int frame_lo[4];
+      int frame_hi[4];
+      float frame_frac_l[4];
+      const f4* lo_tables[4];
+      const f4* hi_tables[4];
+      bool any_blend = false;
+      bool same_lo = true;
+      bool same_hi = true;
+      for (int l = 0; l < 4; ++l) {
+        float now = frame_l[l];
+        if (!(now > 0.0f)) now = 0.0f;
+        if (now > frame_max) now = frame_max;
+        const int lo = int(floor_f(now));
+        const float frac = now - float(lo);
+        const int hi = lo + 1 < data.frames ? lo + 1 : lo;
+        frame_lo[l] = lo;
+        frame_hi[l] = hi;
+        frame_frac_l[l] = frac;
+        lo_tables[l] = data.level0_cubic(lo);
+        const bool blend = frac > 0.0f && hi != lo;
+        hi_tables[l] = blend ? data.level0_cubic(hi) : lo_tables[l];
+        any_blend = any_blend || blend;
+        if (lo_tables[l] != lo_tables[0]) same_lo = false;
+        if (hi_tables[l] != hi_tables[0]) same_hi = false;
+      }
+      const f4 ff = f4::load(frame_frac_l);
+      f4 subs[16];
+      cubic_read_frames16(lo_tables, same_lo, hi_tables, same_hi, any_blend, ff, xs, subs);
+      f4 stage[8];
+      for (int j = 0; j < 8; ++j) stage[j] = gs.down[0][0].process(subs[2 * j], subs[2 * j + 1]);
+      f4 st4[4];
+      for (int j = 0; j < 4; ++j) st4[j] = gs.down[1][0].process(stage[2 * j], stage[2 * j + 1]);
+      const f4 s0 = gs.down[2][0].process(st4[0], st4[1]);
+      const f4 s1 = gs.down[2][0].process(st4[2], st4[3]);
+      f4 value = gs.lowpass_vec(0, gs.down[3][0].process(s0, s1));
+      value = min(f4(1.5f), max(f4(-1.5f), value));
+      out[i] = value;
+    }
+    alignas(16) float gate_out[4];
+    for (int l = 0; l < 4; ++l) gate_out[l] = gate_high[l] ? 1.0f : 0.0f;
+    alignas(16) float rise_l[4];
+    for (int l = 0; l < 4; ++l) rise_l[l] = any_rise[l] ? 1.0f : 0.0f;
+    alignas(16) float warp_last[4];
+    warp_p[frames - 1].store(warp_last);
+    for (int l = 0; l < 4; ++l) {
+      WavetableState& st = lanes_[size_t(l)].state();
+      st.phase[0] = phase[l];
+      st.prev_unison = 1;
+      st.last_warp_amount = warp_last[l];
+      st.gate.set_high(gate_out[l] > 0.5f);
+      if (rise_l[l] != 0.0f) {
+        for (int v = 1; v < WavetableState::kVoices; ++v) st.phase[v] = 0.0;
+        for (int g = 0; g < 2; ++g) {
+          st.prev_read[g] = f4(0.0f);
+          st.peak_slope[g] = f4(0.0f);
+          st.have_prev[g] = f4(0.0f);
+          st.hold_left[g] = f4(0.0f);
+        }
+        st.fade_old_warp = false;
+        st.fade_left = 0;
+        st.fade_old_amount = 0.0f;
+        st.clear_filters = false;
+        st.have_out = true;
+        st.path_warp = true;
+      }
+    }
+    for (int s = 0; s < 4; ++s) {
+      for (int i = 0; i < 6; ++i) {
+        alignas(16) float t[4];
+        gs.down[s][0].ax1[i].store(t);
+        for (int l = 0; l < 4; ++l)
+          lanes_[size_t(l)].state().down[s][0].ax1[i] =
+              set_lane0(lanes_[size_t(l)].state().down[s][0].ax1[i], t[l]);
+        gs.down[s][0].ay1[i].store(t);
+        for (int l = 0; l < 4; ++l)
+          lanes_[size_t(l)].state().down[s][0].ay1[i] =
+              set_lane0(lanes_[size_t(l)].state().down[s][0].ay1[i], t[l]);
+        gs.down[s][0].bx1[i].store(t);
+        for (int l = 0; l < 4; ++l)
+          lanes_[size_t(l)].state().down[s][0].bx1[i] =
+              set_lane0(lanes_[size_t(l)].state().down[s][0].bx1[i], t[l]);
+        gs.down[s][0].by1[i].store(t);
+        for (int l = 0; l < 4; ++l)
+          lanes_[size_t(l)].state().down[s][0].by1[i] =
+              set_lane0(lanes_[size_t(l)].state().down[s][0].by1[i], t[l]);
+      }
+      alignas(16) float t[4];
+      gs.down[s][0].prev_b.store(t);
+      for (int l = 0; l < 4; ++l)
+        lanes_[size_t(l)].state().down[s][0].prev_b =
+            set_lane0(lanes_[size_t(l)].state().down[s][0].prev_b, t[l]);
+    }
+    for (int i = 0; i < 6; ++i) {
+      alignas(16) float t1[4], t2[4];
+      gs.lp_s1[0][i].store(t1);
+      gs.lp_s2[0][i].store(t2);
+      for (int l = 0; l < 4; ++l) {
+        auto& st = lanes_[size_t(l)].state();
+        st.lp_s1[0][i] = set_lane0(st.lp_s1[0][i], t1[l]);
+        st.lp_s2[0][i] = set_lane0(st.lp_s2[0][i], t2[l]);
+      }
+    }
+  }
+
+  void pack_group_filters(HalfbandVec* down, f4* lp_s1, f4* lp_s2) const {
+    auto pack_down = [&](auto get) {
+      alignas(16) float t[4];
+      for (int l = 0; l < 4; ++l) t[l] = get(lanes_[size_t(l)].state());
+      return f4::load(t);
+    };
+    for (int s = 0; s < 4; ++s) {
+      for (int i = 0; i < 6; ++i) {
+        down[s].ax1[i] = pack_down([&](const WavetableState& st) { return lane0_of(st.down[s][0].ax1[i]); });
+        down[s].ay1[i] = pack_down([&](const WavetableState& st) { return lane0_of(st.down[s][0].ay1[i]); });
+        down[s].bx1[i] = pack_down([&](const WavetableState& st) { return lane0_of(st.down[s][0].bx1[i]); });
+        down[s].by1[i] = pack_down([&](const WavetableState& st) { return lane0_of(st.down[s][0].by1[i]); });
+      }
+      down[s].prev_b = pack_down([&](const WavetableState& st) { return lane0_of(st.down[s][0].prev_b); });
+    }
+    for (int i = 0; i < 4; ++i) {
+      lp_s1[i] = pack_down([&](const WavetableState& st) { return lane0_of(st.lp_s1[0][i]); });
+      lp_s2[i] = pack_down([&](const WavetableState& st) { return lane0_of(st.lp_s2[0][i]); });
+    }
+  }
+
+  void unpack_group_filters(const HalfbandVec* down, const f4* lp_s1, const f4* lp_s2) {
+    for (int s = 0; s < 4; ++s) {
+      for (int i = 0; i < 6; ++i) {
+        alignas(16) float t[4];
+        down[s].ax1[i].store(t);
+        for (int l = 0; l < 4; ++l)
+          lanes_[size_t(l)].state().down[s][0].ax1[i] =
+              set_lane0(lanes_[size_t(l)].state().down[s][0].ax1[i], t[l]);
+        down[s].ay1[i].store(t);
+        for (int l = 0; l < 4; ++l)
+          lanes_[size_t(l)].state().down[s][0].ay1[i] =
+              set_lane0(lanes_[size_t(l)].state().down[s][0].ay1[i], t[l]);
+        down[s].bx1[i].store(t);
+        for (int l = 0; l < 4; ++l)
+          lanes_[size_t(l)].state().down[s][0].bx1[i] =
+              set_lane0(lanes_[size_t(l)].state().down[s][0].bx1[i], t[l]);
+        down[s].by1[i].store(t);
+        for (int l = 0; l < 4; ++l)
+          lanes_[size_t(l)].state().down[s][0].by1[i] =
+              set_lane0(lanes_[size_t(l)].state().down[s][0].by1[i], t[l]);
+      }
+      alignas(16) float t[4];
+      down[s].prev_b.store(t);
+      for (int l = 0; l < 4; ++l)
+        lanes_[size_t(l)].state().down[s][0].prev_b =
+            set_lane0(lanes_[size_t(l)].state().down[s][0].prev_b, t[l]);
+    }
+    for (int i = 0; i < 4; ++i) {
+      alignas(16) float t1[4], t2[4];
+      lp_s1[i].store(t1);
+      lp_s2[i].store(t2);
+      for (int l = 0; l < 4; ++l) {
+        auto& st = lanes_[size_t(l)].state();
+        st.lp_s1[0][i] = set_lane0(st.lp_s1[0][i], t1[l]);
+        st.lp_s2[0][i] = set_lane0(st.lp_s2[0][i], t2[l]);
+      }
+    }
+  }
+
+  static void compute_detune_group(f4 detune_v, const int* n_uni, int max_uni, f4* det_out) {
+    alignas(16) float det_l[4];
+    detune_v.store(det_l);
+    for (int v = 0; v < max_uni; ++v) {
+      alignas(16) float cents_l[4];
+      for (int l = 0; l < 4; ++l) {
+        if (n_uni[l] <= 1 || v >= n_uni[l]) {
+          cents_l[l] = 0.0f;
+        } else {
+          const float scale = det_l[l] / float(n_uni[l] - 1);
+          cents_l[l] = (float(v) - float(n_uni[l] - 1) * 0.5f) * scale;
+        }
+      }
+      f4 d = math::exp2(f4::load(cents_l) * f4(1.0f / 1200.0f));
+      if (v == 0) {
+        const m4 uni1(n_uni[0] <= 1, n_uni[1] <= 1, n_uni[2] <= 1, n_uni[3] <= 1);
+        d = select(uni1, f4(1.0f), d);
+      }
+      det_out[v] = d;
+    }
+  }
+
+  struct SqueezeGroup {
+    const f4* const* tables;
+    int n_uni;
+    const f4* detune;
+    HalfbandVec* down;
+    f4* lp_s1;
+    f4* lp_s2;
+    const f4* lp_b0;
+    const f4* lp_b1;
+    const f4* lp_b2;
+    const f4* lp_a1;
+    const f4* lp_a2;
+  };
+
+  struct SqueezeFilters {
+    HalfbandVec d0, d1, d2, d3;
+    f4 ls1[4];
+    f4 ls2[4];
+    f4 limit;
+    f4 gain;
+
+    explicit SqueezeFilters(const SqueezeGroup& g)
+        : d0(g.down[0]),
+          d1(g.down[1]),
+          d2(g.down[2]),
+          d3(g.down[3]),
+          limit(1.5f * float(g.n_uni)),
+          gain(kInvSqrtUnison[g.n_uni - 1]) {
+      for (int s = 0; s < 4; ++s) {
+        ls1[s] = g.lp_s1[s];
+        ls2[s] = g.lp_s2[s];
+      }
+    }
+
+    void store(const SqueezeGroup& g) const {
+      g.down[0] = d0;
+      g.down[1] = d1;
+      g.down[2] = d2;
+      g.down[3] = d3;
+      for (int s = 0; s < 4; ++s) {
+        g.lp_s1[s] = ls1[s];
+        g.lp_s2[s] = ls2[s];
+      }
+    }
+
+    PMO_WT_FORCE f4 process(const SqueezeGroup& g, const f4* stage) {
+      f4 st4[4];
+      for (int p = 0; p < 4; ++p) st4[p] = d1.process(stage[2 * p], stage[2 * p + 1]);
+      const f4 s0 = d2.process(st4[0], st4[1]);
+      const f4 s1 = d2.process(st4[2], st4[3]);
+      f4 value = d3.process(s0, s1);
+      for (int s = 0; s < 4; ++s) {
+        const f4 y = g.lp_b0[s] * value + ls1[s];
+        ls1[s] = g.lp_b1[s] * value - g.lp_a1[s] * y + ls2[s];
+        ls2[s] = g.lp_b2[s] * value - g.lp_a2[s] * y;
+        value = y;
+      }
+      return min(limit, max(-limit, value)) * gain;
+    }
+  };
+
+  void load_group_phases(double (*phase)[4], int n_uni) const {
+    for (int v = 0; v < n_uni; ++v)
+      for (int l = 0; l < 4; ++l) phase[v][l] = lanes_[size_t(l)].state().phase[v];
+  }
+
+  void store_group_phases(const double (*phase)[4], int n_uni) {
+    for (int l = 0; l < 4; ++l)
+      for (int v = 0; v < n_uni; ++v) lanes_[size_t(l)].state().phase[v] = phase[v][l];
+  }
+
+  template <bool SameTable>
+  void process_group_squeeze(const GroupIo& io, const SqueezeGroup& g) {
+#if defined(PMO_WT_HAS_AVX2)
+    if (__builtin_cpu_supports("avx2")) {
+      process_group_squeeze_avx2<SameTable>(io, g);
+      return;
+    }
+#endif
+    process_group_squeeze_f4<SameTable>(io, g);
+  }
+
+#if defined(PMO_WT_HAS_AVX2)
+  struct HalfbandAvx {
+    __m256 x1[6];
+    __m256 y1[6];
+    __m128 prev_b;
+
+    PMO_WT_AVX2 void load(const HalfbandVec& src) {
+      for (int k = 0; k < 6; ++k) {
+        x1[k] = f8_pair(src.ax1[k], src.bx1[k]);
+        y1[k] = f8_pair(src.ay1[k], src.by1[k]);
+      }
+      prev_b = src.prev_b.v;
+    }
+
+    PMO_WT_AVX2 void store(HalfbandVec& dst) const {
+      for (int k = 0; k < 6; ++k) {
+        dst.ax1[k] = f4(_mm256_castps256_ps128(x1[k]));
+        dst.bx1[k] = f4(_mm256_extractf128_ps(x1[k], 1));
+        dst.ay1[k] = f4(_mm256_castps256_ps128(y1[k]));
+        dst.by1[k] = f4(_mm256_extractf128_ps(y1[k], 1));
+      }
+      dst.prev_b = f4(prev_b);
+    }
+
+    PMO_WT_AVX2_STREAM void process_stream(const float* in, __m128* out, int count,
+                                           const __m256* coef) {
+      __m256 x1_0 = x1[0], x1_1 = x1[1], x1_2 = x1[2], x1_3 = x1[3], x1_4 = x1[4], x1_5 = x1[5];
+      __m256 y1_0 = y1[0], y1_1 = y1[1], y1_2 = y1[2], y1_3 = y1[3], y1_4 = y1[4], y1_5 = y1[5];
+      __m128 pb = prev_b;
+      const __m128 half = _mm_set1_ps(0.5f);
+      for (int j = 0; j < count; ++j) {
+        __m256 x = _mm256_load_ps(in + j * 8);
+        __m256 y = _mm256_add_ps(x1_0, _mm256_mul_ps(_mm256_sub_ps(x, y1_0), coef[0]));
+        x1_0 = x;
+        y1_0 = y;
+        x = y;
+        y = _mm256_add_ps(x1_1, _mm256_mul_ps(_mm256_sub_ps(x, y1_1), coef[1]));
+        x1_1 = x;
+        y1_1 = y;
+        x = y;
+        y = _mm256_add_ps(x1_2, _mm256_mul_ps(_mm256_sub_ps(x, y1_2), coef[2]));
+        x1_2 = x;
+        y1_2 = y;
+        x = y;
+        y = _mm256_add_ps(x1_3, _mm256_mul_ps(_mm256_sub_ps(x, y1_3), coef[3]));
+        x1_3 = x;
+        y1_3 = y;
+        x = y;
+        y = _mm256_add_ps(x1_4, _mm256_mul_ps(_mm256_sub_ps(x, y1_4), coef[4]));
+        x1_4 = x;
+        y1_4 = y;
+        x = y;
+        y = _mm256_add_ps(x1_5, _mm256_mul_ps(_mm256_sub_ps(x, y1_5), coef[5]));
+        x1_5 = x;
+        y1_5 = y;
+        x = y;
+        out[j] = _mm_mul_ps(_mm_add_ps(_mm256_castps256_ps128(x), pb), half);
+        pb = _mm256_extractf128_ps(x, 1);
+      }
+      x1[0] = x1_0;
+      x1[1] = x1_1;
+      x1[2] = x1_2;
+      x1[3] = x1_3;
+      x1[4] = x1_4;
+      x1[5] = x1_5;
+      y1[0] = y1_0;
+      y1[1] = y1_1;
+      y1[2] = y1_2;
+      y1[3] = y1_3;
+      y1[4] = y1_4;
+      y1[5] = y1_5;
+      prev_b = pb;
+    }
+  };
+
+  template <bool SameTable>
+  PMO_WT_AVX2_STREAM static void f8_squeeze_sum(const f4* const* tables, int n_uni,
+                                                const __m128* cx, const __m128* cs,
+                                                const __m128* cc, const __m256 (*cosine)[7],
+                                                const __m256 (*sine)[7], const __m256 (*offset)[7],
+                                                __m256* d0_in) {
+    static_assert(sizeof(f4) == 16);
+    const __m256 round_c = _mm256_set1_ps(kRoundToIndex);
+    const __m256i mask_c = _mm256_set1_epi32((kFrameSize - 1) << 4);
+    const char* b0 = reinterpret_cast<const char*>(tables[0]);
+    const char* b1 = SameTable ? b0 : reinterpret_cast<const char*>(tables[1]);
+    const char* b2 = SameTable ? b0 : reinterpret_cast<const char*>(tables[2]);
+    const char* b3 = SameTable ? b0 : reinterpret_cast<const char*>(tables[3]);
+    for (int q = 0; q < 4; ++q) {
+      const __m256* cos_q = cosine[q];
+      const __m256* sin_q = sine[q];
+      const __m256* off_q = offset[q];
+      alignas(32) uint32_t off_u[7][8];
+      alignas(32) uint32_t off_d[7][8];
+      alignas(32) __m256 fu[7];
+      alignas(32) __m256 fd[7];
+      for (int v = 0; v < n_uni; ++v) {
+        const __m256 a = _mm256_sub_ps(_mm256_broadcast_ps(&cx[v]),
+                                       _mm256_mul_ps(_mm256_broadcast_ps(&cs[v]), cos_q[v]));
+        const __m256 b = _mm256_sub_ps(off_q[v],
+                                       _mm256_mul_ps(_mm256_broadcast_ps(&cc[v]), sin_q[v]));
+        const __m256 xu = _mm256_add_ps(a, b);
+        const __m256 xd = _mm256_sub_ps(a, b);
+        const __m256 ru = _mm256_add_ps(xu, round_c);
+        const __m256 rd = _mm256_add_ps(xd, round_c);
+        _mm256_store_si256(reinterpret_cast<__m256i*>(off_u[v]),
+                           _mm256_and_si256(_mm256_slli_epi32(_mm256_castps_si256(ru), 4), mask_c));
+        _mm256_store_si256(reinterpret_cast<__m256i*>(off_d[v]),
+                           _mm256_and_si256(_mm256_slli_epi32(_mm256_castps_si256(rd), 4), mask_c));
+        fu[v] = _mm256_sub_ps(xu, _mm256_sub_ps(ru, round_c));
+        fd[v] = _mm256_sub_ps(xd, _mm256_sub_ps(rd, round_c));
+      }
+      __m256 sum_u = f8_cubic_eval_offsets<SameTable>(b0, b1, b2, b3, off_u[0], fu[0]);
+      for (int v = 1; v < n_uni; ++v) {
+        sum_u = _mm256_add_ps(sum_u,
+                              f8_cubic_eval_offsets<SameTable>(b0, b1, b2, b3, off_u[v], fu[v]));
+      }
+      __m256 sum_d = f8_cubic_eval_offsets<SameTable>(b0, b1, b2, b3, off_d[0], fd[0]);
+      for (int v = 1; v < n_uni; ++v) {
+        sum_d = _mm256_add_ps(sum_d,
+                              f8_cubic_eval_offsets<SameTable>(b0, b1, b2, b3, off_d[v], fd[v]));
+      }
+      d0_in[3 - q] = _mm256_permute2f128_ps(sum_d, sum_d, 0x01);
+      d0_in[4 + q] = sum_u;
+    }
+  }
+
+  template <bool SameTable>
+  PMO_WT_AVX2_FN void process_group_squeeze_avx2(const GroupIo& io, const SqueezeGroup& g) {
+    const int n_uni = g.n_uni;
+    const f4* warp_p = io.param(kWarpAmount);
+    f4* out = io.out(kOut);
+    f4* phase_out = io.out(kPhase);
+    alignas(32) double phase[7][4];
+    load_group_phases(phase, n_uni);
+    __m256d inc_d[7], mid_offset[7];
+    alignas(32) __m256 sine[4][7], cosine[4][7], offset[4][7];
+    for (int v = 0; v < n_uni; ++v) {
+      const f4 inc = inc_buf_[0] * g.detune[v];
+      const f4 step_f = inc * f4(0.0625f);
+      inc_d[v] = _mm256_cvtps_pd(inc.v);
+      mid_offset[v] = _mm256_mul_pd(_mm256_set1_pd(7.5), _mm256_cvtps_pd(step_f.v));
+      SqueezeSteps steps;
+      squeeze_steps(step_f, steps);
+      for (int q = 0; q < 4; ++q) {
+        sine[q][v] = f8_pair(steps.sine[2 * q], steps.sine[2 * q + 1]);
+        cosine[q][v] = f8_pair(steps.cosine[2 * q], steps.cosine[2 * q + 1]);
+        offset[q][v] = f8_pair(steps.offset[2 * q], steps.offset[2 * q + 1]);
+      }
+    }
+    HalfbandAvx d0, d1, d2, d3;
+    d0.load(g.down[0]);
+    d1.load(g.down[1]);
+    d2.load(g.down[2]);
+    d3.load(g.down[3]);
+    f4 ls1[4], ls2[4];
+    for (int s = 0; s < 4; ++s) {
+      ls1[s] = g.lp_s1[s];
+      ls2[s] = g.lp_s2[s];
+    }
+    const f4 limit(1.5f * float(n_uni));
+    const f4 gain(kInvSqrtUnison[n_uni - 1]);
+    alignas(32) __m256 hb_coef[6];
+    for (int k = 0; k < 6; ++k) {
+      hb_coef[k] = _mm256_insertf128_ps(
+          _mm256_castps128_ps256(_mm_set1_ps(pmo::dsp::halfband_detail::kA[k])),
+          _mm_set1_ps(pmo::dsp::halfband_detail::kB[k]), 1);
+    }
+    const __m256d one_d = _mm256_set1_pd(1.0);
+    const __m256 frame_size8 = _mm256_set1_ps(float(kFrameSize));
+    const __m256 half8 = _mm256_set1_ps(0.5f);
+    constexpr int kChunk = 8;
+    alignas(32) __m256 d0_in[kChunk * 8];
+    alignas(32) __m128 st8[kChunk * 8];
+    alignas(32) __m128 st4[kChunk * 4];
+    alignas(32) __m128 st2[kChunk * 2];
+    alignas(16) __m128 st1[kChunk];
+    for (int base = 0; base < io.frames; base += kChunk) {
+      const int chunk = io.frames - base < kChunk ? io.frames - base : kChunk;
+      for (int ci = 0; ci < chunk; ++ci) {
+        const int i = base + ci;
+        const f4 coef_x = min(warp_p[i], f4(1.0f)) * f4(kSqueezeSamples);
+        const __m128 p0_f = _mm256_cvtpd_ps(_mm256_load_pd(phase[0]));
+        phase_out[i] = f4(_mm_andnot_ps(_mm_cmpge_ps(p0_f, _mm_set1_ps(1.0f)), p0_f));
+        alignas(16) __m128 mid[8];
+        for (int v = 0; v < n_uni; ++v) {
+          const __m256d p = _mm256_load_pd(phase[v]);
+          mid[v] = f8_mid_signed(_mm256_add_pd(p, mid_offset[v]));
+          const __m256d raw = _mm256_add_pd(p, inc_d[v]);
+          _mm256_store_pd(
+              phase[v],
+              _mm256_sub_pd(raw, _mm256_and_pd(_mm256_cmp_pd(raw, one_d, _CMP_GE_OQ), one_d)));
+        }
+        if (n_uni & 1) mid[n_uni] = mid[n_uni - 1];
+        const __m256 coef_x8 = _mm256_broadcast_ps(&coef_x.v);
+        alignas(16) __m128 cx[8];
+        alignas(16) __m128 cs[8];
+        alignas(16) __m128 cc[8];
+        for (int v = 0; v < n_uni; v += 2) {
+          const __m256 m = _mm256_insertf128_ps(_mm256_castps128_ps256(mid[v]), mid[v + 1], 1);
+          __m256 s8;
+          __m256 c8;
+          f8_sincos_two_pi_signed(m, s8, c8);
+          const __m256 x8 = _mm256_sub_ps(_mm256_mul_ps(m, frame_size8), half8);
+          const __m256 cs8 = _mm256_mul_ps(coef_x8, s8);
+          const __m256 cc8 = _mm256_mul_ps(coef_x8, c8);
+          cx[v] = _mm256_castps256_ps128(x8);
+          cx[v + 1] = _mm256_extractf128_ps(x8, 1);
+          cs[v] = _mm256_castps256_ps128(cs8);
+          cs[v + 1] = _mm256_extractf128_ps(cs8, 1);
+          cc[v] = _mm256_castps256_ps128(cc8);
+          cc[v + 1] = _mm256_extractf128_ps(cc8, 1);
+        }
+        f8_squeeze_sum<SameTable>(g.tables, n_uni, cx, cs, cc, cosine, sine, offset,
+                                  d0_in + ci * 8);
+      }
+      d0.process_stream(reinterpret_cast<const float*>(d0_in), st8, chunk * 8, hb_coef);
+      d1.process_stream(reinterpret_cast<const float*>(st8), st4, chunk * 4, hb_coef);
+      d2.process_stream(reinterpret_cast<const float*>(st4), st2, chunk * 2, hb_coef);
+      d3.process_stream(reinterpret_cast<const float*>(st2), st1, chunk, hb_coef);
+      for (int ci = 0; ci < chunk; ++ci) {
+        f4 value(st1[ci]);
+        for (int s = 0; s < 4; ++s) {
+          const f4 y = g.lp_b0[s] * value + ls1[s];
+          ls1[s] = g.lp_b1[s] * value - g.lp_a1[s] * y + ls2[s];
+          ls2[s] = g.lp_b2[s] * value - g.lp_a2[s] * y;
+          value = y;
+        }
+        out[base + ci] = min(limit, max(-limit, value)) * gain;
+      }
+    }
+    store_group_phases(phase, n_uni);
+    d0.store(g.down[0]);
+    d1.store(g.down[1]);
+    d2.store(g.down[2]);
+    d3.store(g.down[3]);
+    for (int s = 0; s < 4; ++s) {
+      g.lp_s1[s] = ls1[s];
+      g.lp_s2[s] = ls2[s];
+    }
+  }
+#endif
+
+  template <bool SameTable>
+  void process_group_squeeze_f4(const GroupIo& io, const SqueezeGroup& g) {
+    const int n_uni = g.n_uni;
+    const f4* warp_p = io.param(kWarpAmount);
+    f4* out = io.out(kOut);
+    f4* phase_out = io.out(kPhase);
+    alignas(16) double phase[7][4];
+    load_group_phases(phase, n_uni);
+    alignas(16) double inc_d[7][4];
+    alignas(16) double mid_offset[7][4];
+    SqueezeSteps steps[7];
+    for (int v = 0; v < n_uni; ++v) {
+      const f4 inc = inc_buf_[0] * g.detune[v];
+      const f4 step_f = inc * f4(0.0625f);
+      alignas(16) float inc_l[4], step_l[4];
+      inc.store(inc_l);
+      step_f.store(step_l);
+      for (int l = 0; l < 4; ++l) {
+        inc_d[v][l] = double(inc_l[l]);
+        mid_offset[v][l] = 7.5 * double(step_l[l]);
+      }
+      squeeze_steps(step_f, steps[v]);
+    }
+    SqueezeFilters filters(g);
+    const simde__m128d one_d = simde_mm_set1_pd(1.0);
+    const simde__m128d half_d = simde_mm_set1_pd(0.5);
+    auto wrap_from = [&](simde__m128d value, simde__m128d edge) {
+      return simde_mm_sub_pd(value, simde_mm_and_pd(simde_mm_cmpge_pd(value, edge), one_d));
+    };
+    for (int i = 0; i < io.frames; ++i) {
+      const f4 coef_x = min(warp_p[i], f4(1.0f)) * f4(kSqueezeSamples);
+      alignas(16) float pho[4];
+      for (int l = 0; l < 4; ++l) pho[l] = phase_to_out(phase[0][l]);
+      phase_out[i] = f4::load(pho);
+      SqueezeCentre centre[7];
+      for (int v = 0; v < n_uni; ++v) {
+        const simde__m128d p0 = simde_mm_load_pd(&phase[v][0]);
+        const simde__m128d p1 = simde_mm_load_pd(&phase[v][2]);
+        const simde__m128d m0 =
+            wrap_from(simde_mm_add_pd(p0, simde_mm_load_pd(&mid_offset[v][0])), half_d);
+        const simde__m128d m1 =
+            wrap_from(simde_mm_add_pd(p1, simde_mm_load_pd(&mid_offset[v][2])), half_d);
+        centre[v] = squeeze_centre(
+            f4(simde_mm_movelh_ps(simde_mm_cvtpd_ps(m0), simde_mm_cvtpd_ps(m1))), coef_x);
+        simde_mm_store_pd(&phase[v][0],
+                          wrap_from(simde_mm_add_pd(p0, simde_mm_load_pd(&inc_d[v][0])), one_d));
+        simde_mm_store_pd(&phase[v][2],
+                          wrap_from(simde_mm_add_pd(p1, simde_mm_load_pd(&inc_d[v][2])), one_d));
+      }
+      f4 sum[16];
+      for (int v = 0; v < n_uni; ++v) {
+        f4 xs[16];
+        squeeze_spread(centre[v], steps[v], xs);
+        if (v == 0)
+          cubic_read16<SameTable>(g.tables, xs, [&](int j, f4 y) { sum[j] = y; });
+        else
+          cubic_read16<SameTable>(g.tables, xs, [&](int j, f4 y) { sum[j] = sum[j] + y; });
+      }
+      f4 stage[8];
+      for (int p = 0; p < 8; ++p) stage[p] = filters.d0.process(sum[2 * p], sum[2 * p + 1]);
+      out[i] = filters.process(g, stage);
+    }
+    store_group_phases(phase, n_uni);
+    filters.store(g);
+  }
+
+  bool try_group_warp(const GroupIo& io) {
+    const WavetableData* data = io.data<WavetableData>();
+    const int frames = io.frames;
+    if (!data || data->frames < 1 || frames < 1 || frames > kMaxFrames) return false;
+    const int model = int(io.value(kWarpModel)[0] + 0.5f);
+    if (model < 1 || model > 5) return false;
+    const f4 model_f = io.value(kWarpModel);
+    alignas(16) float model_l[4];
+    model_f.store(model_l);
+    for (int l = 0; l < 4; ++l)
+      if (int(model_l[l] + 0.5f) != model) return false;
+    const f4 quality_f = io.value(kQuality);
+    alignas(16) float quality_l[4];
+    quality_f.store(quality_l);
+    for (int l = 0; l < 4; ++l)
+      if (quality_l[l] > 0.5f) return false;
+    const f4* unison_p = io.param(kUnison);
+    alignas(16) float uni0_l[4];
+    unison_p[0].store(uni0_l);
+    int n_uni[4];
+    for (int l = 0; l < 4; ++l) {
+      float uni_f = floor_f(uni0_l[l] + 0.5f);
+      if (uni_f < 1.0f || uni_f > 7.0f || uni0_l[l] != uni_f) return false;
+      n_uni[l] = int(uni_f);
+    }
+    if (!io.steady(kUnison)) {
+      for (int i = 1; i < frames; ++i) {
+        alignas(16) float u_l[4];
+        unison_p[i].store(u_l);
+        for (int l = 0; l < 4; ++l)
+          if (u_l[l] != uni0_l[l]) return false;
+      }
+    }
+    for (int l = 0; l < 4; ++l) {
+      WavetableState& st = lanes_[size_t(l)].state();
+      if (st.per_copy_filters || st.clear_filters || st.fade_left != 0) return false;
+      if (st.have_out && !st.path_warp) return false;
+      if (!st.fresh && st.prev_unison != n_uni[l]) return false;
+#if defined(PMO_WT_HAS_AVX2)
+      if (st.avx_active) return false;
+#endif
+    }
+    const LaneBits fresh = io.fresh();
+    const bool pitch_connected = io.connected(kPitch);
+    const bool fm_connected = io.connected(kFm);
+    const LaneBits coarse_steady = io.steady_lanes(kCoarse);
+    const LaneBits fine_steady = io.steady_lanes(kFine);
+    const f4* coarse_p = io.param(kCoarse);
+    const f4* fine_p = io.param(kFine);
+    const f4* pitch_p = io.in(kPitch);
+    const f4* fm_p = io.in(kFm);
+    const f4* warp_p = io.param(kWarpAmount);
+    const float sr = lanes_[0].state().sample_rate;
+    f4 block_inc(0.0f);
+    m4 block_pitch_mask(false, false, false, false);
+    bool all_block_pitch = true;
+    {
+      const f4 note = io.value(kCoarse) + io.value(kFine);
+      block_inc = math::note_to_freq(note) / f4(sr);
+      alignas(16) bool bp[4];
+      for (int l = 0; l < 4; ++l) {
+        const bool lane_fresh = ((fresh >> l) & 1u) != 0;
+        const bool cs = !lane_fresh && ((coarse_steady >> l) & 1u) != 0;
+        const bool fs = !lane_fresh && ((fine_steady >> l) & 1u) != 0;
+        bp[l] = !pitch_connected && cs && fs;
+        if (!bp[l]) all_block_pitch = false;
+      }
+      block_pitch_mask = m4(bp[0], bp[1], bp[2], bp[3]);
+    }
+    if (all_block_pitch && !fm_connected && io.steady(kWarpAmount)) {
+      alignas(16) float base_l[4], warp_l[4];
+      block_inc.store(base_l);
+      warp_p[0].store(warp_l);
+      for (int l = 0; l < 4; ++l)
+        if (!(warp_l[l] > 0.0f) || !(base_l[l] < 0.06f)) return false;
+      for (int i = 0; i < frames; ++i) inc_buf_[i] = block_inc;
+    } else {
+      for (int i = 0; i < frames; ++i) {
+        f4 inc_base = math::note_to_freq(coarse_p[i] + fine_p[i] + pitch_p[i]) / f4(sr);
+        inc_base = select(block_pitch_mask, block_inc, inc_base);
+        alignas(16) float base_l[4], warp_l[4];
+        inc_base.store(base_l);
+        warp_p[i].store(warp_l);
+        for (int l = 0; l < 4; ++l)
+          if (!(warp_l[l] > 0.0f) || !(base_l[l] < 0.06f)) return false;
+        f4 inc = inc_base;
+        if (fm_connected) inc = inc * (f4(1.0f) + fm_p[i]);
+        inc_buf_[i] = inc;
+      }
+    }
+    for (int l = 0; l < 4; ++l) {
+      WavetableState& st = lanes_[size_t(l)].state();
+      if (st.fresh) {
+        for (int v = 1; v < WavetableState::kVoices; ++v)
+          st.phase[v] = double(io.signals().rngs[l].uniform());
+        st.fresh = false;
+        st.prev_unison = n_uni[l];
+      }
+      if (!st.have_out) {
+        st.path_warp = true;
+        st.have_out = true;
+      }
+    }
+    bool inc_steady = all_block_pitch && !fm_connected;
+    if (!inc_steady && !fm_connected) {
+      inc_steady = true;
+      for (int i = 1; i < frames; ++i) {
+        if (any(inc_buf_[i] != inc_buf_[0])) {
+          inc_steady = false;
+          break;
+        }
+      }
+    }
+    process_group_warp(io, *data, model, n_uni, inc_steady);
+    return true;
+  }
+
+  void process_group_warp(const GroupIo& io, const WavetableData& data, int model,
+                          const int* n_uni, bool inc_steady) {
+    const int frames = io.frames;
+    const float frame_max = float(data.frames - 1);
+    int max_uni = n_uni[0];
+    bool same_uni = true;
+    for (int l = 1; l < 4; ++l) {
+      if (n_uni[l] > max_uni) max_uni = n_uni[l];
+      if (n_uni[l] != n_uni[0]) same_uni = false;
+    }
+    HalfbandVec down[4];
+    f4 lp_s1[4];
+    f4 lp_s2[4];
+    pack_group_filters(down, lp_s1, lp_s2);
+    f4 lp_b0[4], lp_b1[4], lp_b2[4], lp_a1[4], lp_a2[4];
+    for (int s = 0; s < 4; ++s) {
+      lp_b0[s] = f4(lanes_[0].state().lp_b0[s]);
+      lp_b1[s] = f4(lanes_[0].state().lp_b1[s]);
+      lp_b2[s] = f4(lanes_[0].state().lp_b2[s]);
+      lp_a1[s] = f4(lanes_[0].state().lp_a1[s]);
+      lp_a2[s] = f4(lanes_[0].state().lp_a2[s]);
+    }
+    const f4* frame_p = io.param(kFrame);
+    const f4* warp_p = io.param(kWarpAmount);
+    const f4* detune_p = io.param(kDetune);
+    const f4* reset_p = io.in(kReset);
+    const f4* phase_p = io.in(kPhaseIn);
+    const f4* pm_p = io.in(kPm);
+    const bool phase_connected = io.connected(kPhaseIn);
+    const bool pm_connected = io.connected(kPm);
+    const bool reset_connected = io.connected(kReset);
+    const bool detune_steady = io.steady(kDetune);
+    const bool frame_steady = io.steady(kFrame);
+    f4 det_f4[7];
+    if (detune_steady) compute_detune_group(detune_p[0], n_uni, max_uni, det_f4);
+    const f4* lo_tables[4] = {};
+    const f4* hi_tables[4] = {};
+    float frame_frac_l[4] = {};
+    bool any_blend = false;
+    bool same_lo = true;
+    bool same_hi = true;
+    auto update_frames = [&](f4 fv) {
+      alignas(16) float frame_l[4];
+      fv.store(frame_l);
+      any_blend = false;
+      same_lo = true;
+      same_hi = true;
+      for (int l = 0; l < 4; ++l) {
+        float now = frame_l[l];
+        if (!(now > 0.0f)) now = 0.0f;
+        if (now > frame_max) now = frame_max;
+        const int lo = int(floor_f(now));
+        const float frac = now - float(lo);
+        const int hi = lo + 1 < data.frames ? lo + 1 : lo;
+        frame_frac_l[l] = frac;
+        lo_tables[l] = data.level0_cubic(lo);
+        const bool blend = frac > 0.0f && hi != lo;
+        hi_tables[l] = blend ? data.level0_cubic(hi) : lo_tables[l];
+        any_blend = any_blend || blend;
+        if (lo_tables[l] != lo_tables[0]) same_lo = false;
+        if (hi_tables[l] != hi_tables[0]) same_hi = false;
+      }
+    };
+    if (frame_steady) update_frames(frame_p[0]);
+    if (model == 2 && same_uni && frame_steady && !any_blend && detune_steady && inc_steady &&
+        !io.connected(kFm) && !phase_connected && !pm_connected && !reset_connected) {
+      const SqueezeGroup group{lo_tables, max_uni, det_f4, down, lp_s1, lp_s2,
+                               lp_b0,     lp_b1,   lp_b2,  lp_a1, lp_a2};
+      if (same_lo) process_group_squeeze<true>(io, group);
+      else process_group_squeeze<false>(io, group);
+      unpack_group_filters(down, lp_s1, lp_s2);
+      alignas(16) float warp_last[4];
+      warp_p[frames - 1].store(warp_last);
+      for (int l = 0; l < 4; ++l) {
+        auto& st = lanes_[size_t(l)].state();
+        st.prev_unison = max_uni;
+        st.last_warp_amount = warp_last[l];
+      }
+      return;
+    }
+    double phase_v[7][4];
+    for (int v = 0; v < max_uni; ++v)
+      for (int l = 0; l < 4; ++l) phase_v[v][l] = lanes_[size_t(l)].state().phase[v];
+    alignas(16) float inv_sqrt_l[4];
+    alignas(16) float clamp_l[4];
+    for (int l = 0; l < 4; ++l) {
+      inv_sqrt_l[l] = kInvSqrtUnison[n_uni[l] - 1];
+      clamp_l[l] = 1.5f * float(n_uni[l]);
+    }
+    const f4 inv_sqrt_uni = f4::load(inv_sqrt_l);
+    const f4 clamp_lim = f4::load(clamp_l);
+    const f4 nclamp_lim = -clamp_lim;
+    m4 active_mask[7];
+    for (int v = 0; v < max_uni; ++v)
+      active_mask[v] = m4(v < n_uni[0], v < n_uni[1], v < n_uni[2], v < n_uni[3]);
+    alignas(16) float gate_l[4];
+    for (int l = 0; l < 4; ++l) gate_l[l] = lanes_[size_t(l)].state().gate.high() ? 1.0f : 0.0f;
+    m4 gate_high(gate_l[0] > 0.5f, gate_l[1] > 0.5f, gate_l[2] > 0.5f, gate_l[3] > 0.5f);
+    m4 any_rise(false, false, false, false);
+    f4* out = io.out(kOut);
+    f4* phase_out = io.out(kPhase);
+    const f4 zero(0.0f);
+    for (int i = 0; i < frames; ++i) {
+      if (reset_connected) {
+        alignas(16) float reset_l[4];
+        reset_p[i].store(reset_l);
+        const m4 gate_now(reset_l[0] > 0.5f, reset_l[1] > 0.5f, reset_l[2] > 0.5f,
+                          reset_l[3] > 0.5f);
+        const m4 rise = (~gate_high) & gate_now;
+        gate_high = gate_now;
+        if (any(rise)) {
+          for (int l = 0; l < 4; ++l)
+            if (rise[l])
+              for (int v = 0; v < max_uni; ++v) phase_v[v][l] = 0.0;
+          any_rise = any_rise | rise;
+          for (int s = 0; s < 4; ++s) {
+            for (int t = 0; t < 6; ++t) {
+              down[s].ax1[t] = select(rise, zero, down[s].ax1[t]);
+              down[s].ay1[t] = select(rise, zero, down[s].ay1[t]);
+              down[s].bx1[t] = select(rise, zero, down[s].bx1[t]);
+              down[s].by1[t] = select(rise, zero, down[s].by1[t]);
+            }
+            down[s].prev_b = select(rise, zero, down[s].prev_b);
+          }
+          for (int s = 0; s < 4; ++s) {
+            lp_s1[s] = select(rise, zero, lp_s1[s]);
+            lp_s2[s] = select(rise, zero, lp_s2[s]);
+          }
+        }
+      }
+      alignas(16) float pho[4];
+      for (int l = 0; l < 4; ++l) pho[l] = phase_to_out(phase_v[0][l]);
+      phase_out[i] = f4::load(pho);
+      if (!detune_steady) compute_detune_group(detune_p[i], n_uni, max_uni, det_f4);
+      if (!frame_steady) update_frames(frame_p[i]);
+      const f4 ff = f4::load(frame_frac_l);
+      const f4 warp_render_amount = warp_p[i];
+      alignas(16) float pm_in_l[4] = {};
+      alignas(16) float phase_in_l[4] = {};
+      if (pm_connected) pm_p[i].store(pm_in_l);
+      if (phase_connected) phase_p[i].store(phase_in_l);
+      f4 subs_sum[16];
+      for (int v = 0; v < max_uni; ++v) {
+        const f4 inc_v = inc_buf_[i] * det_f4[v];
+        alignas(16) float inc_l[4];
+        inc_v.store(inc_l);
+        double rd_l[4];
+        double steps_l[4];
+        for (int l = 0; l < 4; ++l) {
+          const double p0 = phase_v[v][l];
+          const double base_rd =
+              phase_connected ? (double(phase_in_l[l]) + (v == 0 ? 0.0 : (p0 - phase_v[0][l])))
+                              : p0;
+          rd_l[l] = pm_connected ? (base_rd + double(pm_in_l[l])) : base_rd;
+          steps_l[l] = double(inc_l[l]) * 0.0625;
+          double np0 = p0 + double(inc_l[l]);
+          np0 -= floor_d(np0);
+          phase_v[v][l] = np0 >= 0.0 && np0 < 1.0 ? np0 : 0.0;
+        }
+        f4 xs[16];
+        warp_positions(model, warp_render_amount, rd_l, steps_l, inc_v, xs);
+        const m4 mask = active_mask[v];
+        f4 subs[16];
+        cubic_read_frames16(lo_tables, same_lo, hi_tables, same_hi, any_blend, ff, xs, subs);
+        for (int j = 0; j < 16; ++j) {
+          if (v == 0) subs_sum[j] = subs[j];
+          else if (same_uni) subs_sum[j] = subs_sum[j] + subs[j];
+          else subs_sum[j] = subs_sum[j] + select(mask, subs[j], zero);
+        }
+      }
+      f4 stage[8];
+      for (int j = 0; j < 8; ++j)
+        stage[j] = down[0].process(subs_sum[2 * j], subs_sum[2 * j + 1]);
+      f4 st4[4];
+      for (int j = 0; j < 4; ++j)
+        st4[j] = down[1].process(stage[2 * j], stage[2 * j + 1]);
+      const f4 s0 = down[2].process(st4[0], st4[1]);
+      const f4 s1 = down[2].process(st4[2], st4[3]);
+      f4 value = down[3].process(s0, s1);
+      for (int s = 0; s < 4; ++s) {
+        const f4 y = lp_b0[s] * value + lp_s1[s];
+        lp_s1[s] = lp_b1[s] * value - lp_a1[s] * y + lp_s2[s];
+        lp_s2[s] = lp_b2[s] * value - lp_a2[s] * y;
+        value = y;
+      }
+      out[i] = min(clamp_lim, max(nclamp_lim, value)) * inv_sqrt_uni;
+    }
+    alignas(16) float warp_last[4];
+    warp_p[frames - 1].store(warp_last);
+    for (int l = 0; l < 4; ++l) {
+      WavetableState& st = lanes_[size_t(l)].state();
+      for (int v = 0; v < n_uni[l]; ++v) st.phase[v] = phase_v[v][l];
+      st.prev_unison = n_uni[l];
+      st.last_warp_amount = warp_last[l];
+      if (reset_connected) st.gate.set_high(gate_high[l]);
+      if (any_rise[l]) {
+        for (int v = n_uni[l]; v < WavetableState::kVoices; ++v) st.phase[v] = 0.0;
+        for (int g = 0; g < 2; ++g) {
+          st.prev_read[g] = f4(0.0f);
+          st.peak_slope[g] = f4(0.0f);
+          st.have_prev[g] = f4(0.0f);
+          st.hold_left[g] = f4(0.0f);
+        }
+        st.fade_old_warp = false;
+        st.fade_left = 0;
+        st.fade_old_amount = 0.0f;
+        st.clear_filters = false;
+        st.per_copy_filters = false;
+        st.have_out = true;
+        st.path_warp = true;
+      }
+    }
+    unpack_group_filters(down, lp_s1, lp_s2);
+  }
+
+  void fallback(const GroupIo& io) {
+    const int frames = io.frames;
+    for (int k = 0; k < int(info.inlets.size()); ++k) {
+      const f4* src = io.in(k);
+      for (int i = 0; i < frames; ++i) {
+        alignas(16) float v[4];
+        src[i].store(v);
+        for (int l = 0; l < 4; ++l) in_buf_[size_t(k)][size_t(l)][size_t(i)] = v[l];
+      }
+    }
+    for (int p = 0; p < int(info.params.size()); ++p) {
+      const f4* src = io.param(p);
+      for (int i = 0; i < frames; ++i) {
+        alignas(16) float v[4];
+        src[i].store(v);
+        for (int l = 0; l < 4; ++l) param_buf_[size_t(p)][size_t(l)][size_t(i)] = v[l];
+      }
+    }
+    const GroupSignals& src = io.signals();
+    const LaneBits fresh = io.fresh();
+    GroupSignals lane_signals = src;
+    lane_signals.frames = frames;
+    for (int l = 0; l < 4; ++l) {
+      LaneIo lane_io(lane_signals, l, ((fresh >> l) & 1u) != 0,
+                     &in_buf_[0][size_t(l)][0], &param_buf_[0][size_t(l)][0],
+                     &out_buf_[0][size_t(l)][0], ptrdiff_t(4 * kMaxFrames));
+      lanes_[size_t(l)].process(lane_io);
+    }
+    for (int o = 0; o < int(info.outlets.size()); ++o) {
+      f4* dst = io.out(o);
+      for (int i = 0; i < frames; ++i) {
+        alignas(16) float v[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+        for (int l = 0; l < 4; ++l) v[l] = out_buf_[size_t(o)][size_t(l)][size_t(i)];
+        dst[i] = f4::load(v);
+      }
+    }
+  }
+
+  std::array<WavetableScalar, 4> lanes_;
+  f4 inc_buf_[kMaxFrames];
+  alignas(16) float in_buf_[5][4][kMaxFrames] = {};
+  alignas(16) float param_buf_[9][4][kMaxFrames] = {};
+  alignas(16) float out_buf_[2][4][kMaxFrames] = {};
+};
 
 }

@@ -1,0 +1,1 @@
+A flute voice from Blown's Jet model, with an airy breath noise layer and a soft envelope attack. Velocity and pressure shape the breath and vibrato while the stereo reverb adds room.

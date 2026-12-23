@@ -1,0 +1,458 @@
+{
+  "format": 1,
+  "name": "Layered Drum Kit",
+  "author": "PM Orchestra",
+  "tags": [
+    "drums",
+    "modal",
+    "particles",
+    "percussion"
+  ],
+  "notes": "A layered kick, snare and hat hit from Modal membrane and Particles noise.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 71,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        56,
+        56
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "params": {
+        "attack": 0.001,
+        "attack_curve": 0,
+        "decay": 0.1,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.04,
+        "release_curve": 0,
+        "sustain": 0,
+        "velocity_amount": 0.7
+      },
+      "pos": [
+        344,
+        56
+      ]
+    },
+    {
+      "id": 3,
+      "type": "particles",
+      "params": {
+        "decay": 0.13,
+        "density": 20000,
+        "grain": 0.4,
+        "grain_decay": 0.002,
+        "level": 2
+      },
+      "pos": [
+        724,
+        56
+      ]
+    },
+    {
+      "id": 4,
+      "type": "strike",
+      "params": {
+        "hardness": 88,
+        "length": 0.01,
+        "level": 2,
+        "model": 0,
+        "velocity_to_hardness": 1.2
+      },
+      "pos": [
+        344,
+        460
+      ]
+    },
+    {
+      "id": 5,
+      "type": "modal",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.6,
+        "decay": 0.3,
+        "modes": 7,
+        "pitch": 36,
+        "position": 0.3,
+        "stretch": 0,
+        "tone": 0.2,
+        "width": 0
+      },
+      "data": {
+        "format": 1,
+        "formula": {
+          "count": 8,
+          "name": "membrane"
+        },
+        "name": "Membrane"
+      },
+      "pos": [
+        724,
+        316
+      ]
+    },
+    {
+      "id": 8,
+      "type": "filter",
+      "params": {
+        "cutoff": 84,
+        "gain": 0,
+        "resonance": 0.1,
+        "response": 1,
+        "slope": 0
+      },
+      "pos": [
+        1104,
+        56
+      ]
+    },
+    {
+      "id": 9,
+      "type": "mixer",
+      "params": {
+        "level1": 6,
+        "level2": 0,
+        "level3": -60,
+        "level4": -60,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1476,
+        56
+      ]
+    },
+    {
+      "id": 10,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 1
+      },
+      "pos": [
+        56,
+        792
+      ]
+    },
+    {
+      "id": 11,
+      "type": "reverb",
+      "params": {
+        "buildup": 0.6,
+        "damping": 0.5,
+        "decay": 0.7,
+        "diffusion": 0.7,
+        "mix": 0.12,
+        "model": 0,
+        "modulation": 0.2,
+        "predelay": 0.005,
+        "size": 0.35,
+        "width": 0.9
+      },
+      "pos": [
+        344,
+        792
+      ]
+    },
+    {
+      "id": 12,
+      "type": "audio_out",
+      "params": {
+        "gain": -4.015007407878795
+      },
+      "pos": [
+        724,
+        792
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "shake"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 3,
+        "param": "density"
+      },
+      "amount": 8000
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 8,
+        "param": "cutoff"
+      },
+      "amount": 15
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in2_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in1_r"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 5,
+      "param": "decay",
+      "label": "Kick Decay",
+      "slot": 0,
+      "group": "Kick"
+    },
+    {
+      "module": 5,
+      "param": "tone",
+      "label": "Kick Tone",
+      "slot": 1,
+      "group": "Kick"
+    },
+    {
+      "module": 5,
+      "param": "pitch",
+      "label": "Kick Pitch",
+      "slot": 2,
+      "group": "Kick"
+    },
+    {
+      "module": 4,
+      "param": "hardness",
+      "label": "Hardness",
+      "slot": 3,
+      "group": "Exciter"
+    },
+    {
+      "module": 3,
+      "param": "density",
+      "label": "Density",
+      "slot": 4,
+      "group": "Noise"
+    },
+    {
+      "module": 3,
+      "param": "decay",
+      "label": "Particle Decay",
+      "slot": 5,
+      "group": "Noise"
+    },
+    {
+      "module": 2,
+      "param": "decay",
+      "label": "Envelope Decay",
+      "slot": 6,
+      "group": "Envelope"
+    },
+    {
+      "module": 12,
+      "param": "gain",
+      "label": "Master",
+      "slot": 7,
+      "group": "Output"
+    }
+  ]
+}
