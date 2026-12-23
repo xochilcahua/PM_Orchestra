@@ -1,0 +1,11 @@
+T3 Release full ctest
+command: DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer cmake --build build/t3-release -j 3 && ctest --test-dir build/t3-release -j 3 --output-on-failure
+result: exit 0, 100% tests passed out of 159
+
+ 27/159 Test  #29: plugin_alloc .....................   Passed    0.15 sec
+ 28/159 Test  #28: plugin ...........................   Passed    0.63 sec
+ 45/159 Test  #30: plugin_window ....................   Passed    4.01 sec
+ 60/159 Test  #89: tad_theme ........................   Passed    0.83 sec
+ 63/159 Test  #92: ui_T3 ............................   Passed    1.93 sec
+100% tests passed out of 159
+Total Test time (real) = 276.38 sec

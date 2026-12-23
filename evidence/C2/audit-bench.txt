@@ -1,0 +1,10 @@
+C2 audit: CPU without any fade against b/ui-4 (median of 9 alternating runs)
+Command per run:
+  ./build/ui4-oc/tests/engine/test_engine_bypass --test-case=*costs less than half*
+  ./build/oc/tests/engine/test_engine_bypass --test-case=*costs less than half*
+Active Modal path active_s (no fade):
+ui4: 0.000942542 0.000886833 0.000899709 0.00089375 0.00088075 0.000881084 0.000883 0.000881958 0.000882125
+new: 0.000859625 0.00088825 0.000888458 0.000871625 0.000891 0.000883917 0.000868625 0.000892958 0.000885708
+ui4 median = 0.000883000 s
+new median = 0.000885708 s
+new / ui4 = 1.00307 (+0.31%)

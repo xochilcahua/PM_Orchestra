@@ -1,0 +1,539 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "analog_filter",
+      "pos": [
+        60,
+        60
+      ]
+    },
+    {
+      "id": 2,
+      "type": "analog_filter",
+      "pos": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": 3,
+      "type": "analog_filter",
+      "pos": [
+        460,
+        60
+      ]
+    },
+    {
+      "id": 4,
+      "type": "analog_filter",
+      "pos": [
+        660,
+        60
+      ]
+    },
+    {
+      "id": 5,
+      "type": "analog_filter",
+      "pos": [
+        860,
+        60
+      ]
+    },
+    {
+      "id": 6,
+      "type": "analog_filter",
+      "pos": [
+        1060,
+        60
+      ]
+    },
+    {
+      "id": 7,
+      "type": "analog_filter",
+      "pos": [
+        1260,
+        60
+      ]
+    },
+    {
+      "id": 8,
+      "type": "analog_filter",
+      "pos": [
+        1460,
+        60
+      ]
+    },
+    {
+      "id": 9,
+      "type": "analog_filter",
+      "pos": [
+        60,
+        260
+      ]
+    },
+    {
+      "id": 10,
+      "type": "analog_filter",
+      "pos": [
+        260,
+        260
+      ]
+    },
+    {
+      "id": 11,
+      "type": "analog_filter",
+      "pos": [
+        460,
+        260
+      ]
+    },
+    {
+      "id": 12,
+      "type": "analog_filter",
+      "pos": [
+        660,
+        260
+      ]
+    },
+    {
+      "id": 13,
+      "type": "analog_filter",
+      "pos": [
+        860,
+        260
+      ]
+    },
+    {
+      "id": 14,
+      "type": "analog_filter",
+      "pos": [
+        1060,
+        260
+      ]
+    },
+    {
+      "id": 15,
+      "type": "analog_filter",
+      "pos": [
+        1260,
+        260
+      ]
+    },
+    {
+      "id": 16,
+      "type": "analog_filter",
+      "pos": [
+        1460,
+        260
+      ]
+    },
+    {
+      "id": 17,
+      "type": "vca",
+      "pos": [
+        60,
+        460
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": [
+    {
+      "module": 1,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 0
+    },
+    {
+      "module": 1,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 1
+    },
+    {
+      "module": 1,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 2
+    },
+    {
+      "module": 1,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 3
+    },
+    {
+      "module": 2,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 4
+    },
+    {
+      "module": 2,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 5
+    },
+    {
+      "module": 2,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 6
+    },
+    {
+      "module": 2,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 7
+    },
+    {
+      "module": 3,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 8
+    },
+    {
+      "module": 3,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 9
+    },
+    {
+      "module": 3,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 10
+    },
+    {
+      "module": 3,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 11
+    },
+    {
+      "module": 4,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 12
+    },
+    {
+      "module": 4,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 13
+    },
+    {
+      "module": 4,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 14
+    },
+    {
+      "module": 4,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 15
+    },
+    {
+      "module": 5,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 16
+    },
+    {
+      "module": 5,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 17
+    },
+    {
+      "module": 5,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 18
+    },
+    {
+      "module": 5,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 19
+    },
+    {
+      "module": 6,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 20
+    },
+    {
+      "module": 6,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 21
+    },
+    {
+      "module": 6,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 22
+    },
+    {
+      "module": 6,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 23
+    },
+    {
+      "module": 7,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 24
+    },
+    {
+      "module": 7,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 25
+    },
+    {
+      "module": 7,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 26
+    },
+    {
+      "module": 7,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 27
+    },
+    {
+      "module": 8,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 28
+    },
+    {
+      "module": 8,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 29
+    },
+    {
+      "module": 8,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 30
+    },
+    {
+      "module": 8,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 31
+    },
+    {
+      "module": 9,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 32
+    },
+    {
+      "module": 9,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 33
+    },
+    {
+      "module": 9,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 34
+    },
+    {
+      "module": 9,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 35
+    },
+    {
+      "module": 10,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 36
+    },
+    {
+      "module": 10,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 37
+    },
+    {
+      "module": 10,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 38
+    },
+    {
+      "module": 10,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 39
+    },
+    {
+      "module": 11,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 40
+    },
+    {
+      "module": 11,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 41
+    },
+    {
+      "module": 11,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 42
+    },
+    {
+      "module": 11,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 43
+    },
+    {
+      "module": 12,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 44
+    },
+    {
+      "module": 12,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 45
+    },
+    {
+      "module": 12,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 46
+    },
+    {
+      "module": 12,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 47
+    },
+    {
+      "module": 13,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 48
+    },
+    {
+      "module": 13,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 49
+    },
+    {
+      "module": 13,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 50
+    },
+    {
+      "module": 13,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 51
+    },
+    {
+      "module": 14,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 52
+    },
+    {
+      "module": 14,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 53
+    },
+    {
+      "module": 14,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 54
+    },
+    {
+      "module": 14,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 55
+    },
+    {
+      "module": 15,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 56
+    },
+    {
+      "module": 15,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 57
+    },
+    {
+      "module": 15,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 58
+    },
+    {
+      "module": 15,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 59
+    },
+    {
+      "module": 16,
+      "param": "model",
+      "label": "MODEL",
+      "slot": 60
+    },
+    {
+      "module": 16,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 61
+    },
+    {
+      "module": 16,
+      "param": "resonance",
+      "label": "RESONANCE",
+      "slot": 62
+    },
+    {
+      "module": 16,
+      "param": "drive",
+      "label": "DRIVE",
+      "slot": 63
+    }
+  ]
+}

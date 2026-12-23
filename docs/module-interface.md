@@ -126,6 +126,42 @@ Read gates with `GateReader`, to the sample. One comparison per block misses ret
 
 High means above 0.5. Call `step()` once for every frame, in order. Call `reset()` from the Module's `reset`. After a reset the gate counts as low, so a gate that is already high is a Rise at once. `GateReader4` does the same per Lane of a Lane Group.
 
+## Bypass
+
+A Module marked `bypass` in the Patch is not processed after its 5 ms equal-power crossfade. Its Outlets carry the bypass routes in this table. `Pass` routes copy the named Inlet to the named Outlet per Voice (the Engine's normal Inlet copy applies first, so an unconnected Right Inlet copies Left); Outlets not named in a row output 0. `Silence` outputs 0 on every Outlet, which is also the rest value for control sources. `Cannot be bypassed` rejects compilation when `bypass` is true.
+
+| Module | Type | Bypass result | Inlet to Outlet routes |
+| --- | --- | --- | --- |
+| Note In | `note_in` | Cannot be bypassed | |
+| Voice Mix | `voice_mix` | Cannot be bypassed | |
+| Audio In | `audio_in` | Cannot be bypassed | |
+| Audio Out | `audio_out` | Cannot be bypassed | |
+| Envelope | `envelope` | Silence (rest 0) | |
+| LFO | `lfo` | Silence (rest 0) | |
+| Analog Osc | `analog_osc` | Silence | |
+| Wavetable | `wavetable` | Silence | |
+| Operator | `operator` | Silence | |
+| Additive | `additive` | Silence | |
+| Noise | `noise` | Silence | |
+| Strike | `strike` | Silence | |
+| Particles | `particles` | Silence | |
+| Filter | `filter` | Pass | `in` to `out`; `lp`, `bp`, `hp` output 0 |
+| Analog Filter | `analog_filter` | Pass | `in` to `out` |
+| EQ | `eq` | Pass | `left` to `left`, `right` to `right` |
+| Drive | `drive` | Pass | `in` to `out` |
+| Chorus | `chorus` | Pass | `left` to `left`, `right` to `right` |
+| Phaser | `phaser` | Pass | `left` to `left`, `right` to `right` |
+| Frequency Shifter | `freq_shifter` | Pass | `in` to `up`, `in` to `down` |
+| Delay | `delay` | Pass | `left` to `left`, `right` to `right` |
+| Reverb | `reverb` | Pass | `left` to `left`, `right` to `right` |
+| Compressor | `compressor` | Pass | `left` to `left`, `right` to `right`; `sidechain` ignored, `envelope` outputs 0 |
+| Blown | `blown` | Pass | `in` to `out` |
+| Modal | `modal` | Pass | `in` to `left`, `in` to `right` |
+| VCA | `vca` | Pass | `in` to `out` |
+| Mixer | `mixer` | Pass | `in1_l` to `left`, `in1_r` to `right`; In 2-4 ignored |
+
+Changing a Module's `bypass` live crossfades over 5 ms per Voice from the old output to the new output with equal-power gains. On return the fresh instance's Inlets fade in over the same 5 ms, and the zero-input response fades with the output so offsets and bias do not step. Unfinished fades carry over through any later schedule swap, and old Nodes stay alive until their fades finish, bounded by the Engine's deferred-return capacity. A Module returning from bypass starts from reset with no old tail. The bypassed Module has no prepared instance, allocates nothing on the audio thread, and is not processed after the fade. A Module type outside this table has no bypass rule and fails compilation if marked bypassed; the per-Module test checks every registered Module has a row.
+
 ## Optional members
 
 `int max_silent_frames() const` runs on the audio thread. It is the longest silence, in frames, that can still be followed by sound without new input. A delay line returns its current delay time. A Voice is not ended sooner than this. The default is 0.

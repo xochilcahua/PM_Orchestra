@@ -1,0 +1,170 @@
+[0/2] Re-checking globbed directories...
+[1/5] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o
+FAILED: [code=1] tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o 
+/usr/bin/c++ -DPMO_ANALYZE_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-analyze\" -DPMO_EVIDENCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests/evidence/T8\" -DPMO_FIXTURES_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fixtures\" -DPMO_GOLDEN_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/golden\" -DPMO_MODETABLE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/core/modetable/tables\" -DPMO_RENDER_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-render\" -DPMO_SOURCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8\" -DPMO_TEST_TMP_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests\" -I/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8 -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui/tad/.. -I/src/pm-orchestra/.worktrees/ui-t8/shell/gui_harness/include -I/src/pm-orchestra/.worktrees/ui-t8/core/include -I/src/pm-orchestra/.worktrees/ui-t8/core/testing/include -I/src/pm-orchestra/.worktrees/ui-t8/tools/analyze/include -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui-node-editor -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/stb_image_write -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/simde -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/nlohmann_json -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/doctest -O3 -DNDEBUG -std=c++20 -arch arm64 -mmacosx-version-min=11.0 -fPIE -ffp-contract=off -fno-fast-math -Wall -Wextra -MD -MT tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o -MF tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o.d -o tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o -c /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/gallery.cpp
+In file included from /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/gallery.cpp:2:
+In file included from /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/gallery.h:6:
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:12:43: error: expected class name
+   12 | class FakeAudioMidiHost : public pmo::ui::AudioMidiHost {
+      |                                           ^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:56:24: error: no member named 'AudioMidiRow' in namespace 'pmo::ui'
+   56 |   std::vector<pmo::ui::AudioMidiRow> rows() const override { return rows_; }
+      |                        ^~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:58:30: error: no type named 'AudioMidiRow' in namespace 'pmo::ui'
+   58 |   bool select(const pmo::ui::AudioMidiRow& row, const pmo::ui::AudioMidiOption& option,
+      |                     ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:58:64: error: no type named 'AudioMidiOption' in namespace 'pmo::ui'
+   58 |   bool select(const pmo::ui::AudioMidiRow& row, const pmo::ui::AudioMidiOption& option,
+      |                                                       ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:78:29: error: only virtual member functions can be marked 'override'
+   78 |   std::string error() const override { return error_; }
+      |                             ^~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:85:30: error: no member named 'AudioMidiRow' in namespace 'pmo::ui'
+   85 |   const std::vector<pmo::ui::AudioMidiRow>& current_rows() const { return rows_; }
+      |                              ^~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:88:24: error: no member named 'AudioMidiRow' in namespace 'pmo::ui'
+   88 |   std::vector<pmo::ui::AudioMidiRow> rows_;
+      |                        ^~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:24:46: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   24 |     rows_.push_back({"fake_output", pmo::ui::AudioMidiRowKind::Devices, "FAKE OUTPUT:",
+      |                                     ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:26:45: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   26 |     rows_.push_back({"fake_input", pmo::ui::AudioMidiRowKind::Devices, "FAKE INPUT:",
+      |                                    ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:28:48: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   28 |     rows_.push_back({"fake_channels", pmo::ui::AudioMidiRowKind::Channels, "FAKE CHANNELS:",
+      |                                       ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:30:44: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   30 |     rows_.push_back({"fake_rate", pmo::ui::AudioMidiRowKind::Rates, "FAKE RATE:",
+      |                                   ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:32:46: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   32 |     rows_.push_back({"fake_buffer", pmo::ui::AudioMidiRowKind::BufferSizes, "FAKE BUFFER:",
+      |                                     ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:34:44: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   34 |     rows_.push_back({"fake_midi", pmo::ui::AudioMidiRowKind::MidiInputs, "FAKE MIDI IN:",
+      |                                   ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:41:44: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   41 |     rows_.push_back({"fake_midi", pmo::ui::AudioMidiRowKind::MidiInputs, "FAKE MIDI IN:",
+      |                                   ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:68:19: error: no type named 'AudioMidiRow' in namespace 'pmo::ui'
+   68 |     for (pmo::ui::AudioMidiRow& r : rows_) {
+      |          ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:88:38: warning: private field 'rows_' is not used [-Wunused-private-field]
+   88 |   std::vector<pmo::ui::AudioMidiRow> rows_;
+      |                                      ^
+1 warning and 15 errors generated.
+[2/5] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o
+FAILED: [code=1] tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o 
+/usr/bin/c++ -DPMO_ANALYZE_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-analyze\" -DPMO_EVIDENCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests/evidence/T8\" -DPMO_FIXTURES_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fixtures\" -DPMO_GOLDEN_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/golden\" -DPMO_MODETABLE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/core/modetable/tables\" -DPMO_RENDER_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-render\" -DPMO_SOURCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8\" -DPMO_TEST_TMP_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests\" -I/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8 -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui/tad/.. -I/src/pm-orchestra/.worktrees/ui-t8/shell/gui_harness/include -I/src/pm-orchestra/.worktrees/ui-t8/core/include -I/src/pm-orchestra/.worktrees/ui-t8/core/testing/include -I/src/pm-orchestra/.worktrees/ui-t8/tools/analyze/include -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui-node-editor -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/stb_image_write -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/simde -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/nlohmann_json -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/doctest -O3 -DNDEBUG -std=c++20 -arch arm64 -mmacosx-version-min=11.0 -fPIE -ffp-contract=off -fno-fast-math -Wall -Wextra -MD -MT tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o -MF tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o.d -o tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o -c /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_gallery.cpp
+In file included from /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_gallery.cpp:15:
+In file included from /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/gallery.h:6:
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:12:43: error: expected class name
+   12 | class FakeAudioMidiHost : public pmo::ui::AudioMidiHost {
+      |                                           ^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:56:24: error: no member named 'AudioMidiRow' in namespace 'pmo::ui'
+   56 |   std::vector<pmo::ui::AudioMidiRow> rows() const override { return rows_; }
+      |                        ^~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:58:30: error: no type named 'AudioMidiRow' in namespace 'pmo::ui'
+   58 |   bool select(const pmo::ui::AudioMidiRow& row, const pmo::ui::AudioMidiOption& option,
+      |                     ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:58:64: error: no type named 'AudioMidiOption' in namespace 'pmo::ui'
+   58 |   bool select(const pmo::ui::AudioMidiRow& row, const pmo::ui::AudioMidiOption& option,
+      |                                                       ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:78:29: error: only virtual member functions can be marked 'override'
+   78 |   std::string error() const override { return error_; }
+      |                             ^~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:85:30: error: no member named 'AudioMidiRow' in namespace 'pmo::ui'
+   85 |   const std::vector<pmo::ui::AudioMidiRow>& current_rows() const { return rows_; }
+      |                              ^~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:88:24: error: no member named 'AudioMidiRow' in namespace 'pmo::ui'
+   88 |   std::vector<pmo::ui::AudioMidiRow> rows_;
+      |                        ^~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:24:46: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   24 |     rows_.push_back({"fake_output", pmo::ui::AudioMidiRowKind::Devices, "FAKE OUTPUT:",
+      |                                     ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:26:45: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   26 |     rows_.push_back({"fake_input", pmo::ui::AudioMidiRowKind::Devices, "FAKE INPUT:",
+      |                                    ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:28:48: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   28 |     rows_.push_back({"fake_channels", pmo::ui::AudioMidiRowKind::Channels, "FAKE CHANNELS:",
+      |                                       ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:30:44: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   30 |     rows_.push_back({"fake_rate", pmo::ui::AudioMidiRowKind::Rates, "FAKE RATE:",
+      |                                   ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:32:46: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   32 |     rows_.push_back({"fake_buffer", pmo::ui::AudioMidiRowKind::BufferSizes, "FAKE BUFFER:",
+      |                                     ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:34:44: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   34 |     rows_.push_back({"fake_midi", pmo::ui::AudioMidiRowKind::MidiInputs, "FAKE MIDI IN:",
+      |                                   ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:41:44: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   41 |     rows_.push_back({"fake_midi", pmo::ui::AudioMidiRowKind::MidiInputs, "FAKE MIDI IN:",
+      |                                   ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:68:19: error: no type named 'AudioMidiRow' in namespace 'pmo::ui'
+   68 |     for (pmo::ui::AudioMidiRow& r : rows_) {
+      |          ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:88:38: warning: private field 'rows_' is not used [-Wunused-private-field]
+   88 |   std::vector<pmo::ui::AudioMidiRow> rows_;
+      |                                      ^
+1 warning and 15 errors generated.
+[3/5] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o
+FAILED: [code=1] tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o 
+/usr/bin/c++ -DPMO_ANALYZE_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-analyze\" -DPMO_EVIDENCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests/evidence/T8\" -DPMO_FIXTURES_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fixtures\" -DPMO_GOLDEN_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/golden\" -DPMO_MODETABLE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/core/modetable/tables\" -DPMO_RENDER_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-render\" -DPMO_SOURCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8\" -DPMO_TEST_TMP_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests\" -I/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8 -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui/tad/.. -I/src/pm-orchestra/.worktrees/ui-t8/shell/gui_harness/include -I/src/pm-orchestra/.worktrees/ui-t8/core/include -I/src/pm-orchestra/.worktrees/ui-t8/core/testing/include -I/src/pm-orchestra/.worktrees/ui-t8/tools/analyze/include -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui-node-editor -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/stb_image_write -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/simde -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/nlohmann_json -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/doctest -O3 -DNDEBUG -std=c++20 -arch arm64 -mmacosx-version-min=11.0 -fPIE -ffp-contract=off -fno-fast-math -Wall -Wextra -MD -MT tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o -MF tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o.d -o tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o -c /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_app_settings.cpp
+In file included from /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_app_settings.cpp:18:
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:12:43: error: expected class name
+   12 | class FakeAudioMidiHost : public pmo::ui::AudioMidiHost {
+      |                                           ^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:56:24: error: no member named 'AudioMidiRow' in namespace 'pmo::ui'
+   56 |   std::vector<pmo::ui::AudioMidiRow> rows() const override { return rows_; }
+      |                        ^~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:58:30: error: no type named 'AudioMidiRow' in namespace 'pmo::ui'
+   58 |   bool select(const pmo::ui::AudioMidiRow& row, const pmo::ui::AudioMidiOption& option,
+      |                     ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:58:64: error: no type named 'AudioMidiOption' in namespace 'pmo::ui'
+   58 |   bool select(const pmo::ui::AudioMidiRow& row, const pmo::ui::AudioMidiOption& option,
+      |                                                       ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:78:29: error: only virtual member functions can be marked 'override'
+   78 |   std::string error() const override { return error_; }
+      |                             ^~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:85:30: error: no member named 'AudioMidiRow' in namespace 'pmo::ui'
+   85 |   const std::vector<pmo::ui::AudioMidiRow>& current_rows() const { return rows_; }
+      |                              ^~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:88:24: error: no member named 'AudioMidiRow' in namespace 'pmo::ui'
+   88 |   std::vector<pmo::ui::AudioMidiRow> rows_;
+      |                        ^~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:24:46: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   24 |     rows_.push_back({"fake_output", pmo::ui::AudioMidiRowKind::Devices, "FAKE OUTPUT:",
+      |                                     ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:26:45: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   26 |     rows_.push_back({"fake_input", pmo::ui::AudioMidiRowKind::Devices, "FAKE INPUT:",
+      |                                    ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:28:48: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   28 |     rows_.push_back({"fake_channels", pmo::ui::AudioMidiRowKind::Channels, "FAKE CHANNELS:",
+      |                                       ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:30:44: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   30 |     rows_.push_back({"fake_rate", pmo::ui::AudioMidiRowKind::Rates, "FAKE RATE:",
+      |                                   ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:32:46: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   32 |     rows_.push_back({"fake_buffer", pmo::ui::AudioMidiRowKind::BufferSizes, "FAKE BUFFER:",
+      |                                     ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:34:44: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   34 |     rows_.push_back({"fake_midi", pmo::ui::AudioMidiRowKind::MidiInputs, "FAKE MIDI IN:",
+      |                                   ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:41:44: error: no member named 'AudioMidiRowKind' in namespace 'pmo::ui'
+   41 |     rows_.push_back({"fake_midi", pmo::ui::AudioMidiRowKind::MidiInputs, "FAKE MIDI IN:",
+      |                                   ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:68:19: error: no type named 'AudioMidiRow' in namespace 'pmo::ui'
+   68 |     for (pmo::ui::AudioMidiRow& r : rows_) {
+      |          ~~~~~~~~~^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_app_settings.cpp:50:3: error: unknown type name 'AudioMidiHost'
+   50 |   AudioMidiHost* audio_midi = nullptr;
+      |   ^
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_app_settings.cpp:351:23: error: no type named 'AudioMidiRow' in namespace 'pmo::ui'
+  351 |   for (const pmo::ui::AudioMidiRow& r : rig.fake_host.current_rows())
+      |              ~~~~~~~~~^
+In file included from /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_app_settings.cpp:18:
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fake_audio_midi_host.h:88:38: warning: private field 'rows_' is not used [-Wunused-private-field]
+   88 |   std::vector<pmo::ui::AudioMidiRow> rows_;
+      |                                      ^
+1 warning and 17 errors generated.
+ninja: build stopped: subcommand failed.

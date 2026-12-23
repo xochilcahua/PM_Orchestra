@@ -1,0 +1,14 @@
+fixture=stress100.json
+modules=100
+platform=64-bit
+warmups=6
+runs=9
+size=800x500
+min_ms=0.181375
+median_ms=0.181709
+max_ms=0.184542
+size=1344x756
+min_ms=0.221458
+median_ms=0.222167
+max_ms=0.222459
+budget_ms=4

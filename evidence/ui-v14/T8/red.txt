@@ -1,0 +1,178 @@
+[0/2] Re-checking globbed directories...
+[1/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_imgui.dir/__/__/third_party/imgui/imgui_tables.cpp.o
+[2/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_imgui.dir/__/__/third_party/imgui/imgui_widgets.cpp.o
+[3/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_imgui.dir/__/__/third_party/imgui/imgui_draw.cpp.o
+[4/67] Building CXX object CMakeFiles/pmo_stb_image_write.dir/tools/analyze/src/stb_impl.cpp.o
+[5/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_imgui.dir/__/__/third_party/imgui/imgui.cpp.o
+[6/67] Linking CXX static library shell/gui_harness/libpmo_imgui.a
+[7/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_node_editor.dir/__/__/third_party/imgui-node-editor/imgui_canvas.cpp.o
+[8/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_node_editor.dir/__/__/third_party/imgui-node-editor/imgui_node_editor_api.cpp.o
+[9/67] Linking CXX static library libpmo_stb_image_write.a
+[10/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_node_editor.dir/__/__/third_party/imgui-node-editor/crude_json.cpp.o
+[11/67] Building CXX object CMakeFiles/pmo_core.dir/core/src/module_instance.cpp.o
+[12/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_node_editor.dir/__/__/third_party/imgui-node-editor/imgui_node_editor.cpp.o
+[13/67] Building CXX object CMakeFiles/pmo_core.dir/core/src/registry.cpp.o
+[14/67] Building CXX object CMakeFiles/pmo_core.dir/core/src/engine/engine.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t8/core/src/engine/engine.cpp:9:
+In file included from /src/pm-orchestra/.worktrees/ui-t8/core/src/engine/schedule.h:8:
+In file included from /src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager.h:315:
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:268:34: warning: unused parameter 'port' [-Wunused-parameter]
+  268 |     void doMonoPitchBend(int16_t port, int16_t channel, int16_t pb14bit)
+      |                                  ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:288:40: warning: unused parameter 'port' [-Wunused-parameter]
+  288 |     void doMonoChannelPressure(int16_t port, int16_t channel, int8_t val)
+      |                                        ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:13: warning: unused parameter 'port' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |             ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:27: warning: unused parameter 'channel' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |                           ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:44: warning: unused parameter 'key' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |                                            ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:13: warning: unused parameter 'port' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |             ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:27: warning: unused parameter 'channel' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |                           ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:44: warning: unused parameter 'key' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |                                            ^
+8 warnings generated.
+[15/67] Building CXX object CMakeFiles/pmo_core.dir/core/src/engine/compile.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t8/core/src/engine/compile.cpp:2:
+In file included from /src/pm-orchestra/.worktrees/ui-t8/core/src/engine/schedule.h:8:
+In file included from /src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager.h:315:
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:268:34: warning: unused parameter 'port' [-Wunused-parameter]
+  268 |     void doMonoPitchBend(int16_t port, int16_t channel, int16_t pb14bit)
+      |                                  ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:288:40: warning: unused parameter 'port' [-Wunused-parameter]
+  288 |     void doMonoChannelPressure(int16_t port, int16_t channel, int8_t val)
+      |                                        ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:13: warning: unused parameter 'port' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |             ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:27: warning: unused parameter 'channel' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |                           ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:44: warning: unused parameter 'key' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |                                            ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:13: warning: unused parameter 'port' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |             ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:27: warning: unused parameter 'channel' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |                           ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:44: warning: unused parameter 'key' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |                                            ^
+8 warnings generated.
+[16/67] Building CXX object CMakeFiles/pmo_core.dir/core/src/patch.cpp.o
+[17/67] Building CXX object CMakeFiles/pmo_core.dir/core/src/engine/notes.cpp.o
+[18/67] Building CXX object CMakeFiles/pmo_core.dir/core/src/engine/schedule.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t8/core/src/engine/schedule.cpp:2:
+In file included from /src/pm-orchestra/.worktrees/ui-t8/core/src/engine/schedule.h:8:
+In file included from /src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager.h:315:
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:268:34: warning: unused parameter 'port' [-Wunused-parameter]
+  268 |     void doMonoPitchBend(int16_t port, int16_t channel, int16_t pb14bit)
+      |                                  ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:288:40: warning: unused parameter 'port' [-Wunused-parameter]
+  288 |     void doMonoChannelPressure(int16_t port, int16_t channel, int8_t val)
+      |                                        ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:13: warning: unused parameter 'port' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |             ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:27: warning: unused parameter 'channel' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |                           ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:44: warning: unused parameter 'key' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |                                            ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:13: warning: unused parameter 'port' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |             ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:27: warning: unused parameter 'channel' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |                           ^
+/src/pm-orchestra/.worktrees/ui-t8/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:44: warning: unused parameter 'key' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |                                            ^
+/src/pm-orchestra/.worktrees/ui-t8/core/src/engine/schedule.cpp:1653:87: warning: unused parameter 'port' [-Wunused-parameter]
+ 1653 |                                             WorkingEntry::buffer_t& working, uint16_t port,
+      |                                                                                       ^
+9 warnings generated.
+[19/67] Building CXX object CMakeFiles/pmo_core.dir/core/src/engine/live_edit.cpp.o
+[20/67] Linking CXX static library shell/gui_harness/libpmo_node_editor.a
+[21/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/ui.cpp.o
+[22/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/rasterizer.cpp.o
+[23/67] Building CXX object CMakeFiles/pmo_core.dir/modetable_tables.cpp.o
+[24/67] Building CXX object CMakeFiles/pmo_core.dir/core/modetable/modetable.cpp.o
+[25/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/png_io.cpp.o
+[26/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/golden.cpp.o
+[27/67] Linking CXX static library libpmo_core.a
+[28/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/patchbay_canvas.cpp.o
+[29/67] Building CXX object shell/gui_harness/CMakeFiles/pmo_gui_harness.dir/src/stb_image_impl.cpp.o
+[30/67] Linking CXX static library shell/gui_harness/libpmo_gui_harness.a
+[31/67] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/palette_groups.cpp.o
+[32/67] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/patch_editor.cpp.o
+[33/67] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/patchbay.cpp.o
+[34/67] Linking CXX static library shell/ui/libpmo_patchbay.a
+[35/67] Building CXX object shell/ui/CMakeFiles/pmo_controlbay.dir/controlbay/controlbay.cpp.o
+[36/67] Building CXX object CMakeFiles/pmo_testing.dir/core/testing/module_rig.cpp.o
+[37/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/color_picker.cpp.o
+[38/67] Building CXX object shell/ui/CMakeFiles/pmo_wavetable_picker.dir/wavetable/wavetable_picker.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t8/shell/ui/wavetable/wavetable_picker.cpp:6:
+/src/pm-orchestra/.worktrees/ui-t8/modules/wavetable/wavetable.h:1534:16: warning: unused variable 'pm_connected' [-Wunused-variable]
+ 1534 |     const bool pm_connected = io.connected(kPm);
+      |                ^~~~~~~~~~~~
+1 warning generated.
+[39/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/font.cpp.o
+[40/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/dialogs.cpp.o
+[41/67] Building CXX object shell/ui/CMakeFiles/pmo_modetable_editor.dir/modetable/mode_table_editor.cpp.o
+[42/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/format.cpp.o
+[43/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/glyph.cpp.o
+[44/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/icons.cpp.o
+[45/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/popups.cpp.o
+[46/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/theme.cpp.o
+[47/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/tokens.cpp.o
+[48/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/tables.cpp.o
+[49/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/tad_fonts_data.cpp.o
+[50/67] Building CXX object shell/ui/tad/CMakeFiles/pmo_tad.dir/value_widgets.cpp.o
+[51/67] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/wav.cpp.o
+[52/67] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/spectrogram.cpp.o
+[53/67] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/measure.cpp.o
+[54/67] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/partials.cpp.o
+[55/67] Linking CXX static library libpmo_testing.a
+[56/67] Linking CXX static library shell/ui/libpmo_controlbay.a
+[57/67] Linking CXX static library shell/ui/libpmo_modetable_editor.a
+[58/67] Linking CXX static library shell/ui/libpmo_wavetable_picker.a
+[59/67] Linking CXX static library shell/ui/tad/libpmo_tad.a
+[60/67] Building CXX object tools/analyze/CMakeFiles/pmo_analyze.dir/src/report.cpp.o
+[61/67] Linking CXX static library tools/analyze/libpmo_analyze.a
+[62/67] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o
+FAILED: [code=1] tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o 
+/usr/bin/c++ -DPMO_ANALYZE_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-analyze\" -DPMO_EVIDENCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests/evidence/T8\" -DPMO_FIXTURES_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fixtures\" -DPMO_GOLDEN_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/golden\" -DPMO_MODETABLE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/core/modetable/tables\" -DPMO_RENDER_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-render\" -DPMO_SOURCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8\" -DPMO_TEST_TMP_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests\" -I/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8 -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui/tad/.. -I/src/pm-orchestra/.worktrees/ui-t8/shell/gui_harness/include -I/src/pm-orchestra/.worktrees/ui-t8/core/include -I/src/pm-orchestra/.worktrees/ui-t8/core/testing/include -I/src/pm-orchestra/.worktrees/ui-t8/tools/analyze/include -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui-node-editor -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/stb_image_write -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/simde -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/nlohmann_json -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/doctest -O3 -DNDEBUG -std=c++20 -arch arm64 -mmacosx-version-min=11.0 -fPIE -ffp-contract=off -fno-fast-math -Wall -Wextra -MD -MT tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o -MF tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o.d -o tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o -c /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/gallery.cpp
+In file included from /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/gallery.cpp:2:
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/gallery.h:5:10: fatal error: 'settings/app_settings.h' file not found
+    5 | #include <settings/app_settings.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+[63/67] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o
+FAILED: [code=1] tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o 
+/usr/bin/c++ -DPMO_ANALYZE_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-analyze\" -DPMO_EVIDENCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests/evidence/T8\" -DPMO_FIXTURES_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fixtures\" -DPMO_GOLDEN_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/golden\" -DPMO_MODETABLE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/core/modetable/tables\" -DPMO_RENDER_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-render\" -DPMO_SOURCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8\" -DPMO_TEST_TMP_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests\" -I/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8 -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui/tad/.. -I/src/pm-orchestra/.worktrees/ui-t8/shell/gui_harness/include -I/src/pm-orchestra/.worktrees/ui-t8/core/include -I/src/pm-orchestra/.worktrees/ui-t8/core/testing/include -I/src/pm-orchestra/.worktrees/ui-t8/tools/analyze/include -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui-node-editor -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/stb_image_write -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/simde -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/nlohmann_json -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/doctest -O3 -DNDEBUG -std=c++20 -arch arm64 -mmacosx-version-min=11.0 -fPIE -ffp-contract=off -fno-fast-math -Wall -Wextra -MD -MT tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o -MF tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o.d -o tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o -c /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_app_settings.cpp
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_app_settings.cpp:7:10: fatal error: 'settings/accent_picker.h' file not found
+    7 | #include <settings/accent_picker.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+[64/67] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o
+FAILED: [code=1] tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o 
+/usr/bin/c++ -DPMO_ANALYZE_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-analyze\" -DPMO_EVIDENCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests/evidence/T8\" -DPMO_FIXTURES_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/fixtures\" -DPMO_GOLDEN_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/golden\" -DPMO_MODETABLE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/core/modetable/tables\" -DPMO_RENDER_EXE=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tools/pmo-render\" -DPMO_SOURCE_DIR=\"/src/pm-orchestra/.worktrees/ui-t8\" -DPMO_TEST_TMP_DIR=\"/src/pm-orchestra/.worktrees/ui-t8/build/rel/tests\" -I/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8 -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui -I/src/pm-orchestra/.worktrees/ui-t8/shell/ui/tad/.. -I/src/pm-orchestra/.worktrees/ui-t8/shell/gui_harness/include -I/src/pm-orchestra/.worktrees/ui-t8/core/include -I/src/pm-orchestra/.worktrees/ui-t8/core/testing/include -I/src/pm-orchestra/.worktrees/ui-t8/tools/analyze/include -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/imgui-node-editor -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/stb_image_write -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/simde -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/nlohmann_json -isystem /src/pm-orchestra/.worktrees/ui-t8/third_party/doctest -O3 -DNDEBUG -std=c++20 -arch arm64 -mmacosx-version-min=11.0 -fPIE -ffp-contract=off -fno-fast-math -Wall -Wextra -MD -MT tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o -MF tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o.d -o tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o -c /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_gallery.cpp
+In file included from /src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/test_gallery.cpp:15:
+/src/pm-orchestra/.worktrees/ui-t8/tests/ui/T8/gallery.h:5:10: fatal error: 'settings/app_settings.h' file not found
+    5 | #include <settings/app_settings.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+ninja: build stopped: subcommand failed.

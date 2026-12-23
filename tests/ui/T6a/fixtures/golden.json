@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "name": "T6A PLACEMENT",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        520,
+        120
+      ]
+    },
+    {
+      "id": 2,
+      "type": "voice_mix",
+      "density": "min",
+      "pos": [
+        140,
+        360
+      ],
+      "params": {
+        "max_tail": 3.0
+      }
+    },
+    {
+      "id": 3,
+      "type": "reverb",
+      "density": "min",
+      "pos": [
+        640,
+        380
+      ],
+      "params": {
+        "mix": 0.3
+      }
+    },
+    {
+      "id": 4,
+      "type": "audio_out",
+      "density": "min",
+      "pos": [
+        360,
+        440
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "right"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "right"
+      }
+    }
+  ],
+  "exposed": []
+}

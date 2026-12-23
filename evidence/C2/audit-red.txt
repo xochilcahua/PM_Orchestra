@@ -1,0 +1,419 @@
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:249:
+TEST CASE:  bypass audit: feedback reads the old Outlet on the toggle block
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:271: ERROR: CHECK( max_step(out.l) <= kTolerance ) is NOT correct!
+  values: CHECK( 0.15 <= 0.001 )
+  logged: max_step(out.l) := 0.15
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:278: ERROR: CHECK( max_step(back.l) <= kTolerance ) is NOT correct!
+  values: CHECK( 0.15 <= 0.001 )
+  logged: max_step(out.l) := 0.15
+          max_step(back.l) := 0.15
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:281:
+TEST CASE:  bypass audit: a Cable Amount edit inside the fade carries the fade
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:332: ERROR: CHECK( first_difference(actual.l, reference.l) == -1 ) is NOT correct!
+  values: CHECK( 16 == -1 )
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:333: ERROR: CHECK( first_difference(actual.r, reference.r) == -1 ) is NOT correct!
+  values: CHECK( 16 == -1 )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:412:
+TEST CASE:  bypass audit: a structural fade carries through an unrelated edit
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:441: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 3.40423e-05 <  1e-05 )
+  logged: k := 16
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:441: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.000185796 <  1e-05 )
+  logged: k := 17
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:441: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0116671 <  1e-05 )
+  logged: k := 30
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:441: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0834366 <  1e-05 )
+  logged: k := 60
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:441: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.250153 <  1e-05 )
+  logged: k := 119
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:441: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.252087 <  1e-05 )
+  logged: k := 120
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:441: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.2549 <  1e-05 )
+  logged: k := 180
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:441: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0026395 <  1e-05 )
+  logged: k := 238
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:441: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.00946569 <  1e-05 )
+  logged: k := 239
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:445: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - 2.0) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.00975561 <  1e-05 )
+  logged: k := 240
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:445: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - 2.0) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0100384 <  1e-05 )
+  logged: k := 241
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:445: ERROR: CHECK( std::abs(double(all.l[size_t(16 + k)]) - 2.0) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0176821 <  1e-05 )
+  logged: k := 300
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:449:
+TEST CASE:  bypass audit: returning Module input fades for Delay, Modal and Chorus
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:499: ERROR: CHECK( max_step_both(out) <= own + kTolerance ) is NOT correct!
+  values: CHECK( 0.0665103 <= 0.00459974 )
+  logged: c.type := 1
+          max_step_both(out) := 0.0665103
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:499: ERROR: CHECK( max_step_both(out) <= own + kTolerance ) is NOT correct!
+  values: CHECK( 0.061508 <= 0.00459974 )
+  logged: c.type := 1
+          max_step_both(out) := 0.061508
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:499: ERROR: CHECK( max_step_both(out) <= own + kTolerance ) is NOT correct!
+  values: CHECK( 0.0178786 <= 0.00459974 )
+  logged: c.type := 1
+          max_step_both(out) := 0.0178786
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:503:
+TEST CASE:  bypass audit: every registered Module toggles smoothly across signals, edits and feedback
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0173142 <= 0.00380912 )
+  logged: type := additive
+          kind := 0
+          max_step_both(out) := 0.0173142
+          allowed := 0.00380912
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0142262 <= 0.00384333 )
+  logged: type := additive
+          kind := 2
+          max_step_both(out) := 0.0142262
+          allowed := 0.00384333
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.111111 <= 0.001 )
+  logged: type := analog_filter
+          kind := 0
+          max_step_both(out) := 0.111111
+          allowed := 0.001
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.109532 <= 0.00415924 )
+  logged: type := analog_filter
+          kind := 1
+          max_step_both(out) := 0.109532
+          allowed := 0.00415924
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.111111 <= 0.00649355 )
+  logged: type := blown
+          kind := 0
+          max_step_both(out) := 0.111111
+          allowed := 0.00649355
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.109532 <= 0.00482186 )
+  logged: type := blown
+          kind := 1
+          max_step_both(out) := 0.109532
+          allowed := 0.00482186
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0611111 <= 0.00100017 )
+  logged: type := chorus
+          kind := 0
+          max_step_both(out) := 0.0611111
+          allowed := 0.00100017
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0595425 <= 0.00415924 )
+  logged: type := chorus
+          kind := 1
+          max_step_both(out) := 0.0595425
+          allowed := 0.00415924
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.240373 <= 0.206637 )
+  logged: type := chorus
+          kind := 2
+          max_step_both(out) := 0.240373
+          allowed := 0.206637
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0111111 <= 0.00101543 )
+  logged: type := compressor
+          kind := 0
+          max_step_both(out) := 0.0111111
+          allowed := 0.00101543
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0126188 <= 0.00415924 )
+  logged: type := compressor
+          kind := 1
+          max_step_both(out) := 0.0126188
+          allowed := 0.00415924
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.21292 <= 0.206637 )
+  logged: type := compressor
+          kind := 2
+          max_step_both(out) := 0.21292
+          allowed := 0.206637
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0388364 <= 0.00549018 )
+  logged: type := delay
+          kind := 1
+          max_step_both(out) := 0.0388364
+          allowed := 0.00549018
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.111111 <= 0.00101803 )
+  logged: type := drive
+          kind := 0
+          max_step_both(out) := 0.111111
+          allowed := 0.00101803
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.109531 <= 0.00415924 )
+  logged: type := drive
+          kind := 1
+          max_step_both(out) := 0.109531
+          allowed := 0.00415924
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0361378 <= 0.00101042 )
+  logged: type := envelope
+          kind := 0
+          max_step_both(out) := 0.0361378
+          allowed := 0.00101042
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0134107 <= 0.00107167 )
+  logged: type := envelope
+          kind := 1
+          max_step_both(out) := 0.0134107
+          allowed := 0.00107167
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0169402 <= 0.00116835 )
+  logged: type := envelope
+          kind := 2
+          max_step_both(out) := 0.0169402
+          allowed := 0.00116835
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0372514 <= 0.001 )
+  logged: type := eq
+          kind := 0
+          max_step_both(out) := 0.0372514
+          allowed := 0.001
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0367075 <= 0.00415924 )
+  logged: type := eq
+          kind := 1
+          max_step_both(out) := 0.0367075
+          allowed := 0.00415924
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.291767 <= 0.206637 )
+  logged: type := eq
+          kind := 2
+          max_step_both(out) := 0.291767
+          allowed := 0.206637
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.111031 <= 0.001 )
+  logged: type := filter
+          kind := 0
+          max_step_both(out) := 0.111031
+          allowed := 0.001
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.109452 <= 0.00415924 )
+  logged: type := filter
+          kind := 1
+          max_step_both(out) := 0.109452
+          allowed := 0.00415924
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.100215 <= 0.00113123 )
+  logged: type := freq_shifter
+          kind := 0
+          max_step_both(out) := 0.100215
+          allowed := 0.00113123
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.098638 <= 0.00415924 )
+  logged: type := freq_shifter
+          kind := 1
+          max_step_both(out) := 0.098638
+          allowed := 0.00415924
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.276862 <= 0.25777 )
+  logged: type := freq_shifter
+          kind := 2
+          max_step_both(out) := 0.276862
+          allowed := 0.25777
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0084009 <= 0.00101306 )
+  logged: type := lfo
+          kind := 0
+          max_step_both(out) := 0.0084009
+          allowed := 0.00101306
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0404004 <= 0.001 )
+  logged: type := mixer
+          kind := 0
+          max_step_both(out) := 0.0404004
+          allowed := 0.001
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0388364 <= 0.00415924 )
+  logged: type := mixer
+          kind := 1
+          max_step_both(out) := 0.0388364
+          allowed := 0.00415924
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.245195 <= 0.206637 )
+  logged: type := mixer
+          kind := 2
+          max_step_both(out) := 0.245195
+          allowed := 0.206637
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.42333 <= 0.399 )
+  logged: type := modal
+          kind := 2
+          max_step_both(out) := 0.42333
+          allowed := 0.399
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0623058 <= 0.001 )
+  logged: type := noise
+          kind := 0
+          max_step_both(out) := 0.0623058
+          allowed := 0.001
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.137284 <= 0.12698 )
+  logged: type := noise
+          kind := 1
+          max_step_both(out) := 0.137284
+          allowed := 0.12698
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0841471 <= 0.00122685 )
+  logged: type := operator
+          kind := 0
+          max_step_both(out) := 0.0841471
+          allowed := 0.00122685
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0841352 <= 0.0185245 )
+  logged: type := operator
+          kind := 1
+          max_step_both(out) := 0.0841352
+          allowed := 0.0185245
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0361944 <= 0.00134881 )
+  logged: type := phaser
+          kind := 0
+          max_step_both(out) := 0.0361944
+          allowed := 0.00134881
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0333678 <= 0.00421536 )
+  logged: type := phaser
+          kind := 1
+          max_step_both(out) := 0.0333678
+          allowed := 0.00421536
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.285747 <= 0.209029 )
+  logged: type := phaser
+          kind := 2
+          max_step_both(out) := 0.285747
+          allowed := 0.209029
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0611111 <= 0.00219238 )
+  logged: type := reverb
+          kind := 0
+          max_step_both(out) := 0.0611111
+          allowed := 0.00219238
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0595425 <= 0.00415924 )
+  logged: type := reverb
+          kind := 1
+          max_step_both(out) := 0.0595425
+          allowed := 0.00415924
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.232488 <= 0.206637 )
+  logged: type := reverb
+          kind := 2
+          max_step_both(out) := 0.232488
+          allowed := 0.206637
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.00111681 <= 0.001 )
+  logged: type := strike
+          kind := 0
+          max_step_both(out) := 0.00111681
+          allowed := 0.001
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.0280731 <= 0.00297624 )
+  logged: type := strike
+          kind := 2
+          max_step_both(out) := 0.0280731
+          allowed := 0.00297624
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.111111 <= 0.001 )
+  logged: type := vca
+          kind := 0
+          max_step_both(out) := 0.111111
+          allowed := 0.001
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:244: ERROR: CHECK( max_step_both(out) <= allowed ) is NOT correct!
+  values: CHECK( 0.109532 <= 0.00415924 )
+  logged: type := vca
+          kind := 1
+          max_step_both(out) := 0.109532
+          allowed := 0.00415924
+
+===============================================================================
+[doctest] test cases:    7 |    2 passed |  5 failed | 0 skipped
+[doctest] assertions: 3912 | 3848 passed | 64 failed |
+[doctest] Status: FAILURE!

@@ -1,0 +1,9 @@
+command: cmake --build build/t6a-release --target test_ui_T6a -j 3
+result: failed before implementation as expected
+FAILED: [code=1] tests/CMakeFiles/test_ui_T6a.dir/ui/T6a/test_commands.cpp.o 
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_commands.cpp:4:10: fatal error: 'patchbay/commands.h' file not found
+FAILED: [code=1] tests/CMakeFiles/test_ui_T6a.dir/ui/T6a/test_golden.cpp.o 
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_golden.cpp:5:10: fatal error: 'patchbay/commands.h' file not found
+      |                ^~~~~~~~~~~~
+1 warning generated.
+ninja: build stopped: subcommand failed.

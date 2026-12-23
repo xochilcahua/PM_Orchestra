@@ -1,0 +1,47 @@
+ASan+UBSan -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer
+--- test_plugin_edits ---
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:    11 |    11 passed | 0 failed | 0 skipped
+[doctest] assertions: 17340 | 17340 passed | 0 failed |
+[doctest] Status: SUCCESS!
+--- test_ui_T17 ---
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:  16 |  16 passed | 0 failed | 0 skipped
+[doctest] assertions: 460 | 460 passed | 0 failed |
+[doctest] Status: SUCCESS!
+--- test_ui_T6a ---
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+BENCH t6a_arrange_100 median_ms=1.9672 budget_ms=40.0
+BENCH t6a_frame_100 size=800x500 median_ms=0.1784 budget_ms=40.0
+BENCH t6a_frame_100 size=1344x756 median_ms=0.2558 budget_ms=40.0
+===============================================================================
+[doctest] test cases:   19 |   19 passed | 0 failed | 0 skipped
+[doctest] assertions: 2417 | 2417 passed | 0 failed |
+[doctest] Status: SUCCESS!
+--- test_ui_T6b ---
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+BENCH t6b_frame_100 size=800x500 median_ms=0.3653 budget_ms=40.0
+BENCH t6b_frame_100 size=1344x756 median_ms=0.8414 budget_ms=40.0
+===============================================================================
+[doctest] test cases:  18 |  18 passed | 0 failed | 0 skipped
+[doctest] assertions: 593 | 593 passed | 0 failed |
+[doctest] Status: SUCCESS!
+--- test_plugin ---
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin.cpp:3549:
+TEST CASE:  plugin: chokes match the reference model at Note In outlets on 200 random streams
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin.cpp:3882: MESSAGE: Note In outlet random streams matched exactly: 200
+
+===============================================================================
+[doctest] test cases:      53 |      53 passed | 0 failed | 0 skipped
+[doctest] assertions: 1686387 | 1686387 passed | 0 failed |
+[doctest] Status: SUCCESS!

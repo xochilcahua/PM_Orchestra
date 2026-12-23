@@ -2,6 +2,7 @@
 #include <wavetable/wavetable_picker.h>
 
 #include <imgui.h>
+#include <patchbay/history.h>
 #include <pmo/gui/ui.h>
 #include <wavetable/wavetable.h>
 
@@ -52,6 +53,7 @@ void WavetablePicker::pick(const std::string& name) {
     if (name != table.name) continue;
     Json doc = Json::object();
     doc["factory"] = name;
+    if (history_ != nullptr) history_->record("SELECT WAVETABLE");
     if (!ed_.set_data(module_, doc)) {
       message_ = "The Wavetable Module is no longer in the Patch.";
       return;
@@ -99,6 +101,7 @@ bool WavetablePicker::import_file() {
       return false;
     }
     const Json doc = wavetable::encode_pcm16(*data);
+    if (history_ != nullptr) history_->record("IMPORT WAVETABLE");
     if (!ed_.set_data(module_, doc)) {
       message_ = "The Wavetable Module is no longer in the Patch.";
       return false;

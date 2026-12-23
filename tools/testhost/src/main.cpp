@@ -23,6 +23,8 @@
 #include <string>
 #include <vector>
 
+#include "settings_isolation.h"
+
 #if !defined(_WIN32)
 #include <dlfcn.h>
 #endif
@@ -478,6 +480,7 @@ void run(const Options& o) {
 }
 
 int main(int argc, char** argv) {
+  pmo::test_support::isolate_settings_unless_set("pmo-testhost");
   try {
     run(parse_options(argc, argv));
     return 0;

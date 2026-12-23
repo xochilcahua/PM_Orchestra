@@ -33,7 +33,7 @@ endforeach()
 
 add_subdirectory(gui)
 
-add_library(pmo_shell_impl STATIC plugin.cpp)
+add_library(pmo_shell_impl STATIC plugin.cpp standalone_audio_midi_host.cpp)
 target_include_directories(pmo_shell_impl PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/gui)
 target_link_libraries(pmo_shell_impl PUBLIC clap clap-wrapper-extensions pmo_core pmo_plugin_gui PRIVATE pmo_build_flags pmo_mcp pmo_notes)
 target_compile_options(pmo_shell_impl PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)

@@ -1,0 +1,918 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "additive",
+      "density": "min",
+      "pos": [
+        56,
+        56
+      ]
+    },
+    {
+      "id": 2,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        246,
+        56
+      ]
+    },
+    {
+      "id": 3,
+      "type": "analog_osc",
+      "density": "min",
+      "pos": [
+        436,
+        56
+      ]
+    },
+    {
+      "id": 4,
+      "type": "blown",
+      "density": "min",
+      "pos": [
+        626,
+        56
+      ]
+    },
+    {
+      "id": 5,
+      "type": "chorus",
+      "density": "min",
+      "pos": [
+        816,
+        56
+      ]
+    },
+    {
+      "id": 6,
+      "type": "compressor",
+      "density": "min",
+      "pos": [
+        1006,
+        56
+      ]
+    },
+    {
+      "id": 7,
+      "type": "delay",
+      "density": "min",
+      "pos": [
+        1196,
+        56
+      ]
+    },
+    {
+      "id": 8,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1386,
+        56
+      ]
+    },
+    {
+      "id": 9,
+      "type": "envelope",
+      "density": "min",
+      "pos": [
+        1576,
+        56
+      ]
+    },
+    {
+      "id": 10,
+      "type": "eq",
+      "density": "min",
+      "pos": [
+        1766,
+        56
+      ]
+    },
+    {
+      "id": 11,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        56,
+        181
+      ]
+    },
+    {
+      "id": 12,
+      "type": "freq_shifter",
+      "density": "min",
+      "pos": [
+        246,
+        181
+      ]
+    },
+    {
+      "id": 13,
+      "type": "lfo",
+      "density": "min",
+      "pos": [
+        436,
+        181
+      ]
+    },
+    {
+      "id": 14,
+      "type": "mixer",
+      "density": "min",
+      "pos": [
+        626,
+        181
+      ]
+    },
+    {
+      "id": 15,
+      "type": "modal",
+      "density": "min",
+      "pos": [
+        816,
+        181
+      ]
+    },
+    {
+      "id": 16,
+      "type": "noise",
+      "density": "min",
+      "pos": [
+        1006,
+        181
+      ]
+    },
+    {
+      "id": 17,
+      "type": "note_in",
+      "density": "min",
+      "pos": [
+        1196,
+        181
+      ]
+    },
+    {
+      "id": 18,
+      "type": "operator",
+      "density": "min",
+      "pos": [
+        1386,
+        181
+      ]
+    },
+    {
+      "id": 19,
+      "type": "particles",
+      "density": "min",
+      "pos": [
+        1576,
+        181
+      ]
+    },
+    {
+      "id": 20,
+      "type": "phaser",
+      "density": "min",
+      "pos": [
+        1766,
+        181
+      ]
+    },
+    {
+      "id": 21,
+      "type": "reverb",
+      "density": "min",
+      "pos": [
+        56,
+        306
+      ]
+    },
+    {
+      "id": 22,
+      "type": "strike",
+      "density": "min",
+      "pos": [
+        246,
+        306
+      ]
+    },
+    {
+      "id": 23,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        436,
+        306
+      ]
+    },
+    {
+      "id": 24,
+      "type": "voice_mix",
+      "density": "min",
+      "pos": [
+        626,
+        306
+      ]
+    },
+    {
+      "id": 25,
+      "type": "wavetable",
+      "density": "min",
+      "pos": [
+        816,
+        306
+      ]
+    },
+    {
+      "id": 26,
+      "type": "additive",
+      "density": "min",
+      "pos": [
+        1006,
+        306
+      ]
+    },
+    {
+      "id": 27,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1196,
+        306
+      ]
+    },
+    {
+      "id": 28,
+      "type": "analog_osc",
+      "density": "min",
+      "pos": [
+        1386,
+        306
+      ]
+    },
+    {
+      "id": 29,
+      "type": "blown",
+      "density": "min",
+      "pos": [
+        1576,
+        306
+      ]
+    },
+    {
+      "id": 30,
+      "type": "chorus",
+      "density": "min",
+      "pos": [
+        1766,
+        306
+      ]
+    },
+    {
+      "id": 31,
+      "type": "compressor",
+      "density": "min",
+      "pos": [
+        56,
+        431
+      ]
+    },
+    {
+      "id": 32,
+      "type": "delay",
+      "density": "min",
+      "pos": [
+        246,
+        431
+      ]
+    },
+    {
+      "id": 33,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        436,
+        431
+      ]
+    },
+    {
+      "id": 34,
+      "type": "envelope",
+      "density": "min",
+      "pos": [
+        626,
+        431
+      ]
+    },
+    {
+      "id": 35,
+      "type": "eq",
+      "density": "min",
+      "pos": [
+        816,
+        431
+      ]
+    },
+    {
+      "id": 36,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1006,
+        431
+      ]
+    },
+    {
+      "id": 37,
+      "type": "freq_shifter",
+      "density": "min",
+      "pos": [
+        1196,
+        431
+      ]
+    },
+    {
+      "id": 38,
+      "type": "lfo",
+      "density": "min",
+      "pos": [
+        1386,
+        431
+      ]
+    },
+    {
+      "id": 39,
+      "type": "mixer",
+      "density": "min",
+      "pos": [
+        1576,
+        431
+      ]
+    },
+    {
+      "id": 40,
+      "type": "modal",
+      "density": "min",
+      "pos": [
+        1766,
+        431
+      ]
+    },
+    {
+      "id": 41,
+      "type": "noise",
+      "density": "min",
+      "pos": [
+        56,
+        556
+      ]
+    },
+    {
+      "id": 42,
+      "type": "note_in",
+      "density": "min",
+      "pos": [
+        246,
+        556
+      ]
+    },
+    {
+      "id": 43,
+      "type": "operator",
+      "density": "min",
+      "pos": [
+        436,
+        556
+      ]
+    },
+    {
+      "id": 44,
+      "type": "particles",
+      "density": "min",
+      "pos": [
+        626,
+        556
+      ]
+    },
+    {
+      "id": 45,
+      "type": "phaser",
+      "density": "min",
+      "pos": [
+        816,
+        556
+      ]
+    },
+    {
+      "id": 46,
+      "type": "reverb",
+      "density": "min",
+      "pos": [
+        1006,
+        556
+      ]
+    },
+    {
+      "id": 47,
+      "type": "strike",
+      "density": "min",
+      "pos": [
+        1196,
+        556
+      ]
+    },
+    {
+      "id": 48,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1386,
+        556
+      ]
+    },
+    {
+      "id": 49,
+      "type": "voice_mix",
+      "density": "min",
+      "pos": [
+        1576,
+        556
+      ]
+    },
+    {
+      "id": 50,
+      "type": "wavetable",
+      "density": "min",
+      "pos": [
+        1766,
+        556
+      ]
+    },
+    {
+      "id": 51,
+      "type": "additive",
+      "density": "min",
+      "pos": [
+        56,
+        681
+      ]
+    },
+    {
+      "id": 52,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        246,
+        681
+      ]
+    },
+    {
+      "id": 53,
+      "type": "analog_osc",
+      "density": "min",
+      "pos": [
+        436,
+        681
+      ]
+    },
+    {
+      "id": 54,
+      "type": "blown",
+      "density": "min",
+      "pos": [
+        626,
+        681
+      ]
+    },
+    {
+      "id": 55,
+      "type": "chorus",
+      "density": "min",
+      "pos": [
+        816,
+        681
+      ]
+    },
+    {
+      "id": 56,
+      "type": "compressor",
+      "density": "min",
+      "pos": [
+        1006,
+        681
+      ]
+    },
+    {
+      "id": 57,
+      "type": "delay",
+      "density": "min",
+      "pos": [
+        1196,
+        681
+      ]
+    },
+    {
+      "id": 58,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1386,
+        681
+      ]
+    },
+    {
+      "id": 59,
+      "type": "envelope",
+      "density": "min",
+      "pos": [
+        1576,
+        681
+      ]
+    },
+    {
+      "id": 60,
+      "type": "eq",
+      "density": "min",
+      "pos": [
+        1766,
+        681
+      ]
+    },
+    {
+      "id": 61,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        56,
+        806
+      ]
+    },
+    {
+      "id": 62,
+      "type": "freq_shifter",
+      "density": "min",
+      "pos": [
+        246,
+        806
+      ]
+    },
+    {
+      "id": 63,
+      "type": "lfo",
+      "density": "min",
+      "pos": [
+        436,
+        806
+      ]
+    },
+    {
+      "id": 64,
+      "type": "mixer",
+      "density": "min",
+      "pos": [
+        626,
+        806
+      ]
+    },
+    {
+      "id": 65,
+      "type": "modal",
+      "density": "min",
+      "pos": [
+        816,
+        806
+      ]
+    },
+    {
+      "id": 66,
+      "type": "noise",
+      "density": "min",
+      "pos": [
+        1006,
+        806
+      ]
+    },
+    {
+      "id": 67,
+      "type": "note_in",
+      "density": "min",
+      "pos": [
+        1196,
+        806
+      ]
+    },
+    {
+      "id": 68,
+      "type": "operator",
+      "density": "min",
+      "pos": [
+        1386,
+        806
+      ]
+    },
+    {
+      "id": 69,
+      "type": "particles",
+      "density": "min",
+      "pos": [
+        1576,
+        806
+      ]
+    },
+    {
+      "id": 70,
+      "type": "phaser",
+      "density": "min",
+      "pos": [
+        1766,
+        806
+      ]
+    },
+    {
+      "id": 71,
+      "type": "reverb",
+      "density": "min",
+      "pos": [
+        56,
+        931
+      ]
+    },
+    {
+      "id": 72,
+      "type": "strike",
+      "density": "min",
+      "pos": [
+        246,
+        931
+      ]
+    },
+    {
+      "id": 73,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        436,
+        931
+      ]
+    },
+    {
+      "id": 74,
+      "type": "voice_mix",
+      "density": "min",
+      "pos": [
+        626,
+        931
+      ]
+    },
+    {
+      "id": 75,
+      "type": "wavetable",
+      "density": "min",
+      "pos": [
+        816,
+        931
+      ]
+    },
+    {
+      "id": 76,
+      "type": "additive",
+      "density": "min",
+      "pos": [
+        1006,
+        931
+      ]
+    },
+    {
+      "id": 77,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1196,
+        931
+      ]
+    },
+    {
+      "id": 78,
+      "type": "analog_osc",
+      "density": "min",
+      "pos": [
+        1386,
+        931
+      ]
+    },
+    {
+      "id": 79,
+      "type": "blown",
+      "density": "min",
+      "pos": [
+        1576,
+        931
+      ]
+    },
+    {
+      "id": 80,
+      "type": "chorus",
+      "density": "min",
+      "pos": [
+        1766,
+        931
+      ]
+    },
+    {
+      "id": 81,
+      "type": "compressor",
+      "density": "min",
+      "pos": [
+        56,
+        1056
+      ]
+    },
+    {
+      "id": 82,
+      "type": "delay",
+      "density": "min",
+      "pos": [
+        246,
+        1056
+      ]
+    },
+    {
+      "id": 83,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        436,
+        1056
+      ]
+    },
+    {
+      "id": 84,
+      "type": "envelope",
+      "density": "min",
+      "pos": [
+        626,
+        1056
+      ]
+    },
+    {
+      "id": 85,
+      "type": "eq",
+      "density": "min",
+      "pos": [
+        816,
+        1056
+      ]
+    },
+    {
+      "id": 86,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1006,
+        1056
+      ]
+    },
+    {
+      "id": 87,
+      "type": "freq_shifter",
+      "density": "min",
+      "pos": [
+        1196,
+        1056
+      ]
+    },
+    {
+      "id": 88,
+      "type": "lfo",
+      "density": "min",
+      "pos": [
+        1386,
+        1056
+      ]
+    },
+    {
+      "id": 89,
+      "type": "mixer",
+      "density": "min",
+      "pos": [
+        1576,
+        1056
+      ]
+    },
+    {
+      "id": 90,
+      "type": "modal",
+      "density": "min",
+      "pos": [
+        1766,
+        1056
+      ]
+    },
+    {
+      "id": 91,
+      "type": "noise",
+      "density": "min",
+      "pos": [
+        56,
+        1181
+      ]
+    },
+    {
+      "id": 92,
+      "type": "note_in",
+      "density": "min",
+      "pos": [
+        246,
+        1181
+      ]
+    },
+    {
+      "id": 93,
+      "type": "operator",
+      "density": "min",
+      "pos": [
+        436,
+        1181
+      ]
+    },
+    {
+      "id": 94,
+      "type": "particles",
+      "density": "min",
+      "pos": [
+        626,
+        1181
+      ]
+    },
+    {
+      "id": 95,
+      "type": "phaser",
+      "density": "min",
+      "pos": [
+        816,
+        1181
+      ]
+    },
+    {
+      "id": 96,
+      "type": "reverb",
+      "density": "min",
+      "pos": [
+        1006,
+        1181
+      ]
+    },
+    {
+      "id": 97,
+      "type": "strike",
+      "density": "min",
+      "pos": [
+        1196,
+        1181
+      ]
+    },
+    {
+      "id": 98,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1386,
+        1181
+      ]
+    },
+    {
+      "id": 99,
+      "type": "voice_mix",
+      "density": "min",
+      "pos": [
+        1576,
+        1181
+      ]
+    },
+    {
+      "id": 100,
+      "type": "wavetable",
+      "density": "min",
+      "pos": [
+        1766,
+        1181
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}

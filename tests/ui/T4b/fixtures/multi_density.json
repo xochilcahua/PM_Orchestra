@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "vca",
+      "density": "exp",
+      "pos": [
+        40,
+        40
+      ]
+    },
+    {
+      "id": 2,
+      "type": "drive",
+      "density": "cmp",
+      "pos": [
+        250,
+        40
+      ]
+    },
+    {
+      "id": 3,
+      "type": "filter",
+      "params": {
+        "response": 6
+      },
+      "density": "exp",
+      "pos": [
+        540,
+        40
+      ]
+    },
+    {
+      "id": 4,
+      "type": "lfo",
+      "density": "min",
+      "pos": [
+        40,
+        340
+      ]
+    },
+    {
+      "id": 5,
+      "type": "noise",
+      "density": "cmp",
+      "pos": [
+        250,
+        340
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "param": "drive"
+      }
+    }
+  ],
+  "exposed": []
+}

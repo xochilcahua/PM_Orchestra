@@ -1,0 +1,18 @@
+C2 bypass benchmark and no-bypass overhead (Release, arm64 macOS, shared Mac, -j 3 build)
+
+Command for each sample:
+  ./build/baseline-oc/tests/engine/test_engine_bypass --test-case="engine bypass: a bypassed Module costs less than half the active Module's CPU"
+  ./build/oc/tests/engine/test_engine_bypass --test-case="engine bypass: a bypassed Module costs less than half the active Module's CPU"
+
+Baseline (commit 9a5c6f0, before bypass implementation), 5 runs:
+  active_s: 0.00226817 0.00139183 0.00109879 0.000886583 0.000887792
+  best active_s = 0.000886583, median = 0.00109879
+
+After implementation (commit bb2c091), 5 runs:
+  active_s: 0.00139346 0.00118196 0.00097075 0.00089075 0.000898959
+  bypass_s: 0.00020575 0.000174167 0.000144125 0.000124209 0.00013025
+  best active_s = 0.00089075, best bypass_s = 0.000124209, best ratio = 0.139443
+  median active_s = 0.00097075, median bypass_s = 0.000144125, median ratio = 0.148468
+
+No-bypass overhead: best after / best baseline = 0.00089075 / 0.000886583 = 1.0047 (0.47% slower; within 1%).
+Bypass path is 7.2x faster than the active Modal path at best (best active / best bypass = 7.17).

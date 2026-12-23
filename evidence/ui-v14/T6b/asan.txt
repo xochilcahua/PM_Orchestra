@@ -1,0 +1,31 @@
+Test project /src/pm-orchestra/.worktrees/ui-t6b/build/t6b-asan
+      Start  30: plugin_edits
+      Start  31: plugin_alloc
+      Start  92: tad_theme
+ 1/13 Test  #31: plugin_alloc .....................   Passed    0.37 sec
+      Start  94: ui_T2b
+ 2/13 Test  #30: plugin_edits .....................   Passed    0.38 sec
+      Start  95: ui_T3
+ 3/13 Test  #92: tad_theme ........................   Passed    3.85 sec
+      Start  97: ui_T4b
+ 4/13 Test  #95: ui_T3 ............................   Passed    6.71 sec
+      Start  98: ui_T5
+ 5/13 Test  #94: ui_T2b ...........................   Passed    9.23 sec
+      Start  99: ui_T6a
+ 6/13 Test  #98: ui_T5 ............................   Passed    5.83 sec
+      Start 100: ui_T6b
+ 7/13 Test  #99: ui_T6a ...........................   Passed    9.33 sec
+      Start 101: ui_T7
+ 8/13 Test  #97: ui_T4b ...........................   Passed   17.28 sec
+      Start 102: ui_T8
+ 9/13 Test #101: ui_T7 ............................   Passed   11.67 sec
+      Start 103: ui_T9a
+10/13 Test #102: ui_T8 ............................   Passed   12.31 sec
+      Start 104: ui_T10
+11/13 Test #104: ui_T10 ...........................   Passed    7.40 sec
+12/13 Test #103: ui_T9a ...........................   Passed   20.21 sec
+13/13 Test #100: ui_T6b ...........................   Passed   41.01 sec
+
+100% tests passed out of 13
+
+Total Test time (real) =  53.93 sec

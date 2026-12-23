@@ -17,6 +17,7 @@
  */
 #pragma once
 #include <pmo/lanes.h>
+#include <pmo/dsp/lane_mask.h>
 
 #include <type_traits>
 
@@ -42,6 +43,19 @@ struct AllpassCascade {
       y1[i] = select(lanes, T(), y1[i]);
     }
   }
+  void prime(T value, LaneMask<T> lanes) {
+    if constexpr (std::is_same_v<T, f4>) {
+      for (int i = 0; i < kStages; ++i) {
+        x1[i] = select(lanes, value, x1[i]);
+        y1[i] = select(lanes, value, y1[i]);
+      }
+    } else if (mask_any(lanes)) {
+      for (int i = 0; i < kStages; ++i) {
+        x1[i] = value;
+        y1[i] = value;
+      }
+    }
+  }
   T process(T x, const float* coef) {
     for (int i = 0; i < kStages; ++i) {
       const T y = x1[i] + (x - y1[i]) * T(coef[i]);
@@ -62,6 +76,10 @@ class HalfbandUp {
     a_.reset(lanes);
     b_.reset(lanes);
   }
+  void prime(T value, LaneMask<T> lanes) {
+    a_.prime(value, lanes);
+    b_.prime(value, lanes);
+  }
   void process(T in, T& out_first, T& out_second) {
     out_first = a_.process(in, halfband_detail::kA);
     out_second = b_.process(in, halfband_detail::kB);
@@ -79,6 +97,15 @@ class HalfbandDown {
     a_.reset(lanes);
     b_.reset(lanes);
     prev_b_ = select(lanes, T(), prev_b_);
+  }
+  void prime(T value, LaneMask<T> lanes) {
+    a_.prime(value, lanes);
+    b_.prime(value, lanes);
+    if constexpr (std::is_same_v<T, f4>) {
+      prev_b_ = select(lanes, value, prev_b_);
+    } else if (mask_any(lanes)) {
+      prev_b_ = value;
+    }
   }
   T process(T first, T second) {
     const T ya = a_.process(first, halfband_detail::kA);

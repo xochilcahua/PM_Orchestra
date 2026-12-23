@@ -1,0 +1,139 @@
+$ ./build/oc/tests/test_module_bypass
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-c2/tests/module/test_bypass.cpp:155:
+TEST CASE:  module bypass: every Module passes or silences its documented Outlets
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/module/test_bypass.cpp:186: FATAL ERROR: REQUIRE( out.left[i] == 0.0f ) is NOT correct!
+  values: REQUIRE( 0.00091441 == 0 )
+  logged: type := additive
+          outlet_id := out
+
+===============================================================================
+[doctest] test cases:   2 |   1 passed | 1 failed | 0 skipped
+[doctest] assertions: 714 | 713 passed | 1 failed |
+[doctest] Status: FAILURE!
+exit 
+$ ./build/oc/tests/engine/test_engine_bypass
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:203:
+TEST CASE:  engine bypass: live toggle and return use a 5 ms equal-power crossfade without a click
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:147: ERROR: CHECK( std::abs(double(got[size_t(offset + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.000656152 <  1e-05 )
+  logged: k := 1
+          offset := 16
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:147: ERROR: CHECK( std::abs(double(got[size_t(offset + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.00131012 <  1e-05 )
+  logged: k := 2
+          offset := 16
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:147: ERROR: CHECK( std::abs(double(got[size_t(offset + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0186208 <  1e-05 )
+  logged: k := 30
+          offset := 16
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:147: ERROR: CHECK( std::abs(double(got[size_t(offset + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0345826 <  1e-05 )
+  logged: k := 60
+          offset := 16
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:147: ERROR: CHECK( std::abs(double(got[size_t(offset + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0559493 <  1e-05 )
+  logged: k := 119
+          offset := 16
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:147: ERROR: CHECK( std::abs(double(got[size_t(offset + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0561816 <  1e-05 )
+  logged: k := 120
+          offset := 16
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:147: ERROR: CHECK( std::abs(double(got[size_t(offset + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0614817 <  1e-05 )
+  logged: k := 180
+          offset := 16
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:147: ERROR: CHECK( std::abs(double(got[size_t(offset + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.0503265 <  1e-05 )
+  logged: k := 238
+          offset := 16
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:147: ERROR: CHECK( std::abs(double(got[size_t(offset + k)]) - want) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: k := 239
+          offset := 16
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 256
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 257
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 258
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 259
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 260
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 261
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 262
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 263
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 264
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 265
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 266
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 267
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 268
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 269
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 270
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 271
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+  values: CHECK( 0.05 <  1e-05 )
+  logged: i := 272
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass.cpp:155: ERROR: CHECK( std::abs(double(got[i]) - double(new_value)) < 1e-5 ) is NOT correct!
+exit 

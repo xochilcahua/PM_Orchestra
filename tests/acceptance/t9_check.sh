@@ -4,6 +4,7 @@ set -u
 set -o pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || exit 2
+. "$ROOT/tests/acceptance/settings_env.sh"
 EVID=evidence/9
 mkdir -p "$EVID"
 JSON_COMMIT=63cb52b1f142ff647d99042c0965cddb7fa6f1b7

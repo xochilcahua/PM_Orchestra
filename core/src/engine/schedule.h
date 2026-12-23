@@ -67,13 +67,26 @@ struct Node {
   std::vector<Signal> outlets;
   std::vector<ParamSource> params;
   std::vector<std::array<Rng, kLanes>> rngs;
-  bool structural_fade = false;
+  bool bypass = false;
+  std::vector<int> bypass_src;
+  bool fade_pass = false;
+  bool crossfade = false;
+  bool fade_capable = false;
+  bool input_fade = false;
   Node* fade_old = nullptr;
   int fade_pos = 0;
   int fade_frames = 0;
   std::vector<Signal> fade_out;
   std::vector<f4*> fade_ptrs;
   std::vector<GroupSignals> fade_signals;
+  std::vector<Signal> fade_in;
+  std::vector<const f4*> fade_in_ptrs;
+  std::shared_ptr<ModuleInstance> shadow;
+  std::vector<Signal> shadow_out;
+  std::vector<f4*> shadow_ptrs;
+  std::vector<const f4*> shadow_in_ptrs;
+  Signal shadow_zero;
+  std::vector<std::array<Rng, kLanes>> shadow_rngs;
 };
 
 struct NodeIo {
@@ -190,7 +203,7 @@ struct BoundaryState {
 };
 
 struct Op {
-  enum class Kind : uint8_t { Feedback, Broadcast, Params, Sum, Modulate, Boundary, NoteIn, Run, Out } kind;
+  enum class Kind : uint8_t { Feedback, Broadcast, Params, Sum, Modulate, Boundary, NoteIn, Bypass, Run, Out } kind;
   Node* node = nullptr;
   NodeIo* io = nullptr;
   int node_index = -1;
@@ -436,7 +449,7 @@ struct CompiledSchedule::Impl {
   void guard_lane(int lane);
   void add_correction_for_lane(int lane);
   void post_structural(uint32_t module, int param, const ParamInfo& info, float value);
-  void take_graph_from(Impl& next);
+  bool take_graph_from(Impl& next, bool reset_values);
   bool in_poly() const { return !(mono || polyphony == 1); }
   void apply_voice_settings(bool next_mono, bool next_legato, NotePriority next_priority,
                             double next_glide_time);

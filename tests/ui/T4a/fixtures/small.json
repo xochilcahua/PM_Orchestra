@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "vca",
+      "pos": [
+        60,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "drive",
+      "params": {
+        "drive": 6.0
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "pos": [
+        580,
+        90
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      }
+    }
+  ],
+  "exposed": []
+}

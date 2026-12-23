@@ -98,6 +98,24 @@ class ParamSource {
     return steady;
   }
 
+  LaneBits finish_block_hidden(int group) {
+    for (int l = 0; l < kLanes; ++l) {
+      LaneState& s = lanes_[size_t(group) * kLanes + size_t(l)];
+      for (; s.written < block_ && s.remaining > 0; ++s.written) {
+        --s.remaining;
+        const double done = double(ramp_frames_ - s.remaining) / double(ramp_frames_);
+        s.value = s.remaining == 0 ? s.target
+                                   : float(double(s.from) + (double(s.target) - double(s.from)) * done);
+      }
+      if (s.written < block_) s.written = block_;
+      s.ramped = false;
+      s.jumped = false;
+      s.written = 0;
+      if (s.has_next_choice) jump_state(s, s.next_choice);
+    }
+    return 0;
+  }
+
  private:
   struct LaneState {
     float value = 0.0f;

@@ -1,0 +1,1375 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+#include <doctest/doctest.h>
+
+#include <clap/clap.h>
+#include <nlohmann/json.hpp>
+#include <patchbay/history.h>
+#include <patchbay/patch_editor.h>
+#include <patchbay/patchbay.h>
+#include <pmo/engine.h>
+#include <pmo/param_map.h>
+#include <pmo/patch.h>
+#include <pmo/registry.h>
+#include <tad/font.h>
+#include <tad/theme.h>
+
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <thread>
+#include <cmath>
+#include <random>
+#include <cstdint>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "../shell/gui/pmo_live_probe.h"
+
+extern "C" {
+bool clap_init(const char* plugin_path);
+void clap_deinit(void);
+const void* clap_get_factory(const char* factory_id);
+}
+
+namespace {
+
+constexpr uint32_t kSlotBase = 1;
+
+struct Host {
+  clap_host_t h{};
+  clap_host_params_t params{};
+  clap_host_voice_info_t voice{};
+  clap_host_latency_t latency{};
+};
+
+const void* host_get_extension(const clap_host_t* h, const char* id) {
+  Host* host = static_cast<Host*>(h->host_data);
+  if (std::strcmp(id, CLAP_EXT_PARAMS) == 0) return &host->params;
+  if (std::strcmp(id, CLAP_EXT_VOICE_INFO) == 0) return &host->voice;
+  if (std::strcmp(id, CLAP_EXT_LATENCY) == 0) return &host->latency;
+  return nullptr;
+}
+void host_restart(const clap_host_t*) {}
+void host_noop(const clap_host_t*) {}
+void host_params_rescan(const clap_host_t*, uint32_t) {}
+void host_params_clear(const clap_host_t*, clap_id, uint32_t) {}
+void host_params_request_flush(const clap_host_t*) {}
+void host_voice_changed(const clap_host_t*) {}
+void host_latency_changed(const clap_host_t*) {}
+
+const clap_plugin_entry_t* entry() {
+  static const clap_plugin_entry_t e = {
+      CLAP_VERSION_INIT,
+      [](const char* p) -> bool { return clap_init(p); },
+      [] { clap_deinit(); },
+      [](const char* id) -> const void* { return clap_get_factory(id); }};
+  return &e;
+}
+
+struct EntryScope {
+  const clap_plugin_entry_t* e = entry();
+  EntryScope() {
+    REQUIRE(e != nullptr);
+    REQUIRE(e->init("pmo-test"));
+  }
+  ~EntryScope() { e->deinit(); }
+  const clap_plugin_factory_t* factory() const {
+    const auto* f = static_cast<const clap_plugin_factory_t*>(e->get_factory(CLAP_PLUGIN_FACTORY_ID));
+    REQUIRE(f != nullptr);
+    return f;
+  }
+  const clap_plugin_descriptor_t* desc() const {
+    const auto* f = factory();
+    REQUIRE(f->get_plugin_count(f) >= 1);
+    return f->get_plugin_descriptor(f, 0);
+  }
+};
+
+struct EventList {
+  std::vector<std::array<uint8_t, 128>> raw;
+  template <class T>
+  T* add(uint16_t type, uint32_t time) {
+    raw.emplace_back();
+    raw.back().fill(0);
+    T* e = reinterpret_cast<T*>(raw.back().data());
+    e->header.size = sizeof(T);
+    e->header.time = time;
+    e->header.space_id = CLAP_CORE_EVENT_SPACE_ID;
+    e->header.type = type;
+    return e;
+  }
+  clap_input_events_t iface() {
+    return {this,
+            [](const clap_input_events_t* l) -> uint32_t {
+              return static_cast<uint32_t>(static_cast<const EventList*>(l->ctx)->raw.size());
+            },
+            [](const clap_input_events_t* l, uint32_t i) -> const clap_event_header_t* {
+              return reinterpret_cast<const clap_event_header_t*>(
+                  static_cast<const EventList*>(l->ctx)->raw[i].data());
+            }};
+  }
+  void note_on(uint32_t time, int key, double velocity, int channel = 0) {
+    auto* e = add<clap_event_note>(CLAP_EVENT_NOTE_ON, time);
+    e->note_id = -1;
+    e->port_index = 0;
+    e->channel = int16_t(channel);
+    e->key = int16_t(key);
+    e->velocity = velocity;
+  }
+  void slot_value(uint32_t time, int slot, double value) {
+    auto* e = add<clap_event_param_value>(CLAP_EVENT_PARAM_VALUE, time);
+    e->param_id = kSlotBase + uint32_t(slot);
+    e->note_id = -1;
+    e->port_index = -1;
+    e->channel = -1;
+    e->key = -1;
+    e->value = value;
+  }
+};
+
+struct MemOut {
+  std::string bytes;
+};
+int64_t mem_write(const clap_ostream_t* s, const void* buf, uint64_t size) {
+  static_cast<MemOut*>(s->ctx)->bytes.append(static_cast<const char*>(buf), size_t(size));
+  return int64_t(size);
+}
+struct MemIn {
+  const std::string* bytes = nullptr;
+  size_t pos = 0;
+};
+int64_t mem_read(const clap_istream_t* s, void* buf, uint64_t size) {
+  auto* i = static_cast<MemIn*>(s->ctx);
+  const size_t left = i->bytes->size() - i->pos;
+  if (left == 0 || size == 0) return 0;
+  const size_t n = std::min<size_t>(left, size_t(size));
+  std::memcpy(buf, i->bytes->data() + i->pos, n);
+  i->pos += n;
+  return int64_t(n);
+}
+
+bool out_push(const clap_output_events_t*, const clap_event_header_t*) { return true; }
+
+struct Plugin {
+  EntryScope entry;
+  Host host;
+  const clap_plugin_t* p = nullptr;
+  bool active = false;
+
+  Plugin() {
+    host.params = {host_params_rescan, host_params_clear, host_params_request_flush};
+    host.voice = {host_voice_changed};
+    host.latency = {host_latency_changed};
+    host.h = {CLAP_VERSION_INIT, &host, "pmo-test", "PM Orchestra", "", "0", host_get_extension,
+              host_restart, host_noop, host_noop};
+    const auto* f = entry.factory();
+    const auto* d = entry.desc();
+    p = f->create_plugin(f, &host.h, d->id);
+    REQUIRE(p != nullptr);
+    REQUIRE(p->init(p));
+  }
+  ~Plugin() {
+    if (p != nullptr) {
+      if (active) {
+        p->stop_processing(p);
+        p->deactivate(p);
+      }
+      p->destroy(p);
+    }
+  }
+  Plugin(const Plugin&) = delete;
+  Plugin& operator=(const Plugin&) = delete;
+
+  template <class T>
+  const T* ext(const char* id) const {
+    auto* x = static_cast<const T*>(p->get_extension(p, id));
+    REQUIRE_MESSAGE(x != nullptr, "missing extension ", id);
+    return x;
+  }
+  const pmo_live_probe_t* probe() const { return ext<pmo_live_probe_t>(PMO_LIVE_PROBE_EXT); }
+  bool load_state(const std::string& text) {
+    auto* st = ext<clap_plugin_state_t>(CLAP_EXT_STATE);
+    MemIn in{&text, 0};
+    clap_istream_t is = {&in, mem_read};
+    return st->load(p, &is);
+  }
+  std::string save_state() {
+    auto* st = ext<clap_plugin_state_t>(CLAP_EXT_STATE);
+    MemOut out;
+    clap_ostream_t os = {&out, mem_write};
+    REQUIRE(st->save(p, &os));
+    return out.bytes;
+  }
+  void activate(double rate = 48000.0, uint32_t max_frames = 16) {
+    REQUIRE(p->activate(p, rate, 1, max_frames));
+    REQUIRE(p->start_processing(p));
+    active = true;
+  }
+};
+
+struct Buffers {
+  std::vector<float> in_l, in_r, out_l, out_r;
+  explicit Buffers(size_t n) : in_l(n, 0.0f), in_r(n, 0.0f), out_l(n, 0.0f), out_r(n, 0.0f) {}
+};
+
+void process(Plugin& plug, uint32_t frames, size_t offset, EventList& events, Buffers& b, float input) {
+  for (size_t i = offset; i < offset + frames; ++i) {
+    b.in_l[i] = input;
+    b.in_r[i] = input;
+    b.out_l[i] = 99.0f;
+    b.out_r[i] = 99.0f;
+  }
+  float* in_ch[2] = {b.in_l.data() + offset, b.in_r.data() + offset};
+  float* out_ch[2] = {b.out_l.data() + offset, b.out_r.data() + offset};
+  clap_audio_buffer_t ib{};
+  ib.data32 = in_ch;
+  ib.channel_count = 2;
+  clap_audio_buffer_t ob{};
+  ob.data32 = out_ch;
+  ob.channel_count = 2;
+  clap_output_events_t out_events = {nullptr, out_push};
+  clap_input_events_t in_events = events.iface();
+  clap_event_transport_t tr{};
+  tr.header.size = sizeof(tr);
+  tr.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
+  tr.header.type = CLAP_EVENT_TRANSPORT;
+  tr.flags = CLAP_TRANSPORT_HAS_TEMPO | CLAP_TRANSPORT_HAS_BEATS_TIMELINE | CLAP_TRANSPORT_IS_PLAYING;
+  tr.tempo = 120.0;
+  clap_process_t pr{};
+  pr.steady_time = int64_t(offset);
+  pr.frames_count = frames;
+  pr.transport = &tr;
+  pr.audio_inputs = &ib;
+  pr.audio_inputs_count = 1;
+  pr.audio_outputs = &ob;
+  pr.audio_outputs_count = 1;
+  pr.in_events = &in_events;
+  pr.out_events = &out_events;
+  const clap_process_status st = plug.p->process(plug.p, &pr);
+  REQUIRE(st != CLAP_PROCESS_ERROR);
+}
+
+std::string patch_text(const char* json) {
+  pmo::Patch p;
+  const pmo::LoadResult r = pmo::load_patch(json, pmo::Registry::global(), p);
+  REQUIRE_MESSAGE(r.ok, r.error);
+  return pmo::save_patch(p);
+}
+
+const char* kEditableExposedPatch = R"({
+  "format": 1,
+  "settings": {"polyphony": 2, "block_size": 16, "seed": 0, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "analog_filter", "params": {"cutoff": 84.0}}
+  ],
+  "cables": [],
+  "exposed": [
+    {"module": 1, "param": "cutoff", "label": "Brightness", "slot": 4,
+     "group": "OLD", "widget": "touchpad", "curve": "SCURVE", "visible": true}
+  ]
+})";
+
+const char* kAudioCablePatch = R"({
+  "format": 1,
+  "settings": {"polyphony": 1, "block_size": 16, "seed": 0, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "audio_in"},
+    {"id": 2, "type": "audio_out"}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "left"}, "to": {"module": 2, "inlet": "left"}, "amount": 1.0}
+  ],
+  "exposed": []
+})";
+
+}
+
+TEST_CASE("patch editor: notifying setters, starter replace and explicit silent host replace") {
+  pmo::Registry& registry = pmo::Registry::global();
+  pmo::ensure_builtin_modules();
+  pmo::ui::PatchEditor ed(registry);
+  std::vector<pmo::ui::Edit> edits;
+  ed.on_edit = [&](const pmo::ui::Edit& e) { edits.push_back(e); };
+  const char* source = R"({
+    "format": 1,
+    "settings": {"polyphony": 1, "block_size": 16, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "analog_filter", "params": {"cutoff": 84.0}},
+      {"id": 2, "type": "audio_out"}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "out"}, "to": {"module": 2, "inlet": "left"}, "amount": 1.0}
+    ],
+    "exposed": [
+      {"module": 1, "param": "cutoff", "label": "Brightness", "slot": 4,
+       "group": "OLD", "widget": "touchpad", "curve": "SCURVE", "visible": true}
+    ]
+  })";
+  REQUIRE(ed.load(source).ok);
+  edits.clear();
+
+  CHECK(ed.set_exposed_group(4, "TIMBRE"));
+  REQUIRE(ed.exposed_in_slot(4) != nullptr);
+  CHECK(*ed.exposed_in_slot(4)->group == "TIMBRE");
+  REQUIRE(edits.size() == 1);
+  CHECK(edits.back().kind == pmo::ui::Edit::PatchOnly);
+  CHECK(edits.back().module == 1);
+  CHECK(edits.back().param == "cutoff");
+  CHECK(edits.back().value == 4.0);
+
+  CHECK(ed.set_exposed_widget(4, pmo::ControlWidget::TickSlider));
+  CHECK(ed.exposed_in_slot(4)->widget == pmo::ControlWidget::TickSlider);
+  CHECK_FALSE(ed.exposed_in_slot(4)->widget_raw.has_value());
+  CHECK(edits.back().kind == pmo::ui::Edit::PatchOnly);
+  CHECK(edits.back().value == 4.0);
+
+  CHECK(ed.set_exposed_curve(4, pmo::ControlCurve::Exp));
+  CHECK(ed.exposed_in_slot(4)->curve == pmo::ControlCurve::Exp);
+  CHECK_FALSE(ed.exposed_in_slot(4)->curve_raw.has_value());
+  CHECK(edits.back().kind == pmo::ui::Edit::PatchOnly);
+  CHECK(edits.back().value == 4.0);
+
+  CHECK(ed.set_exposed_visible(4, false));
+  REQUIRE(ed.exposed_in_slot(4)->visible.has_value());
+  CHECK_FALSE(*ed.exposed_in_slot(4)->visible);
+  CHECK(edits.back().kind == pmo::ui::Edit::PatchOnly);
+  CHECK(edits.back().value == 4.0);
+
+  const size_t before_bad = edits.size();
+  CHECK_FALSE(ed.set_exposed_group(99, "NOPE"));
+  CHECK_FALSE(ed.set_exposed_widget(99, pmo::ControlWidget::Knob));
+  CHECK_FALSE(ed.set_exposed_curve(99, pmo::ControlCurve::Linear));
+  CHECK_FALSE(ed.set_exposed_visible(99, true));
+  CHECK(edits.size() == before_bad);
+
+  CHECK(ed.set_cable_amount(0, 0.5));
+  CHECK(ed.patch().cables[0].amount == doctest::Approx(0.5));
+  CHECK(edits.back().kind == pmo::ui::Edit::Structure);
+  CHECK(edits.back().module == 2);
+  CHECK(edits.back().value == doctest::Approx(0.5));
+  const size_t before_bad_amount = edits.size();
+  CHECK_FALSE(ed.set_cable_amount(0, std::nan("")));
+  CHECK_FALSE(ed.set_cable_amount(9, 1.0));
+  CHECK(edits.size() == before_bad_amount);
+  const nlohmann::json saved = nlohmann::json::parse(ed.save());
+  CHECK(saved.at("exposed").at(0).at("group") == "TIMBRE");
+  CHECK(saved.at("exposed").at(0).at("widget") == "tick");
+  CHECK(saved.at("exposed").at(0).at("curve") == "EXP");
+  CHECK(saved.at("exposed").at(0).at("visible") == false);
+  CHECK(saved.at("cables").at(0).at("amount") == 0.5);
+
+  pmo::Patch renamed = ed.patch();
+  renamed.name = "REPLACED";
+  const uint64_t rev_before = ed.edit_revision();
+  ed.replace_patch(renamed);
+  REQUIRE_FALSE(edits.empty());
+  CHECK(edits.back().kind == pmo::ui::Edit::Loaded);
+  CHECK(ed.edit_revision() == rev_before + 1);
+  CHECK(ed.patch().name.has_value());
+  CHECK(*ed.patch().name == "REPLACED");
+
+  pmo::Patch silent = renamed;
+  silent.name = "SILENT";
+  const size_t events_before_silent = edits.size();
+  const uint64_t rev_before_silent = ed.edit_revision();
+  ed.replace_patch_silently(silent);
+  CHECK(edits.size() == events_before_silent);
+  CHECK(ed.edit_revision() == rev_before_silent + 1);
+  CHECK(*ed.patch().name == "SILENT");
+
+  pmo::ui::Theme theme;
+  pmo::ui::FontSet fonts;
+  pmo::ui::PatchBay bay(ed, theme, fonts);
+  edits.clear();
+  bay.load_starter(pmo::ui::StarterPatch::Synthesizer);
+  REQUIRE_FALSE(edits.empty());
+  CHECK(edits.back().kind == pmo::ui::Edit::Loaded);
+  REQUIRE(ed.patch().name.has_value());
+  CHECK(*ed.patch().name == "NEW SYNTHESIZER");
+  CHECK(ed.patch().modules.size() >= 5);
+  CHECK(ed.patch().cables.size() >= 5);
+}
+
+TEST_CASE("shell: Group, Widget, Curve and Visible edits save, reload and survive a slot sync") {
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(kEditableExposedPatch)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  REQUIRE(probe->set_exposed_group != nullptr);
+  REQUIRE(probe->set_exposed_widget != nullptr);
+  REQUIRE(probe->set_exposed_curve != nullptr);
+  REQUIRE(probe->set_exposed_visible != nullptr);
+
+  auto exposed_of = [](const std::string& text) {
+    const auto j = nlohmann::json::parse(text);
+    REQUIRE(j.at("exposed").size() == 1);
+    return j.at("exposed").at(0);
+  };
+  auto round_trip = [&](const std::string& saved) {
+    Plugin fresh;
+    REQUIRE(fresh.load_state(saved));
+    CHECK(fresh.save_state() == saved);
+    return exposed_of(saved);
+  };
+
+  CHECK(probe->set_exposed_group(plug.p, 4, "TIMBRE"));
+  std::string saved = plug.save_state();
+  CHECK(exposed_of(saved).at("group") == "TIMBRE");
+  CHECK(round_trip(saved).at("group") == "TIMBRE");
+
+  CHECK(probe->set_exposed_widget(plug.p, 4, int(pmo::ControlWidget::TickSlider)));
+  saved = plug.save_state();
+  CHECK(exposed_of(saved).at("widget") == "tick");
+  CHECK_FALSE(exposed_of(saved).contains("widget_raw"));
+  CHECK(round_trip(saved).at("widget") == "tick");
+
+  CHECK(probe->set_exposed_curve(plug.p, 4, int(pmo::ControlCurve::Exp)));
+  saved = plug.save_state();
+  CHECK(exposed_of(saved).at("curve") == "EXP");
+  CHECK_FALSE(exposed_of(saved).contains("curve_raw"));
+  CHECK(round_trip(saved).at("curve") == "EXP");
+
+  CHECK(probe->set_exposed_visible(plug.p, 4, false));
+  saved = plug.save_state();
+  CHECK(exposed_of(saved).at("visible") == false);
+  CHECK(round_trip(saved).at("visible") == false);
+
+  CHECK_FALSE(probe->set_exposed_group(plug.p, 99, "NOPE"));
+  CHECK_FALSE(probe->set_exposed_widget(plug.p, 99, 0));
+  CHECK_FALSE(probe->set_exposed_curve(plug.p, 99, 0));
+  CHECK_FALSE(probe->set_exposed_visible(plug.p, 99, true));
+
+  Buffers buf(64);
+  EventList slot_event;
+  slot_event.slot_value(0, 4, 0.5);
+  process(plug, 16, 0, slot_event, buf, 0.0f);
+  plug.p->on_main_thread(plug.p);
+  saved = plug.save_state();
+  const auto after_sync = exposed_of(saved);
+  CHECK(after_sync.at("group") == "TIMBRE");
+  CHECK(after_sync.at("widget") == "tick");
+  CHECK(after_sync.at("curve") == "EXP");
+  CHECK(after_sync.at("visible") == false);
+  CHECK(round_trip(saved).at("group") == "TIMBRE");
+  CHECK(round_trip(saved).at("widget") == "tick");
+  CHECK(round_trip(saved).at("curve") == "EXP");
+  CHECK(round_trip(saved).at("visible") == false);
+}
+
+TEST_CASE("shell: audio Cable Amount changes the sound at once without a click and survives save/load") {
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(kAudioCablePatch)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  REQUIRE(probe->set_cable_amount != nullptr);
+
+  constexpr size_t kFrames = 4096;
+  Buffers buf(kFrames);
+  size_t at = 0;
+  auto run_blocks = [&](size_t count) {
+    for (size_t i = 0; i < count; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, 0.25f);
+      at += 16;
+    }
+  };
+  run_blocks(8);
+  for (size_t i = 64; i < at; ++i) CHECK(buf.out_l[i] == doctest::Approx(0.25f).epsilon(1e-5));
+
+  CHECK(probe->set_cable_amount(plug.p, 0, 0.5));
+  const std::string saved = plug.save_state();
+  CHECK(nlohmann::json::parse(saved).at("cables").at(0).at("amount") == 0.5);
+  CHECK_FALSE(probe->set_cable_amount(plug.p, 0, std::nan("")));
+  CHECK_FALSE(probe->set_cable_amount(plug.p, 9, 0.5));
+
+  const size_t transition = at;
+  run_blocks(80);
+  REQUIRE(at == transition + 1280);
+  CHECK(buf.out_l[transition] == doctest::Approx(0.25f).epsilon(1e-5));
+  const size_t changed = transition + 16;
+  CHECK(buf.out_l[changed] > 0.249f);
+  CHECK(buf.out_l[changed] < 0.25f + 1e-4f);
+  CHECK(buf.out_l[changed + 15] < 0.25f - 0.001f);
+  CHECK(buf.out_l[changed + 15] > 0.125f);
+  CHECK(buf.out_l[changed + 96] < 0.23f);
+  double max_step = 0.0;
+  for (size_t i = transition - 1; i < at; ++i)
+    max_step = std::max(max_step, std::abs(double(buf.out_l[i]) - double(buf.out_l[i - 1])));
+  CHECK(max_step <= 0.005);
+  for (size_t i = changed + 1000; i < at; ++i)
+    CHECK(std::abs(double(buf.out_l[i]) - 0.125) <= 0.001);
+
+  Plugin fresh;
+  REQUIRE(fresh.load_state(saved));
+  CHECK(fresh.save_state() == saved);
+  fresh.activate();
+  Buffers reloaded(256);
+  for (size_t i = 0; i < 256; i += 16) {
+    EventList none;
+    process(fresh, 16, i, none, reloaded, 0.25f);
+  }
+  for (size_t i = 64; i < 256; ++i) CHECK(reloaded.out_l[i] == doctest::Approx(0.125f).epsilon(1e-5));
+}
+
+TEST_CASE("shell: starter Patches reach host state save, reload and the running Engine") {
+  Plugin plug;
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  REQUIRE(probe->load_starter != nullptr);
+  const char* names[] = {"NEW SYNTHESIZER", "NEW AUDIO EFFECT", "NEW MIDI TOOL"};
+  for (int kind = 0; kind < 3; ++kind) {
+    CAPTURE(kind);
+    REQUIRE(probe->load_starter(plug.p, kind));
+    const std::string saved = plug.save_state();
+    const auto j = nlohmann::json::parse(saved);
+    CHECK(j.at("name") == names[kind]);
+    CHECK_FALSE(j.at("modules").empty());
+    CHECK_FALSE(j.at("cables").empty());
+    Plugin fresh;
+    REQUIRE(fresh.load_state(saved));
+    CHECK(fresh.save_state() == saved);
+  }
+  REQUIRE(probe->load_starter(plug.p, 0));
+  constexpr size_t kFrames = 1024;
+  Buffers buf(kFrames);
+  EventList on;
+  on.note_on(0, 60, 0.8);
+  process(plug, 16, 0, on, buf, 0.0f);
+  for (size_t at = 16; at < kFrames; at += 16) {
+    EventList none;
+    process(plug, 16, at, none, buf, 0.0f);
+  }
+  double peak = 0.0;
+  for (size_t i = 0; i < kFrames; ++i) {
+    CHECK(std::isfinite(buf.out_l[i]));
+    CHECK(std::isfinite(buf.out_r[i]));
+    peak = std::max(peak, std::abs(double(buf.out_l[i])));
+  }
+  CHECK(peak > 1e-4);
+}
+
+TEST_CASE("shell: undoing deletion of a Module with an Exposed Control rebuilds the Engine and marks the host dirty") {
+  const char* patched = R"({
+    "format": 1,
+    "settings": {"polyphony": 1, "block_size": 16, "seed": 0, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "audio_in"},
+      {"id": 2, "type": "vca", "params": {"gain": 1.0}},
+      {"id": 3, "type": "audio_out", "params": {"gain": 0.0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "left"}, "to": {"module": 2, "inlet": "in"}},
+      {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "left"}}
+    ],
+    "exposed": [
+      {"module": 2, "param": "gain", "label": "LEVEL", "slot": 0}
+    ]
+  })";
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(patched)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  REQUIRE(probe->editor != nullptr);
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  pmo::ui::PatchHistory history(*editor);
+  constexpr size_t kFrames = 8192;
+  Buffers buf(kFrames);
+  size_t at = 0;
+  auto run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, 0.25f);
+      at += 16;
+    }
+  };
+  run(8);
+  CHECK(buf.out_l[at - 1] > 0.2f);
+  const uint64_t before = probe->edit_revision(plug.p);
+  history.record("DELETE MODULE");
+  REQUIRE(editor->delete_module(2));
+  run(128);
+  CHECK(std::abs(double(buf.out_l[at - 1])) < 1e-5);
+  const uint64_t deleted = probe->edit_revision(plug.p);
+  CHECK(deleted > before);
+  REQUIRE(history.undo());
+  const uint64_t undone = probe->edit_revision(plug.p);
+  CHECK(undone > deleted);
+  const auto saved = nlohmann::json::parse(plug.save_state());
+  CHECK(saved.at("modules").size() == 3);
+  CHECK(saved.at("exposed").size() == 1);
+  run(128);
+  CHECK(buf.out_l[at - 1] > 0.2f);
+  REQUIRE(history.redo());
+  run(128);
+  CHECK(std::abs(double(buf.out_l[at - 1])) < 1e-5);
+}
+
+TEST_CASE("shell: live Module bypass through the real plugin crossfades click-free and save/reload keeps it") {
+  const char* patch = R"({
+    "format": 1,
+    "settings": {"polyphony": 1, "block_size": 16, "seed": 0, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "audio_in"},
+      {"id": 2, "type": "vca", "params": {"gain": 0.5}},
+      {"id": 3, "type": "audio_out", "params": {"gain": 0.0}}
+    ],
+    "cables": [
+      {"from": {"module": 1, "outlet": "left"}, "to": {"module": 2, "inlet": "in"}},
+      {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "left"}},
+      {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "right"}}
+    ],
+    "exposed": []
+  })";
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(patch)));
+  plug.activate(48000.0, 16);
+  const pmo_live_probe_t* probe = plug.probe();
+  REQUIRE(probe->editor != nullptr);
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  constexpr size_t kFrames = 8192;
+  Buffers buf(kFrames);
+  size_t at = 0;
+  auto run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, 0.1f);
+      at += 16;
+    }
+  };
+  run(16);
+  for (size_t i = at - 64; i < at; ++i) CHECK(buf.out_l[i] == doctest::Approx(0.05f).epsilon(1e-4));
+  const size_t transition = at;
+  REQUIRE(editor->set_bypass(2, true));
+  const std::string bypassed = plug.save_state();
+  CHECK(nlohmann::json::parse(bypassed).at("modules").at(1).at("bypass") == true);
+  run(80);
+  CHECK(buf.out_l[transition] == doctest::Approx(0.05f).epsilon(1e-4));
+  double max_step = 0.0;
+  for (size_t i = transition + 1; i < at; ++i)
+    max_step = std::max(max_step, std::abs(double(buf.out_l[i]) - double(buf.out_l[i - 1])));
+  CAPTURE(max_step);
+  CHECK(max_step <= 0.005);
+  for (size_t i = transition + 16 + 260; i < at; ++i)
+    CHECK(buf.out_l[i] == doctest::Approx(0.1f).epsilon(1e-4));
+
+  Plugin fresh;
+  REQUIRE(fresh.load_state(bypassed));
+  REQUIRE(fresh.save_state() == bypassed);
+  fresh.activate(48000.0, 16);
+  Buffers reloaded(kFrames);
+  size_t fresh_at = 0;
+  auto fresh_run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(fresh, 16, fresh_at, none, reloaded, 0.1f);
+      fresh_at += 16;
+    }
+  };
+  fresh_run(32);
+  for (size_t i = fresh_at - 64; i < fresh_at; ++i)
+    CHECK(reloaded.out_l[i] == doctest::Approx(0.1f).epsilon(1e-4));
+
+  auto* fresh_editor = static_cast<pmo::ui::PatchEditor*>(fresh.probe()->editor(fresh.p));
+  REQUIRE(fresh_editor != nullptr);
+  REQUIRE(fresh_editor->set_bypass(2, false));
+  const size_t return_at = fresh_at;
+  fresh_run(80);
+  CHECK(reloaded.out_l[return_at] == doctest::Approx(0.1f).epsilon(1e-4));
+  for (size_t i = return_at + 16 + 260; i < fresh_at; ++i)
+    CHECK(reloaded.out_l[i] == doctest::Approx(0.05f).epsilon(1e-4));
+}
+
+namespace {
+
+std::string audit_patch_text(double gain, double mix, const char* name, bool extra_cable) {
+  nlohmann::json doc;
+  doc["format"] = 1;
+  if (name != nullptr) doc["name"] = name;
+  doc["settings"] = {{"polyphony", 4}, {"block_size", 16}, {"rate_class", "normal"}, {"seed", 3},
+                     {"safety_limiter", false}};
+  doc["modules"] = nlohmann::json::array({
+      {{"id", 1}, {"type", "audio_in"}},
+      {{"id", 2}, {"type", "vca"}, {"params", {{"gain", gain}}}},
+      {{"id", 4}, {"type", "drive"}, {"params", {{"drive", 4.0}, {"level", mix}}}},
+      {{"id", 3}, {"type", "audio_out"}, {"params", {{"gain", 0.0}}}},
+  });
+  doc["cables"] = nlohmann::json::array({
+      {{"from", {{"module", 1}, {"outlet", "left"}}}, {"to", {{"module", 2}, {"inlet", "in"}}}},
+      {{"from", {{"module", 2}, {"outlet", "out"}}}, {"to", {{"module", 4}, {"inlet", "in"}}}},
+      {{"from", {{"module", 4}, {"outlet", "out"}}}, {"to", {{"module", 3}, {"inlet", "left"}}}},
+  });
+  if (extra_cable)
+    doc["cables"].push_back(
+        {{"from", {{"module", 4}, {"outlet", "out"}}}, {"to", {{"module", 3}, {"inlet", "right"}}}});
+  doc["exposed"] = nlohmann::json::array({
+      {{"module", 2}, {"param", "gain"}, {"label", "LEVEL"}, {"slot", 0}},
+      {{"module", 4}, {"param", "level"}, {"label", "LEVEL"}, {"slot", 1}},
+  });
+  return doc.dump();
+}
+
+const char* kAuditPatch = R"({
+  "format": 1,
+  "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+  "modules": [
+    {"id": 1, "type": "audio_in"},
+    {"id": 2, "type": "vca", "params": {"gain": 1.0}},
+    {"id": 3, "type": "audio_out", "params": {"gain": 0.0}}
+  ],
+  "cables": [
+    {"from": {"module": 1, "outlet": "left"}, "to": {"module": 2, "inlet": "in"}},
+    {"from": {"module": 2, "outlet": "out"}, "to": {"module": 3, "inlet": "left"}}
+  ],
+  "exposed": [{"module": 2, "param": "gain", "label": "LEVEL", "slot": 0}]
+})";
+
+void timer_tick(Plugin& plug) {
+  const auto* timer = plug.ext<clap_plugin_timer_support_t>(CLAP_EXT_TIMER_SUPPORT);
+  REQUIRE(timer != nullptr);
+  timer->on_timer(plug.p, 0);
+}
+
+double host_slot(Plugin& plug, int slot) {
+  const auto* params = plug.ext<clap_plugin_params_t>(CLAP_EXT_PARAMS);
+  double value = -1.0;
+  REQUIRE(params != nullptr);
+  REQUIRE(params->get_value(plug.p, kSlotBase + uint32_t(slot), &value));
+  return value;
+}
+
+const pmo::ParamInfo& audit_vca_gain() {
+  const pmo::RegistryEntry* entry = pmo::Registry::global().find("vca");
+  REQUIRE(entry != nullptr);
+  return entry->info->params[0];
+}
+
+}
+
+TEST_CASE("shell: undoing a structural edit after host automation restores Engine, Slot and saved Patch") {
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(kAuditPatch)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  REQUIRE(probe->editor != nullptr);
+  REQUIRE(probe->engine_param != nullptr);
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  pmo::ui::PatchHistory history(*editor);
+  Buffers buf(4096);
+  size_t at = 0;
+  auto run = [&](size_t blocks, float input = 0.25f) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, input);
+      at += 16;
+    }
+  };
+  run(16);
+  CHECK(buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5));
+
+  history.record("ADD MODULE");
+  REQUIRE(editor->add_module("vca", 420.0, 320.0) != 0);
+  run(4);
+  {
+    EventList slot;
+    slot.slot_value(0, 0, 0.25);
+    process(plug, 16, at, slot, buf, 0.25f);
+    at += 16;
+  }
+  timer_tick(plug);
+  run(24);
+  CHECK(editor->find_module(2)->params.at("gain") == doctest::Approx(-0.5));
+  CHECK(probe->engine_param(plug.p, 2, "gain", nullptr) == false);
+  double live = 0.0;
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(-0.5).epsilon(1e-5));
+  CHECK(buf.out_l[at - 1] == doctest::Approx(-0.125f).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(0.25).epsilon(1e-5));
+
+  REQUIRE(history.undo());
+  run(48);
+  CHECK(editor->save().find("420") == std::string::npos);
+  const auto saved = nlohmann::json::parse(plug.save_state());
+  CHECK(saved.at("modules").size() == 3);
+  for (const auto& m : saved.at("modules"))
+    if (m.at("id") == 2) CHECK(m.at("params").at("gain") == doctest::Approx(1.0));
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(1.0).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(double(pmo::slot_from_param(audit_vca_gain(), 1.0f))));
+  CHECK(buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5));
+
+  REQUIRE(history.redo());
+  run(48);
+  const auto redone = nlohmann::json::parse(plug.save_state());
+  CHECK(redone.at("modules").size() == 4);
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(-0.5).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(0.25).epsilon(1e-5));
+  CHECK(buf.out_l[at - 1] == doctest::Approx(-0.125f).epsilon(1e-5));
+}
+
+TEST_CASE("shell: undoing a Cable deletion after host automation restores Engine, Slot and Cable") {
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(kAuditPatch)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  pmo::ui::PatchHistory history(*editor);
+  Buffers buf(4096);
+  size_t at = 0;
+  auto run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, 0.25f);
+      at += 16;
+    }
+  };
+  history.record("DISCONNECT CABLE");
+  REQUIRE(editor->remove_cable(1));
+  run(8);
+  {
+    EventList slot;
+    slot.slot_value(0, 0, 0.25);
+    process(plug, 16, at, slot, buf, 0.25f);
+    at += 16;
+  }
+  timer_tick(plug);
+  run(24);
+  CHECK(editor->patch().cables.size() == 1);
+  double live = 0.0;
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(-0.5).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(0.25).epsilon(1e-5));
+
+  REQUIRE(history.undo());
+  run(160);
+  CHECK(editor->patch().cables.size() == 2);
+  const auto saved = nlohmann::json::parse(plug.save_state());
+  CHECK(saved.at("cables").size() == 2);
+  CHECK(editor->find_module(2)->params.at("gain") == doctest::Approx(1.0));
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(1.0).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(double(pmo::slot_from_param(audit_vca_gain(), 1.0f))));
+  CHECK(buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5));
+}
+
+TEST_CASE("shell: open and state load restore Engine and Slot after a knob turn without a click") {
+  const std::string old_text = patch_text(kAuditPatch);
+  Plugin plug;
+  REQUIRE(plug.load_state(old_text));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  pmo::ui::PatchHistory history(*editor);
+  Buffers buf(8192);
+  size_t at = 0;
+  auto run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, 0.25f);
+      at += 16;
+    }
+  };
+  double live = 0.0;
+  REQUIRE(editor->set_param(2, "gain", 0.5));
+  run(32);
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(0.5).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(0.75).epsilon(1e-5));
+
+  const size_t load_start = at;
+  REQUIRE(plug.load_state(old_text));
+  run(48);
+  double peak_step = 0.0;
+  for (size_t i = load_start + 1; i < at; ++i)
+    peak_step = std::max(peak_step, std::abs(double(buf.out_l[i]) - double(buf.out_l[i - 1])));
+  CAPTURE(peak_step);
+  CHECK(peak_step <= 0.005);
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(1.0).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(1.0).epsilon(1e-5));
+  CHECK(buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5));
+
+  REQUIRE(editor->set_param(2, "gain", 0.5));
+  run(32);
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(0.5).epsilon(1e-5));
+  const std::string before_open = editor->save();
+  REQUIRE(history.group("OPEN FILE", [&] { REQUIRE(editor->load(old_text).ok); }));
+  run(48);
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(1.0).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(1.0).epsilon(1e-5));
+  CHECK(buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5));
+
+  REQUIRE(history.undo());
+  run(48);
+  CHECK(editor->save() == before_open);
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(0.5).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(0.75).epsilon(1e-5));
+  CHECK(buf.out_l[at - 1] == doctest::Approx(0.125f).epsilon(1e-5));
+
+  REQUIRE(history.redo());
+  run(48);
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(1.0).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(1.0).epsilon(1e-5));
+  CHECK(buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5));
+}
+
+TEST_CASE("shell: an ordinary structure edit keeps the live automated Parameter value") {
+  Plugin plug;
+  REQUIRE(plug.load_state(patch_text(kAuditPatch)));
+  plug.activate();
+  const pmo_live_probe_t* probe = plug.probe();
+  auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+  pmo::ui::PatchHistory history(*editor);
+  Buffers buf(2048);
+  size_t at = 0;
+  auto run = [&](size_t blocks) {
+    for (size_t i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, at, none, buf, 0.25f);
+      at += 16;
+    }
+  };
+  {
+    EventList slot;
+    slot.slot_value(0, 0, 0.25);
+    process(plug, 16, at, slot, buf, 0.25f);
+    at += 16;
+  }
+  timer_tick(plug);
+  run(24);
+  history.group("ADD MODULE", [&] { REQUIRE(editor->add_module("vca", 460.0, 320.0) != 0); });
+  run(32);
+  double live = 0.0;
+  REQUIRE(probe->engine_param(plug.p, 2, "gain", &live));
+  CHECK(live == doctest::Approx(-0.5).epsilon(1e-5));
+  CHECK(host_slot(plug, 0) == doctest::Approx(0.25).epsilon(1e-5));
+  const auto saved = nlohmann::json::parse(plug.save_state());
+  for (const auto& m : saved.at("modules"))
+    if (m.at("id") == 2) CHECK(m.at("params").at("gain") == doctest::Approx(-0.5));
+  CHECK(buf.out_l[at - 1] == doctest::Approx(-0.125f).epsilon(1e-5));
+}
+
+namespace {
+
+void run_edit_fuzz(uint32_t seed, int steps, int burst) {
+  const std::string initial = patch_text(audit_patch_text(0.5, 0.5, "INITIAL", false).c_str());
+  const std::string open_a = patch_text(audit_patch_text(0.8, 0.3, "OPEN A", false).c_str());
+  const std::string open_b = patch_text(audit_patch_text(-0.25, 0.75, "OPEN B", true).c_str());
+  const std::string state_c = patch_text(audit_patch_text(0.9, 0.6, "STATE C", true).c_str());
+  const pmo::Registry& registry = pmo::Registry::global();
+
+  {
+    std::mt19937 rng(seed);
+    auto pick = [&](size_t n) { return n == 0 ? size_t(0) : size_t(rng() % n); };
+    auto uniform = [&](double lo, double hi) { return lo + (hi - lo) * (double(rng() % 10000u) / 10000.0); };
+    Plugin plug;
+    REQUIRE(plug.load_state(initial));
+    plug.activate();
+    const pmo_live_probe_t* probe = plug.probe();
+    REQUIRE(probe->editor != nullptr);
+    REQUIRE(probe->engine_param != nullptr);
+    auto* editor = static_cast<pmo::ui::PatchEditor*>(probe->editor(plug.p));
+    pmo::ui::PatchHistory history(*editor);
+    const auto* params = plug.ext<clap_plugin_params_t>(CLAP_EXT_PARAMS);
+    REQUIRE(params != nullptr);
+    Buffers buf(16);
+    auto run_blocks = [&](size_t blocks) {
+      for (size_t i = 0; i < blocks; ++i) {
+        EventList none;
+        process(plug, 16, 0, none, buf, 0.1f);
+      }
+    };
+    auto settle = [&] {
+      timer_tick(plug);
+      run_blocks(40);
+      timer_tick(plug);
+      run_blocks(16);
+      timer_tick(plug);
+    };
+    auto check = [&](int step, int op) {
+      CAPTURE(seed);
+      CAPTURE(step);
+      CAPTURE(op);
+      const std::string saved = plug.save_state();
+      CHECK(editor->save() == saved);
+      const auto doc = nlohmann::json::parse(saved);
+      std::array<double, 64> expected_slots{};
+      for (const auto& exposed : doc.at("exposed")) {
+        const uint32_t module_id = exposed.at("module").get<uint32_t>();
+        const std::string param = exposed.at("param").get<std::string>();
+        const int slot = exposed.at("slot").get<int>();
+        if (slot < 0 || slot >= 64) continue;
+        const pmo::ModuleInfo* info = editor->info_of(module_id);
+        if (info == nullptr) continue;
+        const int index = pmo::index_of(info->params, param);
+        if (index < 0) continue;
+        double value = info->params[size_t(index)].def;
+        for (const auto& module : doc.at("modules"))
+          if (module.at("id") == module_id && module.contains("params") && module.at("params").contains(param))
+            value = module.at("params").at(param).get<double>();
+        expected_slots[size_t(slot)] =
+            double(pmo::slot_from_param(info->params[size_t(index)], float(value)));
+      }
+      for (int slot = 0; slot < 64; ++slot) {
+        double raw = -1.0;
+        REQUIRE(params->get_value(plug.p, kSlotBase + uint32_t(slot), &raw));
+        if (std::abs(raw - expected_slots[size_t(slot)]) > 1e-5) {
+          CAPTURE(slot);
+          CAPTURE(raw);
+          CAPTURE(expected_slots[size_t(slot)]);
+          CHECK(raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5));
+        }
+      }
+      for (const auto& module : doc.at("modules")) {
+        const uint32_t id = module.at("id").get<uint32_t>();
+        const std::string type = module.at("type").get<std::string>();
+        const pmo::RegistryEntry* entry = registry.find(type);
+        if (entry == nullptr) continue;
+        if (!module.contains("params")) continue;
+        for (const auto& [param, json_value] : module.at("params").items()) {
+          const int index = pmo::index_of(entry->info->params, param);
+          if (index < 0) continue;
+          const double expected = json_value.get<double>();
+          double live = 0.0;
+          if (!probe->engine_param(plug.p, id, param.c_str(), &live)) {
+            CAPTURE(id);
+            CAPTURE(param);
+            CHECK_MESSAGE(false, "Engine has no value for Parameter");
+            continue;
+          }
+          const double want = double(float(expected));
+          if (std::abs(live - want) > 1e-4 * std::max(1.0, std::abs(want))) {
+            CAPTURE(id);
+            CAPTURE(param);
+            CAPTURE(live);
+            CAPTURE(want);
+            CHECK(live == doctest::Approx(want).epsilon(1e-4));
+          }
+        }
+      }
+    };
+
+    settle();
+    check(-1, 0);
+    for (int step = 0; step < steps; ++step) {
+      const int op = int(pick(12));
+      CAPTURE(seed);
+      CAPTURE(step);
+      CAPTURE(op);
+      switch (op) {
+        case 0:
+        case 1: {
+          std::vector<std::pair<uint32_t, const pmo::ParamInfo*>> choices;
+          for (const pmo::PatchModule& m : editor->patch().modules) {
+            const pmo::ModuleInfo* info = editor->info_of(m.id);
+            if (info == nullptr) continue;
+            for (const pmo::ParamInfo& p : info->params)
+              if (p.unit != pmo::Unit::Choice && !p.structural)
+                choices.push_back({m.id, &p});
+          }
+          if (!choices.empty()) {
+            const auto [id, p] = choices[pick(choices.size())];
+            const double value = std::round(uniform(double(p->min), double(p->max)) * 1000.0) / 1000.0;
+            history.group("EDIT PARAM", [&] { editor->set_param(id, p->id, value); });
+          }
+          break;
+        }
+        case 2: {
+          std::vector<uint32_t> ids;
+          for (uint32_t id : {2u, 4u})
+            if (editor->find_module(id) != nullptr && pmo::can_bypass(editor->find_module(id)->type))
+              ids.push_back(id);
+          if (!ids.empty()) {
+            const uint32_t id = ids[pick(ids.size())];
+            const bool next = !editor->find_module(id)->bypass.value_or(false);
+            history.group("EDIT BYPASS", [&] { editor->set_bypass(id, next); });
+          }
+          break;
+        }
+        case 3: {
+          const auto& modules = editor->patch().modules;
+          if (!modules.empty()) {
+            const uint32_t id = modules[pick(modules.size())].id;
+            history.group("MOVE MODULE", [&] {
+              editor->move_module(id, double(int(uniform(40.0, 600.0))), double(int(uniform(60.0, 420.0))));
+            });
+          }
+          break;
+        }
+        case 4: {
+          const size_t count = editor->patch().cables.size();
+          if (count > 0) {
+            const size_t index = pick(count);
+            const double amount = std::round(uniform(-2.0, 2.0) * 20.0) / 20.0;
+            history.group("EDIT CABLE AMOUNT", [&] { editor->set_cable_amount(index, amount); });
+          }
+          break;
+        }
+        case 5: {
+          history.group("ADD CABLE", [&] { editor->add_cable(1, "left", 2, "in", ""); });
+          break;
+        }
+        case 6: {
+          const int slot = int(pick(2));
+          EventList slot_event;
+          slot_event.slot_value(0, slot, uniform(0.05, 0.95));
+          process(plug, burst > 1 ? uint32_t(1 + pick(16)) : 16u, 0, slot_event, buf, 0.1f);
+          break;
+        }
+        case 7: {
+          if (history.can_undo()) CHECK(history.undo());
+          break;
+        }
+        case 8: {
+          if (history.can_redo()) CHECK(history.redo());
+          break;
+        }
+        case 9: {
+          const std::string& text = pick(2) == 0 ? open_a : open_b;
+          bool loaded = false;
+          history.group("OPEN FILE", [&] { loaded = editor->load(text).ok; });
+          CHECK(loaded);
+          break;
+        }
+        case 10: {
+          const std::string& text = pick(2) == 0 ? state_c : open_a;
+          REQUIRE(plug.load_state(text));
+          break;
+        }
+        default: {
+          const auto& modules = editor->patch().modules;
+          if (!modules.empty()) {
+            const pmo::PatchModule& m = modules[pick(modules.size())];
+            const pmo::ModuleInfo* info = editor->info_of(m.id);
+            if (info != nullptr) {
+              for (const pmo::ParamInfo& p : info->params)
+                if (p.unit != pmo::Unit::Choice && !p.structural) {
+                  const double value = std::round(uniform(double(p.min), double(p.max)) * 1000.0) / 1000.0;
+                  history.group("EDIT PARAM", [&] { editor->set_param(m.id, p.id, value); });
+                  break;
+                }
+            }
+          }
+          break;
+        }
+      }
+      if (step % burst != burst - 1) continue;
+      settle();
+      check(step, op);
+    }
+  }
+}
+
+}
+
+TEST_CASE("shell: fixed-seed random edits, automation, undo, redo, open, state load and bypass keep Engine, Patch, saved state and Slots in agreement") {
+  for (uint32_t seed : {uint32_t(0x54454101u), uint32_t(0x54454102u)}) run_edit_fuzz(seed, 40, 1);
+}
+
+TEST_CASE("shell: bursts of 1 to 8 edits with no settling in between keep Engine, Patch, saved state and Slots in agreement") {
+  for (uint32_t seed = 9000; seed < 9080; ++seed) run_edit_fuzz(seed, 64, 1 + int(seed % 8));
+}
+
+namespace {
+
+struct OrderRig {
+  std::string base = patch_text(kAuditPatch);
+  Plugin plug;
+  pmo::ui::PatchEditor* editor = nullptr;
+  Buffers buf{16};
+
+  explicit OrderRig(uint32_t lead_frames) {
+    REQUIRE(plug.load_state(base));
+    plug.activate();
+    editor = static_cast<pmo::ui::PatchEditor*>(plug.probe()->editor(plug.p));
+    run(20);
+    timer_tick(plug);
+    if (lead_frames > 0) {
+      EventList none;
+      process(plug, lead_frames, 0, none, buf, 0.1f);
+    }
+  }
+  void run(int blocks) {
+    for (int i = 0; i < blocks; ++i) {
+      EventList none;
+      process(plug, 16, 0, none, buf, 0.1f);
+    }
+  }
+  void settle() {
+    run(40);
+    timer_tick(plug);
+    run(40);
+    timer_tick(plug);
+  }
+  double engine() {
+    double live = 0.0;
+    REQUIRE(plug.probe()->engine_param(plug.p, 2, "gain", &live));
+    return live;
+  }
+  double patch() { return editor->find_module(2)->params.at("gain"); }
+  void check(double gain) {
+    CHECK(engine() == doctest::Approx(gain).epsilon(1e-5));
+    CHECK(patch() == doctest::Approx(gain).epsilon(1e-5));
+    CHECK(host_slot(plug, 0) == doctest::Approx(double(pmo::slot_from_param(audit_vca_gain(), float(gain)))).epsilon(1e-5));
+  }
+};
+
+void restore(OrderRig& rig, pmo::ui::PatchHistory& history, int mode) {
+  if (mode == 0) {
+    REQUIRE(rig.editor->set_param(2, "gain", 0.25));
+    REQUIRE(rig.plug.load_state(rig.base));
+  } else if (mode == 1) {
+    REQUIRE(rig.editor->set_param(2, "gain", 0.25));
+    REQUIRE(rig.editor->load(rig.base).ok);
+  } else {
+    history.group("BOTH", [&] {
+      REQUIRE(rig.editor->set_bypass(2, true));
+      REQUIRE(rig.editor->set_param(2, "gain", 0.25));
+    });
+    REQUIRE(history.undo());
+    if (mode == 3) {
+      REQUIRE(history.redo());
+      REQUIRE(history.undo());
+    }
+  }
+}
+
+}
+
+TEST_CASE("shell: a knob turn made before a restore never applies after it") {
+  for (uint32_t lead : {0u, 5u})
+    for (int mode = 0; mode < 4; ++mode) {
+      CAPTURE(lead);
+      CAPTURE(mode);
+      OrderRig rig(lead);
+      pmo::ui::PatchHistory history(*rig.editor);
+      restore(rig, history, mode);
+      rig.settle();
+      rig.check(1.0);
+    }
+}
+
+TEST_CASE("shell: a knob turn made after a restore always applies") {
+  for (uint32_t lead : {0u, 5u})
+    for (int mode = 0; mode < 4; ++mode) {
+      CAPTURE(lead);
+      CAPTURE(mode);
+      OrderRig rig(lead);
+      pmo::ui::PatchHistory history(*rig.editor);
+      restore(rig, history, mode);
+      REQUIRE(rig.editor->set_param(2, "gain", -0.5));
+      rig.settle();
+      rig.check(-0.5);
+    }
+}
+
+TEST_CASE("shell: host automation in the block that brings a restored Patch wins") {
+  for (uint32_t lead : {0u, 5u})
+    for (uint32_t time : {0u, 3u, 15u})
+      for (int mode = 0; mode < 4; ++mode) {
+        CAPTURE(lead);
+        CAPTURE(time);
+        CAPTURE(mode);
+        OrderRig rig(lead);
+        pmo::ui::PatchHistory history(*rig.editor);
+        restore(rig, history, mode);
+        EventList slot;
+        slot.slot_value(time, 0, 0.25);
+        process(rig.plug, 16, 0, slot, rig.buf, 0.1f);
+        rig.settle();
+        rig.check(-0.5);
+      }
+}
+
+TEST_CASE("shell: a knob turn made after host automation in one Engine block wins") {
+  OrderRig rig(5);
+  REQUIRE(rig.editor->set_bypass(2, true));
+  REQUIRE(rig.editor->set_bypass(2, false));
+  EventList slot;
+  slot.slot_value(0, 0, 0.25);
+  process(rig.plug, 2, 0, slot, rig.buf, 0.1f);
+  timer_tick(rig.plug);
+  REQUIRE(rig.editor->set_param(2, "gain", 0.75));
+  rig.settle();
+  rig.check(0.75);
+}
+
+TEST_CASE("shell: a full edit queue keeps the newest value of every Parameter while the host is not processing") {
+  for (int mode = 0; mode < 3; ++mode) {
+    CAPTURE(mode);
+    Plugin plug;
+    REQUIRE(plug.load_state(patch_text(audit_patch_text(0.5, 0.5, "FULL", false).c_str())));
+    plug.activate();
+    auto* editor = static_cast<pmo::ui::PatchEditor*>(plug.probe()->editor(plug.p));
+    Buffers buf(16);
+    auto run = [&](int blocks) {
+      for (int i = 0; i < blocks; ++i) {
+        EventList none;
+        process(plug, 16, 0, none, buf, 0.1f);
+      }
+    };
+    run(8);
+    for (int i = 0; i < 5000; ++i) {
+      REQUIRE(editor->set_param(2, "gain", double(i % 100) / 100.0));
+      if (i % 50 == 0) REQUIRE(editor->set_param(4, "drive", double(i % 700) / 100.0));
+      if (i % 1000 == 0) timer_tick(plug);
+    }
+    REQUIRE(editor->set_param(4, "drive", 9.0));
+    REQUIRE(editor->set_param(2, "gain", -0.75));
+    if (mode == 1) REQUIRE(editor->set_bypass(4, true));
+    if (mode == 2) {
+      REQUIRE(plug.load_state(patch_text(audit_patch_text(0.8, 0.3, "AFTER", false).c_str())));
+      REQUIRE(editor->set_param(4, "drive", 7.0));
+    }
+    for (int i = 0; i < 4; ++i) {
+      run(20);
+      timer_tick(plug);
+    }
+    run(40);
+    double gain = 0.0;
+    double drive = 0.0;
+    REQUIRE(plug.probe()->engine_param(plug.p, 2, "gain", &gain));
+    REQUIRE(plug.probe()->engine_param(plug.p, 4, "drive", &drive));
+    CHECK(gain == doctest::Approx(mode == 2 ? 0.8 : -0.75).epsilon(1e-5));
+    CHECK(drive == doctest::Approx(mode == 2 ? 7.0 : 9.0).epsilon(1e-5));
+    CHECK(host_slot(plug, 0) ==
+          doctest::Approx(double(pmo::slot_from_param(audit_vca_gain(), float(gain)))).epsilon(1e-5));
+  }
+}
+
+TEST_CASE("shell: knob turns and restores made while the audio thread runs end in agreement") {
+  OrderRig rig(0);
+  pmo::ui::PatchHistory history(*rig.editor);
+  std::atomic<bool> stop{false};
+  std::thread audio([&] {
+    uint32_t frames = 1;
+    while (!stop.load(std::memory_order_acquire)) {
+      EventList none;
+      process(rig.plug, frames, 0, none, rig.buf, 0.1f);
+      frames = 1 + frames % 16;
+    }
+  });
+  for (int i = 0; i < 300; ++i) {
+    for (int k = 0; k < 20; ++k) rig.editor->set_param(2, "gain", double(k) / 20.0);
+    if (i % 3 == 0) rig.plug.load_state(rig.base);
+    if (i % 3 == 1) {
+      history.group("BOTH", [&] {
+        rig.editor->set_bypass(2, true);
+        rig.editor->set_param(2, "gain", 0.25);
+      });
+      history.undo();
+    }
+    if (i % 7 == 0) rig.editor->set_param(2, "gain", -0.5);
+    timer_tick(rig.plug);
+  }
+  stop.store(true, std::memory_order_release);
+  audio.join();
+  rig.settle();
+  rig.check(rig.patch());
+}

@@ -1,0 +1,143 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        60,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        340,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        620,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "lfo",
+      "density": "min",
+      "pos": [
+        60,
+        320
+      ]
+    },
+    {
+      "id": 5,
+      "type": "noise",
+      "density": "min",
+      "pos": [
+        380,
+        320
+      ]
+    },
+    {
+      "id": 6,
+      "type": "audio_out",
+      "density": "min",
+      "pos": [
+        620,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "param": "drive"
+      }
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 1,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 1,
+        "param": "gain"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "param": "gain"
+      }
+    }
+  ],
+  "exposed": []
+}

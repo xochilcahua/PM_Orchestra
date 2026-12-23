@@ -6,8 +6,11 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace pmo::ui {
@@ -209,6 +212,261 @@ bool draw_glyph(ImDrawList* dl, std::string_view name, float x0, float y0, float
     }
   }
   return false;
+}
+
+namespace {
+
+struct SvgElement {
+  std::string name;
+  std::vector<std::pair<std::string, std::string>> attrs;
+};
+
+std::string lower_copy(std::string_view s) {
+  std::string out(s);
+  for (char& c : out)
+    if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
+  return out;
+}
+
+std::string trim_copy(std::string_view s) {
+  size_t a = 0, b = s.size();
+  while (a < b && std::isspace(static_cast<unsigned char>(s[a]))) ++a;
+  while (b > a && std::isspace(static_cast<unsigned char>(s[b - 1]))) --b;
+  return std::string(s.substr(a, b - a));
+}
+
+std::vector<SvgElement> parse_elements(std::string_view svg) {
+  std::vector<SvgElement> out;
+  size_t i = 0;
+  while (i < svg.size()) {
+    const size_t lt = svg.find('<', i);
+    if (lt == std::string_view::npos) break;
+    i = lt + 1;
+    if (i >= svg.size()) break;
+    if (svg[i] == '!') {
+      if (i + 1 < svg.size() && svg[i + 1] == '-' && i + 2 < svg.size() && svg[i + 2] == '-') {
+        const size_t end = svg.find("-->", i + 3);
+        i = end == std::string_view::npos ? svg.size() : end + 3;
+      } else {
+        const size_t end = svg.find('>', i);
+        i = end == std::string_view::npos ? svg.size() : end + 1;
+      }
+      continue;
+    }
+    if (svg[i] == '?') {
+      const size_t end = svg.find("?>", i);
+      i = end == std::string_view::npos ? svg.size() : end + 2;
+      continue;
+    }
+    if (svg[i] == '/') {
+      const size_t end = svg.find('>', i);
+      i = end == std::string_view::npos ? svg.size() : end + 1;
+      continue;
+    }
+    size_t j = i;
+    while (j < svg.size() && !std::isspace(static_cast<unsigned char>(svg[j])) && svg[j] != '>' && svg[j] != '/') ++j;
+    SvgElement el;
+    el.name = lower_copy(svg.substr(i, j - i));
+    i = j;
+    bool self_closed = false;
+    while (i < svg.size()) {
+      while (i < svg.size() && std::isspace(static_cast<unsigned char>(svg[i]))) ++i;
+      if (i >= svg.size()) break;
+      if (svg[i] == '>') {
+        ++i;
+        break;
+      }
+      if (svg[i] == '/') {
+        self_closed = true;
+        ++i;
+        continue;
+      }
+      size_t an = i;
+      while (an < svg.size() && !std::isspace(static_cast<unsigned char>(svg[an])) && svg[an] != '=' && svg[an] != '>' &&
+             svg[an] != '/')
+        ++an;
+      if (an == i) {
+        ++i;
+        continue;
+      }
+      const std::string aname = lower_copy(svg.substr(i, an - i));
+      i = an;
+      while (i < svg.size() && std::isspace(static_cast<unsigned char>(svg[i]))) ++i;
+      std::string avalue;
+      if (i < svg.size() && svg[i] == '=') {
+        ++i;
+        while (i < svg.size() && std::isspace(static_cast<unsigned char>(svg[i]))) ++i;
+        if (i < svg.size() && (svg[i] == '"' || svg[i] == '\'')) {
+          const char q = svg[i++];
+          const size_t start = i;
+          while (i < svg.size() && svg[i] != q) ++i;
+          avalue = std::string(svg.substr(start, i - start));
+          if (i < svg.size()) ++i;
+        } else {
+          const size_t start = i;
+          while (i < svg.size() && !std::isspace(static_cast<unsigned char>(svg[i])) && svg[i] != '>' && svg[i] != '/')
+            ++i;
+          avalue = std::string(svg.substr(start, i - start));
+        }
+      }
+      el.attrs.emplace_back(aname, avalue);
+    }
+    out.push_back(std::move(el));
+    (void)self_closed;
+  }
+  return out;
+}
+
+std::string attr(const SvgElement& el, std::string_view name) {
+  for (const auto& p : el.attrs)
+    if (p.first == name) return p.second;
+  return std::string();
+}
+
+bool parse_float(std::string_view sv, float& out) {
+  const std::string s = trim_copy(sv);
+  if (s.empty()) return false;
+  char* end = nullptr;
+  const double v = std::strtod(s.c_str(), &end);
+  if (end != s.c_str() + s.size() || !std::isfinite(v)) return false;
+  out = float(v);
+  return true;
+}
+
+float round1(float v) { return float(std::round(v * 10.0f)) / 10.0f; }
+
+std::string format_coord(float v) {
+  const float r = round1(v);
+  if (std::fabs(r) < 0.05f) return "0";
+  if (std::fabs(r - std::round(r)) < 0.05f) return std::to_string(int(std::lround(r)));
+  char buf[64];
+  std::snprintf(buf, sizeof buf, "%.1f", r);
+  return buf;
+}
+
+}
+
+GlyphParseResult parse_svg_to_glyph(std::string_view svg) {
+  GlyphParseResult out;
+  const std::vector<SvgElement> elements = parse_elements(svg);
+  const SvgElement* root = nullptr;
+  for (const auto& el : elements)
+    if (el.name == "svg") {
+      root = &el;
+      break;
+    }
+  if (root == nullptr) {
+    out.error = "Invalid SVG";
+    return out;
+  }
+  bool has_bitmap = false, has_filter = false, has_gradient = false, has_text = false;
+  for (const auto& el : elements) {
+    if (el.name == "image") has_bitmap = true;
+    if (el.name == "filter" || el.name == "fegaussianblur") has_filter = true;
+    if (el.name == "lineargradient" || el.name == "radialgradient") has_gradient = true;
+    if (el.name == "text") has_text = true;
+  }
+  float src_x = 0.0f, src_y = 0.0f, src_w = 240.0f, src_h = 240.0f;
+  const std::string vb = attr(*root, "viewbox");
+  if (!vb.empty()) {
+    std::vector<float> nums;
+    size_t i = 0;
+    while (i < vb.size()) {
+      while (i < vb.size() && (std::isspace(static_cast<unsigned char>(vb[i])) || vb[i] == ',')) ++i;
+      if (i >= vb.size()) break;
+      size_t j = i;
+      while (j < vb.size() && !std::isspace(static_cast<unsigned char>(vb[j])) && vb[j] != ',') ++j;
+      float v = 0.0f;
+      if (parse_float(std::string_view(vb).substr(i, j - i), v)) nums.push_back(v);
+      i = j;
+    }
+    if (nums.size() == 4) {
+      src_x = nums[0];
+      src_y = nums[1];
+      src_w = nums[2];
+      src_h = nums[3];
+    }
+  } else {
+    float wv = 240.0f, hv = 240.0f;
+    const std::string ws = attr(*root, "width"), hs = attr(*root, "height");
+    if (!ws.empty() && parse_float(ws, wv)) src_w = wv;
+    if (!hs.empty() && parse_float(hs, hv)) src_h = hv;
+  }
+  std::vector<std::string> paths;
+  struct Line {
+    float x1 = 0, y1 = 0, x2 = 0, y2 = 0;
+  };
+  struct Circle {
+    float cx = 0, cy = 0, r = 3;
+  };
+  std::vector<Line> lines;
+  std::vector<Circle> circles;
+  for (const auto& el : elements) {
+    if (el.name == "path") {
+      const std::string d = trim_copy(attr(el, "d"));
+      if (!d.empty()) paths.push_back(d);
+    } else if (el.name == "line") {
+      Line l;
+      parse_float(attr(el, "x1"), l.x1);
+      parse_float(attr(el, "y1"), l.y1);
+      parse_float(attr(el, "x2"), l.x2);
+      parse_float(attr(el, "y2"), l.y2);
+      lines.push_back(l);
+    } else if (el.name == "circle") {
+      Circle ci;
+      parse_float(attr(el, "cx"), ci.cx);
+      parse_float(attr(el, "cy"), ci.cy);
+      float rr = 3.0f;
+      if (parse_float(attr(el, "r"), rr)) ci.r = rr;
+      circles.push_back(ci);
+    }
+  }
+  const bool keep_src_vb =
+      !paths.empty() && (src_w != 240.0f || src_h != 240.0f || src_x != 0.0f || src_y != 0.0f);
+  const float sw = src_w == 0.0f ? 240.0f : src_w;
+  const float sh = src_h == 0.0f ? 240.0f : src_h;
+  const float scale = keep_src_vb ? 1.0f : std::min(200.0f / sw, 200.0f / sh);
+  const float off_x = keep_src_vb ? 0.0f : ((240.0f - src_w * scale) * 0.5f - src_x * scale);
+  const float off_y = keep_src_vb ? 0.0f : ((240.0f - src_h * scale) * 0.5f - src_y * scale);
+  auto tx = [&](float x) { return round1(x * scale + off_x); };
+  auto ty = [&](float y) { return round1(y * scale + off_y); };
+  for (const Line& l : lines) {
+    paths.push_back("M " + format_coord(tx(l.x1)) + " " + format_coord(ty(l.y1)) + " L " +
+                    format_coord(tx(l.x2)) + " " + format_coord(ty(l.y2)));
+  }
+  std::vector<GlyphAccentPoint> accents;
+  for (const Circle& ci : circles) {
+    GlyphAccentPoint p;
+    p.x = tx(ci.cx);
+    p.y = ty(ci.cy);
+    const float r = round1(ci.r * scale);
+    p.r = keep_src_vb ? r : std::max(3.0f, std::min(6.0f, r));
+    accents.push_back(p);
+  }
+  if (paths.empty() && accents.empty()) {
+    out.error = "Empty SVG";
+    return out;
+  }
+  out.glyph.view_box = keep_src_vb ? std::array<float, 4>{src_x, src_y, src_w, src_h}
+                                   : std::array<float, 4>{0.0f, 0.0f, 240.0f, 240.0f};
+  out.glyph.stroke_width = 1.5f;
+  out.glyph.paths = std::move(paths);
+  out.glyph.accent_points = std::move(accents);
+  std::vector<std::string> stripped;
+  if (has_bitmap) stripped.push_back("bitmaps");
+  if (has_filter) stripped.push_back("filters/blurs");
+  if (has_gradient) stripped.push_back("gradients");
+  if (has_text) stripped.push_back("text");
+  if (!stripped.empty()) {
+    std::string warn = "Stripped: ";
+    for (size_t i = 0; i < stripped.size(); ++i) {
+      if (i > 0) warn += ", ";
+      warn += stripped[size_t(i)];
+    }
+    out.warning = warn;
+  }
+  out.ok = true;
+  return out;
 }
 
 }

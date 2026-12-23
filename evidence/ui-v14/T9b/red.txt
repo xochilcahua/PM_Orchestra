@@ -1,0 +1,7 @@
+T9b test-first build (commit before implementation)
+command: cmake --build build/t9b-red --target test_ui_T9b -j 3
+FAILED: [code=1] tests/CMakeFiles/test_ui_T9b.dir/ui/T9b/test_controls.cpp.o 
+/src/pm-orchestra/.worktrees/ui-t9b/tests/ui/T9b/test_controls.cpp:4:10: fatal error: 'controlbay/deck.h' file not found
+FAILED: [code=1] tests/CMakeFiles/test_ui_T9b.dir/ui/T9b/test_golden.cpp.o 
+/src/pm-orchestra/.worktrees/ui-t9b/tests/ui/T9b/harness.h:6:10: fatal error: 'controlbay/deck.h' file not found
+exit=1

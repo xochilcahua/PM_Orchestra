@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "vca",
+      "bypass": true,
+      "pos": [
+        60,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "drive",
+      "bypass": false,
+      "pos": [
+        280,
+        80
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      }
+    }
+  ],
+  "exposed": []
+}

@@ -26,6 +26,15 @@ const std::vector<std::string>& glyph_names();
 const Glyph& glyph(std::string_view name);
 const Glyph& default_glyph();
 
+struct GlyphParseResult {
+  bool ok = false;
+  Glyph glyph;
+  std::string warning;
+  std::string error;
+};
+
+GlyphParseResult parse_svg_to_glyph(std::string_view svg);
+
 void draw_glyph(ImDrawList* dl, const Glyph& g, float x0, float y0, float x1, float y1, ImU32 ink, ImU32 accent,
                 float stroke_px = 0.0f);
 bool draw_glyph(ImDrawList* dl, std::string_view name, float x0, float y0, float x1, float y1, ImU32 ink, ImU32 accent,

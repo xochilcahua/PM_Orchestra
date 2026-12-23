@@ -4,7 +4,7 @@
   "modules": [
     {"id": 1, "type": "note_in", "pos": [30, 30]},
     {"id": 2, "type": "strike", "pos": [250, 30]},
-    {"id": 3, "type": "t_string", "pos": [490, 30]},
+    {"id": 3, "type": "t_string", "pos": [540, 30]},
     {"id": 4, "type": "voice_mix", "params": {"max_tail": 0.05}, "pos": [720, 30]},
     {"id": 5, "type": "audio_out", "pos": [720, 320]},
     {"id": 6, "type": "analog_osc", "params": {"coarse": 48, "shape": 0, "unison": 0}, "pos": [30, 280]}

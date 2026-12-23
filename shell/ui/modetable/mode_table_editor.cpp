@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <modetable/mode_table_editor.h>
 
+#include <file_write.h>
 #include <imgui.h>
+#include <patchbay/history.h>
 #include <pmo/gui/ui.h>
 
 #include <algorithm>
@@ -184,6 +186,7 @@ bool ModeTableEditor::commit_source(const Json& candidate) {
   }
   const Json current = current_data();
   const Json stored = stored_data(current, candidate);
+  if (history_ != nullptr) history_->record("EDIT MODE TABLE");
   if (!ed_.set_data(module_, stored)) {
     message_ = "The Modal Module is no longer in the Patch.";
     return false;
@@ -289,16 +292,13 @@ bool ModeTableEditor::import_file() {
 }
 
 bool ModeTableEditor::export_file() {
-  std::ofstream out(file_path_.data(), std::ios::binary | std::ios::trunc);
-  if (!out) {
-    message_ = "Cannot write " + std::string(file_path_.data());
+  const std::string text = table_source_.dump(2) + "\n";
+  std::string error;
+  if (!write_file_atomic(file_path_.data(), text, error)) {
+    message_ = error;
     return false;
   }
-  out << table_source_.dump(2) << "\n";
-  if (!out) {
-    message_ = "Cannot write " + std::string(file_path_.data());
-    return false;
-  }
+  message_.clear();
   return true;
 }
 

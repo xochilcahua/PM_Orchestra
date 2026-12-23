@@ -13,3 +13,4 @@ Commit messages from Claude agents end with `Co-Authored-By: Claude Opus 5.5 <no
 - Finish with the gate from a clean build directory: the full `ctest`, the ticket's check script, and one run with `-fsanitize=address,undefined`. Commit the evidence the ticket names.
 
 Report in under 120 words: commits, deviations from the ticket and why, gate results, anything not done.
+- Commands over two minutes go through `scripts/agents/bg run`. Then end your turn: a message wakes you when it ends, fails, hangs or crashes. Never check a running job.

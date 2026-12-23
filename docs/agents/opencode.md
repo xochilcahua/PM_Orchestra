@@ -5,7 +5,7 @@
 ```bash
 scripts/agents/oc-task models
 scripts/agents/oc-task start <name> <provider/model>@<thinking level> <worktree> <brief.md>
-scripts/agents/oc-task wait <name>      # run in the background; returns when the session succeeds
+scripts/agents/oc-task wait-idle <names>  # run in the background; returns when all stop or one needs attention
 scripts/agents/oc-task list
 scripts/agents/oc-task report <name>
 scripts/agents/oc-task say <name> <message>
@@ -13,7 +13,7 @@ scripts/agents/oc-task say <name> <message>
 
 ## Who does what
 
-- The orchestrator writes the brief, starts the session and then leaves it alone. It runs `oc-task wait` in the background, which costs no tokens, and doesn't poll.
+- The orchestrator writes the brief, starts the session and then leaves it alone. It runs `oc-task wait-idle` in the background, which costs no tokens, and doesn't poll.
 - The human watches the sessions in the OpenCode app. They are titled `PMO <name>`. The human answers permission requests, and restarts a session that hit a limit.
 - The permission rules in `oc-task` follow the door rule in `workflow.md`: known commands that can be undone are allowed, and everything else asks the human. The list can't judge a command it doesn't know, so add harmless ones as they turn up. In each brief, say that scratch files stay in `build/`, because deleting files asks, and that regenerated evidence is undone with exactly `git checkout -- evidence/`.
 - The orchestrator then checks the diff and runs the gate itself. A worker's report is not proof.
@@ -55,17 +55,27 @@ When one route to a model is saturated, try another: OpenRouter also has Muse Em
 | GLM | SPDX lines in 23 test files | Clean, after Nemotron 3 Ultra hit a rate limit partway |
 | Mistral Large 4 | Probe | Retired by the provider on 2026-12-15 |
 
-## Long jobs inside a worker
+## Antigravity, in reserve
 
-A worker that ends its turn stops its session, so it must never leave a build, test run or mutation run going in the background and stop. For anything longer than a couple of minutes it uses `scripts/agents/bg`:
+`scripts/agents/agy-ask [--model helium-medium|helium-high|neon-medium] < brief.md` asks one Google Antigravity model through the official `agy` CLI (the human's plan, 2026-12-23). Use it only when it is actually needed: a second opinion from another model family, or a contained job that DeepSeek can't do or has no quota for. Start with `helium-medium`; `neon-medium` is for hard work. The script refuses everything else, Carbon above all.
 
-```
-scripts/agents/bg run <label> -- <command>   # detached; the log goes to build/bg/<label>.log
-scripts/agents/bg status [label]
-scripts/agents/bg log <label> [lines]
-```
+- It is read-only unless `--edit` is given; then it needs its own worktree, and its result passes the same gate and audit.
+- Headless `agy` denies what needs approval, file reads included. The script exits 1 then: paste the content into the brief and say "use no tools". Never use `--dangerously-skip-permissions` without the human's yes.
+- Each call costs about 20,000 tokens of overhead, so batch small questions. No secrets or personal details in a brief. Tell the human when it was used and for what.
 
-The job runs detached from the session. When it ends, `bg` finds the worker's session from the working directory (as `oc-task start` registered it) and posts a message with the label, exit code, duration and the last 30 log lines, which continues the session. So the worker can end its turn while it waits and costs no tokens, the same way the orchestrator waits on `oc-task wait`. Short commands still run in the foreground.
+## Nobody checks by hand
+
+The human's rule (2026-12-23): work sent elsewhere must report back by itself when it is done, fails, hangs or crashes. Nobody, worker or orchestrator, looks at progress in a loop, because each look makes a model read its whole conversation again. `sleep`, `watch` and `tail -f` are refused to workers.
+
+| Sent to | Start it with | What reports back |
+|---|---|---|
+| A long command of a worker | `scripts/agents/bg run <label> [--limit minutes] -- <command>`, then end the turn | A message: finished, failed, over its limit (90 minutes by default), stopped, or crashed |
+| The Linux PC | `bg run <label> -- scripts/agents/pc-check <branch>` | The same. A lost connection, a full queue and a hanging test end it with a reason. Each run first stops what an interrupted run left there, and no process may use more than 30 minutes of CPU time |
+| An OpenCode worker | The orchestrator runs `scripts/agents/oc-task wait-idle <names>` as a background command | It ends when all have stopped, or at once if one fails, waits for a permission for 2 minutes, or leaves a dead job |
+| GitHub Actions | `timeout 90m gh run watch <id> --exit-status --interval 60` as a background command of the orchestrator | It ends with the run's result |
+| A Claude sub-agent | The Agent tool | Its own notification |
+
+If a job is waited for and nothing else is left to do, end the turn. If a message says that a job crashed or hung, read its log once, fix the cause, and start it again. A computer that shuts down stops everything: `oc-task wait-idle` and `bg status` then show the job as `died`.
 
 ## When free DeepSeek runs out of quota
 

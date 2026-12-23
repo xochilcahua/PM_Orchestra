@@ -1,0 +1,152 @@
+[  0%] Built target pmo_stb_image_write
+[  5%] Built target pmo_imgui
+[  5%] Built target pmo_file_write
+[  5%] Built target pmo_analyze
+[ 10%] Building CXX object CMakeFiles/pmo_core.dir/modetable_tables.cpp.o
+[ 15%] Built target pmo_node_editor
+[ 20%] Built target pmo_gui_harness
+[ 20%] Built target pmo_meter
+[ 30%] Built target pmo_tad
+[ 30%] Linking CXX static library libpmo_core.a
+[ 35%] Built target pmo_core
+[ 40%] Built target pmo_modules_note_in
+[ 40%] Built target pmo_modules_voice_mix
+[ 40%] Built target pmo_testing
+[ 40%] Built target pmo_modules_envelope
+[ 40%] Built target pmo_modules_mixer
+[ 40%] Built target pmo_modules_vca
+[ 40%] Built target pmo_modules_analog_osc
+[ 40%] Built target pmo_modules_noise
+[ 40%] Built target pmo_modules_lfo
+[ 40%] Built target pmo_modules_operator
+[ 45%] Built target pmo_modules_additive
+[ 45%] Linking CXX executable ../pmo-build-wavetables
+[ 45%] Built target pmo_modules_filter
+[ 45%] Built target pmo_modules_eq
+[ 50%] Built target pmo-build-wavetables
+[ 55%] Built target pmo_modules_analog_filter
+[ 55%] Built target pmo_modules_drive
+[ 55%] Built target pmo_modules_compressor
+[ 55%] Built target pmo_modules_chorus
+[ 55%] Built target pmo_modules_phaser
+[ 55%] Built target pmo_modules_freq_shifter
+[ 55%] Built target pmo_modules_delay
+[ 60%] Built target pmo_modules_reverb
+[ 65%] Built target pmo_modules_modal
+[ 65%] Built target pmo_modules_particles
+[ 65%] Built target pmo_modules_blown
+[ 65%] Built target pmo_modules_strike
+[ 70%] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/cables.cpp.o
+[ 70%] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/commands.cpp.o
+[ 70%] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/cable_layer.cpp.o
+[ 70%] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/history.cpp.o
+[ 70%] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/menus.cpp.o
+[ 75%] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/palette_groups.cpp.o
+[ 75%] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/patch_editor.cpp.o
+[ 75%] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/patchbay.cpp.o
+[ 75%] Building CXX object shell/ui/CMakeFiles/pmo_patchbay.dir/patchbay/shortcuts.cpp.o
+[ 75%] Linking CXX static library libpmo_patchbay.a
+[ 75%] Built target pmo_patchbay
+[ 75%] Generating wavetable_factory.cpp
+[ 75%] Building CXX object shell/ui/CMakeFiles/pmo_modetable_editor.dir/modetable/mode_table_editor.cpp.o
+[ 75%] Building CXX object shell/ui/CMakeFiles/pmo_controlbay.dir/controlbay/controlbay.cpp.o
+[ 75%] Building CXX object modules/CMakeFiles/pmo_modules_wavetable.dir/wavetable_factory.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t6b/build/t6b-release/modules/wavetable_factory.cpp:2:
+/src/pm-orchestra/.worktrees/ui-t6b/modules/wavetable/wavetable.h:1534:16: warning: unused variable 'pm_connected' [-Wunused-variable]
+ 1534 |     const bool pm_connected = io.connected(kPm);
+      |                ^~~~~~~~~~~~
+[ 80%] Building CXX object shell/ui/CMakeFiles/pmo_controlbay.dir/controlbay/deck.cpp.o
+1 warning generated.
+[ 80%] Built target pmo_modules_wavetable
+[ 80%] Building CXX object shell/ui/CMakeFiles/pmo_wavetable_picker.dir/wavetable/wavetable_picker.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t6b/shell/ui/wavetable/wavetable_picker.cpp:7:
+/src/pm-orchestra/.worktrees/ui-t6b/modules/wavetable/wavetable.h:1534:16: warning: unused variable 'pm_connected' [-Wunused-variable]
+ 1534 |     const bool pm_connected = io.connected(kPm);
+      |                ^~~~~~~~~~~~
+[ 80%] Building CXX object shell/ui/CMakeFiles/pmo_controlbay.dir/controlbay/envelope.cpp.o
+[ 80%] Linking CXX static library libpmo_modetable_editor.a
+[ 80%] Built target pmo_modetable_editor
+[ 80%] Building CXX object shell/ui/CMakeFiles/pmo_controlbay.dir/controlbay/layouts.cpp.o
+1 warning generated.
+[ 80%] Linking CXX static library libpmo_wavetable_picker.a
+[ 80%] Built target pmo_wavetable_picker
+[ 80%] Building CXX object shell/ui/CMakeFiles/pmo_controlbay.dir/controlbay/lfo.cpp.o
+[ 80%] Linking CXX static library libpmo_controlbay.a
+[ 80%] Built target pmo_controlbay
+[ 85%] Built target pmo_settings
+[ 85%] Building CXX object shell/ui/CMakeFiles/pmo_inspector.dir/inspector/control_tab.cpp.o
+[ 85%] Building CXX object shell/ui/CMakeFiles/pmo_inspector.dir/inspector/expose.cpp.o
+[ 85%] Building CXX object shell/ui/CMakeFiles/pmo_chrome.dir/chrome/app.cpp.o
+/src/pm-orchestra/.worktrees/ui-t6b/shell/ui/inspector/control_tab.cpp:159:15: warning: unused variable 'border' [-Wunused-variable]
+  159 |   const float border = kTokens.stroke.border * s;
+      |               ^~~~~~
+/src/pm-orchestra/.worktrees/ui-t6b/shell/ui/inspector/control_tab.cpp:20:17: warning: unused variable 'kRowPadY' [-Wunused-const-variable]
+   20 | constexpr float kRowPadY = 5.0f;
+      |                 ^~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t6b/shell/ui/inspector/control_tab.cpp:21:17: warning: unused variable 'kKeyWidth' [-Wunused-const-variable]
+   21 | constexpr float kKeyWidth = 88.0f;
+      |                 ^~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t6b/shell/ui/inspector/control_tab.cpp:22:17: warning: unused variable 'kColGap' [-Wunused-const-variable]
+   22 | constexpr float kColGap = 8.0f;
+      |                 ^~~~~~~
+[ 90%] Building CXX object shell/ui/CMakeFiles/pmo_inspector.dir/inspector/inspector.cpp.o
+[ 90%] Linking CXX static library libpmo_chrome.a
+[ 95%] Built target pmo_chrome
+[ 95%] Building CXX object shell/ui/CMakeFiles/pmo_inspector.dir/inspector/params_tab.cpp.o
+4 warnings generated.
+[ 95%] Linking CXX static library libpmo_inspector.a
+[ 95%] Built target pmo_inspector
+[ 95%] Building CXX object tests/CMakeFiles/test_ui_T17.dir/ui/T17/test_bypass.cpp.o
+[ 95%] Building CXX object tests/CMakeFiles/test_ui_T17.dir/ui/T17/test_controlbay_history.cpp.o
+[ 95%] Building CXX object tests/CMakeFiles/test_ui_T17.dir/ui/T17/main.cpp.o
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/test_bypass.cpp:4:10: fatal error: 'patchbay/bypass.h' file not found
+    4 | #include <patchbay/bypass.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+1 error generated.
+make[3]: *** [tests/CMakeFiles/test_ui_T17.dir/ui/T17/test_bypass.cpp.o] Error 1
+make[3]: *** Waiting for unfinished jobs....
+In file included from /src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/test_controlbay_history.cpp:6:
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/harness.h:270:3: error: no type named 'V14PatchBay' in namespace 'pmo::ui'; did you mean 'pmo::gui::V14PatchBay'?
+  270 |   pmo::ui::V14PatchBay& v14() { return v14_; }
+      |   ^~~~~~~~~~~~~~~~~~~~
+      |   pmo::gui::V14PatchBay
+/src/pm-orchestra/.worktrees/ui-t6b/shell/gui/v14_patchbay.h:21:7: note: 'pmo::gui::V14PatchBay' declared here
+   21 | class V14PatchBay {
+      |       ^
+In file included from /src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/test_controlbay_history.cpp:6:
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/harness.h:315:3: error: no type named 'V14PatchBay' in namespace 'pmo::ui'; did you mean 'pmo::gui::V14PatchBay'?
+  315 |   pmo::ui::V14PatchBay v14_;
+      |   ^~~~~~~~~~~~~~~~~~~~
+      |   pmo::gui::V14PatchBay
+/src/pm-orchestra/.worktrees/ui-t6b/shell/gui/v14_patchbay.h:21:7: note: 'pmo::gui::V14PatchBay' declared here
+   21 | class V14PatchBay {
+      |       ^
+In file included from /src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/test_controlbay_history.cpp:6:
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/harness.h:228:10: error: no member named 'attach_controlbay' in 'pmo::gui::V14PatchBay'
+  228 |     v14_.attach_controlbay(control_);
+      |     ~~~~ ^
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/harness.h:261:57: error: 'this' argument to member function 'history' has type 'const pmo::gui::V14PatchBay', but function is not marked const
+  261 |   const pmo::ui::PatchHistory& history() const { return v14_.history(); }
+      |                                                         ^~~~
+/src/pm-orchestra/.worktrees/ui-t6b/shell/gui/v14_patchbay.h:29:21: note: 'history' declared here
+   29 |   ui::PatchHistory& history() { return history_; }
+      |                     ^
+In file included from /src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/test_controlbay_history.cpp:6:
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/harness.h:263:49: error: 'this' argument to member function 'bay' has type 'const pmo::gui::V14PatchBay', but function is not marked const
+  263 |   const pmo::ui::PatchBay& bay() const { return v14_.bay(); }
+      |                                                 ^~~~
+/src/pm-orchestra/.worktrees/ui-t6b/shell/gui/v14_patchbay.h:30:17: note: 'bay' declared here
+   30 |   ui::PatchBay& bay() { return bay_; }
+      |                 ^
+In file included from /src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/test_controlbay_history.cpp:6:
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/harness.h:264:52: error: no member named 'commands' in 'pmo::gui::V14PatchBay'
+  264 |   pmo::ui::PatchCommands& commands() { return v14_.commands(); }
+      |                                               ~~~~ ^
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T17/harness.h:265:54: error: no member named 'inspector' in 'pmo::gui::V14PatchBay'
+  265 |   pmo::ui::InspectorPanel& inspector() { return v14_.inspector(); }
+      |                                                 ~~~~ ^
+7 errors generated.
+make[3]: *** [tests/CMakeFiles/test_ui_T17.dir/ui/T17/test_controlbay_history.cpp.o] Error 1
+make[2]: *** [tests/CMakeFiles/test_ui_T17.dir/all] Error 2
+make[1]: *** [tests/CMakeFiles/test_ui_T17.dir/rule] Error 2
+make: *** [test_ui_T17] Error 2

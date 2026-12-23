@@ -1,0 +1,21 @@
+t16_walkthrough: size=800x500 display_scale=2.000000 fb_scale=2.000000
+t16_walkthrough: size=1344x756 display_scale=2.000000 fb_scale=2.000000
+t16_dirty: marks=12
+t16_automation: during=0.500000 after=0.642900
+t16_two_live: class=PMO_pmorchestra a=1800x1200 b=1800x1200
+t16_window: frames=31 size=1800x1200
+t16_patch_bay: frames=31 size=2560x1600
+t16_edit: note_block=672 edit_block=673 first_diff=674 pre_peak=0.153760 gain=0.250000
+t16_controlbay: gain 0.250000 -> 0.707100 edit_block=14 diff=0.448329
+t16_liveparam: edit_block=11 gain=0.500000 blocks=32
+t16_modetable: edit_block=14 first_diff=15 peak=0.007077 step_db=-41.159047
+t16_modetable_b: preserved table_b
+t16_wavetable: edit_block=9 first_diff=10 factory=formants
+t16_alloc: blocks=90000 edits=60 audio_thread_allocs=0
+t16_files: render_bit_identical=1 save_roundtrip=1 error_shown=modules[0].type: unknown Module type "no_such_module"
+t16_idle: extra_frames=0 60_modules_best_us=376.792000 median_us=393.375000 limit_us=2000.000000
+t16_meter: left_changed=3360 right_changed=3360
+t16_two: class=PMO_pmorchestra a=1800x1200 b=1800x1200
+t16_recipe: swap=0 scale=2.000000 fb_scale=2.000000 class=PMO_pmorchestra
+t16_perf_on: size=800x500 median_ms=1.365500
+t16_perf_on: size=1344x756 median_ms=1.451291

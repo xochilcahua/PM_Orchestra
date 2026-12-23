@@ -1,0 +1,68 @@
+Audit fix red run (tests first)
+
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T8/test_audio_midi_host.cpp:37:
+TEST CASE:  app settings: picking the already shown host entry still selects it
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T8/test_audio_midi_host.cpp:57: ERROR: CHECK( audio.select_calls == 1 ) is NOT correct!
+  values: CHECK( 0 == 1 )
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T8/test_audio_midi_host.cpp:58: ERROR: CHECK( audio.last_option == "only" ) is NOT correct!
+  values: CHECK(  == only )
+
+===============================================================================
+[doctest] test cases:   16 |   15 passed | 1 failed | 0 skipped
+[doctest] assertions: 2841 | 2839 passed | 2 failed |
+[doctest] Status: FAILURE!
+
+standalone audio/midi host:
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:173:
+TEST CASE:  standalone host shows NONE when nothing is bound and lets the sole device be chosen
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:194: ERROR: CHECK( is_none_label(selected_option(*row)->label) ) is NOT correct!
+  values: CHECK( false )
+  logged: output_device
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:195: ERROR: CHECK( row->selected != "out1" ) is NOT correct!
+  values: CHECK( out1 != out1 )
+  logged: output_device
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:194: ERROR: CHECK( is_none_label(selected_option(*row)->label) ) is NOT correct!
+  values: CHECK( false )
+  logged: input_device
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:196: ERROR: CHECK( row->selected != "in1" ) is NOT correct!
+  values: CHECK( in1 != in1 )
+  logged: input_device
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:194: ERROR: CHECK( is_none_label(selected_option(*row)->label) ) is NOT correct!
+  values: CHECK( false )
+  logged: midi_input
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:197: ERROR: CHECK( row->selected != "m1" ) is NOT correct!
+  values: CHECK( m1 != m1 )
+  logged: midi_input
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:217:
+TEST CASE:  standalone host shows bound devices and names multi-bound MIDI inputs without silently dropping them
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:239: ERROR: CHECK( (multi_label.find("ALL") != std::string::npos || multi_label.find("2") != std::string::npos) ) is NOT correct!
+  values: CHECK( false )
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:240: ERROR: CHECK( multi_label != "MIDI One" ) is NOT correct!
+  values: CHECK( MIDI One != MIDI One )
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:251: ERROR: CHECK( preserved == std::vector<std::string>{"m1", "m2"} ) is NOT correct!
+  values: CHECK( {m1} == {m1, m2} )
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/test_standalone_audio_midi_host.cpp:263: ERROR: CHECK( selected_option(*midi)->label == "ALL" ) is NOT correct!
+  values: CHECK( MIDI One == ALL )
+
+===============================================================================
+[doctest] test cases:  2 |  0 passed |  2 failed | 0 skipped
+[doctest] assertions: 54 | 44 passed | 10 failed |
+[doctest] Status: FAILURE!

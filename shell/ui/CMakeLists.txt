@@ -1,15 +1,21 @@
 add_subdirectory(tad)
 set_property(GLOBAL APPEND PROPERTY PMO_UI_TARGETS pmo_tad)
 
+add_library(pmo_file_write STATIC file_write.cpp)
+target_include_directories(pmo_file_write PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(pmo_file_write PUBLIC pmo_build_flags)
+target_compile_options(pmo_file_write PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
+
 file(GLOB PMO_PATCHBAY_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/patchbay/*.cpp")
 add_library(pmo_patchbay STATIC ${PMO_PATCHBAY_SOURCES})
 target_include_directories(pmo_patchbay PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(pmo_patchbay PUBLIC pmo_core pmo_gui_harness pmo_build_flags)
+target_link_libraries(pmo_patchbay PUBLIC pmo_tad pmo_core pmo_gui_harness pmo_file_write pmo_build_flags)
 target_compile_options(pmo_patchbay PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
 
 file(GLOB PMO_CONTROLBAY_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/controlbay/*.cpp")
 add_library(pmo_controlbay STATIC ${PMO_CONTROLBAY_SOURCES})
-target_link_libraries(pmo_controlbay PUBLIC pmo_patchbay)
+target_include_directories(pmo_controlbay PRIVATE ${PROJECT_SOURCE_DIR}/modules)
+target_link_libraries(pmo_controlbay PUBLIC pmo_patchbay pmo_meter)
 target_compile_options(pmo_controlbay PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
 
 add_library(pmo_modetable_editor STATIC modetable/mode_table_editor.cpp)

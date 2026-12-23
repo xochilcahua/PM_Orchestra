@@ -1,0 +1,12 @@
+[119/120] Linking CXX executable tests/test_ui_T5
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+BENCH t5_cables_100_200 size=800x500 median_ms=1.1605 budget_ms=40.0
+BENCH t5_cables_100_200_move size=800x500 median_ms=1.4366 budget_ms=40.0
+BENCH t5_cables_100_200 size=1344x756 median_ms=1.3069 budget_ms=40.0
+BENCH t5_cables_100_200_move size=1344x756 median_ms=1.5733 budget_ms=40.0
+===============================================================================
+[doctest] test cases:   14 |   14 passed | 0 failed | 0 skipped
+[doctest] assertions: 3703 | 3703 passed | 0 failed |
+[doctest] Status: SUCCESS!

@@ -1,0 +1,13 @@
+view=present_Patchbay
+modules=100
+fixture=stress100.json
+platform=64-bit
+runs=9
+size=800x500
+min_ms=0.350084
+median_ms=0.370417
+max_ms=0.388458
+size=1344x756
+min_ms=0.373041
+median_ms=0.378792
+max_ms=0.671

@@ -848,8 +848,11 @@ void CompiledSchedule::Impl::reset_modules_lane(int lane) {
   for (size_t n = 0; n < nodes.size(); ++n) {
     Node& node = *nodes[n];
     if (!node.signal_per_voice || node.is_note_in || node.is_voice_mix) continue;
-    node.instance->reset(group, bit);
+    if (node.instance) node.instance->reset(group, bit);
+    if (node.shadow) node.shadow->reset(group, bit);
     node.rngs[size_t(group)][size_t(local)].seed(seed, node.id, uint32_t(lane));
+    if (node.shadow_rngs.size() > size_t(group))
+      node.shadow_rngs[size_t(group)][size_t(local)].seed(seed, node.id, uint32_t(lane));
   }
 }
 
@@ -1521,7 +1524,7 @@ void CompiledSchedule::Impl::end_of_block() {
   }
 }
 
-void CompiledSchedule::Impl::take_graph_from(Impl& next) {
+bool CompiledSchedule::Impl::take_graph_from(Impl& next, bool reset_values) {
   const int fade_len = std::max(2, int(std::llround(kStructuralFadeSeconds * internal_rate)));
   fade_frames = fade_len;
   if (next.mailbox_holder != nullptr) {
@@ -1530,22 +1533,39 @@ void CompiledSchedule::Impl::take_graph_from(Impl& next) {
     next.mailbox = next.mailbox_holder.get();
   }
   const uint64_t old_seed = seed;
+  bool keep_old_schedule = false;
   for (const auto& np : next.nodes) {
     Node& nn = *np;
     nn.fade_old = nullptr;
     nn.fade_pos = 0;
     nn.fade_frames = 0;
-    if (!nn.structural_fade) continue;
-    for (const auto& op : nodes) {
-      Node& old = *op;
-      if (old.id != nn.id || old.instance == nn.instance || old.groups != nn.groups) continue;
-      nn.fade_old = &old;
+    nn.input_fade = false;
+    Node* old = nullptr;
+    for (const auto& candidate : nodes)
+      if (candidate->id == nn.id && candidate->info == nn.info && candidate->groups == nn.groups &&
+          candidate->signal_per_voice == nn.signal_per_voice) {
+        old = candidate.get();
+        break;
+      }
+    if (old == nullptr) continue;
+    if (nn.crossfade) {
+      nn.fade_old = old;
       nn.fade_pos = 0;
       nn.fade_frames = fade_len;
+      nn.input_fade = !nn.bypass && nn.fade_pass;
+      keep_old_schedule = true;
       for (int g = 0; g < nn.groups; ++g)
-        if (size_t(g) < nn.fade_signals.size() && size_t(g) < old.rngs.size())
-          nn.fade_signals[size_t(g)].rngs = old.rngs[size_t(g)].data();
-      break;
+        if (size_t(g) < nn.fade_signals.size() && size_t(g) < old->rngs.size())
+          nn.fade_signals[size_t(g)].rngs = old->rngs[size_t(g)].data();
+    } else if (old->fade_old != nullptr && old->fade_pos < old->fade_frames && nn.fade_capable) {
+      nn.fade_old = old->fade_old;
+      nn.fade_pos = old->fade_pos;
+      nn.fade_frames = old->fade_frames;
+      nn.input_fade = old->input_fade;
+      if (old->shadow) nn.shadow = old->shadow;
+      if (old->shadow_rngs.size() == nn.shadow_rngs.size())
+        for (size_t g = 0; g < nn.shadow_rngs.size(); ++g)
+          nn.shadow_rngs[g] = old->shadow_rngs[g];
     }
   }
   for (size_t n = 0; n < next.nodes.size(); ++n) {
@@ -1562,15 +1582,44 @@ void CompiledSchedule::Impl::take_graph_from(Impl& next) {
         if (old->outlets[o].size() == nn.outlets[o].size())
           std::copy(old->outlets[o].begin(), old->outlets[o].end(), nn.outlets[o].begin());
     }
-    if (old_seed == next.seed && old->rngs.size() == nn.rngs.size()) {
+    const bool same_bypass = old->bypass == nn.bypass;
+    if (same_bypass && old_seed == next.seed && old->rngs.size() == nn.rngs.size()) {
       for (size_t g = 0; g < nn.rngs.size(); ++g)
         for (size_t l = 0; l < kLanes; ++l) nn.rngs[g][l] = old->rngs[g][l];
     }
     if (old->params.size() == nn.params.size()) {
-      for (size_t p = 0; p < nn.params.size(); ++p)
-        if (old->params[p].initial_value() == nn.params[p].initial_value() &&
-            old->params[p].per_voice() == nn.params[p].per_voice())
+      for (size_t p = 0; p < nn.params.size(); ++p) {
+        if (old->params[p].per_voice() != nn.params[p].per_voice()) continue;
+        const bool same_initial = old->params[p].initial_value() == nn.params[p].initial_value();
+        if (reset_values) {
           nn.params[p].take_live_state_from(old->params[p]);
+          nn.params[p].set_all(nn.params[p].initial_value(), 0, true);
+          if (nn.params[p].per_voice()) {
+            int slot = -1;
+            for (int c = 0; c < kControlSlots && slot < 0; ++c)
+              for (const ParamSource* bound : next.slots[size_t(c)])
+                if (bound == &nn.params[p]) {
+                  slot = c;
+                  break;
+                }
+            if (slot >= 0) {
+              const ParamInfo& info = nn.params[p].info();
+              for (int lane = 0; lane < polyphony; ++lane) {
+                const int owner = lane_owner[size_t(lane)];
+                if (owner < 0) continue;
+                const Voice& v = voices[size_t(owner)];
+                const float modulation = v.mod_set[size_t(slot)] ? v.mod[size_t(slot)]
+                                                                 : slot_global_mod[size_t(slot)];
+                if (modulation == 0.0f) continue;
+                nn.params[p].set_lane(lane, param_from_slot(info, clamp_slot(next.slot_value[size_t(slot)] + modulation)),
+                                      0, true);
+              }
+            }
+          }
+        } else if (same_initial) {
+          nn.params[p].take_live_state_from(old->params[p]);
+        }
+      }
     }
   }
   nodes.swap(next.nodes);
@@ -1590,9 +1639,12 @@ void CompiledSchedule::Impl::take_graph_from(Impl& next) {
   for (size_t i = 0; i < slots.size(); ++i) had_slot[i] = !slots[i].empty();
   for (size_t i = 0; i < slots.size(); ++i) slots[i].swap(next.slots[i]);
   for (size_t i = 0; i < slots.size(); ++i) {
-    if (had_slot[i]) continue;
-    slot_value[i] = next.slot_value[i];
-    slot_global_mod[i] = next.slot_global_mod[i];
+    if (!had_slot[i]) {
+      slot_value[i] = next.slot_value[i];
+      slot_global_mod[i] = next.slot_global_mod[i];
+    } else if (reset_values) {
+      slot_value[i] = next.slot_value[i];
+    }
   }
   seed = next.seed;
   output_signature = next.output_signature;
@@ -1606,6 +1658,7 @@ void CompiledSchedule::Impl::take_graph_from(Impl& next) {
   note_out_extra_used = next.note_out_extra_used;
   if ((note_out_extra_used & ~previous_extra) != 0) refresh_note_out_extras();
   note_out_dirty = true;
+  return keep_old_schedule;
 }
 
 void CompiledSchedule::Impl::end_voice_physical(Voice* v, bool correction) {
@@ -1694,10 +1747,18 @@ void CompiledSchedule::Impl::reset_state() {
       const int count = node.is_note_in ? 1 : std::max(1, node.groups);
       for (int g = 0; g < count; ++g) node.instance->reset(g, kAllLanes);
     }
+    if (node.shadow) {
+      const int count = std::max(1, node.groups);
+      for (int g = 0; g < count; ++g) node.shadow->reset(g, kAllLanes);
+    }
     for (Signal& outlet : node.outlets) std::fill(outlet.begin(), outlet.end(), f4(0.0f));
     for (Signal& outlet : node.fade_out) std::fill(outlet.begin(), outlet.end(), f4(0.0f));
+    for (Signal& inlet : node.fade_in) std::fill(inlet.begin(), inlet.end(), f4(0.0f));
+    for (Signal& outlet : node.shadow_out) std::fill(outlet.begin(), outlet.end(), f4(0.0f));
+    std::fill(node.shadow_zero.begin(), node.shadow_zero.end(), f4(0.0f));
     node.fade_old = nullptr;
     node.fade_pos = 0;
+    node.input_fade = false;
   }
   for (Signal& signal : signals) std::fill(signal.begin(), signal.end(), f4(0.0f));
   for (BoundaryState& st : boundaries) {
@@ -1723,7 +1784,66 @@ void CompiledSchedule::Impl::reset_state() {
 
 namespace {
 
-void render_fading_chain(Node& old, const Node& active, Node& destination, int group, LaneBits bits,
+void write_bypass_group(const Node& source, const f4* const* inlets, int group, LaneBits bits,
+                        int block, std::vector<Signal>& outlets) {
+  if (source.signal_per_voice && bits == 0) return;
+  const m4 keep((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0);
+  const int nout = int(source.bypass_src.size());
+  for (int o = 0; o < nout; ++o) {
+    f4* dst = outlets[size_t(o)].data() + size_t(group) * size_t(block);
+    const int src = source.bypass_src[size_t(o)];
+    if (src < 0) {
+      for (int i = 0; i < block; ++i) dst[i] = f4(0.0f);
+      continue;
+    }
+    const f4* in = inlets[src];
+    if (source.signal_per_voice) {
+      for (int i = 0; i < block; ++i) dst[i] = select(keep, in[i], f4(0.0f));
+    } else {
+      for (int i = 0; i < block; ++i) dst[i] = in[i];
+    }
+  }
+}
+
+void scale_inputs(Node& scratch, const f4* const* inlets, int group, int progress, int total,
+                  int block) {
+  const int nin = int(scratch.info->inlets.size());
+  if (nin <= 0 || scratch.fade_in.size() < size_t(nin) || scratch.fade_in_ptrs.empty()) return;
+  float gain[kMaxFrames] = {};
+  for (int i = 0; i < block; ++i) {
+    const int k = std::min(progress + i, total - 1);
+    const float t = total > 1 ? float(k) / float(total - 1) : 1.0f;
+    gain[i] = math::sin(t * 1.5707963267948966f);
+  }
+  for (int j = 0; j < nin; ++j) {
+    const f4* src = inlets[j];
+    f4* dst = scratch.fade_in[size_t(j)].data() + size_t(group) * size_t(block);
+    for (int i = 0; i < block; ++i) dst[i] = src[i] * f4(gain[i]);
+  }
+}
+
+bool has_shadow(const Node& node) {
+  return node.shadow != nullptr && !node.shadow_out.empty() && !node.shadow_ptrs.empty();
+}
+
+void run_shadow(Node& target, const GroupSignals& base, int group, bool per_voice, LaneBits bits,
+                int block) {
+  if (!has_shadow(target)) return;
+  const size_t nin = target.info->inlets.size();
+  const size_t nout = target.info->outlets.size();
+  GroupSignals signals = base;
+  signals.frames = block;
+  signals.inlets = nin ? target.shadow_in_ptrs.data() + size_t(group) * nin : target.shadow_in_ptrs.data();
+  signals.outlets = nout ? target.shadow_ptrs.data() + size_t(group) * nout : target.shadow_ptrs.data();
+  if (target.shadow_rngs.size() > size_t(group))
+    signals.rngs = target.shadow_rngs[size_t(group)].data();
+  if (per_voice)
+    target.shadow->process(group, bits, signals);
+  else
+    target.shadow->process(0, kOneLane, signals);
+}
+
+void render_fading_chain(Node& old, Node& active, Node& destination, int group, LaneBits bits,
                          int block) {
   const int nout = int(old.outlets.size());
   GroupSignals signals = active.fade_signals[size_t(group)];
@@ -1731,10 +1851,36 @@ void render_fading_chain(Node& old, const Node& active, Node& destination, int g
   signals.outlets =
       nout ? destination.fade_ptrs.data() + size_t(group) * size_t(nout) : destination.fade_ptrs.data();
   signals.rngs = old.rngs[size_t(group)].data();
-  if (active.signal_per_voice)
+  const bool old_input_fade_active =
+      old.input_fade && old.fade_old != nullptr && old.fade_pos < old.fade_frames;
+  if (old_input_fade_active) {
+    scale_inputs(active, signals.inlets, group, old.fade_pos, old.fade_frames, block);
+    const size_t nin = active.info->inlets.size();
+    signals.inlets = active.fade_in_ptrs.data() + size_t(group) * nin;
+  }
+  if (old.bypass) {
+    write_bypass_group(old, signals.inlets, group, bits, block, destination.fade_out);
+  } else if (active.signal_per_voice) {
     old.instance->process(group, bits, signals);
-  else
+  } else {
     old.instance->process(0, kOneLane, signals);
+  }
+  if (old_input_fade_active && old.fade_pass && has_shadow(old)) {
+    run_shadow(old, active.fade_signals[size_t(group)], group, active.signal_per_voice, bits, block);
+    const int total = old.fade_frames;
+    for (int i = 0; i < block; ++i) {
+      const int k = std::min(old.fade_pos + i, total - 1);
+      const float t = total > 1 ? float(k) / float(total - 1) : 1.0f;
+      const f4 sin_gain(math::sin(t * 1.5707963267948966f));
+      const f4 correction = f4(1.0f) - sin_gain;
+      for (int o = 0; o < nout; ++o) {
+        f4* dst = destination.fade_out[size_t(o)].data() + size_t(group) * size_t(block);
+        const f4* zero =
+            old.shadow_out[size_t(o)].data() + size_t(group) * size_t(block);
+        dst[i] -= zero[i] * correction;
+      }
+    }
+  }
   if (old.fade_old == nullptr || old.fade_pos >= old.fade_frames) return;
   render_fading_chain(*old.fade_old, active, old, group, bits, block);
   const int total = old.fade_frames;
@@ -1743,7 +1889,7 @@ void render_fading_chain(Node& old, const Node& active, Node& destination, int g
     const int k = old.fade_pos + i;
     const float t = total > 1 ? float(k) / float(total - 1) : 1.0f;
     const float angle = t * 1.5707963267948966f;
-    const f4 new_gain(math::sin(angle));
+    const f4 new_gain = (old.input_fade && old.fade_pass) ? f4(1.0f) : f4(math::sin(angle));
     const f4 old_gain(math::cos(angle));
     for (int o = 0; o < nout; ++o) {
       f4* dst = destination.fade_out[size_t(o)].data() + size_t(group) * size_t(block);
@@ -1758,6 +1904,51 @@ void advance_fading_chain(Node& old, int block) {
   advance_fading_chain(*old.fade_old, block);
   old.fade_pos += block;
   if (old.fade_pos >= old.fade_frames) old.fade_old = nullptr;
+}
+
+bool crossfade_active(const Node& node) {
+  return node.fade_old != nullptr && node.fade_pos < node.fade_frames;
+}
+
+void finish_crossfade(CompiledSchedule::Impl& impl, Node& node) {
+  if (node.fade_old == nullptr || node.fade_pos >= node.fade_frames) return;
+  Node& old = *node.fade_old;
+  if (node.signal_per_voice) {
+    for (int g = 0; g < node.groups; ++g) {
+      const LaneBits bits = active_bits_of(impl, g);
+      if (bits == 0) continue;
+      render_fading_chain(old, node, node, g, bits, impl.block);
+    }
+  } else {
+    render_fading_chain(old, node, node, 0, kOneLane, impl.block);
+  }
+  advance_fading_chain(old, impl.block);
+  const int total = node.fade_frames;
+  const int frames = std::min(impl.block, total - node.fade_pos);
+  const bool pass_fade = node.input_fade && node.fade_pass;
+  const bool use_shadow = pass_fade && has_shadow(node);
+  for (int i = 0; i < frames; ++i) {
+    const int k = node.fade_pos + i;
+    const float t = total > 1 ? float(k) / float(total - 1) : 1.0f;
+    const float angle = t * 1.5707963267948966f;
+    const f4 sin_gain(math::sin(angle));
+    const f4 new_gain = pass_fade ? f4(1.0f) : sin_gain;
+    const f4 old_gain(math::cos(angle));
+    const f4 correction = f4(1.0f) - sin_gain;
+    for (size_t o = 0; o < node.outlets.size(); ++o)
+      for (int g = 0; g < node.groups; ++g) {
+        f4* dst = node.outlets[o].data() + size_t(g) * size_t(impl.block);
+        const f4* old_out = node.fade_out[o].data() + size_t(g) * size_t(impl.block);
+        f4 value = dst[i];
+        if (use_shadow) {
+          const f4* zero = node.shadow_out[o].data() + size_t(g) * size_t(impl.block);
+          value -= zero[i] * correction;
+        }
+        dst[i] = value * new_gain + old_out[i] * old_gain;
+      }
+  }
+  node.fade_pos += impl.block;
+  if (node.fade_pos >= total) node.fade_old = nullptr;
 }
 
 }
@@ -1785,12 +1976,14 @@ void CompiledSchedule::Impl::render_block() {
         }
         break;
       case Op::Kind::Params:
+        if (op.node->bypass && !crossfade_active(*op.node)) break;
         if (finish_params(op)) render_notes = true;
         break;
       case Op::Kind::Sum:
         sum_cables(op, *this);
         break;
       case Op::Kind::Modulate:
+        if (op.node->bypass && !crossfade_active(*op.node)) break;
         modulate(op, *this);
         break;
       case Op::Kind::Boundary:
@@ -1812,49 +2005,62 @@ void CompiledSchedule::Impl::render_block() {
         render_note_in(*this, op.node_index, render_notes || changed);
         break;
       }
+      case Op::Kind::Bypass: {
+        Node& node = *op.node;
+        NodeIo& io = *op.io;
+        const bool params_live = node.crossfade && crossfade_active(node);
+        for (int g = 0; g < node.groups; ++g) {
+          if (!params_live)
+            for (ParamSource& param : node.params) param.finish_block_hidden(g);
+          const LaneBits bits = node.signal_per_voice ? active_bits_of(*this, g) : kOneLane;
+          if (node.signal_per_voice && bits == 0) continue;
+          write_bypass_group(node, io.signals[size_t(g)].inlets, g, bits, block, node.outlets);
+        }
+        finish_crossfade(*this, node);
+        break;
+      }
       case Op::Kind::Run: {
         Node& node = *op.node;
         NodeIo& io = *op.io;
         if (io.swapped) compare_with_values_before_swap(io, block);
-        if (node.signal_per_voice) {
-          for (int g = 0; g < node.groups; ++g) {
-            const LaneBits bits = active_bits_of(*this, g);
-            if (bits == 0) continue;
-            node.instance->process(g, bits, io.signals[size_t(g)]);
-          }
-        } else {
-          node.instance->process(0, kOneLane, io.signals[0]);
-        }
-        if (node.fade_old != nullptr && node.fade_pos < node.fade_frames) {
-          Node& old = *node.fade_old;
+        if (!node.input_fade) {
           if (node.signal_per_voice) {
             for (int g = 0; g < node.groups; ++g) {
               const LaneBits bits = active_bits_of(*this, g);
               if (bits == 0) continue;
-              render_fading_chain(old, node, node, g, bits, block);
+              node.instance->process(g, bits, io.signals[size_t(g)]);
             }
           } else {
-            render_fading_chain(old, node, node, 0, kOneLane, block);
+            node.instance->process(0, kOneLane, io.signals[0]);
           }
-          advance_fading_chain(old, block);
-          const int total = node.fade_frames;
-          const int frames = std::min(block, total - node.fade_pos);
-          for (int i = 0; i < frames; ++i) {
-            const int k = node.fade_pos + i;
-            const float t = total > 1 ? float(k) / float(total - 1) : 1.0f;
-            const float angle = t * 1.5707963267948966f;
-            const f4 new_gain(math::sin(angle));
-            const f4 old_gain(math::cos(angle));
-            for (size_t o = 0; o < node.outlets.size(); ++o)
-              for (int g = 0; g < node.groups; ++g) {
-                f4* dst = node.outlets[o].data() + size_t(g) * size_t(block);
-                const f4* old_out = node.fade_out[o].data() + size_t(g) * size_t(block);
-                dst[i] = dst[i] * new_gain + old_out[i] * old_gain;
+        } else {
+          const bool input_fade_active = crossfade_active(node);
+          const size_t nin = node.info->inlets.size();
+          if (node.signal_per_voice) {
+            for (int g = 0; g < node.groups; ++g) {
+              const LaneBits bits = active_bits_of(*this, g);
+              if (bits == 0) continue;
+              if (input_fade_active) {
+                GroupSignals signals = io.signals[size_t(g)];
+                scale_inputs(node, signals.inlets, g, node.fade_pos, node.fade_frames, block);
+                signals.inlets = node.fade_in_ptrs.data() + size_t(g) * nin;
+                node.instance->process(g, bits, signals);
+                if (node.fade_pass) run_shadow(node, io.signals[size_t(g)], g, true, bits, block);
+              } else {
+                node.instance->process(g, bits, io.signals[size_t(g)]);
               }
+            }
+          } else if (input_fade_active) {
+            GroupSignals signals = io.signals[0];
+            scale_inputs(node, signals.inlets, 0, node.fade_pos, node.fade_frames, block);
+            signals.inlets = node.fade_in_ptrs.data();
+            node.instance->process(0, kOneLane, signals);
+            if (node.fade_pass) run_shadow(node, io.signals[0], 0, false, kOneLane, block);
+          } else {
+            node.instance->process(0, kOneLane, io.signals[0]);
           }
-          node.fade_pos += block;
-          if (node.fade_pos >= total) node.fade_old = nullptr;
         }
+        finish_crossfade(*this, node);
         break;
       }
       case Op::Kind::Out:

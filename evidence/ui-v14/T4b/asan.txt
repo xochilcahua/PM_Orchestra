@@ -1,0 +1,21 @@
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+BENCH t4b_boxes_100 size=800x500 median_ms=0.8303 budget_ms=40.0
+BENCH t4b_boxes_100 size=1344x756 median_ms=0.9695 budget_ms=40.0
+===============================================================================
+[doctest] test cases:     19 |     19 passed | 0 failed | 0 skipped
+[doctest] assertions: 111728 | 111728 passed | 0 failed |
+[doctest] Status: SUCCESS!
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:   13 |   13 passed | 0 failed | 0 skipped
+[doctest] assertions: 7446 | 7446 passed | 0 failed |
+[doctest] Status: SUCCESS!
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+BENCH t2a_200_widgets median_ms=1.6053 budget_ms=40.0
+===============================================================================
+[doctest] test cases:   13 |   13 passed | 0 failed | 0 skipped
+[doctest] assertions: 4510 | 4510 passed | 0 failed |
+[doctest] Status: SUCCESS!

@@ -1,0 +1,13 @@
+T9b ASan+UBSan -O1 on touched tests
+build: build/t9b-asan (Debug, -O1 -g -fsanitize=address,undefined, Ninja)
+test_ui_T9b:
+===============================================================================
+[doctest] test cases:    14 |    14 passed | 0 failed | 0 skipped
+[doctest] assertions: 20225 | 20225 passed | 0 failed |
+[doctest] Status: SUCCESS!
+test_ui_T9a:
+===============================================================================
+[doctest] test cases:    13 |    13 passed | 0 failed | 0 skipped
+[doctest] assertions: 49530 | 49530 passed | 0 failed |
+[doctest] Status: SUCCESS!
+sanitizer_reports=0

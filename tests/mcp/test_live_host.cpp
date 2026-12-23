@@ -21,6 +21,8 @@
 #include <thread>
 #include <vector>
 
+#include "settings_isolation.h"
+
 extern "C" {
 bool clap_init(const char* plugin_path);
 void clap_deinit(void);
@@ -205,6 +207,7 @@ void handle_control(const std::string& path, const clap_plugin_t* plugin, const 
 }
 
 int main(int argc, char** argv) {
+  pmo::test_support::isolate_settings_unless_set("test-live-host");
   std::string flavor = "standalone";
   std::string capture_path;
   std::string control_path;

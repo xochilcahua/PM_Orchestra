@@ -15,3 +15,4 @@ Commit messages from Claude agents end with `Co-Authored-By: Claude Opus 5.5 <no
 - Tests must respect the documented contract of what they drive. Run tests of existing code once with `-fsanitize=address,undefined`.
 
 Report in under 120 words: commit, what is red and why, and any line no test can check.
+- Commands over two minutes go through `scripts/agents/bg run`. Then end your turn: a message wakes you when it ends, fails, hangs or crashes. Never check a running job.

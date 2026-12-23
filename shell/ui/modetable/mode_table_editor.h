@@ -8,11 +8,14 @@
 
 namespace pmo::ui {
 
+class PatchHistory;
+
 class ModeTableEditor {
  public:
   explicit ModeTableEditor(PatchEditor& editor) : ed_(editor) {}
 
   void open(uint32_t module, int table = 0);
+  void set_history(PatchHistory* history) { history_ = history; }
   void close();
   bool is_open() const { return open_; }
   uint32_t module() const { return module_; }
@@ -48,6 +51,7 @@ class ModeTableEditor {
   modetable::Table table_;
   std::array<char, 512> file_path_{};
   std::string message_;
+  PatchHistory* history_ = nullptr;
 };
 
 }

@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "lfo",
+      "density": "min",
+      "pos": [
+        40,
+        60
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        260,
+        60
+      ]
+    },
+    {
+      "id": 3,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        480,
+        60
+      ]
+    },
+    {
+      "id": 4,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        260,
+        300
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}

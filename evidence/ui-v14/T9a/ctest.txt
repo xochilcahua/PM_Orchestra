@@ -1,0 +1,1232 @@
+[0/2] Re-checking globbed directories...
+[1/523] Building CXX object shell/ui/CMakeFiles/pmo_meter.dir/meter/meter.cpp.o
+[2/523] Building C object shell/gui/CMakeFiles/pmo_pugl.dir/__/__/third_party/pugl/src/common.c.o
+[3/523] Building C object shell/gui/CMakeFiles/pmo_pugl.dir/__/__/third_party/pugl/src/internal.c.o
+[4/523] Building OBJC object shell/gui/CMakeFiles/pmo_pugl.dir/__/__/third_party/pugl/src/mac.m.o
+[5/523] Building OBJC object shell/gui/CMakeFiles/pmo_pugl.dir/__/__/third_party/pugl/src/mac_gl.m.o
+[6/523] Building CXX object shell/gui/CMakeFiles/pmo_imgui_opengl3.dir/__/__/third_party/imgui/backends/imgui_impl_opengl3.cpp.o
+[7/523] Building CXX object tools/render/CMakeFiles/pmo_notes.dir/src/notes.cpp.o
+[8/523] Linking CXX static library shell/ui/libpmo_meter.a
+[9/523] Linking CXX static library tools/render/libpmo_notes.a
+[10/523] Building CXX object tools/render/CMakeFiles/pmo_render.dir/src/run.cpp.o
+[11/523] Linking CXX static library tools/render/libpmo_render.a
+[12/523] Building CXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/detail/shared/sha1.cpp.o
+[13/523] Building CXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/clap_proxy.cpp.o
+[14/523] Building CXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/detail/shared/util.cpp.o
+[15/523] Building CXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/detail/clap/fsutil.cpp.o
+[16/523] Building OBJCXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/detail/clap/mac_helpers.mm.o
+[17/523] Linking C static library shell/gui/libpmo_pugl.a
+[18/523] Linking CXX static library shell/gui/libpmo_imgui_opengl3.a
+[19/523] Building CXX object _deps/clap_wrapper-build/CMakeFiles/clap-wrapper-shared-detail.dir/src/detail/clap/preset_discovery.cpp.o
+[20/523] Building CXX object shell/gui/CMakeFiles/pmo_plugin_gui.dir/pmo_imgui_pugl.cpp.o
+[21/523] Building CXX object shell/gui/CMakeFiles/pmo_plugin_gui.dir/pmo_gl_tracker.cpp.o
+[22/523] Building CXX object shell/gui/CMakeFiles/pmo_plugin_gui.dir/plugin_gui.cpp.o
+[23/523] Building CXX object tools/mcp/CMakeFiles/pmo_mcp.dir/src/server.cpp.o
+[24/523] Linking CXX static library tools/mcp/libpmo_mcp.a
+[25/523] Building CXX object shell/CMakeFiles/pmo_shell_impl.dir/standalone_audio_midi_host.cpp.o
+[26/523] Linking CXX static library _deps/clap_wrapper-build/libclap-wrapper-shared-detail.a
+[27/523] Linking CXX static library shell/gui/libpmo_plugin_gui.a
+[28/523] Building CXX object shell/CMakeFiles/pm_orchestra_auv2-build-helper.dir/__/_deps/clap_wrapper-src/src/detail/auv2/build-helper/build-helper.cpp.o
+[29/523] Building CXX object tools/render/CMakeFiles/pmo-render.dir/src/main.cpp.o
+[30/523] Building CXX object tools/analyze/CMakeFiles/pmo-analyze.dir/src/main.cpp.o
+[31/523] Building CXX object tools/mcp/CMakeFiles/pmo-mcp.dir/src/main.cpp.o
+[32/523] Building CXX object shell/CMakeFiles/pmo_shell_impl.dir/plugin.cpp.o
+[33/523] Linking CXX static library shell/libpmo_shell_impl.a
+[34/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/baseiids.cpp.o
+[35/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fbuffer.cpp.o
+[36/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fdebug.cpp.o
+[37/523] Building CXX object tools/wavetable_gen/CMakeFiles/pmo-make-wavetables.dir/main.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/tools/wavetable_gen/main.cpp:2:
+/src/pm-orchestra/.worktrees/ui-t9a/modules/wavetable/wavetable.h:1534:16: warning: unused variable 'pm_connected' [-Wunused-variable]
+ 1534 |     const bool pm_connected = io.connected(kPm);
+      |                ^~~~~~~~~~~~
+1 warning generated.
+[38/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fdynlib.cpp.o
+[39/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fstreamer.cpp.o
+[40/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fobject.cpp.o
+[41/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/timer.cpp.o
+[42/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/fstring.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/vst3sdk-src/base/source/fstring.cpp:21:
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:51:31: warning: first argument in call to 'memset' is a pointer to non-trivially copyable type 'Steinberg::FVariant' [-Wnontrivial-memcall]
+   51 |         inline FVariant () { memset (this, 0, sizeof (FVariant)); }
+      |                                      ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:51:31: note: explicitly cast the pointer to silence this warning
+   51 |         inline FVariant () { memset (this, 0, sizeof (FVariant)); }
+      |                                      ^
+      |                                      (void*)
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:260:10: warning: first argument in call to 'memset' is a pointer to non-trivially copyable type 'Steinberg::FVariant' [-Wnontrivial-memcall]
+  260 |         memset (this, 0, sizeof (FVariant));
+      |                 ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/vst3sdk-src/pluginterfaces/base/fvariant.h:260:10: note: explicitly cast the pointer to silence this warning
+  260 |         memset (this, 0, sizeof (FVariant));
+      |                 ^
+      |                 (void*)
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/vst3sdk-src/base/source/fstring.cpp:3371:46: warning: implicit conversion from 'type' (aka 'long long') to 'double' changes value from 9223372036854775807 to 9223372036854775808 [-Wimplicit-const-int-float-conversion]
+ 3371 |         const bool withinInt64Boundaries = value <= std::numeric_limits<int64>::max () &&
+      |                                                  ~~ ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+[43/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/thread/source/fcondition.cpp.o
+[44/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/thread/source/flock.cpp.o
+[45/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/base/source/updatehandler.cpp.o
+[46/523] Building CXX object tools/testhost/CMakeFiles/pmo-testhost.dir/src/main.cpp.o
+[47/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/pluginterfaces/base/coreiids.cpp.o
+[48/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/pluginterfaces/base/funknown.cpp.o
+[49/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/pluginterfaces/base/ustring.cpp.o
+[50/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/commoniids.cpp.o
+[51/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/pluginterfaces/base/conststringtable.cpp.o
+[52/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/memorystream.cpp.o
+[53/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/openurl.cpp.o
+[54/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/pluginview.cpp.o
+[55/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/commonstringconvert.cpp.o
+[56/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/systemclipboard_linux.cpp.o
+[57/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/threadchecker_linux.cpp.o
+[58/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/readfile.cpp.o
+[59/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/systemclipboard_win32.cpp.o
+[60/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/common/threadchecker_win32.cpp.o
+[61/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/main/macmain.cpp.o
+[62/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/main/pluginfactory.cpp.o
+[63/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstinitiids.cpp.o
+[64/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/main/moduleinit.cpp.o
+[65/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstnoteexpressiontypes.cpp.o
+[66/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstaudioeffect.cpp.o
+[67/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstcomponentbase.cpp.o
+[68/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstcomponent.cpp.o
+[69/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstsinglecomponenteffect.cpp.o
+[70/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstbus.cpp.o
+[71/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/utility/stringconvert.cpp.o
+[72/523] Building CXX object shell/CMakeFiles/base-sdk-vst3.dir/__/_deps/vst3sdk-src/public.sdk/source/vst/vstparameters.cpp.o
+[73/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUBufferAllocator.cpp.o
+[74/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUBuffer.cpp.o
+[75/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUBase.cpp.o
+[76/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUInputElement.cpp.o
+[77/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUEffectBase.cpp.o
+[78/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUMIDIBase.cpp.o
+[79/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUMIDIEffectBase.cpp.o
+[80/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUOutputElement.cpp.o
+[81/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUPlugInDispatch.cpp.o
+[82/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/ComponentBase.cpp.o
+[83/523] Linking CXX executable shell/pm_orchestra_auv2-build-helper
+clap-wrapper: auv2 configuration output dir is /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/shell/pm_orchestra_auv2-build-helper-output
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/shell/pm_orchestra_auv2-build-helper: replacing existing signature
+clap-wrapper: auv2 configuration tool starting
+  - single plugin explicit mode: PM Orchestra (aumu/Pmor)
+  - generating auv2_Info.plist from auv2_infoplist_top
+    + PM Orchestra (aumu/Pmor) by PM Orchestra (PmOA)
+    + Using bundle version 0.0.1
+    + Calculating version from bundle version 0 0 1
+  - auv2_Info.plist generated
+  - generating generated_entrypoints.hxx
+    + PM Orchestra entry wrapAsAUV2_inst0 from WrapAsAUV2
+  - generated_entrypoints.hxx generated
+  - generating generated_cocoaclasses.hxx
+    + wrapAsAUV2_inst_cocoaUI_____rchestra_aumu__mor_____rchestra__m_A class 
+  - generated_cocoaclasses.hxx generated
+[84/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/AUScopeElement.cpp.o
+[85/523] Building CXX object shell/CMakeFiles/base-sdk-auv2.dir/cpm/AudioUnitSDK/src/AudioUnitSDK/MusicDeviceBase.cpp.o
+[86/523] Building CXX object tests/engine/CMakeFiles/pmo-render-test.dir/render_test_main.cpp.o
+[87/523] Building CXX object tests/engine/CMakeFiles/t37_modules.dir/t37_modules.cpp.o
+[88/523] Building CXX object tests/engine/CMakeFiles/t13_dump_schedule.dir/dump_schedule.cpp.o
+[89/523] Building CXX object tests/engine/CMakeFiles/t13_modules.dir/t13_modules.cpp.o
+[90/523] Linking CXX executable tools/pmo-analyze
+[91/523] Building CXX object tests/mcp/CMakeFiles/test_live_host.dir/test_live_host.cpp.o
+[92/523] Linking CXX executable tools/testhost/pmo-testhost
+[93/523] Linking CXX executable tools/pmo-render
+[94/523] Linking CXX executable tools/pmo-mcp
+[95/523] Building CXX object shell/CMakeFiles/pm_orchestra_clap.dir/pmo_clap_entry.cpp.o
+[96/523] Linking CXX executable tools/pmo-make-wavetables
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[97/523] Linking CXX static library shell/libbase-sdk-vst3.a
+[98/523] Building CXX object tools/moduleref/CMakeFiles/pmo_moduleref.dir/src/format.cpp.o
+/src/pm-orchestra/.worktrees/ui-t9a/tools/moduleref/src/format.cpp:38:11: warning: enumeration value 'Hertz' not handled in switch [-Wswitch]
+   38 |   switch (unit) {
+      |           ^~~~
+/src/pm-orchestra/.worktrees/ui-t9a/tools/moduleref/src/format.cpp:38:11: note: add missing switch cases
+   38 |   switch (unit) {
+      |           ^
+   39 |     case Unit::Plain: return "Plain";
+   40 |     case Unit::Semitones: return "Semitones";
+   41 |     case Unit::Decibels: return "Decibels";
+   42 |     case Unit::Seconds: return "Seconds";
+   43 |     case Unit::Choice: return "Choice";
+1 warning generated.
+[99/523] Building OBJCXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/os/macos.mm.o
+[100/523] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/vst3/parameter.cpp.o
+[101/523] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/wrapasvst3_entry.cpp.o
+[102/523] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/vst3/plugview.cpp.o
+[103/523] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/wrapasvst3.cpp.o
+[104/523] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/vst3/categories.cpp.o
+[105/523] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/vst3/process.cpp.o
+[106/523] Building CXX object shell/CMakeFiles/pm_orchestra_auv2.dir/pmo_clap_entry.cpp.o
+[107/523] Building CXX object shell/CMakeFiles/pm_orchestra_vst3-clap-wrapper-vst3-lib.dir/__/_deps/clap_wrapper-src/src/detail/vst3/channelmap.cpp.o
+[108/523] Building OBJCXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/detail/os/macos.mm.o
+[109/523] Building OBJCXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/detail/auv2/auv2_shared.mm.o
+[110/523] Building CXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/wrapasauv2.cpp.o
+[111/523] Building CXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/detail/auv2/process.cpp.o
+[112/523] Linking CXX static library shell/libbase-sdk-auv2.a
+[113/523] Copying OS X Content 'pm_orchestra_assets/PM Orchestra.app/Contents/Resources/MainMenu.xib'
+[114/523] Building OBJCXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/detail/auv2/wrappedview.mm.o
+[115/523] Building CXX object shell/CMakeFiles/pm_orchestra_auv2.dir/__/_deps/clap_wrapper-src/src/detail/auv2/parameter.cpp.o
+[116/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/entry.cpp.o
+[117/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.cpp.o
+[118/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_host_audio.cpp.o
+[119/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_host_midi.cpp.o
+[120/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_host_features.cpp.o
+[121/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_settings.cpp.o
+[122/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_audio.cpp.o
+[123/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_backends.cpp.o
+[124/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/standalone_window_hints.cpp.o
+[125/523] Linking CXX executable tools/pmo-render-test
+[126/523] Linking CXX executable tests/engine/t13_dump_schedule
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[127/523] Linking CXX executable tests/mcp/test_live_host
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'tools/analyze/libpmo_analyze.a'
+[128/523] Linking CXX static library tools/moduleref/libpmo_moduleref.a
+[129/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/macos/coremidi_backend.cpp.o
+[130/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone-clap-wrapper-standalone-lib.dir/__/_deps/clap_wrapper-src/src/detail/standalone/macos/coreaudio_backend.cpp.o
+[131/523] Building CXX object shell/CMakeFiles/pm_orchestra_vst3.dir/pmo_clap_entry.cpp.o
+[132/523] Building CXX object tools/moduleref/CMakeFiles/pmo-moduleref.dir/src/main.cpp.o
+[133/523] Linking CXX CFBundle shared module "pm_orchestra_assets/PM Orchestra.clap/Contents/MacOS/PM Orchestra"
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/pm_orchestra_assets/PM Orchestra.clap: replacing existing signature
+[134/523] Linking CXX static library shell/libpm_orchestra_vst3-clap-wrapper-vst3-lib.a
+[135/523] Building CXX object shell/CMakeFiles/pm_orchestra_standalone.dir/pmo_clap_entry.cpp.o
+[136/523] Linking CXX CFBundle shared module "pm_orchestra_assets/PM Orchestra.component/Contents/MacOS/PM Orchestra"
+[137/523] Building CXX object shell/CMakeFiles/pm_orchestra_vst3.dir/__/_deps/clap_wrapper-src/src/wrapasvst3_export_entry.cpp.o
+[138/523] Building OBJCXX object shell/CMakeFiles/pm_orchestra_standalone.dir/__/_deps/clap_wrapper-src/src/wrapasstandalone.mm.o
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/wrapasstandalone.mm:3:
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/entry.h:4:
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/clap_proxy.h:294:20: warning: unused parameter 'was_destroyed' [-Wunused-parameter]
+  294 |   void closed(bool was_destroyed)
+      |                    ^
+1 warning generated.
+[139/523] Linking CXX static library shell/libpm_orchestra_standalone-clap-wrapper-standalone-lib.a
+[140/523] Building OBJCXX object shell/CMakeFiles/pm_orchestra_standalone.dir/__/_deps/clap_wrapper-src/src/detail/standalone/macos/StandaloneFunctions.mm.o
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/macos/StandaloneFunctions.mm:4:
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:21:
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/clap_proxy.h:294:20: warning: unused parameter 'was_destroyed' [-Wunused-parameter]
+  294 |   void closed(bool was_destroyed)
+      |                    ^
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/macos/StandaloneFunctions.mm:4:
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:127:51: warning: unused parameter 'plugin' [-Wunused-parameter]
+  127 |   void setupWrapperSpecifics(const clap_plugin_t *plugin) override
+      |                                                   ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:217:45: warning: unused parameter 'plugin' [-Wunused-parameter]
+  217 |   void setupParameters(const clap_plugin_t *plugin, const clap_plugin_params_t *params) override
+      |                                             ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:217:81: warning: unused parameter 'params' [-Wunused-parameter]
+  217 |   void setupParameters(const clap_plugin_t *plugin, const clap_plugin_params_t *params) override
+      |                                                                                 ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:221:45: warning: unused parameter 'flags' [-Wunused-parameter]
+  221 |   void param_rescan(clap_param_rescan_flags flags) override
+      |                                             ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:225:28: warning: unused parameter 'param' [-Wunused-parameter]
+  225 |   void param_clear(clap_id param, clap_param_clear_flags flags) override
+      |                            ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:225:58: warning: unused parameter 'flags' [-Wunused-parameter]
+  225 |   void param_clear(clap_id param, clap_param_clear_flags flags) override
+      |                                                          ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:272:42: warning: unused parameter 'info' [-Wunused-parameter]
+  272 |   bool track_info_get(clap_track_info_t *info) override
+      |                                          ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:338:64: warning: unused parameter 'target' [-Wunused-parameter]
+  338 |   bool context_menu_populate(const clap_context_menu_target_t *target,
+      |                                                                ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:339:65: warning: unused parameter 'builder' [-Wunused-parameter]
+  339 |                              const clap_context_menu_builder_t *builder) override
+      |                                                                 ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:343:63: warning: unused parameter 'target' [-Wunused-parameter]
+  343 |   bool context_menu_perform(const clap_context_menu_target_t *target, clap_id action_id) override
+      |                                                               ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:343:79: warning: unused parameter 'action_id' [-Wunused-parameter]
+  343 |   bool context_menu_perform(const clap_context_menu_target_t *target, clap_id action_id) override
+      |                                                                               ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:351:61: warning: unused parameter 'target' [-Wunused-parameter]
+  351 |   bool context_menu_popup(const clap_context_menu_target_t *target, int32_t screen_index, int32_t x,
+      |                                                             ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:351:77: warning: unused parameter 'screen_index' [-Wunused-parameter]
+  351 |   bool context_menu_popup(const clap_context_menu_target_t *target, int32_t screen_index, int32_t x,
+      |                                                                             ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:351:99: warning: unused parameter 'x' [-Wunused-parameter]
+  351 |   bool context_menu_popup(const clap_context_menu_target_t *target, int32_t screen_index, int32_t x,
+      |                                                                                                   ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:352:35: warning: unused parameter 'y' [-Wunused-parameter]
+  352 |                           int32_t y) override
+      |                                   ^
+16 warnings generated.
+[141/523] Building CXX object tests/CMakeFiles/t57_modules.dir/engine/t57_modules.cpp.o
+[142/523] Building OBJCXX object shell/CMakeFiles/pm_orchestra_standalone.dir/__/_deps/clap_wrapper-src/src/detail/standalone/macos/AppDelegate.mm.o
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/macos/AppDelegate.mm:11:
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/entry.h:4:
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/clap_proxy.h:294:20: warning: unused parameter 'was_destroyed' [-Wunused-parameter]
+  294 |   void closed(bool was_destroyed)
+      |                    ^
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/macos/AppDelegate.mm:13:
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:127:51: warning: unused parameter 'plugin' [-Wunused-parameter]
+  127 |   void setupWrapperSpecifics(const clap_plugin_t *plugin) override
+      |                                                   ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:217:45: warning: unused parameter 'plugin' [-Wunused-parameter]
+  217 |   void setupParameters(const clap_plugin_t *plugin, const clap_plugin_params_t *params) override
+      |                                             ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:217:81: warning: unused parameter 'params' [-Wunused-parameter]
+  217 |   void setupParameters(const clap_plugin_t *plugin, const clap_plugin_params_t *params) override
+      |                                                                                 ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:221:45: warning: unused parameter 'flags' [-Wunused-parameter]
+  221 |   void param_rescan(clap_param_rescan_flags flags) override
+      |                                             ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:225:28: warning: unused parameter 'param' [-Wunused-parameter]
+  225 |   void param_clear(clap_id param, clap_param_clear_flags flags) override
+      |                            ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:225:58: warning: unused parameter 'flags' [-Wunused-parameter]
+  225 |   void param_clear(clap_id param, clap_param_clear_flags flags) override
+      |                                                          ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:272:42: warning: unused parameter 'info' [-Wunused-parameter]
+  272 |   bool track_info_get(clap_track_info_t *info) override
+      |                                          ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:338:64: warning: unused parameter 'target' [-Wunused-parameter]
+  338 |   bool context_menu_populate(const clap_context_menu_target_t *target,
+      |                                                                ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:339:65: warning: unused parameter 'builder' [-Wunused-parameter]
+  339 |                              const clap_context_menu_builder_t *builder) override
+      |                                                                 ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:343:63: warning: unused parameter 'target' [-Wunused-parameter]
+  343 |   bool context_menu_perform(const clap_context_menu_target_t *target, clap_id action_id) override
+      |                                                               ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:343:79: warning: unused parameter 'action_id' [-Wunused-parameter]
+  343 |   bool context_menu_perform(const clap_context_menu_target_t *target, clap_id action_id) override
+      |                                                                               ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:351:61: warning: unused parameter 'target' [-Wunused-parameter]
+  351 |   bool context_menu_popup(const clap_context_menu_target_t *target, int32_t screen_index, int32_t x,
+      |                                                             ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:351:77: warning: unused parameter 'screen_index' [-Wunused-parameter]
+  351 |   bool context_menu_popup(const clap_context_menu_target_t *target, int32_t screen_index, int32_t x,
+      |                                                                             ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:351:99: warning: unused parameter 'x' [-Wunused-parameter]
+  351 |   bool context_menu_popup(const clap_context_menu_target_t *target, int32_t screen_index, int32_t x,
+      |                                                                                                   ^
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/_deps/clap_wrapper-src/src/detail/standalone/standalone_host.h:352:35: warning: unused parameter 'y' [-Wunused-parameter]
+  352 |                           int32_t y) override
+      |                                   ^
+16 warnings generated.
+[143/523] Building CXX object tests/CMakeFiles/test_lanes_filter.dir/test_lanes_filter.cpp.o
+[144/523] Building CXX object tests/CMakeFiles/test_lanes.dir/test_lanes.cpp.o
+[145/523] Building CXX object tests/CMakeFiles/test_rng.dir/test_rng.cpp.o
+[146/523] Building CXX object tests/CMakeFiles/test_denormals.dir/test_denormals.cpp.o
+[147/523] Building CXX object tests/CMakeFiles/test_param_map.dir/test_param_map.cpp.o
+[148/523] Building CXX object tests/CMakeFiles/test_midi_mpe.dir/test_midi_mpe.cpp.o
+[149/523] Building CXX object tests/CMakeFiles/test_dsp_kit_math.dir/test_dsp_kit_math.cpp.o
+[150/523] Building CXX object tests/CMakeFiles/test_dsp_kit_delay.dir/test_dsp_kit_delay.cpp.o
+[151/523] Building CXX object tests/CMakeFiles/test_dsp_kit_svf.dir/test_dsp_kit_svf.cpp.o
+[152/523] Building CXX object tests/CMakeFiles/test_dsp_kit_filters.dir/test_dsp_kit_filters.cpp.o
+[153/523] Building CXX object tests/CMakeFiles/test_dsp_kit_adaa.dir/test_dsp_kit_adaa.cpp.o
+[154/523] Building CXX object tests/CMakeFiles/test_dsp_kit_halfband.dir/test_dsp_kit_halfband.cpp.o
+[155/523] Building CXX object tests/CMakeFiles/test_dsp_kit_lanes.dir/test_dsp_kit_lanes.cpp.o
+[156/523] Building CXX object tests/CMakeFiles/test_dsp_kit_golden.dir/test_dsp_kit_golden.cpp.o
+[157/523] Building CXX object tests/CMakeFiles/test_dsp_kit_lane_reset.dir/test_dsp_kit_lane_reset.cpp.o
+[158/523] Building CXX object tests/CMakeFiles/test_dsp_kit_blep.dir/test_dsp_kit_blep.cpp.o
+[159/523] Building CXX object tests/CMakeFiles/test_analyze_wav.dir/test_analyze_wav.cpp.o
+[160/523] Building CXX object tests/CMakeFiles/test_analyze_pitch_peaks.dir/test_analyze_pitch_peaks.cpp.o
+[161/523] Building CXX object tests/CMakeFiles/test_analyze_t60.dir/test_analyze_t60.cpp.o
+[162/523] Building CXX object tests/CMakeFiles/test_analyze_alias.dir/test_analyze_alias.cpp.o
+[163/523] Building CXX object tests/CMakeFiles/test_analyze_levels_scan.dir/test_analyze_levels_scan.cpp.o
+[164/523] Building CXX object tests/CMakeFiles/test_analyze_spectrogram.dir/test_analyze_spectrogram.cpp.o
+[165/523] Building CXX object tests/CMakeFiles/test_analyze_cli.dir/test_analyze_cli.cpp.o
+[166/523] Building CXX object tests/CMakeFiles/test_analyze_module_signals.dir/test_analyze_module_signals.cpp.o
+[167/523] Building CXX object tests/CMakeFiles/test_analyze_module_signals_api.dir/test_analyze_module_signals_api.cpp.o
+[168/523] Building CXX object tests/CMakeFiles/test_stb_image_write_once.dir/test_stb_image_write_once.cpp.o
+[169/523] Building CXX object tests/CMakeFiles/test_shell_entry.dir/test_shell_entry.cpp.o
+[170/523] Building CXX object tests/CMakeFiles/test_plugin_alloc.dir/test_plugin_alloc.cpp.o
+[171/523] Building OBJCXX object tests/CMakeFiles/test_plugin_window.dir/window/window_host.mm.o
+[172/523] Building CXX object tests/CMakeFiles/test_plugin_window.dir/window/window_test_modules.cpp.o
+[173/523] Building CXX object tests/CMakeFiles/testhost.dir/testhost.cpp.o
+[174/523] Building CXX object tests/CMakeFiles/test_plugin_window.dir/test_plugin_window.cpp.o
+[175/523] Building CXX object tests/CMakeFiles/test_plugin.dir/test_plugin.cpp.o
+[176/523] Building CXX object tests/CMakeFiles/test_module_api.dir/module/test_module_api.cpp.o
+[177/523] Building CXX object tests/CMakeFiles/test_module_api_gate.dir/module/test_gate.cpp.o
+[178/523] Building CXX object tests/CMakeFiles/test_rig_block_size.dir/module/test_rig_block_size.cpp.o
+[179/523] Building CXX object tests/CMakeFiles/test_rig.dir/module/test_rig.cpp.o
+[180/523] Building CXX object tests/CMakeFiles/test_rig_transport.dir/module/test_rig_transport.cpp.o
+[181/523] Building CXX object tests/CMakeFiles/test_module_api_choice_options.dir/module/test_choice_options.cpp.o
+[182/523] Building CXX object tests/CMakeFiles/test_module_api_round2_lanes.dir/module/test_round2_lanes.cpp.o
+[183/523] Building CXX object tests/CMakeFiles/test_module_api_alloc.dir/module/test_alloc.cpp.o
+[184/523] Building CXX object tests/CMakeFiles/test_module_api_round2.dir/module/test_round2.cpp.o
+[185/523] Building CXX object tests/CMakeFiles/test_modetable.dir/modules/test_modetable.cpp.o
+[186/523] Building CXX object tests/CMakeFiles/test_patch_json_edge.dir/patch/test_patch_edge.cpp.o
+[187/523] Building CXX object tests/CMakeFiles/test_patch_json.dir/patch/test_patch_json.cpp.o
+[188/523] Building CXX object tests/CMakeFiles/t9_fixture_a.dir/module/fixture_a.cpp.o
+[189/523] Building CXX object tests/CMakeFiles/t9_fixture_b.dir/module/fixture_b.cpp.o
+[190/523] Building CXX object tests/CMakeFiles/t9_fixture_dup.dir/module/fixture_dup.cpp.o
+[191/523] Building CXX object tests/CMakeFiles/test_module_bypass.dir/module/test_bypass.cpp.o
+[192/523] Building CXX object tests/CMakeFiles/test_module_api_registry_dup.dir/module/test_registry_dup.cpp.o
+[193/523] Building CXX object tests/CMakeFiles/test_module_api_registry.dir/module/test_registry.cpp.o
+[194/523] Building CXX object tests/CMakeFiles/t15_evidence_note_in.dir/modules/evidence_note_in.cpp.o
+[195/523] Building CXX object tests/CMakeFiles/test_patch_fields.dir/patch/test_patch_fields.cpp.o
+[196/523] Building CXX object tests/CMakeFiles/test_module_note_in.dir/modules/test_note_in.cpp.o
+[197/523] Building CXX object tests/CMakeFiles/t15_evidence_voice_mix.dir/modules/evidence_voice_mix.cpp.o
+[198/523] Building CXX object tests/CMakeFiles/t15_evidence_vca.dir/modules/evidence_vca.cpp.o
+[199/523] Building CXX object tests/CMakeFiles/test_module_voice_mix.dir/modules/test_voice_mix.cpp.o
+[200/523] Building CXX object tests/CMakeFiles/t15_evidence_mixer.dir/modules/evidence_mixer.cpp.o
+[201/523] Building CXX object tests/CMakeFiles/test_module_vca.dir/modules/test_vca.cpp.o
+[202/523] Building CXX object tests/CMakeFiles/t15_evidence_envelope.dir/modules/evidence_envelope.cpp.o
+[203/523] Building CXX object tests/CMakeFiles/test_module_mixer.dir/modules/test_mixer.cpp.o
+[204/523] Building CXX object tests/CMakeFiles/t15_evidence_noise.dir/modules/evidence_noise.cpp.o
+[205/523] Building CXX object tests/CMakeFiles/test_module_envelope.dir/modules/test_envelope.cpp.o
+[206/523] Building CXX object tests/CMakeFiles/test_module_noise.dir/modules/test_noise.cpp.o
+[207/523] Building CXX object tests/CMakeFiles/test_module_lfo.dir/modules/test_lfo.cpp.o
+[208/523] Building CXX object tests/CMakeFiles/t15_evidence_lfo.dir/modules/evidence_lfo.cpp.o
+[209/523] Building CXX object tests/CMakeFiles/t15_evidence_analog_osc.dir/modules/evidence_analog_osc.cpp.o
+[210/523] Building CXX object tests/CMakeFiles/t15_evidence_operator.dir/modules/evidence_operator.cpp.o
+[211/523] Building CXX object tests/CMakeFiles/test_module_analog_osc.dir/modules/test_analog_osc.cpp.o
+[212/523] Building CXX object tests/CMakeFiles/test_module_operator.dir/modules/test_operator.cpp.o
+[213/523] Building CXX object tests/CMakeFiles/t15_evidence_additive.dir/modules/evidence_additive.cpp.o
+[214/523] Building CXX object tests/CMakeFiles/test_module_additive.dir/modules/test_additive.cpp.o
+[215/523] Building CXX object tests/CMakeFiles/t15_evidence_wavetable.dir/modules/evidence_wavetable.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/tests/modules/evidence_wavetable.cpp:10:
+/src/pm-orchestra/.worktrees/ui-t9a/tests/../modules/wavetable/wavetable.h:1534:16: warning: unused variable 'pm_connected' [-Wunused-variable]
+ 1534 |     const bool pm_connected = io.connected(kPm);
+      |                ^~~~~~~~~~~~
+1 warning generated.
+[216/523] Building CXX object tests/CMakeFiles/t15_evidence_filter.dir/modules/evidence_filter.cpp.o
+[217/523] Building CXX object tests/CMakeFiles/test_module_eq.dir/modules/test_eq.cpp.o
+/src/pm-orchestra/.worktrees/ui-t9a/tests/modules/test_eq.cpp:262:21: warning: comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned long') [-Wsign-compare]
+  262 |   for (int i = 0; i < Eq::info.params.size(); ++i)
+      |                   ~ ^ ~~~~~~~~~~~~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t9a/tests/modules/test_eq.cpp:262:21: warning: comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned long') [-Wsign-compare]
+  262 |   for (int i = 0; i < Eq::info.params.size(); ++i)
+      |                   ~ ^ ~~~~~~~~~~~~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t9a/tests/modules/test_eq.cpp:638:23: note: in instantiation of function template specialization '(anonymous namespace)::run_with_params<pmo::eq::Eq>' requested here
+  638 |   const RigResult r = run_with_params<Eq>(p, left, &right, fs, 16, 1, kFrames);
+      |                       ^
+2 warnings generated.
+[218/523] Building CXX object tests/CMakeFiles/test_module_filter.dir/modules/test_filter.cpp.o
+[219/523] Building CXX object tests/CMakeFiles/t15_evidence_eq.dir/modules/evidence_eq.cpp.o
+[220/523] Building CXX object tests/CMakeFiles/t15_evidence_analog_filter.dir/modules/evidence_analog_filter.cpp.o
+[221/523] Building CXX object tests/CMakeFiles/test_module_wavetable.dir/modules/test_wavetable.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/tests/modules/test_wavetable.cpp:31:
+/src/pm-orchestra/.worktrees/ui-t9a/tests/../modules/wavetable/wavetable.h:1534:16: warning: unused variable 'pm_connected' [-Wunused-variable]
+ 1534 |     const bool pm_connected = io.connected(kPm);
+      |                ^~~~~~~~~~~~
+/src/pm-orchestra/.worktrees/ui-t9a/tests/modules/test_wavetable.cpp:271:6: warning: unused function 'set_u32' [-Wunused-function]
+  271 | void set_u32(std::vector<uint8_t>& b, size_t at, uint32_t v) {
+      |      ^~~~~~~
+2 warnings generated.
+[222/523] Building CXX object tests/CMakeFiles/t15_evidence_drive.dir/modules/evidence_drive.cpp.o
+[223/523] Building CXX object tests/CMakeFiles/test_module_drive.dir/modules/test_drive.cpp.o
+[224/523] Building CXX object tests/CMakeFiles/t15_evidence_compressor.dir/modules/evidence_compressor.cpp.o
+[225/523] Building CXX object tests/CMakeFiles/test_module_analog_filter.dir/modules/test_analog_filter.cpp.o
+[226/523] Building CXX object tests/CMakeFiles/test_module_compressor.dir/modules/test_compressor.cpp.o
+[227/523] Building CXX object tests/CMakeFiles/t15_evidence_chorus.dir/modules/evidence_chorus.cpp.o
+[228/523] Building CXX object tests/CMakeFiles/t15_evidence_phaser.dir/modules/evidence_phaser.cpp.o
+[229/523] Building CXX object tests/CMakeFiles/test_module_chorus.dir/modules/test_chorus.cpp.o
+[230/523] Building CXX object tests/CMakeFiles/test_module_phaser.dir/modules/test_phaser.cpp.o
+[231/523] Building CXX object tests/CMakeFiles/test_module_freq_shifter.dir/modules/test_freq_shifter.cpp.o
+[232/523] Building CXX object tests/CMakeFiles/t15_evidence_freq_shifter.dir/modules/evidence_freq_shifter.cpp.o
+[233/523] Building CXX object tests/CMakeFiles/t15_evidence_delay.dir/modules/evidence_delay.cpp.o
+[234/523] Building CXX object tests/CMakeFiles/t15_evidence_reverb.dir/modules/evidence_reverb.cpp.o
+/src/pm-orchestra/.worktrees/ui-t9a/tests/modules/evidence_reverb.cpp:49:24: warning: unused parameter 'frames' [-Wunused-parameter]
+   49 | ModuleRig make_rig(int frames) {
+      |                        ^
+1 warning generated.
+[235/523] Building CXX object tests/CMakeFiles/test_module_delay.dir/modules/test_delay.cpp.o
+[236/523] Building CXX object tests/CMakeFiles/test_module_reverb.dir/modules/test_reverb.cpp.o
+[237/523] Building CXX object tests/CMakeFiles/t15_evidence_modal.dir/modules/evidence_modal.cpp.o
+[238/523] Building CXX object tests/CMakeFiles/t15_evidence_strike.dir/modules/evidence_strike.cpp.o
+[239/523] Building CXX object tests/CMakeFiles/test_module_modal.dir/modules/test_modal.cpp.o
+[240/523] Building CXX object tests/CMakeFiles/t15_evidence_particles.dir/modules/evidence_particles.cpp.o
+[241/523] Building CXX object tests/CMakeFiles/test_module_particles.dir/modules/test_particles.cpp.o
+[242/523] Building CXX object tests/CMakeFiles/test_module_strike.dir/modules/test_strike.cpp.o
+/src/pm-orchestra/.worktrees/ui-t9a/tests/modules/test_strike.cpp:245:39: warning: comparison of floating-point type 'float' with enumeration type 'pmo::strike::StrikeInfo::Model' is deprecated [-Wdeprecated-enum-float-conversion]
+  245 |         const double limit_db = model == Strike::kBurst ? 0.589 : 0.0;
+      |                                 ~~~~~ ^  ~~~~~~~~~~~~~~
+1 warning generated.
+[243/523] Building CXX object tests/CMakeFiles/t15_evidence_blown.dir/modules/evidence_blown.cpp.o
+[244/523] Building CXX object tests/CMakeFiles/t9_rig_evidence.dir/module/rig_evidence.cpp.o
+[245/523] Building CXX object tests/CMakeFiles/test_module_registry.dir/modules/test_all_modules.cpp.o
+[246/523] Building CXX object tests/CMakeFiles/test_patchbay_ui.dir/ui/ui_test_modules.cpp.o
+[247/523] Building CXX object tests/CMakeFiles/test_module_blown.dir/modules/test_blown.cpp.o
+[248/523] Building CXX object tests/CMakeFiles/test_controlbay_ui.dir/ui/ui_test_modules.cpp.o
+[249/523] Building CXX object tests/CMakeFiles/test_patchbay_ui.dir/ui/test_patchbay_ui.cpp.o
+[250/523] Building CXX object tests/CMakeFiles/test_palette_groups.dir/ui/test_palette_groups.cpp.o
+[251/523] Building CXX object tests/CMakeFiles/test_controlbay_ui.dir/ui/test_controlbay_ui.cpp.o
+[252/523] Building CXX object tests/CMakeFiles/pmo_make_ui_fixtures.dir/ui/make_fixtures.cpp.o
+[253/523] Building CXX object tests/CMakeFiles/pmo_make_ui_fixtures.dir/ui/ui_test_modules.cpp.o
+[254/523] Building CXX object tests/CMakeFiles/test_meter.dir/ui/test_meter.cpp.o
+[255/523] Building CXX object tests/CMakeFiles/test_modetable_editor.dir/modetable/test_modetable_editor.cpp.o
+[256/523] Building CXX object tests/CMakeFiles/test_wavetable_assets.dir/wavetable/test_wavetable_assets.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/tests/wavetable/test_wavetable_assets.cpp:11:
+/src/pm-orchestra/.worktrees/ui-t9a/modules/wavetable/wavetable.h:1534:16: warning: unused variable 'pm_connected' [-Wunused-variable]
+ 1534 |     const bool pm_connected = io.connected(kPm);
+      |                ^~~~~~~~~~~~
+1 warning generated.
+[257/523] Building CXX object tests/CMakeFiles/test_wavetable_picker.dir/wavetable/test_wavetable_picker.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/tests/wavetable/test_wavetable_picker.cpp:10:
+/src/pm-orchestra/.worktrees/ui-t9a/modules/wavetable/wavetable.h:1534:16: warning: unused variable 'pm_connected' [-Wunused-variable]
+ 1534 |     const bool pm_connected = io.connected(kPm);
+      |                ^~~~~~~~~~~~
+1 warning generated.
+[258/523] Building CXX object tests/CMakeFiles/test_module_conformance.dir/modules/test_conformance.cpp.o
+[259/523] Building CXX object tests/CMakeFiles/test_modal_targets.dir/modules/test_modal_targets.cpp.o
+[260/523] Building CXX object tests/CMakeFiles/test_parameter_settle.dir/modules/test_parameter_settle.cpp.o
+[261/523] Building CXX object tests/CMakeFiles/test_moduleref_format.dir/test_moduleref.cpp.o
+[262/523] Building CXX object tests/CMakeFiles/test_module_scaling.dir/modules/test_scaling.cpp.o
+[263/523] Building CXX object tests/CMakeFiles/test_tad_theme.dir/ui/T1/specimen.cpp.o
+[264/523] Building CXX object tests/CMakeFiles/test_ui_T2a.dir/ui/T2a/gallery.cpp.o
+[265/523] Building CXX object tests/CMakeFiles/test_module_conformance_faults.dir/modules/test_conformance_faults.cpp.o
+[266/523] Building CXX object tests/CMakeFiles/test_ui_T2b.dir/ui/T2b/gallery.cpp.o
+[267/523] Building CXX object tests/CMakeFiles/test_tad_theme.dir/ui/T1/test_tad_theme.cpp.o
+[268/523] Building CXX object tests/CMakeFiles/test_ui_T2b.dir/ui/T2b/test_color_glyph.cpp.o
+[269/523] Building CXX object tests/CMakeFiles/test_ui_T2b.dir/ui/T2b/main.cpp.o
+[270/523] Building CXX object tests/CMakeFiles/test_ui_T2b.dir/ui/T2b/test_gallery.cpp.o
+[271/523] Building CXX object tests/CMakeFiles/test_ui_T2b.dir/ui/T2b/test_popups.cpp.o
+[272/523] Building CXX object tests/CMakeFiles/test_ui_T2a.dir/ui/T2a/test_value_widgets.cpp.o
+[273/523] Building CXX object tests/CMakeFiles/test_ui_T2b.dir/ui/T2b/test_tables_dialogs.cpp.o
+[274/523] Building CXX object tests/CMakeFiles/test_ui_T3.dir/ui/T3/main.cpp.o
+[275/523] Building CXX object tests/CMakeFiles/test_ui_T3.dir/ui/T3/test_chrome.cpp.o
+[276/523] Building CXX object tests/CMakeFiles/test_ui_T3.dir/ui/T3/test_fixture_modules.cpp.o
+[277/523] Building CXX object tests/CMakeFiles/test_ui_T3.dir/ui/T3/test_files.cpp.o
+[278/523] Building CXX object tests/CMakeFiles/test_ui_T3.dir/ui/T3/test_golden.cpp.o
+[279/523] Building CXX object tests/CMakeFiles/test_ui_T4a.dir/ui/T4a/test_canvas.cpp.o
+[280/523] Building CXX object tests/CMakeFiles/test_ui_T4a.dir/ui/T4a/test_baseline.cpp.o
+[281/523] Building CXX object tests/CMakeFiles/test_ui_T4a.dir/ui/T4a/test_golden.cpp.o
+[282/523] Building CXX object tests/CMakeFiles/test_ui_T4a.dir/ui/T4a/test_navigation.cpp.o
+[283/523] Building CXX object tests/CMakeFiles/test_ui_T4b.dir/ui/T4b/test_boxes.cpp.o
+/src/pm-orchestra/.worktrees/ui-t9a/tests/ui/T4b/test_boxes.cpp:35:26: warning: unused function 'param_names' [-Wunused-function]
+   35 | std::vector<std::string> param_names(const t4btest::Harness& h, const std::string& prefix) {
+      |                          ^~~~~~~~~~~
+1 warning generated.
+[284/523] Building CXX object tests/CMakeFiles/test_ui_T4b.dir/ui/T4b/test_golden.cpp.o
+[285/523] Building CXX object tests/CMakeFiles/test_ui_T7.dir/ui/T7/main.cpp.o
+[286/523] Building CXX object tests/CMakeFiles/test_ui_T7.dir/ui/T7/test_golden.cpp.o
+[287/523] Building CXX object tests/CMakeFiles/test_ui_T7.dir/ui/T7/test_control_tab.cpp.o
+[288/523] Building CXX object tests/CMakeFiles/test_ui_T4b.dir/ui/T4b/test_mapping.cpp.o
+[289/523] Building CXX object tests/CMakeFiles/test_ui_T7.dir/ui/T7/test_layout.cpp.o
+[290/523] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/gallery.cpp.o
+[291/523] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/main.cpp.o
+[292/523] Building CXX object tests/CMakeFiles/test_ui_T7.dir/ui/T7/test_params_tab.cpp.o
+[293/523] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_gallery.cpp.o
+[294/523] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_app_settings.cpp.o
+[295/523] Building CXX object tests/CMakeFiles/test_ui_T8.dir/ui/T8/test_patch_settings.cpp.o
+[296/523] Building CXX object tests/CMakeFiles/test_ui_T9a.dir/ui/T9a/test_golden.cpp.o
+[297/523] Building CXX object tests/CMakeFiles/test_ui_T10.dir/ui/T10/main.cpp.o
+[298/523] Building CXX object tests/CMakeFiles/test_ui_T10.dir/ui/T10/test_envelope.cpp.o
+[299/523] Building CXX object tests/CMakeFiles/test_ui_T10.dir/ui/T10/test_golden.cpp.o
+[300/523] Building CXX object tests/CMakeFiles/test_ui_T10.dir/ui/T10/test_lfo.cpp.o
+[301/523] Building CXX object tests/gui/CMakeFiles/test_gui_harness_rasterizer.dir/test_rasterizer.cpp.o
+[302/523] Building CXX object tests/gui/CMakeFiles/test_gui_harness_input.dir/test_input.cpp.o
+[303/523] Building CXX object tests/gui/CMakeFiles/test_gui_harness_golden.dir/test_golden.cpp.o
+[304/523] Building CXX object tests/engine/CMakeFiles/t38_modules.dir/t38_modules.cpp.o
+[305/523] Building CXX object tests/gui/CMakeFiles/test_gui_harness_patchbay.dir/test_patchbay.cpp.o
+[306/523] Building CXX object tests/gui/CMakeFiles/test_gui_harness_followups.dir/test_followups.cpp.o
+[307/523] Building CXX object tests/engine/CMakeFiles/test_engine_feedback.dir/test_engine_feedback.cpp.o
+[308/523] Building CXX object tests/engine/CMakeFiles/test_engine_blocks.dir/test_engine_blocks.cpp.o
+[309/523] Building CXX object tests/engine/CMakeFiles/test_engine_cables.dir/test_engine_cables.cpp.o
+[310/523] Building CXX object tests/engine/CMakeFiles/test_engine_ramps.dir/test_engine_ramps.cpp.o
+[311/523] Building CXX object tests/engine/CMakeFiles/test_engine_schedule.dir/test_engine_schedule.cpp.o
+[312/523] Building CXX object tests/engine/CMakeFiles/test_engine_alloc.dir/test_engine_alloc.cpp.o
+[313/523] Building CXX object tests/engine/CMakeFiles/test_engine_host_input.dir/test_engine_host_input.cpp.o
+[314/523] Building CXX object tests/engine/CMakeFiles/test_engine_cli.dir/test_engine_cli.cpp.o
+[315/523] Building CXX object tests/engine/CMakeFiles/test_engine_structural.dir/test_engine_structural.cpp.o
+[316/523] Building CXX object tests/engine/CMakeFiles/test_steady_contract.dir/test_steady_contract.cpp.o
+[317/523] Building CXX object tests/engine/CMakeFiles/test_delivered_values.dir/test_delivered_values.cpp.o
+[318/523] Building CXX object tests/engine/CMakeFiles/test_live_edit_perf.dir/test_live_edit_perf.cpp.o
+[319/523] Building CXX object tests/engine/CMakeFiles/test_live_edit.dir/test_live_edit.cpp.o
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/tests/engine/test_live_edit.cpp:11:
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/tests/engine/../../core/src/engine/schedule.h:8:
+In file included from /src/pm-orchestra/.worktrees/ui-t9a/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager.h:315:
+/src/pm-orchestra/.worktrees/ui-t9a/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:268:34: warning: unused parameter 'port' [-Wunused-parameter]
+  268 |     void doMonoPitchBend(int16_t port, int16_t channel, int16_t pb14bit)
+      |                                  ^
+/src/pm-orchestra/.worktrees/ui-t9a/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:288:40: warning: unused parameter 'port' [-Wunused-parameter]
+  288 |     void doMonoChannelPressure(int16_t port, int16_t channel, int8_t val)
+      |                                        ^
+/src/pm-orchestra/.worktrees/ui-t9a/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:13: warning: unused parameter 'port' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |             ^
+/src/pm-orchestra/.worktrees/ui-t9a/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:27: warning: unused parameter 'channel' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |                           ^
+/src/pm-orchestra/.worktrees/ui-t9a/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1591:44: warning: unused parameter 'key' [-Wunused-parameter]
+ 1591 |     int16_t port, int16_t channel, int16_t key, int32_t voiceid, uint32_t parameter,
+      |                                            ^
+/src/pm-orchestra/.worktrees/ui-t9a/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:13: warning: unused parameter 'port' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |             ^
+/src/pm-orchestra/.worktrees/ui-t9a/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:27: warning: unused parameter 'channel' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |                           ^
+/src/pm-orchestra/.worktrees/ui-t9a/third_party/sst-voicemanager/include/sst/voicemanager/voicemanager_impl.h:1605:44: warning: unused parameter 'key' [-Wunused-parameter]
+ 1605 |     int16_t port, int16_t channel, int16_t key, uint32_t parameter,
+      |                                            ^
+8 warnings generated.
+[320/523] Building CXX object tests/engine/CMakeFiles/test_rate_class_latency.dir/test_rate_class_latency.cpp.o
+[321/523] Building CXX object tests/engine/CMakeFiles/test_rate_class_audio.dir/test_rate_class_audio.cpp.o
+[322/523] Building CXX object tests/engine/CMakeFiles/test_rate_class_settings.dir/test_rate_class_settings.cpp.o
+[323/523] Building CXX object tests/engine/CMakeFiles/test_rate_class_overflow.dir/test_rate_class_overflow.cpp.o
+[324/523] Building CXX object tests/engine/CMakeFiles/test_safety_limiter.dir/test_safety_limiter.cpp.o
+[325/523] Building CXX object tests/engine/CMakeFiles/test_engine_master.dir/test_engine_master.cpp.o
+[326/523] Building CXX object tests/engine/CMakeFiles/test_safety_patch.dir/test_safety_patch.cpp.o
+[327/523] Building CXX object tests/engine/CMakeFiles/test_engine_real_modules.dir/test_real_modules.cpp.o
+[328/523] Building CXX object tests/engine/CMakeFiles/test_notes.dir/test_notes.cpp.o
+[329/523] Building CXX object tests/engine/CMakeFiles/test_engine_bypass.dir/test_engine_bypass.cpp.o
+[330/523] Building CXX object tests/voices/CMakeFiles/test_voices_inference.dir/voices_inference.cpp.o
+[331/523] Building CXX object tests/voices/CMakeFiles/test_voices_lifetime.dir/voices_lifetime.cpp.o
+[332/523] Building CXX object tests/voices/CMakeFiles/test_voices_guard.dir/voices_guard.cpp.o
+[333/523] Building CXX object tests/voices/CMakeFiles/test_voices_lanes.dir/voices_lanes.cpp.o
+[334/523] Building CXX object tests/voices/CMakeFiles/test_voices_note_in.dir/voices_note_in.cpp.o
+[335/523] Building CXX object tests/voices/CMakeFiles/test_voices_voice_mix.dir/voices_voice_mix.cpp.o
+[336/523] Building CXX object tests/voices/CMakeFiles/test_voices_script.dir/voices_script.cpp.o
+[337/523] Building CXX object tests/voices/CMakeFiles/test_voices_determinism.dir/voices_determinism.cpp.o
+[338/523] Building CXX object tests/voices/CMakeFiles/test_voices_cpu.dir/voices_cpu.cpp.o
+[339/523] Building CXX object tests/voices/CMakeFiles/test_voices_cpu_sound.dir/voices_cpu_sound.cpp.o
+[340/523] Building CXX object tests/voices/CMakeFiles/test_voices_cpu_audit.dir/voices_cpu_audit.cpp.o
+[341/523] Building CXX object tests/voices/CMakeFiles/test_voices_alloc.dir/voices_alloc.cpp.o
+[342/523] Building CXX object tests/voices/CMakeFiles/test_voices_glide.dir/voices_glide.cpp.o
+[343/523] Building CXX object tests/voices/CMakeFiles/test_voices_mpe.dir/voices_mpe.cpp.o
+[344/523] Building CXX object tests/voices/CMakeFiles/test_voices_end_of_block.dir/voices_end_of_block.cpp.o
+[345/523] Building CXX object tests/voices/CMakeFiles/test_voices_controllers.dir/voices_controllers.cpp.o
+[346/523] Building CXX object tests/voices/CMakeFiles/test_voices_rules.dir/voices_rules.cpp.o
+[347/523] Linking CXX executable tools/pmo-moduleref
+[348/523] Linking CXX CFBundle shared module "pm_orchestra_assets/PM Orchestra.vst3/Contents/MacOS/PM Orchestra"
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/pm_orchestra_assets/PM Orchestra.vst3: replacing existing signature
+[349/523] Linking CXX executable "pm_orchestra_assets/PM Orchestra.app/Contents/MacOS/PM Orchestra"
+/usr/bin/ibtool --compile /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/pm_orchestra_assets/PM Orchestra.app/Contents/MacOS/../Resources/MainMenu.nib /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/generated_xib/pm_orchestra_standalone/MainMenu.xib
+[350/523] cd /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/shell && /opt/homebrew/bin/cmake -E copy /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/shell/pm_orchestra_auv2-build-helper-output/auv2_Info.plist "/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/pm_orchestra_assets/PM Orchestra.component/Contents/Info.plist" && codesign --force --deep -s - "/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/pm_orchestra_assets/PM Orchestra.component"
+/src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release/pm_orchestra_assets/PM Orchestra.component: replacing existing signature
+[351/523] Linking CXX executable tests/test_lanes
+[352/523] Linking CXX executable tests/test_lanes_filter
+[353/523] Linking CXX executable tests/test_rng
+[354/523] Linking CXX executable tests/test_denormals
+[355/523] Linking CXX executable tests/test_param_map
+[356/523] Linking CXX executable tests/test_midi_mpe
+[357/523] Linking CXX executable tests/test_dsp_kit_math
+[358/523] Linking CXX executable tests/test_dsp_kit_delay
+[359/523] Linking CXX executable tests/test_dsp_kit_svf
+[360/523] Building CXX object tests/mcp/CMakeFiles/test_mcp.dir/test_mcp.cpp.o
+[361/523] Linking CXX executable tests/test_dsp_kit_filters
+[362/523] Linking CXX executable tests/test_dsp_kit_adaa
+[363/523] Linking CXX executable tests/test_dsp_kit_halfband
+[364/523] Linking CXX executable tests/test_dsp_kit_lanes
+[365/523] Linking CXX executable tests/test_dsp_kit_golden
+[366/523] Linking CXX executable tests/test_dsp_kit_lane_reset
+[367/523] Linking CXX executable tests/test_dsp_kit_blep
+[368/523] Linking CXX executable tests/test_analyze_wav
+[369/523] Linking CXX executable tests/test_analyze_pitch_peaks
+[370/523] Linking CXX executable tests/test_analyze_t60
+[371/523] Linking CXX executable tests/test_analyze_alias
+[372/523] Linking CXX executable tests/test_analyze_levels_scan
+[373/523] Linking CXX executable tests/test_analyze_spectrogram
+[374/523] Linking CXX executable tests/test_analyze_cli
+[375/523] Linking CXX executable tests/test_analyze_module_signals
+[376/523] Linking CXX executable tests/test_analyze_module_signals_api
+[377/523] Linking CXX executable tests/test_stb_image_write_once
+[378/523] Linking CXX executable tests/test_shell_entry
+[379/523] Linking CXX executable tests/test_plugin
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'tools/analyze/libpmo_analyze.a'
+[380/523] Linking CXX executable tests/test_plugin_alloc
+[381/523] Linking CXX executable tests/testhost
+[382/523] Linking CXX executable tests/test_plugin_window
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/ui/libpmo_controlbay.a', 'shell/ui/libpmo_patchbay.a', 'tools/analyze/libpmo_analyze.a'
+[383/523] Linking CXX executable tests/test_module_api
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[384/523] Linking CXX executable tests/test_module_api_gate
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[385/523] Linking CXX executable tests/test_rig_block_size
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[386/523] Linking CXX executable tests/test_rig
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[387/523] Linking CXX executable tests/test_rig_transport
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[388/523] Linking CXX executable tests/test_module_api_choice_options
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[389/523] Linking CXX executable tests/test_module_api_alloc
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[390/523] Linking CXX executable tests/test_module_api_round2
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[391/523] Linking CXX executable tests/test_module_api_round2_lanes
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[392/523] Linking CXX executable tests/test_modetable
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[393/523] Linking CXX executable tests/test_patch_json_edge
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[394/523] Linking CXX executable tests/test_patch_json
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[395/523] Linking CXX executable tests/test_module_bypass
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[396/523] Linking CXX executable tests/test_patch_fields
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[397/523] Linking CXX executable tests/test_module_api_registry
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[398/523] Linking CXX executable tests/test_module_api_registry_dup
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[399/523] Linking CXX executable tests/test_module_note_in
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[400/523] Linking CXX executable tests/t15_evidence_note_in
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[401/523] Linking CXX executable tests/test_module_voice_mix
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[402/523] Linking CXX executable tests/t15_evidence_voice_mix
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[403/523] Linking CXX executable tests/t15_evidence_vca
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[404/523] Linking CXX executable tests/test_module_vca
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[405/523] Linking CXX executable tests/t15_evidence_mixer
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[406/523] Linking CXX executable tests/test_module_mixer
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[407/523] Linking CXX executable tests/t15_evidence_envelope
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[408/523] Linking CXX executable tests/test_module_envelope
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[409/523] Linking CXX executable tests/t15_evidence_noise
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[410/523] Linking CXX executable tests/test_module_noise
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[411/523] Linking CXX executable tests/t15_evidence_lfo
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[412/523] Linking CXX executable tests/test_module_lfo
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[413/523] Linking CXX executable tests/t15_evidence_analog_osc
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[414/523] Linking CXX executable tests/test_module_analog_osc
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[415/523] Linking CXX executable tests/t15_evidence_operator
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[416/523] Linking CXX executable tests/test_module_operator
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[417/523] Linking CXX executable tests/t15_evidence_additive
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[418/523] Linking CXX executable tests/test_module_additive
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[419/523] Linking CXX executable tests/t15_evidence_wavetable
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[420/523] Linking CXX executable tests/test_module_wavetable
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[421/523] Building CXX object tests/mcp/CMakeFiles/test_live_mcp.dir/test_live_mcp.cpp.o
+[422/523] Linking CXX executable tests/t15_evidence_filter
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[423/523] Linking CXX executable tests/test_module_filter
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[424/523] Linking CXX executable tests/test_module_eq
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[425/523] Linking CXX executable tests/test_module_analog_filter
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[426/523] Linking CXX executable tests/t15_evidence_eq
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[427/523] Linking CXX executable tests/t15_evidence_analog_filter
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[428/523] Linking CXX executable tests/t15_evidence_drive
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[429/523] Linking CXX executable tests/test_module_drive
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[430/523] Linking CXX executable tests/test_module_compressor
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[431/523] Linking CXX executable tests/t15_evidence_compressor
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[432/523] Linking CXX executable tests/test_module_chorus
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[433/523] Linking CXX executable tests/t15_evidence_chorus
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[434/523] Linking CXX executable tests/t15_evidence_phaser
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[435/523] Linking CXX executable tests/test_module_phaser
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[436/523] Linking CXX executable tests/test_module_freq_shifter
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[437/523] Linking CXX executable tests/t15_evidence_freq_shifter
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[438/523] Linking CXX executable tests/test_module_delay
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[439/523] Linking CXX executable tests/t15_evidence_delay
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[440/523] Linking CXX executable tests/t15_evidence_reverb
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[441/523] Linking CXX executable tests/test_module_reverb
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[442/523] Linking CXX executable tests/test_module_modal
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[443/523] Linking CXX executable tests/t15_evidence_modal
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[444/523] Linking CXX executable tests/test_module_strike
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[445/523] Linking CXX executable tests/t15_evidence_strike
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[446/523] Linking CXX executable tests/test_module_particles
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[447/523] Linking CXX executable tests/t15_evidence_particles
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[448/523] Linking CXX executable tests/test_module_blown
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[449/523] Linking CXX executable tests/t15_evidence_blown
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[450/523] Linking CXX executable tests/t9_rig_evidence
+[451/523] Linking CXX executable tests/test_module_registry
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[452/523] Linking CXX executable tests/test_patchbay_ui
+ld: warning: ignoring duplicate libraries: 'shell/ui/libpmo_patchbay.a'
+[453/523] Linking CXX executable tests/test_controlbay_ui
+ld: warning: ignoring duplicate libraries: 'shell/ui/libpmo_patchbay.a'
+[454/523] Linking CXX executable tests/test_palette_groups
+[455/523] Linking CXX executable tests/pmo_make_ui_fixtures
+[456/523] Linking CXX executable tests/test_meter
+[457/523] Linking CXX executable tests/test_modetable_editor
+[458/523] Linking CXX executable tests/test_wavetable_assets
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[459/523] Linking CXX executable tests/test_module_conformance
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[460/523] Linking CXX executable tests/test_wavetable_picker
+[461/523] Linking CXX executable tests/test_modal_targets
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[462/523] Linking CXX executable tests/test_module_conformance_faults
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[463/523] Linking CXX executable tests/test_parameter_settle
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[464/523] Linking CXX executable tests/test_moduleref_format
+[465/523] Linking CXX executable tests/test_module_scaling
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[466/523] Linking CXX executable tests/test_tad_theme
+[467/523] Linking CXX executable tests/test_ui_T2a
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[468/523] Linking CXX executable tests/test_ui_T2b
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[469/523] Linking CXX executable tests/test_ui_T3
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[470/523] Linking CXX executable tests/test_ui_T4a
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[471/523] Linking CXX executable tests/test_ui_T4b
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[472/523] Linking CXX executable tests/test_ui_T7
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[473/523] Linking CXX executable tests/test_ui_T8
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[474/523] Linking CXX executable tests/test_ui_T10
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[475/523] Linking CXX executable tests/test_ui_T9a
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[476/523] Linking CXX executable tests/gui/test_gui_harness_rasterizer
+[477/523] Linking CXX executable tests/gui/test_gui_harness_input
+[478/523] Linking CXX executable tests/gui/test_gui_harness_golden
+[479/523] Linking CXX executable tests/engine/test_engine_blocks
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[480/523] Linking CXX executable tests/gui/test_gui_harness_followups
+[481/523] Linking CXX executable tests/gui/test_gui_harness_patchbay
+[482/523] Linking CXX executable tests/engine/test_engine_feedback
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[483/523] Linking CXX executable tests/engine/test_engine_cables
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[484/523] Linking CXX executable tests/engine/test_engine_ramps
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[485/523] Linking CXX executable tests/engine/test_engine_schedule
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[486/523] Linking CXX executable tests/engine/test_engine_cli
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[487/523] Linking CXX executable tests/engine/test_engine_alloc
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[488/523] Linking CXX executable tests/engine/test_engine_host_input
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[489/523] Linking CXX executable tests/engine/test_engine_structural
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[490/523] Linking CXX executable tests/engine/test_live_edit
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[491/523] Linking CXX executable tests/engine/test_delivered_values
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[492/523] Linking CXX executable tests/engine/test_live_edit_perf
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[493/523] Linking CXX executable tests/engine/test_steady_contract
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[494/523] Linking CXX executable tests/engine/test_rate_class_settings
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[495/523] Linking CXX executable tests/engine/test_rate_class_audio
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[496/523] Linking CXX executable tests/engine/test_rate_class_latency
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[497/523] Linking CXX executable tests/engine/test_safety_patch
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[498/523] Linking CXX executable tests/engine/test_safety_limiter
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[499/523] Linking CXX executable tests/engine/test_rate_class_overflow
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[500/523] Linking CXX executable tests/engine/test_engine_master
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[501/523] Linking CXX executable tests/engine/test_engine_real_modules
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[502/523] Linking CXX executable tests/engine/test_notes
+[503/523] Linking CXX executable tests/engine/test_engine_bypass
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[504/523] Linking CXX executable tests/voices/test_voices_inference
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[505/523] Linking CXX executable tests/voices/test_voices_lifetime
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[506/523] Linking CXX executable tests/voices/test_voices_guard
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[507/523] Linking CXX executable tests/voices/test_voices_note_in
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[508/523] Linking CXX executable tests/voices/test_voices_lanes
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[509/523] Linking CXX executable tests/voices/test_voices_script
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[510/523] Linking CXX executable tests/voices/test_voices_voice_mix
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[511/523] Linking CXX executable tests/voices/test_voices_determinism
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[512/523] Linking CXX executable tests/voices/test_voices_cpu
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[513/523] Linking CXX executable tests/voices/test_voices_cpu_audit
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[514/523] Linking CXX executable tests/voices/test_voices_cpu_sound
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[515/523] Linking CXX executable tests/voices/test_voices_alloc
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[516/523] Linking CXX executable tests/voices/test_voices_end_of_block
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[517/523] Linking CXX executable tests/voices/test_voices_glide
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[518/523] Linking CXX executable tests/voices/test_voices_controllers
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[519/523] Linking CXX executable tests/voices/test_voices_rules
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[520/523] Linking CXX executable tests/voices/test_voices_mpe
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[521/523] Linking CXX executable tests/mcp/test_mcp
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+[522/523] Linking CXX executable tests/mcp/test_live_mcp
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a'
+Test project /src/pm-orchestra/.worktrees/ui-t9a/build/t9a-release
+        Start   1: lanes
+        Start   2: lanes_filter
+        Start   3: rng
+  1/168 Test   #2: lanes_filter .....................   Passed    0.08 sec
+        Start   4: denormals
+  2/168 Test   #1: lanes ............................   Passed    0.08 sec
+        Start   5: param_map
+  3/168 Test   #3: rng ..............................   Passed    0.15 sec
+        Start   6: midi_mpe
+  4/168 Test   #4: denormals ........................   Passed    0.07 sec
+        Start   7: dsp_kit_math
+  5/168 Test   #5: param_map ........................   Passed    0.07 sec
+        Start   8: dsp_kit_delay
+  6/168 Test   #6: midi_mpe .........................   Passed    0.08 sec
+        Start   9: dsp_kit_svf
+  7/168 Test   #8: dsp_kit_delay ....................   Passed    0.14 sec
+        Start  10: dsp_kit_filters
+  8/168 Test   #7: dsp_kit_math .....................   Passed    0.15 sec
+        Start  11: dsp_kit_adaa
+  9/168 Test  #10: dsp_kit_filters ..................   Passed    0.09 sec
+        Start  12: dsp_kit_halfband
+ 10/168 Test  #12: dsp_kit_halfband .................   Passed    0.11 sec
+        Start  13: dsp_kit_lanes
+ 11/168 Test  #11: dsp_kit_adaa .....................   Passed    0.38 sec
+        Start  14: dsp_kit_golden
+ 12/168 Test  #14: dsp_kit_golden ...................   Passed    0.10 sec
+        Start  15: dsp_kit_lane_reset
+ 13/168 Test  #15: dsp_kit_lane_reset ...............   Passed    0.09 sec
+        Start  16: dsp_kit_blep
+ 14/168 Test  #16: dsp_kit_blep .....................   Passed    0.09 sec
+        Start  17: analyze_wav
+ 15/168 Test  #17: analyze_wav ......................   Passed    0.09 sec
+        Start  18: analyze_pitch_peaks
+ 16/168 Test  #13: dsp_kit_lanes ....................   Passed    0.87 sec
+        Start  19: analyze_t60
+ 17/168 Test  #18: analyze_pitch_peaks ..............   Passed    1.89 sec
+        Start  20: analyze_levels_scan
+ 18/168 Test  #20: analyze_levels_scan ..............   Passed    0.09 sec
+        Start  21: analyze_alias
+ 19/168 Test   #9: dsp_kit_svf ......................   Passed    3.05 sec
+        Start  22: analyze_spectrogram
+ 20/168 Test  #22: analyze_spectrogram ..............   Passed    0.27 sec
+        Start  23: analyze_cli
+ 21/168 Test  #21: analyze_alias ....................   Passed    0.64 sec
+        Start  24: analyze_module_signals
+ 22/168 Test  #19: analyze_t60 ......................   Passed    2.69 sec
+        Start  25: analyze_module_signals_api
+ 23/168 Test  #23: analyze_cli ......................   Passed    0.70 sec
+        Start  26: stb_image_write_once
+ 24/168 Test  #26: stb_image_write_once .............   Passed    0.16 sec
+        Start  27: shell_entry
+ 25/168 Test  #27: shell_entry ......................   Passed    0.15 sec
+        Start  28: plugin
+ 26/168 Test  #25: analyze_module_signals_api .......   Passed    0.86 sec
+        Start  29: plugin_alloc
+ 27/168 Test  #29: plugin_alloc .....................   Passed    0.17 sec
+        Start  30: plugin_window
+ 28/168 Test  #28: plugin ...........................   Passed    1.17 sec
+        Start  31: testhost
+ 29/168 Test  #31: testhost .........................   Passed    0.71 sec
+        Start  32: module_api
+ 30/168 Test  #32: module_api .......................   Passed    0.09 sec
+        Start  33: module_api_gate
+ 31/168 Test  #33: module_api_gate ..................   Passed    0.09 sec
+        Start  35: rig_block_size
+ 32/168 Test  #35: rig_block_size ...................   Passed    0.55 sec
+        Start  36: rig_transport
+ 33/168 Test  #36: rig_transport ....................   Passed    0.09 sec
+        Start  37: module_api_choice_options
+ 34/168 Test  #37: module_api_choice_options ........   Passed    0.09 sec
+        Start  38: module_api_alloc
+ 35/168 Test  #38: module_api_alloc .................   Passed    0.09 sec
+        Start  39: module_api_round2
+ 36/168 Test  #39: module_api_round2 ................   Passed    0.10 sec
+        Start  40: module_api_round2_lanes
+ 37/168 Test  #40: module_api_round2_lanes ..........   Passed    0.08 sec
+        Start  41: modetable
+ 38/168 Test  #41: modetable ........................   Passed    0.09 sec
+        Start  42: patch_json
+ 39/168 Test  #42: patch_json .......................   Passed    0.10 sec
+        Start  43: patch_json_edge
+ 40/168 Test  #43: patch_json_edge ..................   Passed    0.10 sec
+        Start  44: patch_fields
+ 41/168 Test  #44: patch_fields .....................   Passed    0.10 sec
+        Start  45: module_bypass
+ 42/168 Test  #45: module_bypass ....................   Passed    0.11 sec
+        Start  46: module_api_registry
+ 43/168 Test  #46: module_api_registry ..............   Passed    0.09 sec
+        Start  47: module_api_registry_dup
+ 44/168 Test  #47: module_api_registry_dup ..........   Passed    0.09 sec
+        Start  73: module.registry
+ 45/168 Test  #73: module.registry ..................   Passed    0.11 sec
+        Start  74: patchbay_ui
+ 46/168 Test  #30: plugin_window ....................   Passed    3.60 sec
+        Start  75: controlbay_ui
+ 47/168 Test  #24: analyze_module_signals ...........   Passed    5.77 sec
+        Start  76: palette_groups
+ 48/168 Test  #76: palette_groups ...................   Passed    0.10 sec
+        Start  77: meter
+ 49/168 Test  #77: meter ............................   Passed    0.09 sec
+        Start  78: modetable_editor
+ 50/168 Test  #75: controlbay_ui ....................   Passed    0.97 sec
+        Start  79: wavetable_assets
+ 51/168 Test  #74: patchbay_ui ......................   Passed    2.99 sec
+        Start  80: wavetable_picker
+ 52/168 Test  #79: wavetable_assets .................   Passed    4.11 sec
+        Start  81: module.conformance
+ 53/168 Test  #80: wavetable_picker .................   Passed    2.56 sec
+        Start  82: module.modal_targets
+ 54/168 Test  #81: module.conformance ...............   Passed    1.32 sec
+        Start  83: module.parameter_settle
+ 55/168 Test  #78: modetable_editor .................   Passed   12.92 sec
+        Start  84: module.conformance_faults
+ 56/168 Test  #84: module.conformance_faults ........   Passed    0.10 sec
+        Start  86: moduleref_format
+ 57/168 Test  #86: moduleref_format .................   Passed    0.08 sec
+        Start  87: moduleref
+ 58/168 Test  #87: moduleref ........................   Passed    0.09 sec
+        Start  88: third_party_audit
+ 59/168 Test  #88: third_party_audit ................   Passed    0.28 sec
+        Start  89: third_party_audit_test
+ 60/168 Test  #82: module.modal_targets .............   Passed   10.22 sec
+        Start  90: tad_theme
+ 61/168 Test  #90: tad_theme ........................   Passed    0.89 sec
+        Start  91: ui_T2a
+ 62/168 Test  #91: ui_T2a ...........................   Passed    1.08 sec
+        Start  92: ui_T2b
+ 63/168 Test  #92: ui_T2b ...........................   Passed    2.79 sec
+        Start  93: ui_T3
+ 64/168 Test  #93: ui_T3 ............................   Passed    1.99 sec
+        Start  94: ui_T4a
+ 65/168 Test  #94: ui_T4a ...........................   Passed    2.83 sec
+        Start  95: ui_T4b
+ 66/168 Test  #89: third_party_audit_test ...........   Passed   15.09 sec
+        Start  96: ui_T7
+ 67/168 Test  #95: ui_T4b ...........................   Passed    5.05 sec
+        Start  97: ui_T8
+ 68/168 Test  #96: ui_T7 ............................   Passed    3.80 sec
+        Start  98: ui_T9a
+ 69/168 Test  #97: ui_T8 ............................   Passed    4.75 sec
+        Start  99: ui_T10
+ 70/168 Test  #99: ui_T10 ...........................   Passed    2.82 sec
+        Start 100: gui_harness_rasterizer
+ 71/168 Test #100: gui_harness_rasterizer ...........   Passed    0.10 sec
+        Start 101: gui_harness_input
+ 72/168 Test #101: gui_harness_input ................   Passed    0.20 sec
+        Start 102: gui_harness_golden
+ 73/168 Test #102: gui_harness_golden ...............   Passed    0.09 sec
+        Start 103: gui_harness_patchbay
+ 74/168 Test #103: gui_harness_patchbay .............   Passed    0.45 sec
+        Start 104: gui_harness_followups
+ 75/168 Test #104: gui_harness_followups ............   Passed    0.15 sec
+        Start 105: engine_blocks
+ 76/168 Test #105: engine_blocks ....................   Passed    0.90 sec
+        Start 106: engine_feedback
+ 77/168 Test #106: engine_feedback ..................   Passed    0.09 sec
+        Start 107: engine_cables
+ 78/168 Test #107: engine_cables ....................   Passed    0.10 sec
+        Start 108: engine_ramps
+ 79/168 Test #108: engine_ramps .....................   Passed    0.10 sec
+        Start 109: engine_schedule
+ 80/168 Test #109: engine_schedule ..................   Passed    0.18 sec
+        Start 110: engine_alloc
+ 81/168 Test #110: engine_alloc .....................   Passed    0.19 sec
+        Start 112: engine_host_input
+ 82/168 Test #112: engine_host_input ................   Passed    0.09 sec
+        Start 113: engine_structural
+ 83/168 Test #113: engine_structural ................   Passed    0.15 sec
+        Start 114: live_edit
+ 84/168 Test  #98: ui_T9a ...........................   Passed    7.32 sec
+        Start 115: engine_steady_contract
+ 85/168 Test #115: engine_steady_contract ...........   Passed    2.44 sec
+        Start 116: engine_delivered_values
+ 86/168 Test #114: live_edit ........................   Passed    3.24 sec
+        Start 118: rate_class_latency
+ 87/168 Test #116: engine_delivered_values ..........   Passed    1.06 sec
+        Start 119: rate_class_audio
+ 88/168 Test #118: rate_class_latency ...............   Passed    1.03 sec
+        Start 120: rate_class_settings
+ 89/168 Test #120: rate_class_settings ..............   Passed    0.14 sec
+        Start 121: rate_class_overflow
+ 90/168 Test #121: rate_class_overflow ..............   Passed    0.10 sec
+        Start 122: safety_limiter
+ 91/168 Test #119: rate_class_audio .................   Passed    0.99 sec
+        Start 123: safety_patch
+ 92/168 Test #122: safety_limiter ...................   Passed    0.14 sec
+        Start 124: engine_master
+ 93/168 Test #124: engine_master ....................   Passed    0.09 sec
+        Start 125: engine_real_modules
+ 94/168 Test #123: safety_patch .....................   Passed    1.13 sec
+        Start 126: engine_notes
+ 95/168 Test #126: engine_notes .....................   Passed    0.10 sec
+        Start 127: engine_bypass
+ 96/168 Test #127: engine_bypass ....................   Passed    0.13 sec
+        Start 128: voices_inference
+ 97/168 Test #128: voices_inference .................   Passed    0.23 sec
+        Start 129: voices_lifetime
+ 98/168 Test #129: voices_lifetime ..................   Passed    1.47 sec
+        Start 130: voices_guard
+ 99/168 Test #130: voices_guard .....................   Passed    0.28 sec
+        Start 131: voices_lanes
+100/168 Test #131: voices_lanes .....................   Passed    0.23 sec
+        Start 132: voices_note_in
+101/168 Test #132: voices_note_in ...................   Passed    0.19 sec
+        Start 133: voices_voice_mix
+102/168 Test #133: voices_voice_mix .................   Passed    0.15 sec
+        Start 134: voices_script
+103/168 Test  #83: module.parameter_settle ..........   Passed   42.74 sec
+        Start 135: voices_determinism
+104/168 Test #135: voices_determinism ...............   Passed    0.20 sec
+        Start 137: voices_cpu_sound
+105/168 Test #134: voices_script ....................   Passed    0.29 sec
+        Start 138: voices_cpu_audit
+106/168 Test #137: voices_cpu_sound .................   Passed    0.18 sec
+        Start 139: voices_alloc
+107/168 Test #138: voices_cpu_audit .................   Passed    0.27 sec
+        Start 140: voices_glide
+108/168 Test #139: voices_alloc .....................   Passed    0.11 sec
+        Start 142: voices_mpe
+109/168 Test #140: voices_glide .....................   Passed    0.12 sec
+        Start 143: voices_controllers
+110/168 Test #143: voices_controllers ...............   Passed    0.52 sec
+        Start 144: voices_rules
+111/168 Test #125: engine_real_modules ..............   Passed    7.16 sec
+        Start 145: voices_rules_large_pedal
+112/168 Test #145: voices_rules_large_pedal .........   Passed    0.25 sec
+        Start 146: voices_rules_large_random
+113/168 Test #142: voices_mpe .......................   Passed    3.30 sec
+        Start 147: voices_rules_tails_0
+114/168 Test #147: voices_rules_tails_0 .............   Passed    0.05 sec
+        Start 148: voices_rules_tails_1
+115/168 Test #148: voices_rules_tails_1 .............   Passed    0.06 sec
+        Start 149: voices_rules_tails_2
+116/168 Test #149: voices_rules_tails_2 .............   Passed    0.06 sec
+        Start 150: voices_rules_tails_3
+117/168 Test #150: voices_rules_tails_3 .............   Passed    0.06 sec
+        Start 151: voices_rules_tails_4
+118/168 Test #151: voices_rules_tails_4 .............   Passed    0.06 sec
+        Start 152: voices_rules_tails_5
+119/168 Test #152: voices_rules_tails_5 .............   Passed    0.06 sec
+        Start 153: voices_rules_tails_6
+120/168 Test #153: voices_rules_tails_6 .............   Passed    0.07 sec
+        Start 154: voices_rules_tails_7
+121/168 Test #154: voices_rules_tails_7 .............   Passed    0.06 sec
+        Start 155: voices_rules_tails_8
+122/168 Test #155: voices_rules_tails_8 .............   Passed    0.05 sec
+        Start 156: voices_rules_tails_9
+123/168 Test #156: voices_rules_tails_9 .............   Passed    0.06 sec
+        Start 157: voices_rules_tails_10
+124/168 Test #157: voices_rules_tails_10 ............   Passed    0.06 sec
+        Start 158: voices_rules_tails_11
+125/168 Test #158: voices_rules_tails_11 ............   Passed    0.06 sec
+        Start 159: voices_rules_tails_12
+126/168 Test #159: voices_rules_tails_12 ............   Passed    0.05 sec
+        Start 160: voices_rules_tails_13
+127/168 Test #160: voices_rules_tails_13 ............   Passed    0.05 sec
+        Start 161: voices_rules_tails_14
+128/168 Test #161: voices_rules_tails_14 ............   Passed    0.06 sec
+        Start 162: voices_rules_tails_15
+129/168 Test #162: voices_rules_tails_15 ............   Passed    0.05 sec
+        Start 163: voices_rules_tails_16
+130/168 Test #163: voices_rules_tails_16 ............   Passed    0.07 sec
+        Start 164: voices_rules_tails_17
+131/168 Test #164: voices_rules_tails_17 ............   Passed    0.06 sec
+        Start 165: voices_rules_tails_18
+132/168 Test #165: voices_rules_tails_18 ............   Passed    0.06 sec
+        Start 166: voices_rules_tails_19
+133/168 Test #166: voices_rules_tails_19 ............   Passed    0.06 sec
+134/168 Test #146: voices_rules_large_random ........   Passed    1.80 sec
+135/168 Test #144: voices_rules .....................   Passed    5.88 sec
+        Start  34: rig
+136/168 Test  #34: rig ..............................   Passed    0.31 sec
+        Start  48: module.note_in
+137/168 Test  #48: module.note_in ...................   Passed    0.09 sec
+        Start  49: module.voice_mix
+138/168 Test  #49: module.voice_mix .................   Passed    0.10 sec
+        Start  50: module.vca
+139/168 Test  #50: module.vca .......................   Passed    0.55 sec
+        Start  51: module.mixer
+140/168 Test  #51: module.mixer .....................   Passed    0.97 sec
+        Start  52: module.envelope
+141/168 Test  #52: module.envelope ..................   Passed    1.31 sec
+        Start  53: module.noise
+142/168 Test  #53: module.noise .....................   Passed    2.51 sec
+        Start  54: module.lfo
+143/168 Test  #54: module.lfo .......................   Passed   12.70 sec
+        Start  55: module.analog_osc
+144/168 Test  #55: module.analog_osc ................   Passed   10.12 sec
+        Start  56: module.operator
+145/168 Test  #56: module.operator ..................   Passed   11.57 sec
+        Start  57: module.additive
+146/168 Test  #57: module.additive ..................   Passed    4.15 sec
+        Start  58: module.wavetable
+147/168 Test  #58: module.wavetable .................   Passed   10.43 sec
+        Start  59: module.filter
+148/168 Test  #59: module.filter ....................   Passed    9.85 sec
+        Start  60: module.eq
+149/168 Test  #60: module.eq ........................   Passed    0.91 sec
+        Start  61: module.analog_filter
+150/168 Test  #61: module.analog_filter .............   Passed   17.77 sec
+        Start  62: module.drive
+151/168 Test  #62: module.drive .....................   Passed    4.03 sec
+        Start  63: module.compressor
+152/168 Test  #63: module.compressor ................   Passed    7.61 sec
+        Start  64: module.chorus
+153/168 Test  #64: module.chorus ....................   Passed    3.77 sec
+        Start  65: module.phaser
+154/168 Test  #65: module.phaser ....................   Passed    9.48 sec
+        Start  66: module.freq_shifter
+155/168 Test  #66: module.freq_shifter ..............   Passed    2.92 sec
+        Start  67: module.delay
+156/168 Test  #67: module.delay .....................   Passed    2.09 sec
+        Start  68: module.reverb
+157/168 Test  #68: module.reverb ....................   Passed   24.91 sec
+        Start  69: module.modal
+158/168 Test  #69: module.modal .....................   Passed   23.70 sec
+        Start  70: module.strike
+159/168 Test  #70: module.strike ....................   Passed    0.88 sec
+        Start  71: module.particles
+160/168 Test  #71: module.particles .................   Passed    1.10 sec
+        Start  72: module.blown
+161/168 Test  #72: module.blown .....................   Passed   28.67 sec
+        Start  85: module.scaling
+162/168 Test  #85: module.scaling ...................   Passed   33.46 sec
+        Start 111: engine_cli
+163/168 Test #111: engine_cli .......................   Passed    0.20 sec
+        Start 117: live_edit_perf
+164/168 Test #117: live_edit_perf ...................   Passed    1.41 sec
+        Start 136: voices_cpu
+165/168 Test #136: voices_cpu .......................   Passed    0.16 sec
+        Start 141: voices_end_of_block
+166/168 Test #141: voices_end_of_block ..............   Passed    0.78 sec
+        Start 167: mcp
+167/168 Test #167: mcp ..............................   Passed    1.31 sec
+        Start 168: mcp_live
+168/168 Test #168: mcp_live .........................   Passed    1.44 sec
+
+100% tests passed out of 168
+
+Total Test time (real) = 296.11 sec

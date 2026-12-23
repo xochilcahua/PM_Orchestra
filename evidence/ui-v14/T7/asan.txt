@@ -1,0 +1,9 @@
+T7 ASan+UBSan -O1 touched tests (test_ui_T7)
+command: cmake -S . -B build/t7-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_CXX_FLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" && cmake --build build/t7-asan --target test_ui_T7 -j 3 && (cd build/t7-asan/tests && ASAN_OPTIONS=detect_leaks=0 ./test_ui_T7 --no-version)
+result: exit 0, 0 sanitizer reports
+
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:   12 |   12 passed | 0 failed | 0 skipped
+[doctest] assertions: 7434 | 7434 passed | 0 failed |
+[doctest] Status: SUCCESS!

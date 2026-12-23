@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "modal",
+      "data": {
+        "table_a": {
+          "format": 1,
+          "name": "A",
+          "shape": "sin",
+          "modes": [
+            {
+              "ratio": 1,
+              "gain": 1,
+              "t60": 4,
+              "k": 1
+            }
+          ]
+        }
+      },
+      "pos": [
+        60,
+        80
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}

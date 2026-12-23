@@ -1,0 +1,12 @@
+Audit fixes Release full ctest
+command: DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer cmake --build build/t3-release -j 3 && ctest --test-dir build/t3-release -j 3 --output-on-failure
+result: exit 0, 100% tests passed out of 168
+
+  1/168 Test  #79: modetable_editor .................   Passed   11.16 sec
+  7/168 Test  #31: plugin_window ....................   Passed    3.53 sec
+ 18/168 Test  #94: ui_T3 ............................   Passed    2.04 sec
+ 58/168 Test  #30: plugin_alloc .....................   Passed    0.16 sec
+126/168 Test  #28: standalone_audio_midi_host .......   Passed    0.01 sec
+135/168 Test  #98: ui_T8 ............................   Passed    4.92 sec
+100% tests passed out of 168
+Total Test time (real) = 288.38 sec

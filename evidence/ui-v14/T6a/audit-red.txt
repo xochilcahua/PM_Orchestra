@@ -1,0 +1,3819 @@
+--- red test_plugin_edits (before fixes: 321b415) ---
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:748:
+TEST CASE:  shell: undoing a structural edit after host automation restores Engine, Slot and saved Patch
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:796: ERROR: CHECK( live == doctest::Approx(1.0).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( -0.5 == Approx( 1 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:797: ERROR: CHECK( host_slot(plug, 0) == doctest::Approx(double(pmo::slot_from_param(audit_vca_gain(), 1.0f))) ) is NOT correct!
+  values: CHECK( 0.25 == Approx( 1 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:798: ERROR: CHECK( buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( -0.125 == Approx( 0.25 ) )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:810:
+TEST CASE:  shell: undoing a Cable deletion after host automation restores Engine, Slot and Cable
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:850: ERROR: CHECK( live == doctest::Approx(1.0).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( -0.5 == Approx( 1 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:851: ERROR: CHECK( host_slot(plug, 0) == doctest::Approx(double(pmo::slot_from_param(audit_vca_gain(), 1.0f))) ) is NOT correct!
+  values: CHECK( 0.25 == Approx( 1 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:852: ERROR: CHECK( buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( -0.124562 == Approx( 0.25 ) )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:855:
+TEST CASE:  shell: open and state load restore Engine and Slot after a knob turn without a click
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:888: ERROR: CHECK( live == doctest::Approx(1.0).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.5 == Approx( 1 ) )
+  logged: peak_step := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:890: ERROR: CHECK( buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.125 == Approx( 0.25 ) )
+  logged: peak_step := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:900: ERROR: CHECK( live == doctest::Approx(1.0).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.5 == Approx( 1 ) )
+  logged: peak_step := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:902: ERROR: CHECK( buf.out_l[at - 1] == doctest::Approx(0.25f).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.125 == Approx( 0.25 ) )
+  logged: peak_step := 0
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:956:
+TEST CASE:  shell: fixed-seed random edits, automation, undo, redo, open, state load and bypass keep Engine, Patch, saved state and Slots in agreement
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 17
+          op := 9
+          seed := 1413824769
+          step := 17
+          op := 9
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 18
+          op := 8
+          seed := 1413824769
+          step := 18
+          op := 8
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 19
+          op := 3
+          seed := 1413824769
+          step := 19
+          op := 3
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 20
+          op := 10
+          seed := 1413824769
+          step := 20
+          op := 10
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 21
+          op := 6
+          seed := 1413824769
+          step := 21
+          op := 6
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 22
+          op := 5
+          seed := 1413824769
+          step := 22
+          op := 5
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 23
+          op := 2
+          seed := 1413824769
+          step := 23
+          op := 2
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 24
+          op := 6
+          seed := 1413824769
+          step := 24
+          op := 6
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.64962 == Approx( 0.8 ) )
+  logged: seed := 1413824769
+          step := 25
+          op := 9
+          seed := 1413824769
+          step := 25
+          op := 9
+          id := 2
+          param := gain
+          live := 0.64962
+          want := 0.8
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 25
+          op := 9
+          seed := 1413824769
+          step := 25
+          op := 9
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.9 == Approx( 0.82481 ) )
+  logged: seed := 1413824769
+          step := 26
+          op := 7
+          seed := 1413824769
+          step := 26
+          op := 7
+          slot := 0
+          raw := 0.9
+          expected_slots[size_t(slot)] := 0.82481
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.15 == Approx( 0.69899 ) )
+  logged: seed := 1413824769
+          step := 26
+          op := 7
+          seed := 1413824769
+          step := 26
+          op := 7
+          slot := 1
+          raw := 0.15
+          expected_slots[size_t(slot)] := 0.69899
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 26
+          op := 7
+          seed := 1413824769
+          step := 26
+          op := 7
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.15 == Approx( 0.69899 ) )
+  logged: seed := 1413824769
+          step := 27
+          op := 7
+          seed := 1413824769
+          step := 27
+          op := 7
+          slot := 1
+          raw := 0.15
+          expected_slots[size_t(slot)] := 0.69899
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 27
+          op := 7
+          seed := 1413824769
+          step := 27
+          op := 7
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.15 == Approx( 0.69899 ) )
+  logged: seed := 1413824769
+          step := 28
+          op := 4
+          seed := 1413824769
+          step := 28
+          op := 4
+          slot := 1
+          raw := 0.15
+          expected_slots[size_t(slot)] := 0.69899
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 28
+          op := 4
+          seed := 1413824769
+          step := 28
+          op := 4
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.15 == Approx( 0.69899 ) )
+  logged: seed := 1413824769
+          step := 29
+          op := 7
+          seed := 1413824769
+          step := 29
+          op := 7
+          slot := 1
+          raw := 0.15
+          expected_slots[size_t(slot)] := 0.69899
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 29
+          op := 7
+          seed := 1413824769
+          step := 29
+          op := 7
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 30
+          op := 9
+          seed := 1413824769
+          step := 30
+          op := 9
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 31
+          op := 11
+          seed := 1413824769
+          step := 31
+          op := 11
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 32
+          op := 2
+          seed := 1413824769
+          step := 32
+          op := 2
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 33
+          op := 5
+          seed := 1413824769
+          step := 33
+          op := 5
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 34
+          op := 1
+          seed := 1413824769
+          step := 34
+          op := 1
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 35
+          op := 0
+          seed := 1413824769
+          step := 35
+          op := 0
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 36
+          op := 8
+          seed := 1413824769
+          step := 36
+          op := 8
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 37
+          op := 3
+          seed := 1413824769
+          step := 37
+          op := 3
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 38
+          op := 8
+          seed := 1413824769
+          step := 38
+          op := 8
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.001 == Approx( 0 ) )
+  logged: seed := 1413824769
+          step := 39
+          op := 9
+          seed := 1413824769
+          step := 39
+          op := 9
+          id := 4
+          param := bias
+          live := 0.001
+          want := 0
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 19.158 == Approx( 4 ) )
+  logged: seed := 1413824769
+          step := 39
+          op := 9
+          seed := 1413824769
+          step := 39
+          op := 9
+          id := 4
+          param := drive
+          live := 19.158
+          want := 4
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.9 == Approx( 0.667 ) )
+  logged: seed := 1413824770
+          step := 22
+          op := 7
+          seed := 1413824770
+          step := 22
+          op := 7
+          slot := 0
+          raw := 0.9
+          expected_slots[size_t(slot)] := 0.667
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.15 == Approx( 0.3 ) )
+  logged: seed := 1413824770
+          step := 22
+          op := 7
+          seed := 1413824770
+          step := 22
+          op := 7
+          slot := 1
+          raw := 0.15
+          expected_slots[size_t(slot)] := 0.3
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.9 == Approx( 0.667 ) )
+  logged: seed := 1413824770
+          step := 23
+          op := 1
+          seed := 1413824770
+          step := 23
+          op := 1
+          slot := 0
+          raw := 0.9
+          expected_slots[size_t(slot)] := 0.667
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.15 == Approx( 0.3 ) )
+  logged: seed := 1413824770
+          step := 23
+          op := 1
+          seed := 1413824770
+          step := 23
+          op := 1
+          slot := 1
+          raw := 0.15
+          expected_slots[size_t(slot)] := 0.3
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.9 == Approx( 0.667 ) )
+  logged: seed := 1413824770
+          step := 24
+          op := 0
+          seed := 1413824770
+          step := 24
+          op := 0
+          slot := 0
+          raw := 0.9
+          expected_slots[size_t(slot)] := 0.667
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.9 == Approx( 0.667 ) )
+  logged: seed := 1413824770
+          step := 25
+          op := 5
+          seed := 1413824770
+          step := 25
+          op := 5
+          slot := 0
+          raw := 0.9
+          expected_slots[size_t(slot)] := 0.667
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1048: ERROR: CHECK( live == doctest::Approx(want).epsilon(1e-4) ) is NOT correct!
+  values: CHECK( 0.405 == Approx( 0.8 ) )
+  logged: seed := 1413824770
+          step := 28
+          op := 10
+          seed := 1413824770
+          step := 28
+          op := 10
+          id := 2
+          param := gain
+          live := 0.405
+          want := 0.8
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.95 == Approx( 0.426 ) )
+  logged: seed := 1413824770
+          step := 36
+          op := 7
+          seed := 1413824770
+          step := 36
+          op := 7
+          slot := 0
+          raw := 0.95
+          expected_slots[size_t(slot)] := 0.426
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/test_plugin_edits.cpp:1022: ERROR: CHECK( raw == doctest::Approx(expected_slots[size_t(slot)]).epsilon(1e-5) ) is NOT correct!
+  values: CHECK( 0.3 == Approx( 0.15 ) )
+  logged: seed := 1413824770
+          step := 36
+          op := 7
+          seed := 1413824770
+          step := 36
+          op := 7
+          slot := 1
+          raw := 0.3
+          expected_slots[size_t(slot)] := 0.15
+
+===============================================================================
+[doctest] test cases:    11 |     7 passed |  4 failed | 0 skipped
+[doctest] assertions: 17267 | 17218 passed | 49 failed |
+[doctest] Status: FAILURE!
+--- red test_ui_T17 (before fixes: 321b415) ---
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:53:
+TEST CASE:  T17 Ctrl+Z during Mode Table and Wavetable edits undoes through V14PatchBay
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:83: ERROR: CHECK( rig.history().undo_depth() == 1 ) is NOT correct!
+  values: CHECK( 0 == 1 )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:84: ERROR: CHECK( rig.history().last_label() == "EDIT MODE TABLE" ) is NOT correct!
+  values: CHECK(  == EDIT MODE TABLE )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:86: ERROR: CHECK( rig.saved() == before_mode ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "modal",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0,
+        "decay": 1,
+        "modes": 31,
+        "pitch": 69,
+        "position": 0.014999999664723873,
+        "stretch": 0,
+        "tone": 0,
+        "width": 0
+      },
+      "data": {
+        "table_a": {
+          "format": 1,
+          "modes": [
+            {
+              "gain": 1,
+              "k": 1,
+              "ratio": 1,
+              "t60": 4
+            },
+            {
+              "gain": 1.0,
+              "k": 2.0,
+              "ratio": 1.0,
+              "t60": 1.0
+            }
+          ],
+          "name": "A",
+          "shape": "sin"
+        }
+      },
+      "pos": [
+        60,
+        120
+      ]
+    },
+    {
+      "id": 2,
+      "type": "wavetable",
+      "params": {
+        "coarse": 0,
+        "detune": 0,
+        "fine": 0,
+        "frame": 0,
+        "quality": 0,
+        "unison": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        320,
+        120
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}
+ == {
+  "format": 1,
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "modal",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0,
+        "decay": 1,
+        "modes": 31,
+        "pitch": 69,
+        "position": 0.014999999664723873,
+        "stretch": 0,
+        "tone": 0,
+        "width": 0
+      },
+      "data": {
+        "table_a": {
+          "format": 1,
+          "modes": [
+            {
+              "gain": 1,
+              "k": 1,
+              "ratio": 1,
+              "t60": 4
+            }
+          ],
+          "name": "A",
+          "shape": "sin"
+        }
+      },
+      "pos": [
+        60,
+        120
+      ]
+    },
+    {
+      "id": 2,
+      "type": "wavetable",
+      "params": {
+        "coarse": 0,
+        "detune": 0,
+        "fine": 0,
+        "frame": 0,
+        "quality": 0,
+        "unison": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        320,
+        120
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}
+ )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:90: ERROR: CHECK( rig.saved() == start ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "modal",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0,
+        "decay": 1,
+        "modes": 31,
+        "pitch": 69,
+        "position": 0.014999999664723873,
+        "stretch": 0,
+        "tone": 0,
+        "width": 0
+      },
+      "data": {
+        "table_a": {
+          "format": 1,
+          "modes": [
+            {
+              "gain": 1,
+              "k": 1,
+              "ratio": 1,
+              "t60": 4
+            },
+            {
+              "gain": 1.0,
+              "k": 2.0,
+              "ratio": 1.0,
+              "t60": 1.0
+            }
+          ],
+          "name": "A",
+          "shape": "sin"
+        }
+      },
+      "pos": [
+        60,
+        120
+      ]
+    },
+    {
+      "id": 2,
+      "type": "wavetable",
+      "params": {
+        "coarse": 0,
+        "detune": 0,
+        "fine": 0,
+        "frame": 0,
+        "quality": 0,
+        "unison": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        320,
+        120
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}
+ == {
+  "format": 1,
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "modal",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0,
+        "decay": 1,
+        "modes": 31,
+        "pitch": 69,
+        "position": 0.014999999664723873,
+        "stretch": 0,
+        "tone": 0,
+        "width": 0
+      },
+      "data": {
+        "table_a": {
+          "format": 1,
+          "modes": [
+            {
+              "gain": 1,
+              "k": 1,
+              "ratio": 1,
+              "t60": 4
+            }
+          ],
+          "name": "A",
+          "shape": "sin"
+        }
+      },
+      "pos": [
+        60,
+        120
+      ]
+    },
+    {
+      "id": 2,
+      "type": "wavetable",
+      "params": {
+        "coarse": 0,
+        "detune": 0,
+        "fine": 0,
+        "frame": 0,
+        "quality": 0,
+        "unison": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        320,
+        120
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}
+ )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:107: ERROR: CHECK( rig.history().undo_depth() == 1 ) is NOT correct!
+  values: CHECK( 0 == 1 )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:108: ERROR: CHECK( rig.history().last_label() == "SELECT WAVETABLE" ) is NOT correct!
+  values: CHECK(  == SELECT WAVETABLE )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:110: ERROR: CHECK( rig.saved() == before_wave ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "modal",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0,
+        "decay": 1,
+        "modes": 31,
+        "pitch": 69,
+        "position": 0.014999999664723873,
+        "stretch": 0,
+        "tone": 0,
+        "width": 0
+      },
+      "data": {
+        "table_a": {
+          "format": 1,
+          "modes": [
+            {
+              "gain": 1,
+              "k": 1,
+              "ratio": 1,
+              "t60": 4
+            },
+            {
+              "gain": 1.0,
+              "k": 2.0,
+              "ratio": 1.0,
+              "t60": 1.0
+            }
+          ],
+          "name": "A",
+          "shape": "sin"
+        }
+      },
+      "pos": [
+        60,
+        120
+      ]
+    },
+    {
+      "id": 2,
+      "type": "wavetable",
+      "params": {
+        "coarse": 0,
+        "detune": 0,
+        "fine": 0,
+        "frame": 0,
+        "quality": 0,
+        "unison": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "data": {
+        "factory": "akwf_perfectwaves"
+      },
+      "pos": [
+        320,
+        120
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}
+ == {
+  "format": 1,
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "modal",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0,
+        "decay": 1,
+        "modes": 31,
+        "pitch": 69,
+        "position": 0.014999999664723873,
+        "stretch": 0,
+        "tone": 0,
+        "width": 0
+      },
+      "data": {
+        "table_a": {
+          "format": 1,
+          "modes": [
+            {
+              "gain": 1,
+              "k": 1,
+              "ratio": 1,
+              "t60": 4
+            },
+            {
+              "gain": 1.0,
+              "k": 2.0,
+              "ratio": 1.0,
+              "t60": 1.0
+            }
+          ],
+          "name": "A",
+          "shape": "sin"
+        }
+      },
+      "pos": [
+        60,
+        120
+      ]
+    },
+    {
+      "id": 2,
+      "type": "wavetable",
+      "params": {
+        "coarse": 0,
+        "detune": 0,
+        "fine": 0,
+        "frame": 0,
+        "quality": 0,
+        "unison": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        320,
+        120
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": []
+}
+ )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:115:
+TEST CASE:  T17 Ctrl+Z during Patch Bay drags is ignored and each drag stays one undo step
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 1 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 1 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:164: ERROR: CHECK( rig.ed().patch().cables.size() == cables ) is NOT correct!
+  values: CHECK( 3 == 2 )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 1 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 1 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 0 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        334,
+        116
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:48: ERROR: CHECK( rig.saved() == start ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        334,
+        116
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:208:
+TEST CASE:  T17 Ctrl+Z during Inspector drags is ignored and each drag stays one undo step
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 1 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 1 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 1 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:264:
+TEST CASE:  T17 Ctrl+Z during Control Bay drags is ignored and each drag stays one undo step
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 1 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 1 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:305: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.4,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:306: ERROR: CHECK( rig.history().undo_depth() == 1 ) is NOT correct!
+  values: CHECK( 0 == 1 )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:333: ERROR: CHECK( rig.history().undo_depth() == 1 ) is NOT correct!
+  values: CHECK( 0 == 1 )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:335: ERROR: CHECK( rig.saved() == start ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 3,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "envelope",
+      "params": {
+        "attack": 0.182,
+        "attack_curve": 0.25,
+        "decay": 0.25,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.5,
+        "release_curve": 0,
+        "sustain": 0.4,
+        "velocity_amount": 1
+      },
+      "pos": [
+        80,
+        120
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": [
+    {
+      "module": 1,
+      "param": "sustain",
+      "label": "SUSTAIN",
+      "slot": 0
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 3,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "envelope",
+      "params": {
+        "attack": 0.02,
+        "attack_curve": 0.25,
+        "decay": 0.25,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.5,
+        "release_curve": 0,
+        "sustain": 0.4,
+        "velocity_amount": 1
+      },
+      "pos": [
+        80,
+        120
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": [
+    {
+      "module": 1,
+      "param": "sustain",
+      "label": "SUSTAIN",
+      "slot": 0
+    }
+  ]
+}
+ )
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:44: ERROR: CHECK( rig.history().undo_depth() == 2 ) is NOT correct!
+  values: CHECK( 1 == 2 )
+  logged: what := 1
+
+/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T17/test_t6a_audit.cpp:46: ERROR: CHECK( rig.saved() == before_drag ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 3,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "lfo",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 1,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        80,
+        120
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": [
+    {
+      "module": 1,
+      "param": "division",
+      "label": "DIV",
+      "slot": 0
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 3,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "lfo",
+      "params": {
+        "division": 5,
+        "phase_offset": 0,
+        "rate": 1,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        80,
+        120
+      ]
+    }
+  ],
+  "cables": [],
+  "exposed": [
+    {
+      "module": 1,
+      "param": "division",
+      "label": "DIV",
+      "slot": 0
+    }
+  ]
+}
+ )
+  logged: what := 1
+
+===============================================================================
+[doctest] test cases:   4 |  0 passed |  4 failed | 12 skipped
+[doctest] assertions: 107 | 72 passed | 35 failed |
+[doctest] Status: FAILURE!

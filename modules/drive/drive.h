@@ -193,30 +193,29 @@ template <class T> struct DriveState {
     fresh = all_mask<T>();
   }
   void reset_mask(Cond lanes) {
-    up.reset(lanes);
-    for (int s = 0; s < 6; ++s) {
-      down[s].reset(lanes);
-      adaa_prev_x[s] = math::select(lanes, T(), adaa_prev_x[s]);
-      adaa_prev_f[s] = math::select(lanes, T(), adaa_prev_f[s]);
+    if constexpr (std::is_same_v<T, f4>) {
+      up.reset(lanes);
+      for (int s = 0; s < 6; ++s) {
+        down[s].reset(lanes);
+        adaa_prev_x[s] = math::select(lanes, T(), adaa_prev_x[s]);
+        adaa_prev_f[s] = math::select(lanes, T(), adaa_prev_f[s]);
+      }
+      blocker.reset(lanes);
+      held = math::select(lanes, T(), held);
+      counter = math::select(lanes, T(), counter);
+      lim_gain = math::select(lanes, T(1.0f), lim_gain);
+      lim2_gain = math::select(lanes, T(1.0f), lim2_gain);
+      fresh = mask_or(fresh, lanes);
+    } else if (mask_any(lanes)) {
+      reset_all();
     }
-    blocker.reset(lanes);
-    held = math::select(lanes, T(), held);
-    counter = math::select(lanes, T(), counter);
-    lim_gain = math::select(lanes, T(1.0f), lim_gain);
-    lim2_gain = math::select(lanes, T(1.0f), lim2_gain);
-    fresh = mask_or(fresh, lanes);
   }
 };
 
-template <class T>
-inline T adaa_step(DriveState<T>& st, int slot, T u_raw, pmo::dsp::LaneMask<T> init) {
+template <class T> inline T adaa_step(DriveState<T>& st, int slot, T u_raw) {
   using Cond = pmo::dsp::LaneMask<T>;
   const T lim = shape_limit<T>(slot);
   const T u = clamp_t(u_raw, -lim, lim);
-  if (mask_any(init)) {
-    st.adaa_prev_x[slot] = math::select(init, T(), st.adaa_prev_x[slot]);
-    st.adaa_prev_f[slot] = math::select(init, shape_ad<T>(slot, T()), st.adaa_prev_f[slot]);
-  }
   const T ad = shape_ad<T>(slot, u);
   const T dx = u - st.adaa_prev_x[slot];
   const Cond small = math::abs(dx) < T(0.01f);
@@ -233,31 +232,16 @@ inline T adaa_step(DriveState<T>& st, int slot, T u_raw, pmo::dsp::LaneMask<T> i
   return result;
 }
 
+template <class T> inline T steady_limited(T y, T lim) {
+  const T a = math::abs(y);
+  const pmo::dsp::LaneMask<T> over = a > lim;
+  const T attacked = lim * T(0.999f) / math::max(a, T(1e-30f));
+  return math::select(over, y * attacked, y);
+}
+
 template <class T> inline void reset_aa_mask(DriveState<T>& st, pmo::dsp::LaneMask<T> m) {
-  using Cond = pmo::dsp::LaneMask<T>;
   if (!mask_any(m)) return;
-  if constexpr (std::is_same_v<T, f4>) {
-    st.up.reset(m);
-    for (int s = 0; s < 6; ++s) {
-      st.down[s].reset(m);
-      st.adaa_prev_x[s] = math::select(m, T(), st.adaa_prev_x[s]);
-      st.adaa_prev_f[s] = math::select(m, T(), st.adaa_prev_f[s]);
-    }
-    st.blocker.reset(m);
-  } else if (m) {
-    st.up.reset();
-    for (int s = 0; s < 6; ++s) {
-      st.down[s].reset();
-      st.adaa_prev_x[s] = T();
-      st.adaa_prev_f[s] = T();
-    }
-    st.blocker.reset();
-  }
-  st.held = math::select(m, T(), st.held);
-  st.counter = math::select(m, T(), st.counter);
-  st.lim_gain = math::select(m, T(1.0f), st.lim_gain);
-  st.lim2_gain = math::select(m, T(1.0f), st.lim2_gain);
-  (void)sizeof(Cond);
+  st.reset_mask(m);
 }
 
 template <class T> inline T limit_apply(T& gain, T coef, T y, T lim) {
@@ -346,15 +330,27 @@ inline void process_drive(const Io& io, DriveState<std::remove_pointer_t<decltyp
   if (uniform && model_int <= 5) {
     const Cond block_active_base = (model_int == 2 || model_int == 5) ? all_mask<T>() : none_mask<T>();
     const T lim = T(model_int == 3 || model_int == 4 || model_int == 5 ? 2.0f : 1.0f);
+    if (io.frames > 0 && mask_any(st.fresh)) {
+      const T bias0 = steady_gain ? bias_block : bias_p[0];
+      const T gain0 = steady_gain ? gain_block : math::db_to_gain(drive_p[0]);
+      const T u0 = bias0 * gain0;
+      const T slim = shape_limit<T>(model_int);
+      const T uc = clamp_t(u0, -slim, slim);
+      const T y0 = shape_f<T>(model_int, uc);
+      st.up.prime(u0, st.fresh);
+      st.adaa_prev_x[model_int] = math::select(st.fresh, uc, st.adaa_prev_x[model_int]);
+      st.adaa_prev_f[model_int] = math::select(st.fresh, shape_ad<T>(model_int, uc), st.adaa_prev_f[model_int]);
+      st.down[model_int].prime(y0, st.fresh);
+      st.blocker.prime(steady_limited(y0, lim), st.fresh);
+      st.fresh = none_mask<T>();
+    }
     for (int i = 0; i < io.frames; ++i) {
       T bias{};
       const T driven = driven_at(i, bias);
       T u1{}, u2{};
       st.up.process(driven, u1, u2);
-      const Cond init = i == 0 ? st.fresh : none_mask<T>();
-      const T y1 = adaa_step(st, model_int, u1, init);
-      const T y2 = adaa_step(st, model_int, u2, none_mask<T>());
-      if (i == 0) st.fresh = none_mask<T>();
+      const T y1 = adaa_step(st, model_int, u1);
+      const T y2 = adaa_step(st, model_int, u2);
       const T y = st.down[model_int].process(y1, y2);
       const T limited = limit_step(st, y, lim);
       const T blocked = st.blocker.process(limited);
@@ -368,6 +364,17 @@ inline void process_drive(const Io& io, DriveState<std::remove_pointer_t<decltyp
   if (uniform && model_int == 6) {
     const T steps_block =
         math::exp2(clamp_t(math::floor(crush_block + T(0.5f)), T(1.0f), T(24.0f)) - T(1.0f));
+    if (io.frames > 0 && mask_any(st.fresh)) {
+      const T bias0 = steady_gain ? bias_block : bias_p[0];
+      const T gain0 = steady_gain ? gain_block : math::db_to_gain(drive_p[0]);
+      const T u0 = bias0 * gain0;
+      const T steps0 = steady_crush
+                           ? steps_block
+                           : math::exp2(clamp_t(math::floor(crush_p[0] + T(0.5f)), T(1.0f), T(24.0f)) - T(1.0f));
+      const T y0 = clamp_t(round_half_away(u0 * steps0) / steps0, T(-1.0f), T(1.0f));
+      st.blocker.prime(steady_limited(y0, T(1.0f)), st.fresh);
+      st.fresh = none_mask<T>();
+    }
     for (int i = 0; i < io.frames; ++i) {
       const T bias = steady_gain ? bias_block : bias_p[i];
       const T gain = steady_gain ? gain_block : math::db_to_gain(drive_p[i]);
@@ -385,6 +392,14 @@ inline void process_drive(const Io& io, DriveState<std::remove_pointer_t<decltyp
   }
 
   if (uniform && model_int == 7) {
+    if (io.frames > 0 && mask_any(st.fresh)) {
+      const T bias0 = steady_gain ? bias_block : bias_p[0];
+      const T gain0 = steady_gain ? gain_block : math::db_to_gain(drive_p[0]);
+      const T u0 = bias0 * gain0;
+      st.held = math::select(st.fresh, u0, st.held);
+      st.blocker.prime(steady_limited(u0, T(1.0f)), st.fresh);
+      st.fresh = none_mask<T>();
+    }
     for (int i = 0; i < io.frames; ++i) {
       const T bias = steady_gain ? bias_block : bias_p[i];
       const T gain = steady_gain ? gain_block : math::db_to_gain(drive_p[i]);
@@ -403,23 +418,57 @@ inline void process_drive(const Io& io, DriveState<std::remove_pointer_t<decltyp
     return;
   }
 
+  if (io.frames > 0 && mask_any(st.fresh)) {
+    const T m0 = model_p[0];
+    const T bias0 = steady_gain ? bias_block : bias_p[0];
+    const T gain0 = steady_gain ? gain_block : math::db_to_gain(drive_p[0]);
+    const T u0 = bias0 * gain0;
+    st.up.prime(u0, st.fresh);
+    T y0 = T(0.0f);
+    for (int slot = 0; slot < 6; ++slot) {
+      const Cond m = mask_and(st.fresh, m0 == T(float(slot)));
+      if (!mask_any(m)) continue;
+      const T slim = shape_limit<T>(slot);
+      const T uc = clamp_t(u0, -slim, slim);
+      st.adaa_prev_x[slot] = math::select(m, uc, st.adaa_prev_x[slot]);
+      st.adaa_prev_f[slot] = math::select(m, shape_ad<T>(slot, uc), st.adaa_prev_f[slot]);
+      const T ys = shape_f<T>(slot, uc);
+      st.down[slot].prime(ys, m);
+      y0 = math::select(m, ys, y0);
+    }
+    const Cond m6 = mask_and(st.fresh, m0 == T(6.0f));
+    if (mask_any(m6)) {
+      const T crush0 = steady_crush ? crush_block : crush_p[0];
+      const T steps0 = math::exp2(clamp_t(math::floor(crush0 + T(0.5f)), T(1.0f), T(24.0f)) - T(1.0f));
+      const T y6 = clamp_t(round_half_away(u0 * steps0) / steps0, T(-1.0f), T(1.0f));
+      y0 = math::select(m6, y6, y0);
+    }
+    const Cond m7 = mask_and(st.fresh, m0 == T(7.0f));
+    if (mask_any(m7)) {
+      st.held = math::select(m7, u0, st.held);
+      y0 = math::select(m7, u0, y0);
+    }
+    const Cond two0 = mask_or(mask_or(m0 == T(3.0f), m0 == T(4.0f)), m0 == T(5.0f));
+    const T lim0 = math::select(two0, T(2.0f), T(1.0f));
+    st.blocker.prime(steady_limited(y0, lim0), st.fresh);
+    st.fresh = none_mask<T>();
+  }
+
   for (int i = 0; i < io.frames; ++i) {
     const T model_i = model_p[i];
     T bias{};
     const T driven = driven_at(i, bias);
     T u1{}, u2{};
     st.up.process(driven, u1, u2);
-    const Cond init = i == 0 ? st.fresh : none_mask<T>();
     T shaped = T(0.0f);
     for (int slot = 0; slot < 6; ++slot) {
       const Cond m = model_i == T(float(slot));
       if (!mask_any(m)) continue;
-      const T y1 = adaa_step(st, slot, u1, init);
-      const T y2 = adaa_step(st, slot, u2, none_mask<T>());
+      const T y1 = adaa_step(st, slot, u1);
+      const T y2 = adaa_step(st, slot, u2);
       const T ys = st.down[slot].process(y1, y2);
       shaped = math::select(m, ys, shaped);
     }
-    st.fresh = none_mask<T>();
     const T crush = steady_crush ? crush_block : crush_p[i];
     const T steps = math::exp2(clamp_t(math::floor(crush + T(0.5f)), T(1.0f), T(24.0f)) - T(1.0f));
     const T v = driven;

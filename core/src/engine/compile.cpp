@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "bypass.h"
 #include "schedule.h"
 
 #include <pmo/param_map.h>
@@ -152,6 +153,11 @@ class Compiler {
       if (registry_.find(module.type) == nullptr) fail("there is no Module type \"" + module.type + "\"");
       if (!by_id.emplace(module.id, &module).second)
         fail("two Modules have the id " + std::to_string(module.id));
+      if (module.bypass.value_or(false)) {
+        const BypassRule rule = bypass_rule_for(module.type);
+        if (rule.kind == BypassKind::Forbidden) fail(name_of(module) + " cannot be bypassed");
+        if (rule.kind == BypassKind::Unset) fail(name_of(module) + " has no bypass rule");
+      }
     }
     for (const auto& [id, module] : by_id) {
       if (!cabled.contains(id)) continue;
@@ -390,18 +396,32 @@ class Compiler {
       const RegistryEntry& entry = *registry_.find(pm.type);
       const int lanes = (m.signal_per_voice && !m.is_note_in) ? out_->polyphony : 1;
       m.groups = m.signal_per_voice ? out_->groups : 1;
+      const bool bypassed = pm.bypass.value_or(false);
+      const BypassRule rule = bypass_rule_for(pm.type);
+      m.bypass = bypassed;
+      m.fade_pass = rule.kind == BypassKind::Pass;
+      m.bypass_src.assign(entry.info->outlets.size(), -1);
+      if (bypassed && rule.kind == BypassKind::Pass) {
+        for (size_t r = 0; r < rule.route_count; ++r) {
+          const int inlet = index_of(entry.info->inlets, rule.routes[r].inlet);
+          const int outlet = index_of(entry.info->outlets, rule.routes[r].outlet);
+          if (inlet < 0 || outlet < 0) fail(name_of(pm) + " has a broken bypass route");
+          m.bypass_src[size_t(outlet)] = inlet;
+        }
+      }
       std::vector<int> structural(entry.info->params.size(), 0);
       for (size_t p = 0; p < entry.info->params.size(); ++p)
         if (entry.info->params[p].structural) structural[p] = int(m.params[p].initial_value());
       const Setup setup{float(out_->internal_rate), out_->block, std::span<const int>(structural)};
       bool reused = false;
       bool structural_changed = false;
+      bool bypass_changed = false;
+      bool prior_fade_capable = false;
       if (cache_ != nullptr) {
         const auto at = cache_->find(m.id);
         if (at != cache_->end()) {
           const NodeCacheEntry& e = at->second;
-          const bool same_shape = e.instance != nullptr && e.type == pm.type &&
-                                  e.runs_per_voice == m.runs_per_voice &&
+          const bool same_shape = e.type == pm.type && e.runs_per_voice == m.runs_per_voice &&
                                   e.signal_per_voice == m.signal_per_voice &&
                                   e.is_note_in == m.is_note_in && e.is_voice_mix == m.is_voice_mix &&
                                   e.groups == m.groups && e.block == out_->block &&
@@ -409,23 +429,38 @@ class Compiler {
                                   e.internal_rate == out_->internal_rate &&
                                   e.host_rate == out_->host_rate;
           if (same_shape) {
-            if (e.structural == structural) {
-              reused = true;
-              m.instance = e.instance;
+            prior_fade_capable = e.fade_capable;
+            const bool was_bypassed = e.instance == nullptr;
+            if (was_bypassed != bypassed) {
+              bypass_changed = true;
+            } else if (!bypassed) {
+              if (e.structural == structural) {
+                reused = true;
+                m.instance = e.instance;
+              } else {
+                structural_changed = true;
+              }
             } else {
-              structural_changed = true;
+              reused = true;
             }
           }
         }
       }
-      if (!reused) {
+      if (!bypassed && !reused) {
         std::unique_ptr<ModuleInstance> made = entry.make(lanes);
         made->prepare(setup);
         m.instance = std::shared_ptr<ModuleInstance>(std::move(made));
       }
-      m.structural_fade = structural_changed;
+      if (bypassed) m.instance.reset();
+      m.crossfade = structural_changed || bypass_changed;
+      m.fade_capable = cache_ == nullptr || m.crossfade || prior_fade_capable;
+      if (m.crossfade && !bypassed && m.fade_pass) {
+        std::unique_ptr<ModuleInstance> made = entry.make(lanes);
+        made->prepare(setup);
+        m.shadow = std::shared_ptr<ModuleInstance>(std::move(made));
+      }
       m.outlets.assign(entry.info->outlets.size(), silence_groups(m.groups));
-      if (structural_changed) {
+      if (m.fade_capable) {
         m.fade_out.resize(entry.info->outlets.size());
         for (Signal& outlet : m.fade_out) outlet.assign(size_t(m.groups) * size_t(out_->block), f4(0.0f));
       }
@@ -435,6 +470,14 @@ class Compiler {
           const uint32_t lane = m.signal_per_voice ? uint32_t(g * kLanes + l) : uint32_t(l);
           m.rngs[size_t(g)][size_t(l)].seed(out_->seed, m.id, lane);
         }
+      if (m.fade_capable && m.fade_pass) {
+        m.shadow_rngs.assign(size_t(m.groups), std::array<Rng, kLanes>{});
+        for (int g = 0; g < m.groups; ++g)
+          for (int l = 0; l < kLanes; ++l) {
+            const uint32_t lane = m.signal_per_voice ? uint32_t(g * kLanes + l) : uint32_t(l);
+            m.shadow_rngs[size_t(g)][size_t(l)].seed(out_->seed, m.id, lane);
+          }
+      }
       for (ParamSource& param : m.params) param.configure(m.groups, out_->block, m.signal_per_voice);
       new_cache_[m.id] = NodeCacheEntry{pm.type,
                                         m.runs_per_voice,
@@ -447,7 +490,8 @@ class Compiler {
                                         out_->internal_rate,
                                         out_->host_rate,
                                         m.instance,
-                                        std::move(structural)};
+                                        std::move(structural),
+                                        m.fade_capable};
     }
   }
 
@@ -491,7 +535,8 @@ class Compiler {
     }
     for (size_t n = 0; n < count(); ++n) {
       Node& module = node(n);
-      if (!module.structural_fade) continue;
+      if (!module.fade_capable) continue;
+      const int nin = int(module.info->inlets.size());
       const int nout = int(module.info->outlets.size());
       NodeIo& io = out_->ios[n];
       module.fade_ptrs.assign(size_t(module.groups) * size_t(nout), nullptr);
@@ -505,6 +550,28 @@ class Compiler {
         module.fade_signals[size_t(g)].outlets =
             nout ? module.fade_ptrs.data() + size_t(g) * size_t(nout) : module.fade_ptrs.data();
         module.fade_signals[size_t(g)].rngs = nullptr;
+      }
+      module.fade_in.assign(size_t(nin), silence_groups(module.groups));
+      module.fade_in_ptrs.assign(size_t(module.groups) * size_t(nin), nullptr);
+      for (int g = 0; g < module.groups; ++g)
+        for (int i = 0; i < nin; ++i)
+          module.fade_in_ptrs[size_t(g) * size_t(nin) + size_t(i)] =
+              module.fade_in[size_t(i)].data() + size_t(g) * size_t(out_->block);
+      if (module.fade_pass) {
+        module.shadow_out.resize(size_t(nout));
+        for (Signal& outlet : module.shadow_out)
+          outlet.assign(size_t(module.groups) * size_t(out_->block), f4(0.0f));
+        module.shadow_ptrs.assign(size_t(module.groups) * size_t(nout), nullptr);
+        for (int g = 0; g < module.groups; ++g)
+          for (int o = 0; o < nout; ++o)
+            module.shadow_ptrs[size_t(g) * size_t(nout) + size_t(o)] =
+                module.shadow_out[size_t(o)].data() + size_t(g) * size_t(out_->block);
+        module.shadow_zero = silence_groups(module.groups);
+        module.shadow_in_ptrs.assign(size_t(module.groups) * size_t(nin), nullptr);
+        for (int g = 0; g < module.groups; ++g)
+          for (int i = 0; i < nin; ++i)
+            module.shadow_in_ptrs[size_t(g) * size_t(nin) + size_t(i)] =
+                module.shadow_zero.data() + size_t(g) * size_t(out_->block);
       }
     }
   }
@@ -787,7 +854,8 @@ class Compiler {
   void emit_node(size_t n) {
     Node& module = node(n);
     if (is_audio_out(module)) return;
-    out_->text += "run " + std::to_string(module.id) + " " + module.info->type + "\n";
+    out_->text += (module.bypass ? "bypass " : "run ") + std::to_string(module.id) + " " +
+                  module.info->type + "\n";
     if (is_audio_in(module)) return;
     if (module.is_note_in) {
       out_->ops.push_back({.kind = Op::Kind::NoteIn, .node = &module, .node_index = int(n)});
@@ -795,6 +863,13 @@ class Compiler {
     }
     if (module.is_voice_mix && module.runs_per_voice) {
       emit_voice_mix(n);
+      return;
+    }
+    if (module.bypass) {
+      const BypassRule rule = bypass_rule_for(module.info->type);
+      if (rule.kind == BypassKind::Pass || module.crossfade) emit_inlets(n);
+      if (module.crossfade) emit_params(n);
+      out_->ops.push_back({.kind = Op::Kind::Bypass, .node = &module, .io = &out_->ios[n], .node_index = int(n)});
       return;
     }
     emit_inlets(n);

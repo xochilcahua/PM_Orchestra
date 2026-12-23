@@ -17,10 +17,14 @@
 #include "pmo_live_probe.h"
 #include "plugin_gui.h"
 #include "pmo_window_probe.h"
+#include "standalone_audio_midi_host.h"
 
 #include <meter/meter.h>
 
 #include <patchbay/patch_editor.h>
+#include <patchbay/patchbay.h>
+#include <tad/font.h>
+#include <tad/theme.h>
 
 #include <nlohmann/json.hpp>
 
@@ -63,6 +67,7 @@
 namespace {
 
 constexpr uint32_t kNumSlots = 64;
+constexpr size_t kEditQueueCapacity = 1024;
 constexpr clap_id kSlotIdBase = 1;
 constexpr const char* kPluginId = "org.pmorchestra.pm-orchestra";
 
@@ -85,6 +90,7 @@ struct LiveParam {
   uint32_t module = 0;
   int index = 0;
   float value = 0.0f;
+  bool slot = false;
 };
 
 struct LiveController;
@@ -114,17 +120,17 @@ struct Shell {
   pmo::ui::PatchEditor editor;
   std::unique_ptr<pmo::Engine> engine;
   std::unique_ptr<pmo::gui::PluginGui> gui;
+  std::unique_ptr<pmo::ui::AudioMidiHost> audio_midi_host;
   pmo::NodeCache node_cache;
   pmo::PatchSettings active_settings;
   bool have_active_settings = false;
   bool live_dirty = false;
+  bool live_reset_pending = false;
   bool pending_restart = false;
   clap_id timer_id = 0;
   bool timer_registered = false;
-  static constexpr uint32_t kLiveCapacity = 1024;
-  std::array<LiveParam, kLiveCapacity> live_params{};
-  std::atomic<uint32_t> live_read{0};
-  std::atomic<uint32_t> live_write{0};
+  std::vector<LiveParam> waiting_params;
+  std::atomic<bool> main_wanted{false};
   std::atomic<bool> main_requested{false};
   std::vector<float> silence_l, silence_r, scratch_l, scratch_r;
   std::atomic<double> slots[kNumSlots];
@@ -189,7 +195,8 @@ void drain_returned(Shell* s) {
 }
 
 void request_main_if_pending(Shell* s) {
-  if (s == nullptr || !s->engine || !s->engine->has_structural_request()) return;
+  if (s == nullptr || !s->engine) return;
+  if (!s->engine->has_structural_request() && !s->main_wanted.load(std::memory_order_acquire)) return;
   if (s->main_requested.exchange(true, std::memory_order_acq_rel)) return;
   if (s->host != nullptr && s->host->request_callback != nullptr)
     s->host->request_callback(s->host);
@@ -252,6 +259,7 @@ void update_slots_from_patch(Shell* s, const pmo::Patch& patch) {
     s->slots[i].store(0.0, std::memory_order_relaxed);
     s->slot_dirty[i].store(0, std::memory_order_relaxed);
   }
+  std::array<bool, kNumSlots> bound{};
   for (const pmo::ExposedControl& control : patch.exposed) {
     if (control.slot < 0 || control.slot >= int(kNumSlots)) continue;
     const pmo::RegistryEntry* entry = nullptr;
@@ -274,6 +282,7 @@ void update_slots_from_patch(Shell* s, const pmo::Patch& patch) {
     s->slots[size_t(control.slot)].store(double(pmo::slot_from_param(info, value)),
                                          std::memory_order_relaxed);
     s->slot_dirty[size_t(control.slot)].store(0, std::memory_order_relaxed);
+    bound[size_t(control.slot)] = true;
   }
   if (patch.unknown.is_object()) {
     const auto at = patch.unknown.find("clap_slots");
@@ -282,6 +291,7 @@ void update_slots_from_patch(Shell* s, const pmo::Patch& patch) {
         if (!value.is_number()) continue;
         const long long idx = std::strtoll(key.c_str(), nullptr, 10);
         if (idx < 0 || idx >= int(kNumSlots)) continue;
+        if (bound[size_t(idx)]) continue;
         const double v = value.get<double>();
         if (!std::isfinite(v)) continue;
         s->slots[size_t(idx)].store(std::clamp(v, 0.0, 1.0), std::memory_order_relaxed);
@@ -291,9 +301,41 @@ void update_slots_from_patch(Shell* s, const pmo::Patch& patch) {
   }
 }
 
-bool sync_patch_from_slots(Shell* s) {
+struct AutomatedSlots {
   std::array<uint8_t, kNumSlots> dirty{};
   std::array<double, kNumSlots> values{};
+};
+
+void apply_automated_slots(pmo::Patch& patch, const AutomatedSlots& automated) {
+  const auto& [dirty, values] = automated;
+  for (const pmo::ExposedControl& control : patch.exposed) {
+    if (control.slot < 0 || control.slot >= int(kNumSlots)) continue;
+    if (dirty[size_t(control.slot)] == 0) continue;
+    pmo::PatchModule* module = nullptr;
+    if (!find_patch_module(patch, control.module, module)) continue;
+    const pmo::RegistryEntry* entry = entry_for(*module);
+    if (entry == nullptr) continue;
+    const int p = pmo::index_of(entry->info->params, control.param);
+    if (p < 0) continue;
+    const pmo::ParamInfo& info = entry->info->params[size_t(p)];
+    module->params[info.id] = double(pmo::param_from_slot(info, float(values[size_t(control.slot)])));
+  }
+}
+
+pmo::Patch patch_with_automation(const Shell* s) {
+  AutomatedSlots automated;
+  for (uint32_t i = 0; i < kNumSlots; ++i) {
+    automated.dirty[i] = s->slot_dirty[i].load(std::memory_order_acquire);
+    automated.values[i] = s->slots[i].load(std::memory_order_acquire);
+  }
+  pmo::Patch patch = s->patch;
+  apply_automated_slots(patch, automated);
+  return patch;
+}
+
+bool sync_patch_from_slots(Shell* s) {
+  AutomatedSlots automated;
+  auto& [dirty, values] = automated;
   bool any_dirty = false;
   for (uint32_t i = 0; i < kNumSlots; ++i) {
     if (s->slot_dirty[i].exchange(0, std::memory_order_acq_rel) == 0) continue;
@@ -302,18 +344,7 @@ bool sync_patch_from_slots(Shell* s) {
     any_dirty = true;
   }
   if (!any_dirty) return false;
-  for (const pmo::ExposedControl& control : s->patch.exposed) {
-    if (control.slot < 0 || control.slot >= int(kNumSlots)) continue;
-    if (dirty[size_t(control.slot)] == 0) continue;
-    pmo::PatchModule* module = nullptr;
-    if (!find_patch_module(s->patch, control.module, module)) continue;
-    const pmo::RegistryEntry* entry = entry_for(*module);
-    if (entry == nullptr) continue;
-    const int p = pmo::index_of(entry->info->params, control.param);
-    if (p < 0) continue;
-    const pmo::ParamInfo& info = entry->info->params[size_t(p)];
-    module->params[info.id] = double(pmo::param_from_slot(info, float(values[size_t(control.slot)])));
-  }
+  apply_automated_slots(s->patch, automated);
   if (!s->patch.unknown.is_object()) s->patch.unknown = pmo::Json::object();
   pmo::Json& stored = s->patch.unknown["clap_slots"];
   if (!stored.is_object()) stored = pmo::Json::object();
@@ -322,31 +353,43 @@ bool sync_patch_from_slots(Shell* s) {
   return true;
 }
 
-void push_live_param(Shell* s, uint32_t module, int index, float value) {
-  const uint32_t w = s->live_write.load(std::memory_order_relaxed);
-  const uint32_t r = s->live_read.load(std::memory_order_acquire);
-  if (w - r >= Shell::kLiveCapacity) return;
-  s->live_params[w % Shell::kLiveCapacity] = {module, index, value};
-  s->live_write.store(w + 1, std::memory_order_release);
+bool post_live(Shell* s, const LiveParam& edit) {
+  return edit.slot ? s->engine->post_slot(edit.index, edit.value)
+                   : s->engine->post_param(edit.module, edit.index, edit.value);
 }
 
-size_t drain_live_params(Shell* s, pmo::Event* out, size_t cap) {
-  uint32_t r = s->live_read.load(std::memory_order_relaxed);
-  const uint32_t w = s->live_write.load(std::memory_order_acquire);
-  size_t n = 0;
-  while (r < w && n < cap) {
-    const LiveParam& lp = s->live_params[r % Shell::kLiveCapacity];
-    pmo::Event& e = out[n++];
-    e = pmo::Event{};
-    e.kind = pmo::Event::Param;
-    e.frame = 0;
-    e.module = lp.module;
-    e.index = lp.index;
-    e.value = lp.value;
-    ++r;
-  }
-  s->live_read.store(r, std::memory_order_release);
-  return n;
+bool flush_waiting_params(Shell* s) {
+  size_t sent = 0;
+  while (sent < s->waiting_params.size() && post_live(s, s->waiting_params[sent])) ++sent;
+  s->waiting_params.erase(s->waiting_params.begin(), s->waiting_params.begin() + std::ptrdiff_t(sent));
+  if (s->waiting_params.empty()) return true;
+  s->main_wanted.store(true, std::memory_order_release);
+  return false;
+}
+
+void push_live(Shell* s, const LiveParam& edit) {
+  if (flush_waiting_params(s) && post_live(s, edit)) return;
+  std::erase_if(s->waiting_params, [&](const LiveParam& old) {
+    return old.slot == edit.slot && old.module == edit.module && old.index == edit.index;
+  });
+  s->waiting_params.push_back(edit);
+  s->main_wanted.store(true, std::memory_order_release);
+}
+
+void push_live_param(Shell* s, uint32_t module, int index, float value) {
+  push_live(s, {module, index, value, false});
+}
+
+void push_live_slot(Shell* s, int slot, float value) { push_live(s, {0, slot, value, true}); }
+
+bool post_live_schedule(Shell* s, std::unique_ptr<pmo::CompiledSchedule> schedule, bool restored) {
+  if (restored) s->waiting_params.clear();
+  const bool posted =
+      flush_waiting_params(s) && s->engine->post_schedule(std::move(schedule), restored);
+  s->live_dirty = !posted;
+  s->live_reset_pending = !posted && (s->live_reset_pending || restored);
+  if (!posted) s->main_wanted.store(true, std::memory_order_release);
+  return posted;
 }
 
 void reset_live_audio_state(Shell* s) {
@@ -459,9 +502,33 @@ void update_meters(Shell* s, const float* left, const float* right, int frames, 
   s->meter.publish(peaks[0], peaks[1], rms[0], rms[1]);
 }
 
+void mark_host_state_dirty(Shell* s) {
+  if (s == nullptr || s->host == nullptr || s->host->get_extension == nullptr) return;
+  auto* state = static_cast<const clap_host_state_t*>(s->host->get_extension(s->host, CLAP_EXT_STATE));
+  if (state != nullptr && state->mark_dirty != nullptr) state->mark_dirty(s->host);
+}
+
+void push_exposed_live(Shell* s, const pmo::Patch& patch) {
+  if (!s->engine || !s->active.load(std::memory_order_acquire)) return;
+  for (const pmo::ExposedControl& control : patch.exposed) {
+    if (control.slot < 0 || control.slot >= int(kNumSlots)) continue;
+    const pmo::ModuleInfo* info = s->editor.info_of(control.module);
+    const pmo::PatchModule* module = s->editor.find_module(control.module);
+    if (info == nullptr || module == nullptr) continue;
+    const int p = pmo::index_of(info->params, control.param);
+    if (p < 0) continue;
+    const auto stored = module->params.find(control.param);
+    if (stored == module->params.end()) continue;
+    const pmo::ParamInfo& param = info->params[size_t(p)];
+    const float value = float(stored->second);
+    push_live_param(s, control.module, p, value);
+    push_live_slot(s, control.slot, pmo::slot_from_param(param, value));
+  }
+}
+
 void Shell::apply_editor_edit(const pmo::ui::Edit& edit) {
+  mark_host_state_dirty(this);
   patch = editor.patch();
-  if (edit.kind == pmo::ui::Edit::PatchOnly) return;
   if (edit.kind == pmo::ui::Edit::Parameter) {
     const pmo::PatchModule* module = editor.find_module(edit.module);
     const pmo::ModuleInfo* info = editor.info_of(edit.module);
@@ -470,19 +537,30 @@ void Shell::apply_editor_edit(const pmo::ui::Edit& edit) {
       if (p >= 0) {
         if (engine && active.load(std::memory_order_acquire))
           push_live_param(this, edit.module, p, float(edit.value));
+        if (edit.restored) update_slots_from_patch(this, patch);
         for (const pmo::ExposedControl& control : patch.exposed) {
           if (control.module != edit.module || control.param != edit.param) continue;
           if (control.slot < 0 || control.slot >= int(kNumSlots)) continue;
           const pmo::ParamInfo& param = info->params[size_t(p)];
-          slots[size_t(control.slot)].store(double(pmo::slot_from_param(param, float(edit.value))),
-                                            std::memory_order_relaxed);
+          const double raw = double(pmo::slot_from_param(param, float(edit.value)));
+          slots[size_t(control.slot)].store(raw, std::memory_order_relaxed);
           slot_dirty[size_t(control.slot)].store(0, std::memory_order_relaxed);
+          if (engine && active.load(std::memory_order_acquire))
+            push_live_slot(this, control.slot, float(raw));
         }
+        if (edit.restored) push_exposed_live(this, patch);
       }
     }
     return;
   }
-  if (edit.kind == pmo::ui::Edit::Exposed || edit.kind == pmo::ui::Edit::Loaded)
+  if (edit.kind == pmo::ui::Edit::PatchOnly) {
+    if (edit.restored) {
+      update_slots_from_patch(this, patch);
+      push_exposed_live(this, patch);
+    }
+    return;
+  }
+  if (edit.kind == pmo::ui::Edit::Exposed || edit.kind == pmo::ui::Edit::Loaded || edit.restored)
     update_slots_from_patch(this, patch);
   const bool is_active = active.load(std::memory_order_acquire) && engine != nullptr;
   if (!is_active) return;
@@ -496,11 +574,12 @@ void Shell::apply_editor_edit(const pmo::ui::Edit& edit) {
     return;
   }
   pmo::CompileResult compiled =
-      pmo::compile(patch, pmo::Registry::global(), sample_rate, &node_cache);
-  if (compiled.schedule != nullptr && engine->post_schedule(std::move(compiled.schedule))) {
-    live_dirty = false;
-  } else {
+      pmo::compile(patch_with_automation(this), pmo::Registry::global(), sample_rate, &node_cache);
+  const bool restored = edit.restored || live_reset_pending;
+  if (compiled.schedule == nullptr ||
+      !post_live_schedule(this, std::move(compiled.schedule), restored)) {
     live_dirty = true;
+    live_reset_pending = restored;
     if (host != nullptr && host->request_callback != nullptr) host->request_callback(host);
   }
 }
@@ -1022,20 +1101,16 @@ bool load_patch_state(Shell* s, const std::string& text, std::string* error = nu
   }
   const bool polyphony_changed = next.settings.polyphony != s->patch.settings.polyphony;
   s->patch = next;
-  s->editor.replace_patch(s->patch);
+  s->editor.replace_patch_silently(s->patch);
   update_slots_from_patch(s, s->patch);
   if (!active) {
     s->live_dirty = false;
     s->pending_restart = false;
   } else if (same_shape) {
     s->pending_restart = false;
-    if (!s->engine->post_schedule(std::move(schedule))) {
-      s->live_dirty = true;
-      if (s->host != nullptr && s->host->request_callback != nullptr)
-        s->host->request_callback(s->host);
-    } else {
-      s->live_dirty = false;
-    }
+    if (!post_live_schedule(s, std::move(schedule), true) && s->host != nullptr &&
+        s->host->request_callback != nullptr)
+      s->host->request_callback(s->host);
   } else {
     s->live_dirty = false;
     s->pending_restart = true;
@@ -1117,7 +1192,7 @@ class LiveInputBuffer : public std::streambuf {
 };
 
 std::string live_get_patch(Shell* s) {
-  if (sync_patch_from_slots(s)) s->editor.replace_patch(s->patch);
+  if (sync_patch_from_slots(s)) s->editor.replace_patch_silently(s->patch);
   const nlohmann::json patch = nlohmann::json::parse(pmo::save_patch(s->patch));
   return nlohmann::json{{"ok", true}, {"patch", patch}}.dump();
 }
@@ -1130,7 +1205,7 @@ std::string live_load_patch_live(Shell* s, const std::string& text) {
 }
 
 std::string live_set_parameter(Shell* s, uint32_t module, const std::string& param, double value) {
-  if (sync_patch_from_slots(s)) s->editor.replace_patch(s->patch);
+  if (sync_patch_from_slots(s)) s->editor.replace_patch_silently(s->patch);
   const pmo::ModuleInfo* info = s->editor.info_of(module);
   const pmo::PatchModule* existing = s->editor.find_module(module);
   if (info == nullptr || existing == nullptr)
@@ -1346,7 +1421,7 @@ void stop_live_mcp(Shell* s) {
 
 bool st_save(const clap_plugin_t* p, const clap_ostream_t* os) {
   Shell* s = self(p);
-  if (sync_patch_from_slots(s)) s->editor.replace_patch(s->patch);
+  if (sync_patch_from_slots(s)) s->editor.replace_patch_silently(s->patch);
   const std::string text = pmo::save_patch(s->patch);
   size_t done = 0;
   while (done < text.size()) {
@@ -1386,9 +1461,9 @@ bool pl_activate(const clap_plugin_t* p, double sample_rate, uint32_t, uint32_t 
   Shell* s = self(p);
   s->sample_rate = sample_rate;
   s->max_frames = std::max<uint32_t>(max_frames_count, 1);
-  if (sync_patch_from_slots(s)) s->editor.replace_patch(s->patch);
-  s->live_read.store(0, std::memory_order_relaxed);
-  s->live_write.store(0, std::memory_order_relaxed);
+  if (sync_patch_from_slots(s)) s->editor.replace_patch_silently(s->patch);
+  s->waiting_params.clear();
+  s->main_wanted.store(false, std::memory_order_relaxed);
   s->node_cache.clear();
   s->live_dirty = false;
   s->pending_restart = false;
@@ -1397,7 +1472,7 @@ bool pl_activate(const clap_plugin_t* p, double sample_rate, uint32_t, uint32_t 
   pmo::CompileResult compiled =
       pmo::compile(s->patch, pmo::Registry::global(), sample_rate, &s->node_cache);
   if (compiled.schedule == nullptr) return false;
-  s->engine = std::make_unique<pmo::Engine>(std::move(compiled.schedule));
+  s->engine = std::make_unique<pmo::Engine>(std::move(compiled.schedule), kEditQueueCapacity);
   s->engine->set_note_end_callback(s, note_end_callback);
   s->silence_l.assign(s->max_frames, 0.0f);
   s->silence_r.assign(s->max_frames, 0.0f);
@@ -1422,9 +1497,10 @@ void pl_deactivate(const clap_plugin_t* p) {
   s->engine.reset();
   s->node_cache.clear();
   s->live_dirty = false;
+  s->live_reset_pending = false;
   s->have_active_settings = false;
-  s->live_read.store(0, std::memory_order_relaxed);
-  s->live_write.store(0, std::memory_order_relaxed);
+  s->waiting_params.clear();
+  s->main_wanted.store(false, std::memory_order_relaxed);
   reset_live_audio_state(s);
 }
 bool pl_start(const clap_plugin_t*) { return true; }
@@ -1438,6 +1514,7 @@ void pl_reset(const clap_plugin_t* p) {
 void on_main_thread(const clap_plugin_t* p) {
   Shell* s = self(p);
   s->main_requested.store(false, std::memory_order_release);
+  s->main_wanted.store(false, std::memory_order_release);
   drain_returned(s);
   if (s->engine && s->engine->has_structural_request()) {
     const std::vector<pmo::StructuralRequest> requests = s->engine->take_structural_requests();
@@ -1457,11 +1534,12 @@ void on_main_thread(const clap_plugin_t* p) {
     }
     if (changed) s->live_dirty = true;
   }
-  if (s->live_dirty && s->engine && s->active.load(std::memory_order_acquire)) {
+  const bool running = s->engine && s->active.load(std::memory_order_acquire);
+  if (running && flush_waiting_params(s) && s->live_dirty) {
     pmo::CompileResult compiled =
-        pmo::compile(s->patch, pmo::Registry::global(), s->sample_rate, &s->node_cache);
-    if (compiled.schedule != nullptr && s->engine->post_schedule(std::move(compiled.schedule)))
-      s->live_dirty = false;
+        pmo::compile(patch_with_automation(s), pmo::Registry::global(), s->sample_rate, &s->node_cache);
+    if (compiled.schedule != nullptr)
+      post_live_schedule(s, std::move(compiled.schedule), s->live_reset_pending);
   }
   pump_live_jobs(s);
 }
@@ -1527,11 +1605,11 @@ clap_process_status pl_process(const clap_plugin_t* p, const clap_process_t* pr)
   pmo::Event live_events[kLiveEventCapacity];
   const bool controllers_unsent =
       std::ranges::any_of(s->controller_unsent, [](uint16_t channels) { return channels != 0; });
-  const size_t live_capacity =
+  const size_t edit_share =
       controllers_unsent ? kLiveEventCapacity - kControllerReserve : kLiveEventCapacity;
-  size_t live_count = drain_live_params(s, live_events, live_capacity);
-  live_count = drain_on_screen_controllers(s, live_events, kLiveEventCapacity, live_count);
-  if (live_count > 0) process_range(0, 0, live_events, live_count);
+  const size_t edits = std::min(s->engine->queued_edits(), edit_share);
+  const size_t live_count = drain_on_screen_controllers(s, live_events, kLiveEventCapacity, edits);
+  if (live_count > edits) process_range(0, 0, live_events + edits, live_count - edits);
   uint32_t event_index = 0;
   for (;;) {
     const clap_event_header_t* host_event = nullptr;
@@ -1607,7 +1685,10 @@ bool gui_get_preferred_api(const clap_plugin_t*, const char** api, bool* is_floa
 bool gui_create(const clap_plugin_t* p, const char* api, bool is_floating) {
   Shell* s = self(p);
   if (s->gui || !gui_is_api_supported(p, api, is_floating)) return false;
-  s->gui = std::make_unique<pmo::gui::PluginGui>(s->editor, &s->meter, &s->controllers);
+  const char* flavor = wrapper_flavor(s->host);
+  const bool standalone = flavor != nullptr && std::strcmp(flavor, CLAP_WRAPPER_HOST_FLAVOR_STANDALONE) == 0;
+  s->gui = std::make_unique<pmo::gui::PluginGui>(s->editor, &s->meter, &s->controllers, standalone,
+                                                 s->audio_midi_host.get());
   if (!s->gui->ok()) {
     s->gui.reset();
     return false;
@@ -1679,7 +1760,7 @@ void on_plugin_timer(const clap_plugin_t* p, clap_id timer_id) {
   Shell* s = self(p);
   if (s == nullptr || timer_id != s->timer_id) return;
   if (s->engine && s->active.load(std::memory_order_acquire)) drain_returned(s);
-  if (sync_patch_from_slots(s)) s->editor.replace_patch(s->patch);
+  if (sync_patch_from_slots(s)) s->editor.replace_patch_silently(s->patch);
   if (s->gui) s->gui->tick();
   on_main_thread(p);
 }
@@ -1710,6 +1791,11 @@ void probe_inject_mouse_pos(const clap_plugin_t* p, float x, float y) {
 void probe_inject_mouse_button(const clap_plugin_t* p, int button, bool down) {
   Shell* s = self(p);
   if (s->gui) s->gui->inject_mouse_button(button, down);
+}
+
+void probe_inject_mouse_wheel(const clap_plugin_t* p, float dx, float dy) {
+  Shell* s = self(p);
+  if (s->gui) s->gui->inject_mouse_wheel(dx, dy);
 }
 
 void probe_inject_key(const clap_plugin_t* p, int key, bool down) {
@@ -1800,7 +1886,7 @@ const pmo_window_probe_t kProbe = {
     probe_display_scale,       probe_framebuffer_scale, probe_swap_interval,
     probe_class_name,          probe_structure_revision, probe_edit_revision,
     probe_param_value,         probe_message,           probe_last_render_ns,
-    probe_redraw_requests};
+    probe_redraw_requests,     probe_inject_mouse_wheel};
 
 bool probe_live_edit_param(const clap_plugin_t* p, uint32_t module, const char* param, double value) {
   Shell* s = self(p);
@@ -1825,9 +1911,63 @@ float probe_controller_position(const clap_plugin_t* p, int which) {
   return self(p)->controllers.position(static_cast<pmo::Controller>(which));
 }
 
+bool probe_set_exposed_group(const clap_plugin_t* p, int slot, const char* group) {
+  if (group == nullptr) return false;
+  return self(p)->editor.set_exposed_group(slot, group);
+}
+
+bool probe_set_exposed_widget(const clap_plugin_t* p, int slot, int widget) {
+  if (widget < 0 || widget > 4) return false;
+  return self(p)->editor.set_exposed_widget(slot, static_cast<pmo::ControlWidget>(widget));
+}
+
+bool probe_set_exposed_curve(const clap_plugin_t* p, int slot, int curve) {
+  if (curve < 0 || curve > 2) return false;
+  return self(p)->editor.set_exposed_curve(slot, static_cast<pmo::ControlCurve>(curve));
+}
+
+bool probe_set_exposed_visible(const clap_plugin_t* p, int slot, bool visible) {
+  return self(p)->editor.set_exposed_visible(slot, visible);
+}
+
+bool probe_set_cable_amount(const clap_plugin_t* p, uint32_t index, double amount) {
+  if (!std::isfinite(amount)) return false;
+  return self(p)->editor.set_cable_amount(index, amount);
+}
+
+void* probe_editor(const clap_plugin_t* p) { return &self(p)->editor; }
+
+bool probe_engine_param(const clap_plugin_t* p, uint32_t module, const char* param, double* value) {
+  Shell* s = self(p);
+  if (param == nullptr || value == nullptr || !s->engine || !s->active.load(std::memory_order_acquire))
+    return false;
+  const pmo::ModuleInfo* info = s->editor.info_of(module);
+  if (info == nullptr) return false;
+  const int index = pmo::index_of(info->params, param);
+  if (index < 0) return false;
+  float current = 0.0f;
+  if (!s->engine->param_value(module, index, &current)) return false;
+  *value = double(current);
+  return true;
+}
+
+bool probe_load_starter(const clap_plugin_t* p, int kind) {
+  if (kind < 0 || kind > 2) return false;
+  Shell* s = self(p);
+  pmo::ui::Theme theme;
+  pmo::ui::FontSet fonts;
+  pmo::ui::PatchBay bay(s->editor, theme, fonts);
+  bay.load_starter(static_cast<pmo::ui::StarterPatch>(kind));
+  return true;
+}
+
 const pmo_live_probe_t kLiveProbe = {probe_live_edit_param,      probe_param_value,
                                     probe_live_edit_revision,  probe_set_controller,
-                                    probe_release_controller,   probe_controller_position};
+                                    probe_release_controller,   probe_controller_position,
+                                    probe_set_exposed_group,   probe_set_exposed_widget,
+                                    probe_set_exposed_curve,   probe_set_exposed_visible,
+                                    probe_set_cable_amount,    probe_load_starter,
+                                    probe_editor,              probe_engine_param};
 
 const void* pl_get_extension(const clap_plugin_t*, const char* id) {
   if (std::strcmp(id, CLAP_EXT_AUDIO_PORTS) == 0) return &kAudioPorts;
@@ -1854,6 +1994,7 @@ const clap_plugin_t* fac_create(const clap_plugin_factory_t*, const clap_host_t*
   Shell* s = new (std::nothrow) Shell();
   if (s == nullptr) return nullptr;
   s->host = host;
+  s->audio_midi_host = pmo::ui::make_standalone_audio_midi_host(host);
   s->mpe_enabled = mpe_active(s);
   for (uint32_t i = 0; i < kNumSlots; ++i) {
     s->slots[i].store(0.0, std::memory_order_relaxed);
@@ -1866,7 +2007,7 @@ const clap_plugin_t* fac_create(const clap_plugin_factory_t*, const clap_host_t*
     return nullptr;
   }
   s->reported_latency = computed_latency(s->patch.settings, s->sample_rate);
-  s->editor.replace_patch(s->patch);
+  s->editor.replace_patch_silently(s->patch);
   s->plugin = {&kDescriptor, s,         pl_init,       pl_destroy,  pl_activate,
                pl_deactivate, pl_start, pl_stop,       pl_reset,    pl_process,
                pl_get_extension, on_main_thread};

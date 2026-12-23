@@ -46,10 +46,16 @@ target_compile_definitions(pmo_imgui_opengl3 PRIVATE GL_SILENCE_DEPRECATION)
 target_compile_options(pmo_imgui_opengl3 PRIVATE
   -ffp-contract=off -fno-fast-math -w -fvisibility=hidden -fvisibility-inlines-hidden)
 
+option(PMO_UI_V14_CHROME "Use the UI v14 app chrome in the plugin window" ON)
 add_library(pmo_plugin_gui STATIC
   plugin_gui.cpp pmo_imgui_pugl.cpp pmo_gl_tracker.cpp)
 target_include_directories(pmo_plugin_gui PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(pmo_plugin_gui PUBLIC
-  clap pmo_pugl pmo_imgui_opengl3 pmo_tad pmo_patchbay pmo_controlbay pmo_modetable_editor pmo_wavetable_picker pmo_meter pmo_gui_harness pmo_build_flags)
+  clap pmo_pugl pmo_imgui_opengl3 pmo_tad pmo_chrome pmo_patchbay pmo_controlbay pmo_modetable_editor pmo_wavetable_picker pmo_meter pmo_gui_harness pmo_build_flags)
+if(PMO_UI_V14_CHROME)
+  target_sources(pmo_plugin_gui PRIVATE v14_patchbay.cpp)
+  target_link_libraries(pmo_plugin_gui PUBLIC pmo_inspector pmo_settings)
+  target_compile_definitions(pmo_plugin_gui PRIVATE PMO_UI_V14_CHROME=1)
+endif()
 target_compile_definitions(pmo_plugin_gui PRIVATE PMO_PUGL_CLASS_NAME="PMO_pmorchestra" PUGL_API= GL_SILENCE_DEPRECATION)
 target_compile_options(pmo_plugin_gui PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)

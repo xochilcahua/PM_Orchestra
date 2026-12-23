@@ -1,0 +1,9 @@
+Context leak detected, CoreAnalytics returned false
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+BENCH t16_window_100_200 flags=OFF size=800x500 median_ms=1.4985 budget_ms=4.0
+BENCH t16_window_100_200 flags=OFF size=1344x756 median_ms=1.5901 budget_ms=4.0
+===============================================================================
+[doctest] test cases:   16 |   16 passed | 0 failed | 0 skipped
+[doctest] assertions: 8709 | 8709 passed | 0 failed |
+[doctest] Status: SUCCESS!

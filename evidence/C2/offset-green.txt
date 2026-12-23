@@ -1,0 +1,14 @@
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-c2/tests/ui/T17/test_bypass_audio.cpp:132:
+TEST CASE:  T17 audio bypass: Mixer offset and Drive bias return without a click
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/ui/T17/test_bypass_audio.cpp:135: MESSAGE: BENCH bypass_mixer_offset on=0.00215586 off=0.00201935
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/ui/T17/test_bypass_audio.cpp:139: MESSAGE: BENCH bypass_drive_bias on=0.00165581 off=0.00200964
+
+===============================================================================
+[doctest] test cases:  1 |  1 passed | 0 failed | 12 skipped
+[doctest] assertions: 26 | 26 passed | 0 failed |
+[doctest] Status: SUCCESS!

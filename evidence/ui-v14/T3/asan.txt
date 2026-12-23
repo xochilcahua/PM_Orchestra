@@ -1,0 +1,9 @@
+T3 ASan+UBSan -O1 touched tests (test_ui_T3)
+command: cmake -S . -B build/t3-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_CXX_FLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" && cmake --build build/t3-asan --target test_ui_T3 -j 3 && (cd build/t3-asan/tests && ASAN_OPTIONS=detect_leaks=0 ./test_ui_T3 --no-version)
+result: exit 0
+
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:   8 |   8 passed | 0 failed | 0 skipped
+[doctest] assertions: 561 | 561 passed | 0 failed |
+[doctest] Status: SUCCESS!

@@ -1,0 +1,2376 @@
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_cable_click.cpp:9:
+TEST CASE:  T16 clicking a cabled inlet pin keeps Cable Amount and makes no undo step; dragging carries the Amount
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_cable_click.cpp:29: ERROR: CHECK( rig.ed().patch().cables[1].amount == doctest::Approx(0.25) ) is NOT correct!
+  values: CHECK( 1 == Approx( 0.25 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_cable_click.cpp:30: ERROR: CHECK( rig.history().undo_depth() == 0 ) is NOT correct!
+  values: CHECK( 1 == 0 )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_cable_click.cpp:32: ERROR: CHECK( rig.saved() == before ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 0.25
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_cable_click.cpp:44: ERROR: CHECK( moved.amount == doctest::Approx(0.25) ) is NOT correct!
+  values: CHECK( 1 == Approx( 0.25 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_cable_click.cpp:45: ERROR: CHECK( rig.history().undo_depth() == 1 ) is NOT correct!
+  values: CHECK( 2 == 1 )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:53:
+TEST CASE:  T16 Pitch Bend releases on bay switch, dialogs, Inspector, undo, Open and focus loss
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:37: ERROR: CHECK_FALSE( rig.control().state().deck.dragging_pitch ) is NOT correct!
+  values: CHECK_FALSE( true )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:40: ERROR: CHECK( value == doctest::Approx(0.0f).epsilon(1e-6) ) is NOT correct!
+  values: CHECK( 0.65 == Approx( 0 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:37: ERROR: CHECK_FALSE( rig.control().state().deck.dragging_pitch ) is NOT correct!
+  values: CHECK_FALSE( true )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:40: ERROR: CHECK( value == doctest::Approx(0.0f).epsilon(1e-6) ) is NOT correct!
+  values: CHECK( 0.65 == Approx( 0 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:37: ERROR: CHECK_FALSE( rig.control().state().deck.dragging_pitch ) is NOT correct!
+  values: CHECK_FALSE( true )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:40: ERROR: CHECK( value == doctest::Approx(0.0f).epsilon(1e-6) ) is NOT correct!
+  values: CHECK( 0.65 == Approx( 0 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:37: ERROR: CHECK_FALSE( rig.control().state().deck.dragging_pitch ) is NOT correct!
+  values: CHECK_FALSE( true )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:40: ERROR: CHECK( value == doctest::Approx(0.0f).epsilon(1e-6) ) is NOT correct!
+  values: CHECK( 0.65 == Approx( 0 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:37: ERROR: CHECK_FALSE( rig.control().state().deck.dragging_pitch ) is NOT correct!
+  values: CHECK_FALSE( true )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_deck_release.cpp:40: ERROR: CHECK( value == doctest::Approx(0.0f).epsilon(1e-6) ) is NOT correct!
+  values: CHECK( 0.65 == Approx( 0 ) )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_inspector_access.cpp:42:
+TEST CASE:  T16 Inspector at 200% in 800x500 closes, reopens and every Settings and Patch control scrolls into reach
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_inspector_access.cpp:20: FATAL ERROR: could not scroll to settings/app/host_note
+  logged: control settings/app/host_note
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_keyboard_walkthrough.cpp:24:
+TEST CASE:  T16 keyboard-only walkthrough: add Module, set a value, toggle Inspector, switch bays and save
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_keyboard_walkthrough.cpp:42: ERROR: CHECK( rig.app().state().toast == "ADDED VCA 5" ) is NOT correct!
+  values: CHECK( ADDED VCA 2 == ADDED VCA 5 )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_keyboard_walkthrough.cpp:53: ERROR: CHECK( gain_after > gain_before ) is NOT correct!
+  values: CHECK( 0.5 >  0.5 )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_keyboard_walkthrough.cpp:71: FATAL ERROR: REQUIRE( std::filesystem::exists(save_path) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_keyboard_widgets.cpp:14:
+TEST CASE:  T16 widget keys do not reach Patch Bay shortcuts over module knobs and Inspector parameters
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_keyboard_widgets.cpp:37: ERROR: CHECK( rig.ed().patch().modules.size() == 4 ) is NOT correct!
+  values: CHECK( 3 == 4 )
+  logged: module knob key 522
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_keyboard_widgets.cpp:38: FATAL ERROR: REQUIRE( rig.ed().find_module(2) != nullptr ) is NOT correct!
+  values: REQUIRE( nullptr != nullptr )
+  logged: module knob key 522
+
+BENCH t16_lost_work actions=2000 edits=558 ms=4024.7
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_modal_blocking.cpp:38:
+TEST CASE:  T16 open editor windows block Patch Bay controls and Control Bay deck bars underneath
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_modal_blocking.cpp:69: ERROR: CHECK_FALSE( rig.control().state().deck.dragging_pitch ) is NOT correct!
+  values: CHECK_FALSE( true )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_modal_blocking.cpp:72: ERROR: CHECK( pitch_value == doctest::Approx(0.0f) ) is NOT correct!
+  values: CHECK( 0.7 == Approx( 0 ) )
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_modal_blocking.cpp:77: FATAL ERROR: REQUIRE( has_control ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:83:
+TEST CASE:  T16 top bar controls never overlap or disappear across scales, sizes, bays and Inspector states
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 165 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 165 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 165 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 165 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 166 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 166 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 166 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 166 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 167 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 167 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 167 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 167 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 168 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 168 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 168 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 168 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 169 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 169 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 169 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 169 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 170 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 170 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 170 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 170 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 171 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 171 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 171 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 171 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 172 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 172 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 172 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 172 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 173 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 173 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 173 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 173 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 174 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 174 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 174 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 174 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 175 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 175 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 175 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 175 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 176 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 176 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 176 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 176 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 177 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 177 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 177 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 177 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 178 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 178 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 178 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 178 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 179 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 179 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 179 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 179 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 180 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 180 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 180 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 180 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 181 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 181 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 181 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 181 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 182 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 182 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 182 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 182 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 183 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 183 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 183 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 183 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 184 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 184 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 184 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 184 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 185 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 185 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 185 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 185 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 186 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 186 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 186 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 186 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 191 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 191 bay 1 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 191 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 191 bay 0 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 192 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 192 bay 1 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 192 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 192 bay 0 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 193 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 193 bay 1 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 193 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 193 bay 0 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 194 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 194 bay 1 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 194 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 194 bay 0 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 195 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 195 bay 1 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 195 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 195 bay 0 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 196 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 196 bay 1 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 196 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 196 bay 0 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 197 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 197 bay 1 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 197 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 197 bay 0 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 198 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 198 bay 1 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 198 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 198 bay 0 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 199 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 199 bay 1 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 199 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 199 bay 0 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 200 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 1 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 200 bay 1 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 200 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 0 inspector false widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 200 bay 0 inspector false pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 193 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 193 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 193 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 193 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 194 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 194 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 194 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 194 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 195 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 195 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 195 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 195 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 196 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 196 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 196 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 196 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 197 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 197 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 197 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 197 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 198 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 198 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 198 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 198 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 199 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 199 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 199 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 199 bay 0 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 200 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 200 bay 1 inspector false widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 200 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 960x600 scale 200 bay 0 inspector false widget topbar/name
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:109:
+TEST CASE:  T16 top bar stays intact with an open dialog and the Performance Deck
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 165 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 165 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 165 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 165 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 166 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 166 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 166 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 166 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 167 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 167 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 167 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 167 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 168 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 168 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 168 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 168 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 169 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 169 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 169 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 169 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 170 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 170 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 170 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 170 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 171 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 171 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 171 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 171 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 172 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 172 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 172 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 172 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 173 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 173 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 173 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 173 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 174 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 174 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 174 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 174 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 175 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 175 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 175 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 175 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 176 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 176 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 176 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 176 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 177 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 177 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 177 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 177 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 178 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 178 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 178 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 178 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 179 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 179 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 179 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 179 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 180 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 180 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 180 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 180 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 181 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 181 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 181 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 181 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 182 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 182 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 182 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 182 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 183 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 183 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 183 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 183 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 184 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 184 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 184 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 184 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 185 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 185 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 185 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 185 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 186 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 186 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 186 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 186 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 187 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 188 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 189 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 190 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 191 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 191 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 191 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 191 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 191 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 192 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 192 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 192 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 192 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 192 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 193 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 193 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 193 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 193 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 193 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 194 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 194 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 194 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 194 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 194 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 195 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 195 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 195 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 195 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 195 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 196 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 196 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 196 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 196 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 196 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 197 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 197 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 197 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 197 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 197 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 198 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 198 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 198 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 198 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 198 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 199 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 199 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 199 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 199 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 199 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 200 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 200 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 1 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 1 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 200 bay 1 inspector true pair file/save and topbar/bay/seg/0
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 0 inspector true widget topbar/name
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:55: ERROR: CHECK( r.w() > 0.0f ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: size 800x500 scale 200 bay 0 inspector true widget file/path
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_topbar_layout.cpp:66: ERROR: CHECK_FALSE( overlap(controls[a].second, controls[b].second) ) is NOT correct!
+  values: CHECK_FALSE( true )
+  logged: size 800x500 scale 200 bay 0 inspector true pair file/save and topbar/bay/seg/0
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_window_fixture.cpp:21:
+TEST CASE:  T16 walkthrough fixture uses real registered Modules with icons and no overlapping boxes
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_window_fixture.cpp:25: FATAL ERROR: REQUIRE( in.good() ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+[doctest] test cases:     13 |      4 passed |   9 failed | 0 skipped
+[doctest] assertions: 497479 | 496942 passed | 537 failed |
+[doctest] Status: FAILURE!

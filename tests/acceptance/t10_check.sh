@@ -5,6 +5,7 @@ set -o pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || exit 2
+. "$ROOT/tests/acceptance/settings_env.sh"
 EVID=evidence/10
 mkdir -p "$EVID"
 BUILD="${PMO_T10_BUILD_DIR:-build/t10}"

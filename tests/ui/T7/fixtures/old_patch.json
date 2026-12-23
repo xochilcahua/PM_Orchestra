@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "analog_filter",
+      "params": {
+        "model": 0,
+        "cutoff": 69,
+        "resonance": 0,
+        "drive": 0
+      },
+      "pos": [
+        60,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "params": {
+        "delay": 0,
+        "attack": 0.01,
+        "decay": 0.1,
+        "sustain": 0.5,
+        "release": 0.2,
+        "attack_curve": 0,
+        "decay_curve": 0,
+        "release_curve": 0,
+        "velocity_amount": 1
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        500,
+        80
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1.0
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 1,
+        "param": "cutoff"
+      },
+      "amount": 0.5
+    }
+  ],
+  "exposed": [
+    {
+      "module": 1,
+      "param": "cutoff",
+      "label": "Brightness",
+      "slot": 4
+    }
+  ]
+}

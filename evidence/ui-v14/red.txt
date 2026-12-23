@@ -1,0 +1,8 @@
+T2b test-first red run (Release, test_ui_T2b target)
+command: cmake --build build/t2b-release --target test_ui_T2b -j 3
+result: build failed because the T2b headers and implementations do not exist yet
+
+FAILED: [code=1] tests/CMakeFiles/test_ui_T2b.dir/ui/T2b/gallery.cpp.o 
+/src/pm-orchestra/.worktrees/ui-t2b/tests/ui/T2b/gallery.h:4:10: fatal error: 'tad/color_picker.h' file not found
+FAILED: [code=1] tests/CMakeFiles/test_ui_T2b.dir/ui/T2b/test_color_glyph.cpp.o 
+/src/pm-orchestra/.worktrees/ui-t2b/tests/ui/T2b/test_color_glyph.cpp:4:10: fatal error: 'tad/color_picker.h' file not found

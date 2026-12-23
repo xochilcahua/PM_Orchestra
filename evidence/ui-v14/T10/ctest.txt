@@ -1,0 +1,333 @@
+Test project /src/pm-orchestra/.worktrees/ui-t10/build/t10-gate-release
+        Start  83: module.parameter_settle
+        Start  89: third_party_audit_test
+        Start  78: modetable_editor
+  1/164 Test  #78: modetable_editor .................   Passed   11.11 sec
+        Start  82: module.modal_targets
+  2/164 Test  #89: third_party_audit_test ...........   Passed   14.37 sec
+        Start  24: analyze_module_signals
+  3/164 Test  #82: module.modal_targets .............   Passed    8.53 sec
+        Start 140: voices_rules
+  4/164 Test  #24: analyze_module_signals ...........   Passed    5.62 sec
+        Start 121: engine_real_modules
+  5/164 Test #121: engine_real_modules ..............   Passed    3.97 sec
+        Start  30: plugin_window
+  6/164 Test #140: voices_rules .....................   Passed    5.60 sec
+        Start  79: wavetable_assets
+  7/164 Test  #30: plugin_window ....................   Passed    3.59 sec
+        Start  95: ui_T10
+  8/164 Test  #79: wavetable_assets .................   Passed    3.39 sec
+        Start   9: dsp_kit_svf
+  9/164 Test  #95: ui_T10 ...........................   Passed    2.92 sec
+        Start 138: voices_mpe
+ 10/164 Test   #9: dsp_kit_svf ......................   Passed    2.96 sec
+        Start  92: ui_T2b
+ 11/164 Test #138: voices_mpe .......................   Passed    2.84 sec
+        Start  74: patchbay_ui
+ 12/164 Test  #92: ui_T2b ...........................   Passed    2.74 sec
+        Start  94: ui_T4a
+ 13/164 Test  #74: patchbay_ui ......................   Passed    2.68 sec
+        Start  19: analyze_t60
+ 14/164 Test  #94: ui_T4a ...........................   Passed    2.68 sec
+        Start  80: wavetable_picker
+ 15/164 Test  #19: analyze_t60 ......................   Passed    2.67 sec
+        Start 111: engine_steady_contract
+ 16/164 Test  #80: wavetable_picker .................   Passed    2.15 sec
+        Start  93: ui_T3
+ 17/164 Test  #83: module.parameter_settle ..........   Passed   40.23 sec
+        Start 110: live_edit
+ 18/164 Test #111: engine_steady_contract ...........   Passed    2.04 sec
+        Start  18: analyze_pitch_peaks
+ 19/164 Test  #93: ui_T3 ............................   Passed    1.98 sec
+        Start 142: voices_rules_large_random
+ 20/164 Test #110: live_edit ........................   Passed    1.84 sec
+        Start 125: voices_lifetime
+ 21/164 Test  #18: analyze_pitch_peaks ..............   Passed    1.79 sec
+        Start  81: module.conformance
+ 22/164 Test #142: voices_rules_large_random ........   Passed    1.69 sec
+        Start  91: ui_T2a
+ 23/164 Test #125: voices_lifetime ..................   Passed    1.28 sec
+        Start 119: safety_patch
+ 24/164 Test  #81: module.conformance ...............   Passed    1.10 sec
+        Start 112: engine_delivered_values
+ 25/164 Test  #91: ui_T2a ...........................   Passed    1.07 sec
+        Start  75: controlbay_ui
+ 26/164 Test #119: safety_patch .....................   Passed    1.00 sec
+        Start 114: rate_class_latency
+ 27/164 Test #112: engine_delivered_values ..........   Passed    0.91 sec
+        Start  13: dsp_kit_lanes
+ 28/164 Test  #75: controlbay_ui ....................   Passed    0.97 sec
+        Start 101: engine_blocks
+ 29/164 Test #114: rate_class_latency ...............   Passed    0.79 sec
+        Start  25: analyze_module_signals_api
+ 30/164 Test  #13: dsp_kit_lanes ....................   Passed    0.80 sec
+        Start  90: tad_theme
+ 31/164 Test #101: engine_blocks ....................   Passed    0.78 sec
+        Start  28: plugin
+ 32/164 Test  #25: analyze_module_signals_api .......   Passed    0.78 sec
+        Start  23: analyze_cli
+ 33/164 Test  #90: tad_theme ........................   Passed    0.75 sec
+        Start 115: rate_class_audio
+ 34/164 Test  #28: plugin ...........................   Passed    0.77 sec
+        Start  21: analyze_alias
+ 35/164 Test  #23: analyze_cli ......................   Passed    0.61 sec
+        Start  35: rig_block_size
+ 36/164 Test #115: rate_class_audio .................   Passed    0.79 sec
+        Start  31: testhost
+ 37/164 Test  #21: analyze_alias ....................   Passed    0.58 sec
+        Start  99: gui_harness_patchbay
+ 38/164 Test  #35: rig_block_size ...................   Passed    0.48 sec
+        Start  11: dsp_kit_adaa
+ 39/164 Test  #31: testhost .........................   Passed    0.44 sec
+        Start 139: voices_controllers
+ 40/164 Test  #11: dsp_kit_adaa .....................   Passed    0.30 sec
+        Start 141: voices_rules_large_pedal
+ 41/164 Test  #99: gui_harness_patchbay .............   Passed    0.36 sec
+        Start  22: analyze_spectrogram
+ 42/164 Test #141: voices_rules_large_pedal .........   Passed    0.23 sec
+        Start  88: third_party_audit
+ 43/164 Test  #22: analyze_spectrogram ..............   Passed    0.19 sec
+        Start  27: shell_entry
+ 44/164 Test #139: voices_controllers ...............   Passed    0.43 sec
+        Start  29: plugin_alloc
+ 45/164 Test  #27: shell_entry ......................   Passed    0.26 sec
+        Start 130: voices_script
+ 46/164 Test  #88: third_party_audit ................   Passed    0.30 sec
+        Start 134: voices_cpu_audit
+ 47/164 Test  #29: plugin_alloc .....................   Passed    0.15 sec
+        Start 126: voices_guard
+ 48/164 Test #130: voices_script ....................   Passed    0.16 sec
+        Start 106: engine_alloc
+ 49/164 Test #126: voices_guard .....................   Passed    0.12 sec
+        Start 124: voices_inference
+ 50/164 Test #134: voices_cpu_audit .................   Passed    0.16 sec
+        Start 127: voices_lanes
+ 51/164 Test #106: engine_alloc .....................   Passed    0.10 sec
+        Start   3: rng
+ 52/164 Test #124: voices_inference .................   Passed    0.13 sec
+        Start   7: dsp_kit_math
+ 53/164 Test #127: voices_lanes .....................   Passed    0.12 sec
+        Start 131: voices_determinism
+ 54/164 Test   #3: rng ..............................   Passed    0.07 sec
+        Start  26: stb_image_write_once
+ 55/164 Test   #7: dsp_kit_math .....................   Passed    0.07 sec
+        Start 128: voices_note_in
+ 56/164 Test #131: voices_determinism ...............   Passed    0.07 sec
+        Start 100: gui_harness_followups
+ 57/164 Test  #26: stb_image_write_once .............   Passed    0.06 sec
+        Start 118: safety_limiter
+ 58/164 Test #128: voices_note_in ...................   Passed    0.06 sec
+        Start   8: dsp_kit_delay
+ 59/164 Test #100: gui_harness_followups ............   Passed    0.06 sec
+        Start 133: voices_cpu_sound
+ 60/164 Test #118: safety_limiter ...................   Passed    0.06 sec
+        Start 105: engine_schedule
+ 61/164 Test #105: engine_schedule ..................   Passed    0.02 sec
+        Start 109: engine_structural
+ 62/164 Test   #8: dsp_kit_delay ....................   Passed    0.05 sec
+        Start 129: voices_voice_mix
+ 63/164 Test #133: voices_cpu_sound .................   Passed    0.05 sec
+        Start 123: engine_bypass
+ 64/164 Test #109: engine_structural ................   Passed    0.04 sec
+        Start 149: voices_rules_tails_6
+ 65/164 Test #129: voices_voice_mix .................   Passed    0.04 sec
+        Start  87: moduleref
+ 66/164 Test #123: engine_bypass ....................   Passed    0.03 sec
+        Start 159: voices_rules_tails_16
+ 67/164 Test #149: voices_rules_tails_6 .............   Passed    0.06 sec
+        Start 147: voices_rules_tails_4
+ 68/164 Test  #87: moduleref ........................   Passed    0.05 sec
+        Start 161: voices_rules_tails_18
+ 69/164 Test #159: voices_rules_tails_16 ............   Passed    0.06 sec
+        Start 148: voices_rules_tails_5
+ 70/164 Test #147: voices_rules_tails_4 .............   Passed    0.06 sec
+        Start 152: voices_rules_tails_9
+ 71/164 Test #161: voices_rules_tails_18 ............   Passed    0.06 sec
+        Start  12: dsp_kit_halfband
+ 72/164 Test #148: voices_rules_tails_5 .............   Passed    0.06 sec
+        Start  97: gui_harness_input
+ 73/164 Test  #12: dsp_kit_halfband .................   Passed    0.03 sec
+        Start 155: voices_rules_tails_12
+ 74/164 Test  #97: gui_harness_input ................   Passed    0.03 sec
+        Start 145: voices_rules_tails_2
+ 75/164 Test #152: voices_rules_tails_9 .............   Passed    0.06 sec
+        Start 162: voices_rules_tails_19
+ 76/164 Test #155: voices_rules_tails_12 ............   Passed    0.06 sec
+        Start 153: voices_rules_tails_10
+ 77/164 Test #145: voices_rules_tails_2 .............   Passed    0.06 sec
+        Start 144: voices_rules_tails_1
+ 78/164 Test #162: voices_rules_tails_19 ............   Passed    0.06 sec
+        Start 154: voices_rules_tails_11
+ 79/164 Test #153: voices_rules_tails_10 ............   Passed    0.06 sec
+        Start 156: voices_rules_tails_13
+ 80/164 Test #144: voices_rules_tails_1 .............   Passed    0.06 sec
+        Start 150: voices_rules_tails_7
+ 81/164 Test #154: voices_rules_tails_11 ............   Passed    0.06 sec
+        Start 160: voices_rules_tails_17
+ 82/164 Test #156: voices_rules_tails_13 ............   Passed    0.06 sec
+        Start 146: voices_rules_tails_3
+ 83/164 Test #150: voices_rules_tails_7 .............   Passed    0.06 sec
+        Start 151: voices_rules_tails_8
+ 84/164 Test #160: voices_rules_tails_17 ............   Passed    0.05 sec
+        Start 116: rate_class_settings
+ 85/164 Test #146: voices_rules_tails_3 .............   Passed    0.05 sec
+        Start 143: voices_rules_tails_0
+ 86/164 Test #116: rate_class_settings ..............   Passed    0.03 sec
+        Start 157: voices_rules_tails_14
+ 87/164 Test #151: voices_rules_tails_8 .............   Passed    0.05 sec
+        Start 136: voices_glide
+ 88/164 Test #136: voices_glide .....................   Passed    0.02 sec
+        Start 158: voices_rules_tails_15
+ 89/164 Test #157: voices_rules_tails_14 ............   Passed    0.05 sec
+        Start 117: rate_class_overflow
+ 90/164 Test #143: voices_rules_tails_0 .............   Passed    0.05 sec
+        Start  43: patch_json_edge
+ 91/164 Test #158: voices_rules_tails_15 ............   Passed    0.05 sec
+        Start 122: engine_notes
+ 92/164 Test #117: rate_class_overflow ..............   Passed    0.02 sec
+ 93/164 Test  #43: patch_json_edge ..................   Passed    0.02 sec
+        Start 135: voices_alloc
+        Start 104: engine_ramps
+ 94/164 Test #122: engine_notes .....................   Passed    0.03 sec
+        Start  14: dsp_kit_golden
+ 95/164 Test #104: engine_ramps .....................   Passed    0.03 sec
+        Start  45: module_bypass
+ 96/164 Test #135: voices_alloc .....................   Passed    0.04 sec
+        Start  84: module.conformance_faults
+ 97/164 Test  #45: module_bypass ....................   Passed    0.01 sec
+        Start 102: engine_feedback
+ 98/164 Test  #14: dsp_kit_golden ...................   Passed    0.02 sec
+        Start  96: gui_harness_rasterizer
+ 99/164 Test  #84: module.conformance_faults ........   Passed    0.02 sec
+        Start 103: engine_cables
+100/164 Test  #96: gui_harness_rasterizer ...........   Passed    0.01 sec
+        Start  10: dsp_kit_filters
+101/164 Test #102: engine_feedback ..................   Passed    0.02 sec
+        Start  76: palette_groups
+102/164 Test #103: engine_cables ....................   Passed    0.01 sec
+        Start  44: patch_fields
+103/164 Test  #76: palette_groups ...................   Passed    0.01 sec
+        Start 108: engine_host_input
+104/164 Test  #10: dsp_kit_filters ..................   Passed    0.01 sec
+        Start  98: gui_harness_golden
+105/164 Test  #98: gui_harness_golden ...............   Passed    0.00 sec
+        Start  73: module.registry
+106/164 Test  #44: patch_fields .....................   Passed    0.01 sec
+        Start  42: patch_json
+107/164 Test #108: engine_host_input ................   Passed    0.01 sec
+        Start  36: rig_transport
+108/164 Test  #73: module.registry ..................   Passed    0.01 sec
+        Start  38: module_api_alloc
+109/164 Test  #36: rig_transport ....................   Passed    0.01 sec
+        Start  77: meter
+110/164 Test  #42: patch_json .......................   Passed    0.01 sec
+        Start  33: module_api_gate
+111/164 Test  #38: module_api_alloc .................   Passed    0.01 sec
+        Start  41: modetable
+112/164 Test  #33: module_api_gate ..................   Passed    0.00 sec
+        Start 120: engine_master
+113/164 Test  #77: meter ............................   Passed    0.01 sec
+        Start  20: analyze_levels_scan
+114/164 Test  #41: modetable ........................   Passed    0.00 sec
+        Start  86: moduleref_format
+115/164 Test  #86: moduleref_format .................   Passed    0.00 sec
+        Start  17: analyze_wav
+116/164 Test #120: engine_master ....................   Passed    0.01 sec
+        Start  39: module_api_round2
+117/164 Test  #20: analyze_levels_scan ..............   Passed    0.01 sec
+        Start   2: lanes_filter
+118/164 Test  #17: analyze_wav ......................   Passed    0.01 sec
+        Start  47: module_api_registry_dup
+119/164 Test  #39: module_api_round2 ................   Passed    0.01 sec
+        Start  40: module_api_round2_lanes
+120/164 Test   #2: lanes_filter .....................   Passed    0.01 sec
+        Start  32: module_api
+121/164 Test  #47: module_api_registry_dup ..........   Passed    0.00 sec
+        Start   1: lanes
+122/164 Test  #40: module_api_round2_lanes ..........   Passed    0.00 sec
+        Start  46: module_api_registry
+123/164 Test  #32: module_api .......................   Passed    0.00 sec
+        Start   4: denormals
+124/164 Test   #1: lanes ............................   Passed    0.01 sec
+        Start  37: module_api_choice_options
+125/164 Test  #46: module_api_registry ..............   Passed    0.00 sec
+        Start  15: dsp_kit_lane_reset
+126/164 Test   #4: denormals ........................   Passed    0.00 sec
+        Start   6: midi_mpe
+127/164 Test  #37: module_api_choice_options ........   Passed    0.00 sec
+        Start  16: dsp_kit_blep
+128/164 Test  #15: dsp_kit_lane_reset ...............   Passed    0.00 sec
+        Start   5: param_map
+129/164 Test   #6: midi_mpe .........................   Passed    0.00 sec
+130/164 Test  #16: dsp_kit_blep .....................   Passed    0.00 sec
+131/164 Test   #5: param_map ........................   Passed    0.00 sec
+        Start  85: module.scaling
+132/164 Test  #85: module.scaling ...................   Passed   35.82 sec
+        Start  72: module.blown
+133/164 Test  #72: module.blown .....................   Passed   28.30 sec
+        Start  68: module.reverb
+134/164 Test  #68: module.reverb ....................   Passed   25.43 sec
+        Start  69: module.modal
+135/164 Test  #69: module.modal .....................   Passed   24.09 sec
+        Start  61: module.analog_filter
+136/164 Test  #61: module.analog_filter .............   Passed   17.40 sec
+        Start  54: module.lfo
+137/164 Test  #54: module.lfo .......................   Passed   11.80 sec
+        Start  56: module.operator
+138/164 Test  #56: module.operator ..................   Passed   10.93 sec
+        Start  58: module.wavetable
+139/164 Test  #58: module.wavetable .................   Passed   10.29 sec
+        Start  59: module.filter
+140/164 Test  #59: module.filter ....................   Passed    9.47 sec
+        Start  55: module.analog_osc
+141/164 Test  #55: module.analog_osc ................   Passed    9.45 sec
+        Start  65: module.phaser
+142/164 Test  #65: module.phaser ....................   Passed    8.86 sec
+        Start  63: module.compressor
+143/164 Test  #63: module.compressor ................   Passed    7.58 sec
+        Start  57: module.additive
+144/164 Test  #57: module.additive ..................   Passed    4.02 sec
+        Start  62: module.drive
+145/164 Test  #62: module.drive .....................   Passed    3.85 sec
+        Start  64: module.chorus
+146/164 Test  #64: module.chorus ....................   Passed    3.51 sec
+        Start  66: module.freq_shifter
+147/164 Test  #66: module.freq_shifter ..............   Passed    2.71 sec
+        Start  53: module.noise
+148/164 Test  #53: module.noise .....................   Passed    2.32 sec
+        Start  67: module.delay
+149/164 Test  #67: module.delay .....................   Passed    1.95 sec
+        Start 164: mcp_live
+150/164 Test #164: mcp_live .........................   Passed    1.28 sec
+        Start 113: live_edit_perf
+151/164 Test #113: live_edit_perf ...................   Passed    1.25 sec
+        Start  52: module.envelope
+152/164 Test  #52: module.envelope ..................   Passed    1.18 sec
+        Start 163: mcp
+153/164 Test #163: mcp ..............................   Passed    1.07 sec
+        Start  71: module.particles
+154/164 Test  #71: module.particles .................   Passed    0.89 sec
+        Start  51: module.mixer
+155/164 Test  #51: module.mixer .....................   Passed    0.84 sec
+        Start  60: module.eq
+156/164 Test  #60: module.eq ........................   Passed    0.84 sec
+        Start  70: module.strike
+157/164 Test  #70: module.strike ....................   Passed    0.78 sec
+        Start 137: voices_end_of_block
+158/164 Test #137: voices_end_of_block ..............   Passed    0.63 sec
+        Start  50: module.vca
+159/164 Test  #50: module.vca .......................   Passed    0.41 sec
+        Start  34: rig
+160/164 Test  #34: rig ..............................   Passed    0.16 sec
+        Start 107: engine_cli
+161/164 Test #107: engine_cli .......................   Passed    0.11 sec
+        Start 132: voices_cpu
+162/164 Test #132: voices_cpu .......................   Passed    0.05 sec
+        Start  49: module.voice_mix
+163/164 Test  #49: module.voice_mix .................   Passed    0.00 sec
+        Start  48: module.note_in
+164/164 Test  #48: module.note_in ...................   Passed    0.00 sec
+
+100% tests passed out of 164
+
+Total Test time (real) = 276.19 sec

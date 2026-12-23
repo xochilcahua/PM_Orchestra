@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <pmo/engine.h>
 
+#include "bypass.h"
+
 #include <algorithm>
 #include <utility>
 
@@ -90,6 +92,22 @@ bool PatchEditor::set_data(uint32_t module_id, const Json& data) {
 
 bool PatchEditor::set_settings(const PatchSettings& settings) {
   patch_.settings = settings;
+  dirty_ = true;
+  return true;
+}
+
+bool PatchEditor::set_bypass(uint32_t module_id, bool bypass) {
+  PatchModule* m = find_module(module_id);
+  if (m == nullptr) {
+    error_ = "there is no Module with the id " + std::to_string(module_id);
+    return false;
+  }
+  const BypassRule rule = bypass_rule_for(m->type);
+  if (rule.kind == BypassKind::Forbidden || rule.kind == BypassKind::Unset) {
+    error_ = "Module " + std::to_string(m->id) + " (" + m->type + ") cannot be bypassed";
+    return false;
+  }
+  m->bypass = bypass;
   dirty_ = true;
   return true;
 }

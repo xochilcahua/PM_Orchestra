@@ -14,6 +14,7 @@ class LiveControllers;
 }
 
 namespace pmo::ui {
+class AudioMidiHost;
 class MeterFeed;
 }
 
@@ -22,7 +23,8 @@ namespace pmo::gui {
 class PluginGui {
  public:
   explicit PluginGui(ui::PatchEditor& editor, ui::MeterFeed* meter = nullptr,
-                     LiveControllers* controllers = nullptr);
+                     LiveControllers* controllers = nullptr, bool standalone = false,
+                     ui::AudioMidiHost* audio_midi = nullptr);
   ~PluginGui();
   PluginGui(const PluginGui&) = delete;
   PluginGui& operator=(const PluginGui&) = delete;
@@ -42,6 +44,7 @@ class PluginGui {
   bool widget_rect(const char* name, float* x0, float* y0, float* x1, float* y1) const;
   void inject_mouse_pos(float x, float y);
   void inject_mouse_button(int button, bool down);
+  void inject_mouse_wheel(float dx, float dy);
   void inject_key(int imgui_key, bool down);
   void inject_text(const char* utf8);
   uint64_t rendered_frames() const;

@@ -1,0 +1,7 @@
+Test project /src/pm-orchestra/.worktrees/ui-t2b/build/t2b-asan
+    Start 90: ui_T2b
+1/1 Test #90: ui_T2b ...........................   Passed    9.48 sec
+
+100% tests passed out of 1
+
+Total Test time (real) =   9.48 sec

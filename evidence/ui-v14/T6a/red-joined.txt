@@ -1,0 +1,18 @@
+Before fix (joined b/ui-5): test_ui_T6a failed on duplicate notifications
+5:TEST CASE:  T6a commands: whole-Patch replacements notify once with the right kind
+7:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_commands.cpp:710: FATAL ERROR: REQUIRE( rig.edits().size() == 1 ) is NOT correct!
+12:TEST CASE:  T6a goldens: arranged and pasted command states in light at both sizes plus one dark sample
+14:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_golden.cpp:157: ERROR: CHECK( result.ok ) is NOT correct!
+18:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_golden.cpp:157: ERROR: CHECK( result.ok ) is NOT correct!
+22:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_golden.cpp:157: ERROR: CHECK( result.ok ) is NOT correct!
+26:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_golden.cpp:157: ERROR: CHECK( result.ok ) is NOT correct!
+30:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_golden.cpp:157: ERROR: CHECK( result.ok ) is NOT correct!
+34:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_golden.cpp:157: ERROR: CHECK( result.ok ) is NOT correct!
+38:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_golden.cpp:157: ERROR: CHECK( result.ok ) is NOT correct!
+42:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_golden.cpp:157: ERROR: CHECK( result.ok ) is NOT correct!
+46:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_golden.cpp:157: ERROR: CHECK( result.ok ) is NOT correct!
+55:TEST CASE:  T6a history: non-Parameter restores notify the matching edit kind
+57:/src/pm-orchestra/.worktrees/ui-t6a/tests/ui/T6a/test_history.cpp:325: FATAL ERROR: REQUIRE( events.size() == 1 ) is NOT correct!
+61:[doctest] test cases:   19 |   16 passed |  3 failed | 0 skipped
+62:[doctest] assertions: 2371 | 2360 passed | 11 failed |
+63:[doctest] Status: FAILURE!

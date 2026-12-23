@@ -1,0 +1,13 @@
+Commit f0315bc (T16 tests first, before implementation)
+
+TEST CASE:  T16 lost work: 2,000 fixed-seed random UI actions round-trip save/reload and undo to the first Patch
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_lost_work.cpp:193: FATAL ERROR: REQUIRE( rig.saved() == saved ) is NOT correct!
+TEST CASE:  T16 PRESET stays disabled and shows a comes-later tooltip
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_preset_tooltip.cpp:23: FATAL ERROR: REQUIRE( rig.has("topbar/preset_tooltip") ) is NOT correct!
+TEST CASE:  T16 window composition: Inspector shows Patch and app Settings pages, plugin host mode and live theme/scale controls
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_settings_window.cpp:79: ERROR: CHECK( rig.h().theme().scale_percent() == 100 ) is NOT correct!
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_settings_window.cpp:80: ERROR: CHECK( rig.rect("topbar").h() == doctest::Approx(top100) ) is NOT correct!
+/src/pm-orchestra/.worktrees/ui-t6b/tests/ui/T16/test_settings_window.cpp:87: FATAL ERROR: REQUIRE( rig.has("inspector/control/label_input") ) is NOT correct!
+[doctest] test cases:   3 |   0 passed | 3 failed | 0 skipped
+[doctest] assertions: 149 | 144 passed | 5 failed |
+[doctest] Status: FAILURE!

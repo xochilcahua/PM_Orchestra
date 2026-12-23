@@ -58,7 +58,8 @@ file(APPEND "${_pmo_modetable_cpp}"
 
 add_library(pmo_core STATIC core/src/module_instance.cpp core/src/patch.cpp core/src/registry.cpp
   core/src/engine/compile.cpp core/src/engine/engine.cpp core/src/engine/schedule.cpp
-  core/src/engine/live_edit.cpp core/src/engine/notes.cpp core/modetable/modetable.cpp
+  core/src/engine/live_edit.cpp core/src/engine/bypass_query.cpp core/src/engine/notes.cpp
+  core/modetable/modetable.cpp
   "${_pmo_modetable_cpp}")
 set_target_properties(pmo_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(pmo_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core/include)

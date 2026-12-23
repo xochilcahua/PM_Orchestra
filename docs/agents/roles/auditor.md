@@ -14,3 +14,4 @@ The gate (full suite, check scripts, sanitizers, Linux CI) has already passed, a
 4. Evidence that matches what you can reproduce. Licences, and vendored files identical to their pinned commit.
 
 Give one line per part, `#N part P VERDICT: PASS` or `FAIL`, then findings with file:line and what you saw. Mark each BLOCKING (wrong result, missed criterion, weakened test, licence problem, broken build) or LATER. At most 80 words per part.
+- Give every wait loop a time limit, and leave no command running when you report.

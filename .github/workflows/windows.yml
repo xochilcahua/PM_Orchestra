@@ -66,6 +66,8 @@ jobs:
         if: always()
         shell: pwsh
         run: |
+          $env:PMO_SETTINGS_DIR = (New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ("pmo-settings-" + [guid]::NewGuid()))).FullName
+          $env:PMO_SETTINGS_GUARD = "1"
           $asset = "clap-validator-0.4.1-127-g152b982-windows.zip"
           curl.exe -fsSL "https://github.com/free-audio/clap-validator/releases/download/0.4.1/$asset" -o $asset
           if ($LASTEXITCODE -ne 0) { throw "cannot download $asset" }
@@ -87,6 +89,8 @@ jobs:
         if: always()
         shell: pwsh
         run: |
+          $env:PMO_SETTINGS_DIR = (New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ("pmo-settings-" + [guid]::NewGuid()))).FullName
+          $env:PMO_SETTINGS_GUARD = "1"
           $validator = Get-ChildItem build\validator-build -Recurse -Filter validator.exe -ErrorAction SilentlyContinue | Select-Object -First 1
           if (-not $validator) { throw "validator.exe not built" }
           $vst3 = "build\pm_orchestra_assets\VST3\PM Orchestra.vst3"

@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "name": "LEGACY T6A",
+  "future_patch": {
+    "keep": [
+      1,
+      2,
+      3
+    ]
+  },
+  "settings": {
+    "polyphony": 4,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 7,
+    "safety_limiter": true,
+    "future_setting": "kept"
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "vca",
+      "density": "future-mode",
+      "pos": [
+        60,
+        80
+      ],
+      "future_module": {
+        "a": true
+      },
+      "params": {
+        "gain": 0.25,
+        "future_param": 9
+      }
+    },
+    {
+      "id": 2,
+      "type": "filter",
+      "pos": [
+        300,
+        80
+      ],
+      "params": {
+        "response": 0
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "future_cable": [
+        1
+      ]
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "param": "cutoff"
+      },
+      "amount": 0.25
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "cutoff",
+      "label": "Brightness",
+      "slot": 4,
+      "future_exposed": {
+        "x": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 16,
+    "mono": true,
+    "legato": true,
+    "glide_time": 0.015,
+    "note_priority": "low",
+    "rate_class": "high",
+    "block_size": 32,
+    "seed": 987654321,
+    "safety_limiter": false
+  },
+  "modules": [],
+  "cables": [],
+  "exposed": []
+}

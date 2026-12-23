@@ -18,6 +18,14 @@ typedef struct pmo_live_probe {
   void (*set_controller)(const clap_plugin_t*, int, float);
   void (*release_controller)(const clap_plugin_t*, int);
   float (*controller_position)(const clap_plugin_t*, int);
+  bool (*set_exposed_group)(const clap_plugin_t*, int, const char*);
+  bool (*set_exposed_widget)(const clap_plugin_t*, int, int);
+  bool (*set_exposed_curve)(const clap_plugin_t*, int, int);
+  bool (*set_exposed_visible)(const clap_plugin_t*, int, bool);
+  bool (*set_cable_amount)(const clap_plugin_t*, uint32_t, double);
+  bool (*load_starter)(const clap_plugin_t*, int);
+  void* (*editor)(const clap_plugin_t*);
+  bool (*engine_param)(const clap_plugin_t*, uint32_t, const char*, double*);
 } pmo_live_probe_t;
 
 #ifdef __cplusplus

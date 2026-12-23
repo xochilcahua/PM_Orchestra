@@ -6,12 +6,16 @@
 
 #include <imgui.h>
 #include <imgui_impl_opengl3.h>
+#include <pmo/controllers.h>
 #define PUGL_NO_INCLUDE_GL_H
 #include <pugl/gl.h>
 #include <pugl/pugl.h>
 
+#include <chrome/app.h>
 #include <controlbay/controlbay.h>
+#include <file_write.h>
 #include <meter/meter.h>
+#include <settings/app_settings.h>
 #include <modetable/mode_table_editor.h>
 #include <tad/font.h>
 #include <tad/theme.h>
@@ -39,6 +43,14 @@
 #define PMO_PUGL_CLASS_NAME "PMO_pmorchestra"
 #endif
 
+#ifndef PMO_UI_V14_CHROME
+#define PMO_UI_V14_CHROME 0
+#endif
+
+#if PMO_UI_V14_CHROME
+#include "v14_patchbay.h"
+#endif
+
 namespace pmo::gui {
 
 namespace {
@@ -51,6 +63,8 @@ struct PluginGui::Impl {
   ui::PatchEditor& ed_;
   ui::MeterFeed* meter_feed = nullptr;
   [[maybe_unused]] LiveControllers* controllers = nullptr;
+  bool standalone = false;
+  [[maybe_unused]] ui::AudioMidiHost* audio_midi = nullptr;
   ui::MeterLevels shown_meter{};
   ImGuiContext* ctx = nullptr;
   PuglWorld* world = nullptr;
@@ -59,6 +73,12 @@ struct PluginGui::Impl {
   std::unique_ptr<ui::ControlBay> controlbay;
   std::unique_ptr<ui::ModeTableEditor> modetable;
   std::unique_ptr<ui::WavetablePicker> wavetable;
+#if PMO_UI_V14_CHROME
+  std::unique_ptr<ui::chrome::App> chrome;
+  std::unique_ptr<ui::ControlBayView> controlbay_view;
+  std::array<float, 3> shown_controllers{};
+  std::unique_ptr<V14PatchBay> patchbay_v14;
+#endif
   WidgetRegistry current;
   WidgetRegistry last;
   std::vector<std::string> names;
@@ -72,6 +92,9 @@ struct PluginGui::Impl {
   bool visible = false;
   int view_mode = 0;
   double last_time = 0.0;
+#if PMO_UI_V14_CHROME
+  double last_chrome_time = 0.0;
+#endif
   uint64_t frames = 0;
   uint64_t last_render_ns = 0;
   uint64_t redraw_requests = 0;
@@ -83,8 +106,10 @@ struct PluginGui::Impl {
   ui::Theme tad_theme;
   ui::FontSet tad_fonts;
 
-  Impl(ui::PatchEditor& editor, ui::MeterFeed* meter, LiveControllers* live_controllers)
-      : ed_(editor), meter_feed(meter), controllers(live_controllers) {
+  Impl(ui::PatchEditor& editor, ui::MeterFeed* meter, LiveControllers* live_controllers, bool standalone_host = false,
+       ui::AudioMidiHost* audio_host = nullptr)
+      : ed_(editor), meter_feed(meter), controllers(live_controllers), standalone(standalone_host),
+        audio_midi(audio_host) {
     ctx = ImGui::CreateContext();
     if (ctx == nullptr) return;
     g_imgui_contexts.fetch_add(1, std::memory_order_relaxed);
@@ -127,6 +152,22 @@ struct PluginGui::Impl {
     controlbay = std::make_unique<ui::ControlBay>(ed_);
     modetable = std::make_unique<ui::ModeTableEditor>(ed_);
     wavetable = std::make_unique<ui::WavetablePicker>(ed_);
+#if PMO_UI_V14_CHROME
+    chrome = std::make_unique<ui::chrome::App>(ed_);
+    chrome->set_on_loaded([this] {
+      modetable->close();
+      wavetable->close();
+    });
+    controlbay_view = std::make_unique<ui::ControlBayView>(ed_, tad_theme, tad_fonts, meter_feed, controllers);
+    if (controllers != nullptr)
+      for (int i = 0; i < 3; ++i)
+        shown_controllers[size_t(i)] = controllers->position(static_cast<pmo::Controller>(i));
+    patchbay_v14 = std::make_unique<V14PatchBay>(
+        ed_, tad_theme, tad_fonts, *modetable, *wavetable, *chrome,
+        standalone ? ui::HostMode::Standalone : ui::HostMode::Plugin, audio_midi);
+    patchbay_v14->set_on_settings_changed([this] { mark_dirty(); });
+    patchbay_v14->attach_controlbay(*controlbay_view);
+#endif
     last_edit_revision = ed_.edit_revision();
     const char* initial = "patch.json";
     std::copy(initial, initial + std::strlen(initial) + 1, file_path.begin());
@@ -152,25 +193,27 @@ struct PluginGui::Impl {
   }
 
   void save_file() {
-    std::ofstream out(file_path.data(), std::ios::binary | std::ios::trunc);
-    if (!out) {
-      ed_.set_message("Cannot write " + std::string(file_path.data()));
-      mark_dirty();
-      return;
-    }
     const std::string text = ed_.save();
-    out.write(text.data(), std::streamsize(text.size()));
-    if (!out) ed_.set_message("Cannot write " + std::string(file_path.data()));
+    std::string error;
+    if (!ui::write_file_atomic(file_path.data(), text, error)) ed_.set_message(error);
     mark_dirty();
   }
 
   ~Impl() { shutdown(); }
 
   void shutdown() {
+#if PMO_UI_V14_CHROME
+    if (controlbay_view) controlbay_view->cancel_drag();
+    patchbay_v14.reset();
+#endif
     patchbay.reset();
     controlbay.reset();
     modetable.reset();
     wavetable.reset();
+#if PMO_UI_V14_CHROME
+    controlbay_view.reset();
+    chrome.reset();
+#endif
     if (ctx == nullptr) return;
     ImGui::SetCurrentContext(ctx);
     if (gl_ready && view != nullptr && realized) {
@@ -238,6 +281,9 @@ struct PluginGui::Impl {
       case PUGL_FLUSH:
         break;
       case PUGL_CLOSE:
+#if PMO_UI_V14_CHROME
+        if (controlbay_view) controlbay_view->cancel_drag();
+#endif
         visible = false;
         break;
       default:
@@ -252,6 +298,7 @@ struct PluginGui::Impl {
     const auto start = std::chrono::steady_clock::now();
     ImGui::SetCurrentContext(ctx);
     ensure_gl_loader();
+    tad_theme.apply_to_context(&tad_fonts);
     const double now = puglGetTime(world);
     ImGuiIO& io = ImGui::GetIO();
     io.DeltaTime = last_time > 0.0 ? float(std::clamp(now - last_time, 1.0 / 1000.0, 0.1)) : 1.0f / 60.0f;
@@ -277,11 +324,31 @@ struct PluginGui::Impl {
     last_edit_revision = ed_.edit_revision();
     text_focus = io.WantTextInput;
     if (meter_feed != nullptr) shown_meter = meter_feed->read();
+#if PMO_UI_V14_CHROME
+    if (controllers != nullptr)
+      for (int i = 0; i < 3; ++i)
+        shown_controllers[size_t(i)] = controllers->position(static_cast<pmo::Controller>(i));
+#endif
     dirty = false;
     ++frames;
   }
 
+#if PMO_UI_V14_CHROME
+  void draw_scene_v14() {
+    const ImVec2 ds = ImGui::GetIO().DisplaySize;
+    const ui::Rect viewport{0.0f, 0.0f, ds.x, ds.y};
+    chrome->draw(tad_theme, tad_fonts, ds.x, ds.y,
+                 [this, viewport](const Rect& stage) { patchbay_v14->draw(stage, viewport); });
+    patchbay_v14->handle_shortcuts();
+    modetable->draw("Mode Table");
+    wavetable->draw("Wavetable");
+  }
+#endif
+
   void draw_scene() {
+#if PMO_UI_V14_CHROME
+    draw_scene_v14();
+#else
     const ImVec2 ds = ImGui::GetIO().DisplaySize;
     constexpr ImGuiWindowFlags kBarFlags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings |
                                            ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoNav |
@@ -329,11 +396,13 @@ struct PluginGui::Impl {
       controlbay->draw(0.0f, 30.0f, ds.x, ds.y - 30.0f);
     modetable->draw("Mode Table");
     wavetable->draw("Wavetable");
+#endif
   }
 };
 
-PluginGui::PluginGui(ui::PatchEditor& editor, ui::MeterFeed* meter, LiveControllers* controllers)
-    : impl_(std::make_unique<Impl>(editor, meter, controllers)) {}
+PluginGui::PluginGui(ui::PatchEditor& editor, ui::MeterFeed* meter, LiveControllers* controllers, bool standalone,
+                     ui::AudioMidiHost* audio_midi)
+    : impl_(std::make_unique<Impl>(editor, meter, controllers, standalone, audio_midi)) {}
 PluginGui::~PluginGui() = default;
 
 bool PluginGui::ok() const { return impl_ && impl_->ctx != nullptr && impl_->world != nullptr && impl_->view != nullptr; }
@@ -383,6 +452,9 @@ bool PluginGui::show() {
 
 bool PluginGui::hide() {
   if (!ok() || !impl_->realized) return false;
+#if PMO_UI_V14_CHROME
+  if (impl_->controlbay_view) impl_->controlbay_view->cancel_drag();
+#endif
   impl_->visible = false;
   return puglHide(impl_->view) == PUGL_SUCCESS;
 }
@@ -431,6 +503,16 @@ void PluginGui::tick() {
   if (!ok()) return;
   puglUpdate(impl_->world, 0.0);
   if (!impl_->visible || impl_->view == nullptr) return;
+#if PMO_UI_V14_CHROME
+  if (impl_->chrome) {
+    const double now = puglGetTime(impl_->world);
+    const float dt = impl_->last_chrome_time > 0.0
+                         ? float(std::clamp(now - impl_->last_chrome_time, 0.0, 0.1))
+                         : 0.0f;
+    impl_->last_chrome_time = now;
+    if (impl_->chrome->update(dt)) impl_->dirty = true;
+  }
+#endif
   bool meter_changed = false;
   if (impl_->meter_feed != nullptr) {
     const ui::MeterLevels now = impl_->meter_feed->read();
@@ -439,8 +521,16 @@ void PluginGui::tick() {
                     now.rms[0] != impl_->shown_meter.rms[0] ||
                     now.rms[1] != impl_->shown_meter.rms[1];
   }
+  bool controller_changed = false;
+#if PMO_UI_V14_CHROME
+  if (impl_->controllers != nullptr)
+    for (int i = 0; i < 3; ++i)
+      controller_changed = controller_changed ||
+                           impl_->controllers->position(static_cast<pmo::Controller>(i)) !=
+                               impl_->shown_controllers[size_t(i)];
+#endif
   const bool changed = impl_->dirty || impl_->settle_frames > 0 || impl_->text_focus || meter_changed ||
-                       impl_->ed_.edit_revision() != impl_->last_edit_revision;
+                       controller_changed || impl_->ed_.edit_revision() != impl_->last_edit_revision;
   if (!changed) return;
   impl_->dirty = false;
   if (impl_->settle_frames > 0) --impl_->settle_frames;
@@ -476,6 +566,13 @@ void PluginGui::inject_mouse_button(int button, bool down) {
   if (!ok()) return;
   ImGui::SetCurrentContext(impl_->ctx);
   ImGui::GetIO().AddMouseButtonEvent(button, down);
+  impl_->mark_dirty();
+}
+
+void PluginGui::inject_mouse_wheel(float dx, float dy) {
+  if (!ok()) return;
+  ImGui::SetCurrentContext(impl_->ctx);
+  ImGui::GetIO().AddMouseWheelEvent(dx, dy);
   impl_->mark_dirty();
 }
 

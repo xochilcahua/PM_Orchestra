@@ -1,0 +1,9 @@
+Audit fixes 2 Release full ctest
+command: DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer cmake --build build/t3-release -j 3 && ctest --test-dir build/t3-release -j 3 --output-on-failure
+result: exit 0, 100% tests passed out of 177
+
+ 12/177 Test  #32: plugin_window ....................   Passed    4.15 sec
+ 23/177 Test  #95: ui_T3 ............................   Passed    2.18 sec
+ 58/177 Test  #31: plugin_alloc .....................   Passed    0.14 sec
+100% tests passed out of 177
+Total Test time (real) = 312.20 sec

@@ -1,0 +1,13 @@
+modules=101
+controls=64
+warmups=6
+runs=9
+size=800x500
+min_ms=0.055708
+median_ms=0.055834
+max_ms=0.056125
+size=1344x756
+min_ms=0.102292
+median_ms=0.102459
+max_ms=0.102584
+budget_ms=4

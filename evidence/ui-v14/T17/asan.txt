@@ -1,0 +1,25 @@
+Test project /src/pm-orchestra/.worktrees/ui-t6b/build/t6b-asan
+      Start 100: ui_T6b
+      Start 103: ui_T9a
+ 1/10 Test #103: ui_T9a ...........................   Passed   20.52 sec
+      Start  97: ui_T4b
+ 2/10 Test  #97: ui_T4b ...........................   Passed   17.47 sec
+      Start 101: ui_T7
+ 3/10 Test #100: ui_T6b ...........................   Passed   40.74 sec
+      Start  99: ui_T6a
+ 4/10 Test #101: ui_T7 ............................   Passed   11.44 sec
+      Start  30: plugin_edits
+ 5/10 Test  #30: plugin_edits .....................   Passed    0.31 sec
+      Start  31: plugin_alloc
+ 6/10 Test  #99: ui_T6a ...........................   Passed    9.11 sec
+      Start  47: module_bypass
+ 7/10 Test  #47: module_bypass ....................   Passed    0.17 sec
+      Start 105: ui_T9b
+ 8/10 Test  #31: plugin_alloc .....................   Passed    0.29 sec
+      Start 106: ui_T17
+ 9/10 Test #105: ui_T9b ...........................   Passed   12.78 sec
+10/10 Test #106: ui_T17 ...........................   Passed   12.84 sec
+
+100% tests passed out of 10
+
+Total Test time (real) =  62.88 sec

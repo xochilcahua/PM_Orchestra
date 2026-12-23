@@ -1,0 +1,4 @@
+T3 switch-over flag PMO_UI_V14_CHROME (CMake option, default OFF)
+default build: cmake --build build/t3-release --target pmo_plugin_gui -j 3 -> exit 0 (old top bar/file bar path compiled and plugin_window ctest passed)
+flag ON build: cmake -S . -B build/t3-release -DPMO_UI_V14_CHROME=ON && cmake --build build/t3-release --target pmo_plugin_gui -j 3 -> exit 0 (new chrome path compiled; ui_T3 covers chrome::App)
+flag reset to OFF for full ctest.

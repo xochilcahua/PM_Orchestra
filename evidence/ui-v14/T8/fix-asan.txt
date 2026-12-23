@@ -1,0 +1,29 @@
+Audit fixes ASan+UBSan -O1 touched tests
+
+=== test_ui_T3
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:  12 |  12 passed | 0 failed | 0 skipped
+[doctest] assertions: 649 | 649 passed | 0 failed |
+[doctest] Status: SUCCESS!
+
+=== test_ui_T8
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:   16 |   16 passed | 0 failed | 0 skipped
+[doctest] assertions: 2841 | 2841 passed | 0 failed |
+[doctest] Status: SUCCESS!
+
+=== test_standalone_audio_midi_host
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:  2 |  2 passed | 0 failed | 0 skipped
+[doctest] assertions: 54 | 54 passed | 0 failed |
+[doctest] Status: SUCCESS!
+
+=== test_modetable_editor
+[doctest] run with "--help" for options
+===============================================================================
+[doctest] test cases:    8 |    8 passed | 0 failed | 0 skipped
+[doctest] assertions: 1426 | 1426 passed | 0 failed |
+[doctest] Status: SUCCESS!

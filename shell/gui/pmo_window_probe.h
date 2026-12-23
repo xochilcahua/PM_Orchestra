@@ -34,6 +34,7 @@ typedef struct pmo_window_probe {
   const char* (*message)(const clap_plugin_t*);
   uint64_t (*last_render_ns)(const clap_plugin_t*);
   uint64_t (*redraw_requests)(const clap_plugin_t*);
+  void (*inject_mouse_wheel)(const clap_plugin_t*, float, float);
 } pmo_window_probe_t;
 
 #ifdef __cplusplus

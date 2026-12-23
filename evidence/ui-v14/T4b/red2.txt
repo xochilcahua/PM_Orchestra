@@ -1,0 +1,60 @@
+TEST CASE:  T4b editor marks, bypass appearance and error appearance come from real state
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:227: ERROR: CHECK( opened_calls == 1 ) is NOT correct!
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:233: ERROR: CHECK( opened_calls == 1 ) is NOT correct!
+TEST CASE:  T4b compact rows share label and readout columns with no clipped text
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:516: ERROR: CHECK( l.w() == doctest::Approx(labels.front().w()) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:516: ERROR: CHECK( l.w() == doctest::Approx(labels.front().w()) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:516: ERROR: CHECK( l.w() == doctest::Approx(labels.front().w()) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:519: ERROR: CHECK( v.x0 == doctest::Approx(values.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:520: ERROR: CHECK( v.w() == doctest::Approx(values.front().w()) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:519: ERROR: CHECK( v.x0 == doctest::Approx(values.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:520: ERROR: CHECK( v.w() == doctest::Approx(values.front().w()) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:519: ERROR: CHECK( v.x0 == doctest::Approx(values.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:520: ERROR: CHECK( v.w() == doctest::Approx(values.front().w()) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:523: ERROR: CHECK( c.x0 == doctest::Approx(controls.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:524: ERROR: CHECK( c.x1 == doctest::Approx(controls.front().x1) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:524: ERROR: CHECK( c.x1 == doctest::Approx(controls.front().x1) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:523: ERROR: CHECK( c.x0 == doctest::Approx(controls.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:523: ERROR: CHECK( c.x0 == doctest::Approx(controls.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:524: ERROR: CHECK( c.x1 == doctest::Approx(controls.front().x1) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:527: ERROR: CHECK( t.x0 == doctest::Approx(tracks.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:528: ERROR: CHECK( t.x1 == doctest::Approx(tracks.front().x1) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:528: ERROR: CHECK( t.x1 == doctest::Approx(tracks.front().x1) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:527: ERROR: CHECK( t.x0 == doctest::Approx(tracks.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:527: ERROR: CHECK( t.x0 == doctest::Approx(tracks.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:528: ERROR: CHECK( t.x1 == doctest::Approx(tracks.front().x1) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:516: ERROR: CHECK( l.w() == doctest::Approx(labels.front().w()) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:516: ERROR: CHECK( l.w() == doctest::Approx(labels.front().w()) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:516: ERROR: CHECK( l.w() == doctest::Approx(labels.front().w()) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:519: ERROR: CHECK( v.x0 == doctest::Approx(values.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:520: ERROR: CHECK( v.w() == doctest::Approx(values.front().w()) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:519: ERROR: CHECK( v.x0 == doctest::Approx(values.front().x0) ) is NOT correct!
+  logged: envelope
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_boxes.cpp:520: ERROR: CHECK( v.w() == doctest::Approx(values.front().w()) ) is NOT correct!
+  logged: envelope

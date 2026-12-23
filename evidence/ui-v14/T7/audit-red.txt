@@ -1,0 +1,79 @@
+[  5%] Built target pmo_stb_image_write
+[ 10%] Built target pmo_imgui
+[ 15%] Built target pmo_core
+[ 20%] Built target pmo_imgui_opengl3
+[ 25%] Built target pmo_pugl
+[ 25%] Built target pmo_modules_note_in
+[ 25%] Built target pmo_modules_voice_mix
+[ 25%] Built target pmo_modules_vca
+[ 25%] Built target pmo_modules_mixer
+[ 25%] Built target pmo_modules_envelope
+[ 30%] Built target pmo_modules_noise
+[ 30%] Built target pmo_modules_lfo
+[ 35%] Built target pmo_modules_analog_osc
+[ 35%] Built target pmo_modules_operator
+[ 35%] Built target pmo_modules_additive
+[ 40%] Built target pmo-build-wavetables
+[ 40%] Built target pmo_modules_filter
+[ 45%] Built target pmo_modules_eq
+[ 45%] Built target pmo_modules_analog_filter
+[ 45%] Built target pmo_modules_drive
+[ 45%] Built target pmo_modules_compressor
+[ 45%] Built target pmo_modules_chorus
+[ 45%] Built target pmo_modules_phaser
+[ 45%] Built target pmo_modules_freq_shifter
+[ 45%] Built target pmo_modules_delay
+[ 45%] Built target pmo_modules_reverb
+[ 45%] Built target pmo_modules_modal
+[ 50%] Built target pmo_modules_strike
+[ 50%] Built target pmo_modules_particles
+[ 55%] Built target pmo_node_editor
+[ 55%] Built target pmo_modules_blown
+[ 60%] Built target pmo_analyze
+[ 60%] Built target pmo_modules_wavetable
+[ 60%] Built target pmo_notes
+[ 65%] Built target pmo_gui_harness
+[ 65%] Built target pmo_render
+[ 65%] Built target pmo_meter
+[ 75%] Built target pmo_tad
+[ 75%] Built target pmo_mcp
+[ 85%] Built target pmo_patchbay
+[ 90%] Built target pmo_modetable_editor
+[ 90%] Built target pmo_wavetable_picker
+[ 95%] Built target pmo_controlbay
+[100%] Built target pmo_chrome
+[100%] Built target pmo_plugin_gui
+[100%] Built target pmo_shell_impl
+[100%] Building CXX object tests/CMakeFiles/test_plugin_edits.dir/test_plugin_edits.cpp.o
+/src/pm-orchestra/.worktrees/ui-t7/tests/test_plugin_edits.cpp:307:12: error: no member named 'set_exposed_group' in 'pmo::ui::PatchEditor'
+  307 |   CHECK(ed.set_exposed_group(4, "TIMBRE"));
+      |         ~~ ^
+/src/pm-orchestra/.worktrees/ui-t7/tests/test_plugin_edits.cpp:316:12: error: no member named 'set_exposed_widget' in 'pmo::ui::PatchEditor'
+  316 |   CHECK(ed.set_exposed_widget(4, pmo::ControlWidget::TickSlider));
+      |         ~~ ^
+/src/pm-orchestra/.worktrees/ui-t7/tests/test_plugin_edits.cpp:322:12: error: no member named 'set_exposed_curve' in 'pmo::ui::PatchEditor'
+  322 |   CHECK(ed.set_exposed_curve(4, pmo::ControlCurve::Exp));
+      |         ~~ ^
+/src/pm-orchestra/.worktrees/ui-t7/tests/test_plugin_edits.cpp:328:12: error: no member named 'set_exposed_visible' in 'pmo::ui::PatchEditor'
+  328 |   CHECK(ed.set_exposed_visible(4, false));
+      |         ~~ ^
+/src/pm-orchestra/.worktrees/ui-t7/tests/test_plugin_edits.cpp:335:18: error: no member named 'set_exposed_group' in 'pmo::ui::PatchEditor'
+  335 |   CHECK_FALSE(ed.set_exposed_group(99, "NOPE"));
+      |               ~~ ^
+/src/pm-orchestra/.worktrees/ui-t7/tests/test_plugin_edits.cpp:336:18: error: no member named 'set_exposed_widget' in 'pmo::ui::PatchEditor'
+  336 |   CHECK_FALSE(ed.set_exposed_widget(99, pmo::ControlWidget::Knob));
+      |               ~~ ^
+/src/pm-orchestra/.worktrees/ui-t7/tests/test_plugin_edits.cpp:337:18: error: no member named 'set_exposed_curve' in 'pmo::ui::PatchEditor'
+  337 |   CHECK_FALSE(ed.set_exposed_curve(99, pmo::ControlCurve::Linear));
+      |               ~~ ^
+/src/pm-orchestra/.worktrees/ui-t7/tests/test_plugin_edits.cpp:338:18: error: no member named 'set_exposed_visible' in 'pmo::ui::PatchEditor'
+  338 |   CHECK_FALSE(ed.set_exposed_visible(99, true));
+      |               ~~ ^
+/src/pm-orchestra/.worktrees/ui-t7/tests/test_plugin_edits.cpp:371:6: error: no member named 'replace_patch_silently' in 'pmo::ui::PatchEditor'
+  371 |   ed.replace_patch_silently(silent);
+      |   ~~ ^
+9 errors generated.
+make[3]: *** [tests/CMakeFiles/test_plugin_edits.dir/test_plugin_edits.cpp.o] Error 1
+make[2]: *** [tests/CMakeFiles/test_plugin_edits.dir/all] Error 2
+make[1]: *** [tests/CMakeFiles/test_plugin_edits.dir/rule] Error 2
+make: *** [test_plugin_edits] Error 2

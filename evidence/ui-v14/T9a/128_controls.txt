@@ -1,0 +1,4 @@
+requested_exposed=128
+control_slots=0..63
+loaded_ok=0
+error=exposed[64].slot: Control Slot 0 is already used by Exposed Control "cutoff" of Module 1

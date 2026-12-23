@@ -1,0 +1,13 @@
+TEST CASE:  T4b shared format and parse table roundtrips every real Parameter at 50 values
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_param_format.cpp:129: FATAL ERROR: REQUIRE( parse_param_value(p, inspector_text, parsed) ) is NOT correct!
+TEST CASE:  T4b shared parser accepts k K kHz ms s percent dB st ct and other shown units
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_param_format.cpp:173: ERROR: CHECK( v == doctest::Approx(1500.0) ) is NOT correct!
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_param_format.cpp:175: ERROR: CHECK( v == doctest::Approx(2000.0) ) is NOT correct!
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_param_format.cpp:179: ERROR: CHECK( v == doctest::Approx(1500.0) ) is NOT correct!
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_param_format.cpp:181: ERROR: CHECK( v == doctest::Approx(2500.0) ) is NOT correct!
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_param_format.cpp:189: ERROR: CHECK( v == doctest::Approx(12.0) ) is NOT correct!
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_param_format.cpp:192: FATAL ERROR: REQUIRE( parse_param_value(phase, "50 %", v) ) is NOT correct!
+TEST CASE:  T4b box value entry commits on change and leaves unchanged text unchanged
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T4b/test_param_format.cpp:79: FATAL ERROR: REQUIRE( rig.h().has(base + "/edit") ) is NOT correct!
+TEST CASE:  T7 Inspector shared entry accepts Delay Low Cut default text and never commits unchanged text
+/src/pm-orchestra/.worktrees/ui-t4b/tests/ui/T7/test_param_format_entry.cpp:30: FATAL ERROR: REQUIRE( parse_param_value(low_cut, default_text, parsed) ) is NOT correct!

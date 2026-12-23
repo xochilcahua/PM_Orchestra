@@ -1,0 +1,7 @@
+Audit fix red run (tests first)
+command: DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer cmake --build build/t3-release --target test_ui_T3 test_ui_T8 test_standalone_audio_midi_host -j 3
+result: test_ui_T3 failed to compile because shell/ui/file_write.h does not exist yet
+
+FAILED: [code=1] tests/CMakeFiles/test_ui_T3.dir/ui/T3/test_file_write.cpp.o 
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T3/test_file_write.cpp:5:10: fatal error: 'file_write.h' file not found
+ninja: build stopped: subcommand failed.

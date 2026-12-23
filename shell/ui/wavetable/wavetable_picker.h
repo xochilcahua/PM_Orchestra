@@ -7,11 +7,14 @@
 
 namespace pmo::ui {
 
+class PatchHistory;
+
 class WavetablePicker {
  public:
   explicit WavetablePicker(PatchEditor& editor) : ed_(editor) {}
 
   void open(uint32_t module);
+  void set_history(PatchHistory* history) { history_ = history; }
   void close();
   bool is_open() const { return open_; }
   uint32_t module() const { return module_; }
@@ -27,6 +30,7 @@ class WavetablePicker {
   std::string category_ = "all";
   std::array<char, 512> import_path_{};
   std::string message_;
+  PatchHistory* history_ = nullptr;
 };
 
 }

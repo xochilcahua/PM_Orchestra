@@ -1,0 +1,10 @@
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+BENCH t4a_baseline_present_patchbay modules=100 size=800x500 median_ms=1.3744
+BENCH t4a_baseline_present_patchbay modules=100 size=1344x756 median_ms=1.3885
+BENCH t4a_canvas_100 size=800x500 median_ms=0.0983 budget_ms=40.0
+BENCH t4a_canvas_100 size=1344x756 median_ms=0.0956 budget_ms=40.0
+===============================================================================
+[doctest] test cases:   15 |   15 passed | 0 failed | 0 skipped
+[doctest] assertions: 7156 | 7156 passed | 0 failed |
+[doctest] Status: SUCCESS!

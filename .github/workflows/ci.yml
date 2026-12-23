@@ -56,6 +56,8 @@ jobs:
         run: grep -o 'BENCH [^&<]*' build/junit.xml
       - name: clap-validator 0.4.1
         run: |
+          export PMO_SETTINGS_DIR="$(mktemp -d)"
+          export PMO_SETTINGS_GUARD=1
           asset=clap-validator-0.4.1-127-g152b982-ubuntu-22.04.zip
           curl -fsSL -o "$asset" "https://github.com/free-audio/clap-validator/releases/download/0.4.1/$asset"
           echo "49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90  $asset" | sha256sum -c -
@@ -65,6 +67,8 @@ jobs:
           cv/clap-validator validate "build/pm_orchestra_assets/PM Orchestra.clap"
       - name: VST3 validator
         run: |
+          export PMO_SETTINGS_DIR="$(mktemp -d)"
+          export PMO_SETTINGS_GUARD=1
           cmake --build build --target vst3_validator
           v=$(find build/validator-build -name validator -type f -perm -u+x | head -n 1)
           "$v" "build/pm_orchestra_assets/PM Orchestra.vst3"

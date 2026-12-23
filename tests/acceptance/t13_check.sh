@@ -4,6 +4,7 @@ set -u
 set -o pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || exit 2
+. "$ROOT/tests/acceptance/settings_env.sh"
 PARTS="${*:-1 2 3}"
 DIR=build/t13
 FIX=tests/engine/fixtures

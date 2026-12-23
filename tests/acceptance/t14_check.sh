@@ -4,6 +4,7 @@ set -u
 set -o pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || exit 2
+. "$ROOT/tests/acceptance/settings_env.sh"
 mkdir -p evidence/14 evidence/41
 FAILS=()
 pass() { echo "PASS: $*"; }

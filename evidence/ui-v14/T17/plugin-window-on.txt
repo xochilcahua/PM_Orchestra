@@ -1,0 +1,93 @@
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:575:
+TEST CASE:  plugin_window: GL read-back screenshot shows named Patch Bay boxes
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:603: FATAL ERROR: REQUIRE( rect_of(host.plug, name.c_str(), r) ) is NOT correct!
+  values: REQUIRE( false )
+  logged: box/Note In#1
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:621:
+TEST CASE:  plugin_window: Patch Bay screenshot shows a musical Patch without overlaps
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:649: FATAL ERROR: REQUIRE( rect_of(host.plug, name.c_str(), boxes[i]) ) is NOT correct!
+  values: REQUIRE( false )
+  logged: box/Note In#1
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:666:
+TEST CASE:  plugin_window: an injected edit is heard in the render and the saved state matches
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:700: FATAL ERROR: REQUIRE( rect_of(plug, "outlet/Strike#2/Out", from) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:778:
+TEST CASE:  plugin_window: Control Bay slider edits the running Engine
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:804: FATAL ERROR: REQUIRE( rect_of(plug, "param/VCA#2/gain", row) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:872:
+TEST CASE:  plugin_window: live Parameter edit matches the exact Engine Slot render
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:898: FATAL ERROR: REQUIRE( rect_of(plug, "view/controlbay", tab) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:963:
+TEST CASE:  plugin_window: Mode Table edit changes Modal with no step above -40 dB
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:990: FATAL ERROR: REQUIRE( rect_of(plug, "data/open/Modal#2", open) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1055:
+TEST CASE:  plugin_window: Mode Table edit preserves the table_a and table_b wrapper
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1067: FATAL ERROR: REQUIRE( rect_of(plug, "data/open/Modal#2", open) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1107:
+TEST CASE:  plugin_window: picking a factory Wavetable changes the Wavetable sound
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1133: FATAL ERROR: REQUIRE( rect_of(plug, "data/open/Wavetable#1", open) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1181:
+TEST CASE:  plugin_window: no allocContext leak detected, CoreAnalytics returned false
+ation on the audio thread during a scripted 30 s GUI session
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1191: FATAL ERROR: REQUIRE( rect_of(plug, "view/controlbay", tab) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1391:
+TEST CASE:  plugin_window: output meters show the stereo output next to the view switch
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1411: FATAL ERROR: REQUIRE( rect_of(plug, "meter", meter) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1452:
+TEST CASE:  plugin_window: two instances draw and ObjC pugl classes are prefixed
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1475: FATAL ERROR: REQUIRE( rect_of(a.plug, "box/Strike#2", r) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1524:
+TEST CASE:  plugin_window: pugl recipe and Delete in a text field keeps the Module
+
+/src/pm-orchestra/.worktrees/ui-t6b/tests/test_plugin_window.cpp:1541: FATAL ERROR: REQUIRE( rect_of(plug, "box/Strike#2", box) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+[doctest] test cases:   15 |    3 passed | 12 failed | 0 skipped
+[doctest] assertions: 2217 | 2205 passed | 12 failed |
+[doctest] Status: FAILURE!

@@ -1,0 +1,16 @@
+T9a ASan+UBSan -O1 touched tests (test_ui_T9a)
+command: cmake -S . -B build/t9a-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_CXX_FLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" && cmake --build build/t9a-asan --target test_ui_T9a -j 3 && (cd build/t9a-asan/tests && ASAN_OPTIONS=detect_leaks=0 ./test_ui_T9a --no-version)
+result: exit 0, 0 sanitizer reports
+
+      |                ^~~~~~~~~~~~
+1 warning generated.
+[117/119] Building CXX object tests/CMakeFiles/test_ui_T9a.dir/ui/T9a/test_layout.cpp.o
+[118/119] Linking CXX executable tests/test_ui_T9a
+ld: warning: ignoring duplicate libraries: 'libpmo_core.a', 'shell/gui_harness/libpmo_gui_harness.a', 'shell/ui/libpmo_patchbay.a', 'shell/ui/tad/libpmo_tad.a'
+[doctest] run with "--help" for options
+BENCH t9a_controlbay_100 size=800x500 median_ms=0.3728 budget_ms=40.0
+BENCH t9a_controlbay_100 size=1344x756 median_ms=0.5649 budget_ms=40.0
+===============================================================================
+[doctest] test cases:    13 |    13 passed | 0 failed | 0 skipped
+[doctest] assertions: 45709 | 45709 passed | 0 failed |
+[doctest] Status: SUCCESS!

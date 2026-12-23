@@ -1,0 +1,4 @@
+T4a tests committed before implementation:
+tests/ui/T4a/test_canvas.cpp:4:10: fatal error: 'patchbay/canvas.h' file not found
+tests/ui/T4a/test_golden.cpp:5:10: fatal error: 'patchbay/canvas.h' file not found
+tests/ui/T4a/test_navigation.cpp:4:10: fatal error: 'patchbay/canvas.h' file not found

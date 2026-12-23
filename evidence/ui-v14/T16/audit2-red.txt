@@ -1,0 +1,152 @@
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:120:
+TEST CASE:  V14 window: saving over a read-only target keeps the old file and shows the error
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:137: ERROR: CHECK( slurp(target) == "OLD PATCH BYTES" ) is NOT correct!
+  values: CHECK( {
+  "format": 1,
+  "name": "T17 BYPASS",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "density": "min",
+      "params": {},
+      "pos": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "type": "vca",
+      "density": "exp",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "type": "audio_out",
+      "density": "min",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        520,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "density": "exp",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 6,
+        "level": 0.8,
+        "mix": 1.0,
+        "model": 0
+      },
+      "pos": [
+        280,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 0,
+      "group": "LEVEL",
+      "widget": "knob",
+      "curve": "LINEAR",
+      "visible": true
+    }
+  ]
+}
+ == OLD PATCH BYTES )
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:138: ERROR: CHECK( rig.has("alert") ) is NOT correct!
+  values: CHECK( false )
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:139: ERROR: CHECK( rig.app().state().alert.visible ) is NOT correct!
+  values: CHECK( false )
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:140: ERROR: CHECK( rig.app().state().alert.message.find("Permission denied") != std::string::npos ) is NOT correct!
+  values: CHECK( 18446744073709551615 != 18446744073709551615 )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:149:
+TEST CASE:  V14 window: theme, accent and UI scale load when the window opens
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:161: ERROR: CHECK( rig.h().theme().mode() == ThemeMode::Dark ) is NOT correct!
+  values: CHECK( 0 == 1 )
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:162: ERROR: CHECK( rig.h().theme().accent_hex() == "#6C3B8E" ) is NOT correct!
+  values: CHECK( #C93B2B == #6C3B8E )
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:163: ERROR: CHECK( rig.h().theme().scale_percent() == 150 ) is NOT correct!
+  values: CHECK( 100 == 150 )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:166:
+TEST CASE:  V14 window: settings save on change and commit a drag once
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:174: FATAL ERROR: REQUIRE( fs::exists(user_settings_path()) ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:239:
+TEST CASE:  V14 window: two plugin instances write the same settings file without damaging it
+
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T16/test_audit_fixes.cpp:256: FATAL ERROR: REQUIRE( parsed.is_object() ) is NOT correct!
+  values: REQUIRE( false )
+
+===============================================================================
+[doctest] test cases:  4 |  0 passed | 4 failed | 4 skipped
+[doctest] assertions: 21 | 12 passed | 9 failed |
+[doctest] Status: FAILURE!

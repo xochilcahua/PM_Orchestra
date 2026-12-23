@@ -65,6 +65,10 @@ add_executable(test_shell_entry test_shell_entry.cpp)
 target_link_libraries(test_shell_entry PRIVATE pmo_shell_impl doctest::doctest ${CMAKE_DL_LIBS})
 pmo_link_modules(test_shell_entry)
 add_test(NAME shell_entry COMMAND test_shell_entry)
+add_executable(test_standalone_audio_midi_host test_standalone_audio_midi_host.cpp)
+target_link_libraries(test_standalone_audio_midi_host PRIVATE pmo_shell_impl doctest::doctest ${CMAKE_DL_LIBS})
+target_include_directories(test_standalone_audio_midi_host PRIVATE ${CMAKE_SOURCE_DIR}/shell ${CMAKE_SOURCE_DIR}/shell/ui)
+add_test(NAME standalone_audio_midi_host COMMAND test_standalone_audio_midi_host)
 find_package(Threads REQUIRED)
 add_executable(test_plugin test_plugin.cpp)
 target_link_libraries(test_plugin PRIVATE pmo_shell_impl pmo_core pmo_analyze nlohmann_json::nlohmann_json doctest::doctest t57_modules Threads::Threads ${CMAKE_DL_LIBS})
@@ -72,6 +76,12 @@ target_include_directories(test_plugin PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 pmo_link_modules(test_plugin)
 add_test(NAME plugin COMMAND test_plugin)
 set_tests_properties(plugin PROPERTIES TIMEOUT 600)
+add_executable(test_plugin_edits test_plugin_edits.cpp)
+target_link_libraries(test_plugin_edits PRIVATE pmo_shell_impl pmo_core nlohmann_json::nlohmann_json doctest::doctest Threads::Threads ${CMAKE_DL_LIBS})
+target_include_directories(test_plugin_edits PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/shell/gui)
+pmo_link_modules(test_plugin_edits)
+add_test(NAME plugin_edits COMMAND test_plugin_edits)
+set_tests_properties(plugin_edits PROPERTIES TIMEOUT 600)
 add_executable(test_plugin_alloc test_plugin_alloc.cpp)
 target_link_libraries(test_plugin_alloc PRIVATE pmo_shell_impl doctest::doctest t57_modules ${CMAKE_DL_LIBS})
 target_include_directories(test_plugin_alloc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -81,8 +91,11 @@ set_tests_properties(plugin_alloc PROPERTIES TIMEOUT 600)
 if(APPLE)
   add_executable(test_plugin_window
     test_plugin_window.cpp
+    window/t16_alloc.cpp
     window/window_host.mm
-    window/window_test_modules.cpp)
+    window/window_test_modules.cpp
+    window/t16_window_cases.cpp
+    window/t16_walkthrough.cpp)
   target_link_libraries(test_plugin_window PRIVATE
     pmo_shell_impl pmo_core pmo_patchbay pmo_controlbay pmo_analyze
     nlohmann_json::nlohmann_json doctest::doctest stb_image_write)
@@ -97,7 +110,13 @@ if(APPLE)
     PMO_WINDOW_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/window/fixtures"
     PMO_WINDOW_EXPECTED="${CMAKE_CURRENT_SOURCE_DIR}/window/expected_edit_patch.json"
     PMO_METER_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/59"
-    PMO_RENDER_EXE="$<TARGET_FILE:pmo-render>")
+    PMO_RENDER_EXE="$<TARGET_FILE:pmo-render>"
+    PMO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+  if(PMO_UI_V14_CHROME)
+    target_compile_definitions(test_plugin_window PRIVATE PMO_UI_V14_CHROME=1)
+  else()
+    target_compile_definitions(test_plugin_window PRIVATE PMO_UI_V14_CHROME=0)
+  endif()
   add_dependencies(test_plugin_window pmo-render)
   add_test(NAME plugin_window COMMAND test_plugin_window)
   set_tests_properties(plugin_window PROPERTIES TIMEOUT 600)
@@ -149,6 +168,10 @@ target_compile_definitions(test_patch_json PRIVATE
   PMO_PATCH_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/patch/fixtures")
 target_compile_definitions(test_patch_fields PRIVATE
   PMO_PATCH_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/patch/fixtures")
+pmo_add_t9_test(module_bypass module/test_bypass.cpp)
+pmo_link_modules(test_module_bypass)
+pmo_add_t9_test(core_bypass_return core/test_bypass_return.cpp)
+pmo_link_modules(test_core_bypass_return)
 
 foreach(_fixture a b dup)
   add_library(t9_fixture_${_fixture} OBJECT module/fixture_${_fixture}.cpp)
@@ -364,4 +387,36 @@ foreach(_ticket IN ITEMS T2a T2b T3 T4a T4b T5 T6a T6b T7 T8 T9a T10 T9b T11 T12
     add_test(NAME ui_${_ticket} COMMAND test_ui_${_ticket})
     set_tests_properties(ui_${_ticket} PROPERTIES TIMEOUT 600)
   endif()
+endforeach()
+
+foreach(_ticket T4a T4b T5 T6a T6b T7 T9a T9b T10 T16 T17)
+  if(TARGET test_ui_${_ticket})
+    pmo_link_modules(test_ui_${_ticket})
+    target_include_directories(test_ui_${_ticket} PRIVATE ${CMAKE_SOURCE_DIR}/modules)
+  endif()
+endforeach()
+
+if(TARGET test_ui_T17)
+  target_sources(test_ui_T17 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui/v14_patchbay.cpp)
+  target_include_directories(test_ui_T17 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui)
+endif()
+
+if(TARGET test_ui_T16)
+  target_sources(test_ui_T16 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui/v14_patchbay.cpp)
+  target_include_directories(test_ui_T16 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui)
+endif()
+
+function(pmo_isolate_settings target)
+  if(TARGET ${target})
+    target_sources(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support/settings_isolation.cpp)
+    target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+  endif()
+endfunction()
+
+foreach(_target test_plugin test_plugin_edits test_plugin_alloc test_standalone_audio_midi_host test_shell_entry
+                 test_plugin_window testhost test_live_mcp)
+  pmo_isolate_settings(${_target})
+endforeach()
+foreach(_ticket T2a T2b T3 T4a T4b T5 T6a T6b T7 T8 T9a T10 T9b T11 T12 T13 T14a T14b T15 T16 T17)
+  pmo_isolate_settings(test_ui_${_ticket})
 endforeach()

@@ -9,6 +9,7 @@
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace pmo {
@@ -39,6 +40,7 @@ struct NodeCacheEntry {
   double host_rate = 0.0;
   std::shared_ptr<ModuleInstance> instance;
   std::vector<int> structural;
+  bool fade_capable = false;
 };
 
 struct StructuralRequest {
@@ -58,6 +60,7 @@ CompileResult compile(const Patch& patch, const Registry& registry, double host_
 CompileResult compile(const Patch& patch, const Registry& registry, double host_rate, NodeCache* cache);
 std::string dump(const CompiledSchedule& schedule);
 int output_converter_delay(int octaves);
+bool can_bypass(std::string_view type);
 
 struct Event {
   enum Kind : uint8_t {
@@ -110,13 +113,16 @@ class Engine {
   uint64_t scrub_events() const;
   uint64_t voice_guard_events() const;
   void set_note_end_callback(void* context, NoteEndFn callback);
-  bool post_schedule(std::unique_ptr<CompiledSchedule> next);
+  bool post_schedule(std::unique_ptr<CompiledSchedule> next, bool reset_values = false);
   bool post_param(uint32_t module, int index, float value);
+  bool post_slot(int slot, float value);
+  std::size_t queued_edits() const;
   std::unique_ptr<CompiledSchedule> poll_replaced();
   bool has_structural_request() const;
   std::vector<StructuralRequest> take_structural_requests();
   std::size_t live_structural_mailboxes();
   std::uint64_t full_structural_mailbox_posts() const;
+  bool param_value(uint32_t module, int index, float* value) const;
 
  private:
   struct Impl;
@@ -140,6 +146,7 @@ class PatchEditor {
   bool set_cable_amount(std::size_t index, double amount);
   bool set_data(uint32_t module, const Json& data);
   bool set_settings(const PatchSettings& settings);
+  bool set_bypass(uint32_t module, bool bypass);
   bool flush(Engine& engine);
   void idle(Engine& engine);
 

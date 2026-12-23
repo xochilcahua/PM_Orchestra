@@ -1,0 +1,3 @@
+T9b Control Bay switch-over flag PMO_UI_V14_CHROME (CMake option, default OFF)
+flag OFF: clean Release build build/t9b-final built pmo_plugin_gui and full ctest 174/174 passed (old ControlBay remains the old path fallback)
+flag ON: cmake -S . -B build/t9b-chrome -G Ninja -DCMAKE_BUILD_TYPE=Release -DPMO_UI_V14_CHROME=ON && cmake --build build/t9b-chrome --target pmo_plugin_gui -j 3 -> exit 0 (v14 chrome draws ControlBayView with the deck)

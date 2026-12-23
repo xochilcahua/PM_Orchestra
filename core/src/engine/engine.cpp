@@ -39,13 +39,16 @@ Quantum quantum_of(const CompiledSchedule::Impl& schedule) {
 }
 
 struct QueuedEdit {
-  enum class Kind : uint8_t { Swap, Param };
+  enum class Kind : uint8_t { Swap, Param, Slot };
   Kind kind = Kind::Swap;
   CompiledSchedule* schedule = nullptr;
   uint32_t module = 0;
   int index = 0;
   float value = 0.0f;
+  bool reset_values = false;
 };
+
+constexpr int kMaxQueuedSwaps = 64;
 
 using Stereo = std::array<std::vector<float>, 2>;
 
@@ -76,6 +79,14 @@ struct Engine::Impl {
   dsp::SafetyLimiter limiter;
   moodycamel::ReaderWriterQueue<QueuedEdit> edit_queue;
   moodycamel::ReaderWriterQueue<CompiledSchedule*> return_queue;
+  std::atomic<int> queued_swaps{0};
+  struct HeldSlot {
+    uint64_t after = 0;
+    float value = 0.0f;
+  };
+  std::array<HeldSlot, kControlSlots> held_slots{};
+  uint64_t held_mask = 0;
+  uint64_t edits_taken = 0;
   std::atomic<bool> structural_notify{false};
   std::shared_ptr<MailboxStats> mailbox_stats = std::make_shared<MailboxStats>();
   std::vector<std::weak_ptr<StructuralMailbox>> mailbox_refs;
@@ -167,56 +178,89 @@ struct Engine::Impl {
     while (deferred_count < kMaxDeferred) {
       QueuedEdit edit;
       if (!edit_queue.try_dequeue(edit)) break;
-      if (edit.kind == QueuedEdit::Kind::Param) {
-        if (ParamSource* param = schedule->find_param(edit.module, edit.index))
-          param->set_all(edit.value, 0, true);
-        continue;
+      apply_edit(edit, frame);
+      ++edits_taken;
+      release_held_slots();
+    }
+  }
+
+  void hold_slot(int slot, float value) {
+    const size_t pending = edit_queue.size_approx();
+    if (pending == 0) return;
+    held_slots[size_t(slot)] = {edits_taken + uint64_t(pending), value};
+    held_mask |= uint64_t(1) << slot;
+  }
+
+  void release_held_slots() {
+    if (held_mask == 0) return;
+    for (int slot = 0; slot < kControlSlots; ++slot) {
+      const uint64_t bit = uint64_t(1) << slot;
+      if ((held_mask & bit) == 0 || held_slots[size_t(slot)].after > edits_taken) continue;
+      held_mask &= ~bit;
+      schedule->set_slot_value(slot, held_slots[size_t(slot)].value, 0, true);
+    }
+  }
+
+  void set_param(uint32_t module, int index, float value, int frame, bool at_block_start) {
+    ParamSource* param = schedule->find_param(module, index);
+    if (param == nullptr) return;
+    if (param->info().structural)
+      schedule->post_structural(module, index, param->info(), value);
+    else
+      param->set_all(value, frame, at_block_start);
+  }
+
+  void apply_edit(const QueuedEdit& edit, int frame) {
+    if (edit.kind == QueuedEdit::Kind::Param) {
+      set_param(edit.module, edit.index, edit.value, 0, true);
+      return;
+    }
+    if (edit.kind == QueuedEdit::Kind::Slot) {
+      schedule->set_slot_value(edit.index, edit.value, 0, true);
+      return;
+    }
+    queued_swaps.fetch_sub(1, std::memory_order_acq_rel);
+    std::unique_ptr<CompiledSchedule> next(edit.schedule);
+    if (!next) return;
+    sync_guard();
+    CompiledSchedule::Impl& ni = next->impl();
+    if (ni.block != schedule->block || ni.octaves != schedule->octaves ||
+        ni.host_rate != schedule->host_rate || ni.internal_rate != schedule->internal_rate) {
+      push_return(next.release(), 0);
+      return;
+    }
+    for (size_t side = 0; side < 2; ++side) {
+      swap_old_last[side] = host_out[side].empty() ? 0.0f : host_out[side].back();
+      swap_old_prev[side] = host_out[side].size() >= 2
+                                ? host_out[side][host_out[side].size() - 2]
+                                : swap_old_last[side];
+      if (ni.output_signature[side] != schedule->output_signature[side]) {
+        swap_corr[side].pending = true;
+        swap_corr[side].active = false;
       }
-      std::unique_ptr<CompiledSchedule> next(edit.schedule);
-      if (!next) continue;
-      sync_guard();
-      CompiledSchedule::Impl& ni = next->impl();
-      if (ni.block != schedule->block || ni.octaves != schedule->octaves ||
-          ni.host_rate != schedule->host_rate || ni.internal_rate != schedule->internal_rate) {
-        push_return(next.release(), 0);
-        continue;
-      }
-      for (size_t side = 0; side < 2; ++side) {
-        swap_old_last[side] = host_out[side].empty() ? 0.0f : host_out[side].back();
-        swap_old_prev[side] = host_out[side].size() >= 2
-                                  ? host_out[side][host_out[side].size() - 2]
-                                  : swap_old_last[side];
-        if (ni.output_signature[side] != schedule->output_signature[side]) {
-          swap_corr[side].pending = true;
-          swap_corr[side].active = false;
-        }
-      }
-      const bool replace_all = ni.polyphony != schedule->polyphony || ni.groups != schedule->groups;
-      const bool voice_settings_changed =
-          ni.mono != schedule->mono || ni.legato != schedule->legato ||
-          ni.glide_time != schedule->glide_time || ni.note_priority != schedule->note_priority;
-      if (replace_all) {
-        ni.notes.copy_sustain_from(schedule->notes);
-        ni.notes.copy_controllers_from(schedule->notes);
-        schedule->end_all_voices();
-        CompiledSchedule* old = owner.release();
-        owner = std::move(next);
-        schedule = &owner->impl();
-        schedule->note_end_ctx = note_end_ctx;
-        schedule->note_end_fn = note_end_fn;
-        schedule->note_end_frame = frame;
-        guard_seen = schedule->guard_events;
-        push_return(old, 0);
-      } else {
-        schedule->take_graph_from(ni);
-        guard_seen = schedule->guard_events;
-        if (voice_settings_changed)
-          schedule->apply_voice_settings(ni.mono, ni.legato, ni.note_priority, ni.glide_time);
-        if (schedule->has_active_fades())
-          push_return(next.release(), schedule->fade_frames);
-        else
-          push_return(next.release(), 0);
-      }
+    }
+    const bool replace_all = ni.polyphony != schedule->polyphony || ni.groups != schedule->groups;
+    const bool voice_settings_changed =
+        ni.mono != schedule->mono || ni.legato != schedule->legato ||
+        ni.glide_time != schedule->glide_time || ni.note_priority != schedule->note_priority;
+    if (replace_all) {
+      ni.notes.copy_sustain_from(schedule->notes);
+      ni.notes.copy_controllers_from(schedule->notes);
+      schedule->end_all_voices();
+      CompiledSchedule* old = owner.release();
+      owner = std::move(next);
+      schedule = &owner->impl();
+      schedule->note_end_ctx = note_end_ctx;
+      schedule->note_end_fn = note_end_fn;
+      schedule->note_end_frame = frame;
+      guard_seen = schedule->guard_events;
+      push_return(old, 0);
+    } else {
+      const bool keep_old = schedule->take_graph_from(ni, edit.reset_values);
+      guard_seen = schedule->guard_events;
+      if (voice_settings_changed)
+        schedule->apply_voice_settings(ni.mono, ni.legato, ni.note_priority, ni.glide_time);
+      push_return(next.release(), keep_old ? schedule->fade_frames : 0);
     }
   }
 
@@ -255,15 +299,12 @@ struct Engine::Impl {
     const int frame = inner_frame(host_frame);
     const bool at_block_start = host_frame == 0;
     if (event.kind == Event::Param) {
-      if (ParamSource* param = schedule->find_param(event.module, event.index)) {
-        if (param->info().structural)
-          schedule->post_structural(event.module, event.index, param->info(), event.value);
-        else
-          param->set_all(event.value, frame, at_block_start);
-      }
+      set_param(event.module, event.index, event.value, frame, at_block_start);
     } else if (event.kind == Event::Slot) {
-      if (event.index >= 0 && event.index < kControlSlots)
+      if (event.index >= 0 && event.index < kControlSlots) {
         schedule->set_slot_value(event.index, event.value, frame, at_block_start);
+        hold_slot(event.index, event.value);
+      }
     } else if (event.kind == Event::ParamMod) {
       schedule->set_param_mod(event.index, event.value, event.port, event.channel, event.key,
                               event.note_id, frame, at_block_start);
@@ -435,12 +476,13 @@ void Engine::set_note_end_callback(void* context, NoteEndFn callback) {
   impl_->schedule->note_end_fn = callback;
 }
 
-bool Engine::post_schedule(std::unique_ptr<CompiledSchedule> next) {
+bool Engine::post_schedule(std::unique_ptr<CompiledSchedule> next, bool reset_values) {
   if (!next) return false;
   const CompiledSchedule::Impl& ni = next->impl();
   if (ni.block != impl_->shape_block || ni.octaves != impl_->shape_octaves ||
       ni.host_rate != impl_->shape_host_rate || ni.internal_rate != impl_->shape_internal_rate)
     return false;
+  if (impl_->queued_swaps.load(std::memory_order_acquire) >= kMaxQueuedSwaps) return false;
   impl_->prune_mailboxes();
   auto mailbox = std::make_shared<StructuralMailbox>(
       size_t(std::max(1, next->impl().structural_count)) + 1, &impl_->structural_notify,
@@ -452,7 +494,10 @@ bool Engine::post_schedule(std::unique_ptr<CompiledSchedule> next) {
   QueuedEdit edit;
   edit.kind = QueuedEdit::Kind::Swap;
   edit.schedule = raw;
+  edit.reset_values = reset_values;
+  impl_->queued_swaps.fetch_add(1, std::memory_order_acq_rel);
   if (!impl_->edit_queue.try_enqueue(edit)) {
+    impl_->queued_swaps.fetch_sub(1, std::memory_order_acq_rel);
     raw->impl().mailbox = nullptr;
     raw->impl().mailbox_holder.reset();
     next.reset(raw);
@@ -470,6 +515,17 @@ bool Engine::post_param(uint32_t module, int index, float value) {
   edit.value = value;
   return impl_->edit_queue.try_enqueue(edit);
 }
+
+bool Engine::post_slot(int slot, float value) {
+  if (slot < 0 || slot >= kControlSlots) return false;
+  QueuedEdit edit;
+  edit.kind = QueuedEdit::Kind::Slot;
+  edit.index = slot;
+  edit.value = value;
+  return impl_->edit_queue.try_enqueue(edit);
+}
+
+std::size_t Engine::queued_edits() const { return impl_->edit_queue.size_approx(); }
 
 std::unique_ptr<CompiledSchedule> Engine::poll_replaced() {
   CompiledSchedule* raw = nullptr;
@@ -506,6 +562,14 @@ std::size_t Engine::live_structural_mailboxes() {
 
 std::uint64_t Engine::full_structural_mailbox_posts() const {
   return uint64_t(impl_->mailbox_stats->full.load(std::memory_order_relaxed));
+}
+
+bool Engine::param_value(uint32_t module, int index, float* value) const {
+  if (!impl_ || value == nullptr) return false;
+  ParamSource* param = impl_->schedule->find_param(module, index);
+  if (param == nullptr) return false;
+  *value = param->current_choice();
+  return true;
 }
 
 int Engine::latency() const {

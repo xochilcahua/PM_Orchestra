@@ -127,7 +127,7 @@ void Ui::step() {
   raster_update_textures(dd);
   impl_->prev_hash = impl_->hash;
   impl_->hash = hash_draw_data(dd);
-  raster_render(dd, impl_->cfg.dpi_scale, impl_->cfg.clear, impl_->image);
+  if (impl_->cfg.rasterize) raster_render(dd, impl_->cfg.dpi_scale, impl_->cfg.clear, impl_->image);
   impl_->last = std::move(impl_->current);
   impl_->current = WidgetRegistry{};
   ++impl_->frames;

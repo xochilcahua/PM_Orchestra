@@ -1,0 +1,79 @@
+[doctest] doctest version is "2.5.0"
+[doctest] run with "--help" for options
+===============================================================================
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:574:
+TEST CASE:  bypass audit: every Module toggles smoothly with random and extreme Parameters in both directions
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=additive on=0.022381 off=0.0212449 worst_ratio=0.48955
+  logged: type := additive
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=analog_filter on=0.105822 off=0.109505 worst_ratio=0.718158
+  logged: type := analog_filter
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=analog_osc on=0.0734058 off=0.0709301 worst_ratio=0.694468
+  logged: type := analog_osc
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=blown on=0.140474 off=0.185599 worst_ratio=0.658421
+  logged: type := blown
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=chorus on=0.00403428 off=0.0040458 worst_ratio=0.797595
+  logged: type := chorus
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=compressor on=0.8 off=0.802116 worst_ratio=0.797595
+  logged: type := compressor
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=delay on=0.00403428 off=0.0040458 worst_ratio=0.797595
+  logged: type := delay
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=drive on=0.0941122 off=0.0988442 worst_ratio=0.80028
+  logged: type := drive
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=envelope on=0.0490484 off=0.1 worst_ratio=0.702142
+  logged: type := envelope
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=eq on=0.0118076 off=0.0118344 worst_ratio=0.797595
+  logged: type := eq
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=filter on=0.00443448 off=0.00412631 worst_ratio=0.813467
+  logged: type := filter
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=freq_shifter on=0.302995 off=0.323355 worst_ratio=0.797595
+  logged: type := freq_shifter
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=lfo on=0.199045 off=0.000306774 worst_ratio=0.702232
+  logged: type := lfo
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=mixer on=0.00642937 off=0.00637944 worst_ratio=0.704533
+  logged: type := mixer
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=modal on=0.0501148 off=0.0448703 worst_ratio=0.623651
+  logged: type := modal
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=noise on=0.142654 off=0.142452 worst_ratio=0.826577
+  logged: type := noise
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=operator on=0.0860481 off=0.0860329 worst_ratio=0.701262
+  logged: type := operator
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=particles on=0 off=0 worst_ratio=0
+  logged: type := particles
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=phaser on=0.0123516 off=0.0111838 worst_ratio=0.797595
+  logged: type := phaser
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=reverb on=0.00403428 off=0.0040458 worst_ratio=0.797595
+  logged: type := reverb
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=strike on=0.610348 off=0.656033 worst_ratio=0.65147
+  logged: type := strike
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=vca on=0.00403428 off=0.0040458 worst_ratio=0.797595
+  logged: type := vca
+
+/src/pm-orchestra/.worktrees/ui-c2/tests/engine/test_engine_bypass_audit.cpp:614: MESSAGE: BENCH bypass_param_audit type=wavetable on=0 off=0 worst_ratio=0
+  logged: type := wavetable
+
+===============================================================================
+[doctest] test cases:    8 |    8 passed | 0 failed | 0 skipped
+[doctest] assertions: 4977 | 4977 passed | 0 failed |
+[doctest] Status: SUCCESS!

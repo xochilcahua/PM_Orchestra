@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Ask one Antigravity model one self-contained question through the official agy CLI.
+
+  agy-ask [--model helium-medium|helium-high|neon-medium] [--edit] [--follow ID] [--minutes N] < brief.md
+
+Prints the answer; the conversation id and token use go to stderr. Runs in the current folder.
+Read-only (plan mode) unless --edit is given.
+Exit code: 0 answered, 1 agy failed, gave no answer or was denied an action, 2 wrong use.
+"""
+import argparse, json, os, shutil, subprocess, sys
+
+MODELS = {"helium-medium": "gemini-helium-medium", "helium-high": "gemini-helium-high", "neon-medium": "gemini-4-neon-medium"}
+
+p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+p.add_argument("--model", choices=MODELS, default="helium-medium")
+p.add_argument("--edit", action="store_true")
+p.add_argument("--follow", metavar="ID")
+p.add_argument("--minutes", type=int, default=10)
+a = p.parse_args()
+
+agy = os.environ.get("AGY") or shutil.which("agy") or os.path.expanduser("~/.gemini/bin/agy")
+if not os.access(agy, os.X_OK):
+    sys.exit("agy not found: install Antigravity's CLI or set AGY to its path")
+prompt = "" if sys.stdin.isatty() else sys.stdin.read().strip()
+if not prompt:
+    p.error("the brief comes on standard input")
+
+cmd = [agy, "-p", prompt, "--model", MODELS[a.model], "--output-format", "json",
+       "--print-timeout", f"{a.minutes}m", "--mode", "accept-edits" if a.edit else "plan"]
+if a.follow:
+    cmd += ["--conversation", a.follow]
+try:
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=a.minutes * 60 + 60)
+except subprocess.TimeoutExpired:
+    sys.exit(f"agy did not answer within {a.minutes + 1} minutes")
+try:
+    out = json.loads(r.stdout)
+except ValueError:
+    out = None
+if not isinstance(out, dict):
+    sys.exit(f"agy exit {r.returncode}, no JSON: {(r.stderr or r.stdout)[-800:]}")
+
+answer = (out.get("response") or "").strip()
+denied = out.get("denied_actions") or []
+if answer:
+    print(answer)
+print(f"model {a.model}  conversation {out.get('conversation_id')}  usage {json.dumps(out.get('usage'))}", file=sys.stderr)
+if denied:
+    print(f"denied: {json.dumps(denied)[:800]}", file=sys.stderr)
+if r.returncode or not answer:
+    print(f"failed: exit {r.returncode}, status {out.get('status')}, {(str(out.get('error') or r.stderr))[-400:]}", file=sys.stderr)
+sys.exit(1 if r.returncode or not answer or denied else 0)

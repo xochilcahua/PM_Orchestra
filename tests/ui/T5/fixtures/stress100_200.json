@@ -1,0 +1,2919 @@
+{
+  "format": 1,
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 0,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        56,
+        56
+      ]
+    },
+    {
+      "id": 2,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        246,
+        56
+      ]
+    },
+    {
+      "id": 3,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        436,
+        56
+      ]
+    },
+    {
+      "id": 4,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        626,
+        56
+      ]
+    },
+    {
+      "id": 5,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        816,
+        56
+      ]
+    },
+    {
+      "id": 6,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1006,
+        56
+      ]
+    },
+    {
+      "id": 7,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1196,
+        56
+      ]
+    },
+    {
+      "id": 8,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1386,
+        56
+      ]
+    },
+    {
+      "id": 9,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1576,
+        56
+      ]
+    },
+    {
+      "id": 10,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1766,
+        56
+      ]
+    },
+    {
+      "id": 11,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        56,
+        181
+      ]
+    },
+    {
+      "id": 12,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        246,
+        181
+      ]
+    },
+    {
+      "id": 13,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        436,
+        181
+      ]
+    },
+    {
+      "id": 14,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        626,
+        181
+      ]
+    },
+    {
+      "id": 15,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        816,
+        181
+      ]
+    },
+    {
+      "id": 16,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1006,
+        181
+      ]
+    },
+    {
+      "id": 17,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1196,
+        181
+      ]
+    },
+    {
+      "id": 18,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1386,
+        181
+      ]
+    },
+    {
+      "id": 19,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1576,
+        181
+      ]
+    },
+    {
+      "id": 20,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1766,
+        181
+      ]
+    },
+    {
+      "id": 21,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        56,
+        306
+      ]
+    },
+    {
+      "id": 22,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        246,
+        306
+      ]
+    },
+    {
+      "id": 23,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        436,
+        306
+      ]
+    },
+    {
+      "id": 24,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        626,
+        306
+      ]
+    },
+    {
+      "id": 25,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        816,
+        306
+      ]
+    },
+    {
+      "id": 26,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1006,
+        306
+      ]
+    },
+    {
+      "id": 27,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1196,
+        306
+      ]
+    },
+    {
+      "id": 28,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1386,
+        306
+      ]
+    },
+    {
+      "id": 29,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1576,
+        306
+      ]
+    },
+    {
+      "id": 30,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1766,
+        306
+      ]
+    },
+    {
+      "id": 31,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        56,
+        431
+      ]
+    },
+    {
+      "id": 32,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        246,
+        431
+      ]
+    },
+    {
+      "id": 33,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        436,
+        431
+      ]
+    },
+    {
+      "id": 34,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        626,
+        431
+      ]
+    },
+    {
+      "id": 35,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        816,
+        431
+      ]
+    },
+    {
+      "id": 36,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1006,
+        431
+      ]
+    },
+    {
+      "id": 37,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1196,
+        431
+      ]
+    },
+    {
+      "id": 38,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1386,
+        431
+      ]
+    },
+    {
+      "id": 39,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1576,
+        431
+      ]
+    },
+    {
+      "id": 40,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1766,
+        431
+      ]
+    },
+    {
+      "id": 41,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        56,
+        556
+      ]
+    },
+    {
+      "id": 42,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        246,
+        556
+      ]
+    },
+    {
+      "id": 43,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        436,
+        556
+      ]
+    },
+    {
+      "id": 44,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        626,
+        556
+      ]
+    },
+    {
+      "id": 45,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        816,
+        556
+      ]
+    },
+    {
+      "id": 46,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1006,
+        556
+      ]
+    },
+    {
+      "id": 47,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1196,
+        556
+      ]
+    },
+    {
+      "id": 48,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1386,
+        556
+      ]
+    },
+    {
+      "id": 49,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1576,
+        556
+      ]
+    },
+    {
+      "id": 50,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1766,
+        556
+      ]
+    },
+    {
+      "id": 51,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        56,
+        681
+      ]
+    },
+    {
+      "id": 52,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        246,
+        681
+      ]
+    },
+    {
+      "id": 53,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        436,
+        681
+      ]
+    },
+    {
+      "id": 54,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        626,
+        681
+      ]
+    },
+    {
+      "id": 55,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        816,
+        681
+      ]
+    },
+    {
+      "id": 56,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1006,
+        681
+      ]
+    },
+    {
+      "id": 57,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1196,
+        681
+      ]
+    },
+    {
+      "id": 58,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1386,
+        681
+      ]
+    },
+    {
+      "id": 59,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1576,
+        681
+      ]
+    },
+    {
+      "id": 60,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1766,
+        681
+      ]
+    },
+    {
+      "id": 61,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        56,
+        806
+      ]
+    },
+    {
+      "id": 62,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        246,
+        806
+      ]
+    },
+    {
+      "id": 63,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        436,
+        806
+      ]
+    },
+    {
+      "id": 64,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        626,
+        806
+      ]
+    },
+    {
+      "id": 65,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        816,
+        806
+      ]
+    },
+    {
+      "id": 66,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1006,
+        806
+      ]
+    },
+    {
+      "id": 67,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1196,
+        806
+      ]
+    },
+    {
+      "id": 68,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1386,
+        806
+      ]
+    },
+    {
+      "id": 69,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1576,
+        806
+      ]
+    },
+    {
+      "id": 70,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1766,
+        806
+      ]
+    },
+    {
+      "id": 71,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        56,
+        931
+      ]
+    },
+    {
+      "id": 72,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        246,
+        931
+      ]
+    },
+    {
+      "id": 73,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        436,
+        931
+      ]
+    },
+    {
+      "id": 74,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        626,
+        931
+      ]
+    },
+    {
+      "id": 75,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        816,
+        931
+      ]
+    },
+    {
+      "id": 76,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1006,
+        931
+      ]
+    },
+    {
+      "id": 77,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1196,
+        931
+      ]
+    },
+    {
+      "id": 78,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1386,
+        931
+      ]
+    },
+    {
+      "id": 79,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1576,
+        931
+      ]
+    },
+    {
+      "id": 80,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1766,
+        931
+      ]
+    },
+    {
+      "id": 81,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        56,
+        1056
+      ]
+    },
+    {
+      "id": 82,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        246,
+        1056
+      ]
+    },
+    {
+      "id": 83,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        436,
+        1056
+      ]
+    },
+    {
+      "id": 84,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        626,
+        1056
+      ]
+    },
+    {
+      "id": 85,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        816,
+        1056
+      ]
+    },
+    {
+      "id": 86,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1006,
+        1056
+      ]
+    },
+    {
+      "id": 87,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1196,
+        1056
+      ]
+    },
+    {
+      "id": 88,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1386,
+        1056
+      ]
+    },
+    {
+      "id": 89,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1576,
+        1056
+      ]
+    },
+    {
+      "id": 90,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1766,
+        1056
+      ]
+    },
+    {
+      "id": 91,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        56,
+        1181
+      ]
+    },
+    {
+      "id": 92,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        246,
+        1181
+      ]
+    },
+    {
+      "id": 93,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        436,
+        1181
+      ]
+    },
+    {
+      "id": 94,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        626,
+        1181
+      ]
+    },
+    {
+      "id": 95,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        816,
+        1181
+      ]
+    },
+    {
+      "id": 96,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1006,
+        1181
+      ]
+    },
+    {
+      "id": 97,
+      "type": "vca",
+      "density": "min",
+      "pos": [
+        1196,
+        1181
+      ]
+    },
+    {
+      "id": 98,
+      "type": "drive",
+      "density": "min",
+      "pos": [
+        1386,
+        1181
+      ]
+    },
+    {
+      "id": 99,
+      "type": "analog_filter",
+      "density": "min",
+      "pos": [
+        1576,
+        1181
+      ]
+    },
+    {
+      "id": 100,
+      "type": "filter",
+      "density": "min",
+      "pos": [
+        1766,
+        1181
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 20,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 20,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 22,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 23,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 24,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 25,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 26,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 27,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 28,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 29,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 30,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 23,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 24,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 25,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 26,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 27,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 28,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 29,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 30,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 23,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 24,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 23,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 25,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 23,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 26,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 32,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 33,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 34,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 35,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 36,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 37,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 38,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 39,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 40,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 32,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 33,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 32,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 34,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 32,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 35,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 32,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 36,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 32,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 37,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 32,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 38,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 32,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 39,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 32,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 40,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 33,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 34,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 33,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 35,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 33,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 36,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 41,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 42,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 41,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 43,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 41,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 44,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 41,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 45,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 41,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 46,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 41,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 47,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 41,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 48,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 41,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 49,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 41,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 50,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 42,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 43,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 42,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 44,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 42,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 45,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 42,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 46,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 42,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 47,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 42,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 48,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 42,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 49,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 42,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 50,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 43,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 44,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 43,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 45,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 43,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 46,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 51,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 52,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 51,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 53,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 51,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 54,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 51,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 55,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 51,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 56,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 51,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 57,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 51,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 58,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 51,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 59,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 51,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 60,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 52,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 53,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 52,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 54,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 52,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 55,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 52,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 56,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 52,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 57,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 52,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 58,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 52,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 59,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 52,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 60,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 53,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 54,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 53,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 55,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 53,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 56,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 61,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 62,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 61,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 63,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 61,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 64,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 61,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 65,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 61,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 66,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 61,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 67,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 61,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 68,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 61,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 69,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 61,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 70,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 62,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 63,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 62,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 64,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 62,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 65,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 62,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 66,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 62,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 67,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 62,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 68,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 62,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 69,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 62,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 70,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 63,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 64,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 63,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 65,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 63,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 66,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 71,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 72,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 71,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 73,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 71,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 74,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 71,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 75,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 71,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 76,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 71,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 77,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 71,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 78,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 71,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 79,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 71,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 80,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 72,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 73,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 72,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 74,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 72,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 75,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 72,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 76,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 72,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 77,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 72,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 78,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 72,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 79,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 72,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 80,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 73,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 74,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 73,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 75,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 73,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 76,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 81,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 82,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 81,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 83,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 81,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 84,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 81,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 85,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 81,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 86,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 81,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 87,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 81,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 88,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 81,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 89,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 81,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 90,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 82,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 83,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 82,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 84,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 82,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 85,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 82,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 86,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 82,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 87,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 82,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 88,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 82,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 89,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 82,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 90,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 83,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 84,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 83,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 85,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 83,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 86,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 91,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 92,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 91,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 93,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 91,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 94,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 91,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 95,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 91,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 96,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 91,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 97,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 91,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 98,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 91,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 99,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 91,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 100,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 92,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 93,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 92,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 94,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 92,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 95,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 92,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 96,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 92,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 97,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 92,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 98,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 92,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 99,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 92,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 100,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 93,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 94,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 93,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 95,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 93,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 96,
+        "inlet": "in"
+      }
+    }
+  ],
+  "exposed": []
+}

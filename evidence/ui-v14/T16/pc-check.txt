@@ -1,0 +1,42 @@
+100% tests passed out of 176
+  BENCH vca ns_per_lane_second=9160.6 percent_one_core_per_voice=0.00092
+  BENCH mixer ns_per_lane_second=105187.5 percent_one_core_per_voice=0.01052
+  BENCH envelope ns_per_lane_second=327187.5 percent_one_core_per_voice=0.03272
+  BENCH lfo ns_per_lane_second=387093.8 percent_one_core_per_voice=0.03871
+  BENCH operator_1x ns_per_lane_second=653000.0 percent_one_core_per_voice=0.06530
+  BENCH operator_2x ns_per_lane_second=1102187.5 percent_one_core_per_voice=0.11022
+  BENCH operator_4x ns_per_lane_second=1882437.5 percent_one_core_per_voice=0.18...
+  BENCH additive ns_per_lane_second=962625.0 percent_one_core_per_voice=0.09626
+  BENCH wavetable-unison7-warp ns_per_lane_second=11961750.0 percent_one_core_per_voice=1.19617
+  BENCH wavetable-scaling per_voice=0.187529 fixed=-0.01571
+  BENCH wavetable ns_per_lane_second=2811375.0 percent_one_core_per_voice=0.28114
+  BENCH analog_filter_transistor ns_per_lane_second=1212937.5 percent_one_core_per_voice=0.12129
+  BENCH analog_filter_diode ns_per_lane_second=883187.5 percent_one_core_per_voice=0.08832
+  BENCH analog_filter_sallen_key ns_per_lane_second=461468.8 percent_one_cor...
+  BENCH drive ns_per_lane_second=714187.5 percent_one_core_per_voice=0.07142
+  BENCH compressor ns_per_lane_second=2952000.0 percent_one_core=1.18080
+  BENCH chorus ns_per_lane_second=1270500.0 percent_one_core=0.12705
+  BENCH chorus ns_per_lane_second=6534500.0 percent_one_core=0.65345
+  BENCH chorus ns_per_lane_second=2224000.0 percent_one_core=0.22240
+  BENCH chorus ns_per_lane_second=1269750.0 percent_one_core=0.12698
+  BENCH phaser ns_per_lane_second=1791312.5 percent_one_core_per_voice=0.17913
+  BENCH freq_shifter ns_per_lane_second=585000.0 percent_one_core_per_voice=0.05850
+  BENCH delay ns_per_lane_second=3487000.0 percent_one_core_per_voice=0.34870
+  BENCH strike ns_per_lane_second=413906.2 percent_one_core_per_voice=0.04139
+  BENCH particles density=1000 ns_per_lane_second=940437.5 percent_one_core_per_voice=0.09404
+  BENCH particles density=40000 ns_per_lane_second=1500187.5 percent_one_core_per_voice=0.15002
+  BENCH t2a_200_widgets median_ms=1.0192 budget_ms=4.0
+  BENCH ui_200_widgets median_ms=0.0626 budget_ms=4.0000 widgets=200
+  BENCH t4a_baseline_present_patchbay modules=100 size=800x500 median_ms=0.5974
+  BENCH t4a_baseline_present_patchbay modules=100 size=1344x756 median_ms=0.6425
+  BENCH t4a_canvas_100 size=800x500 median_ms=0.3039 budget_ms=4.0
+  BENCH t4a_canvas_100 size=1344x756 median_ms=0.3781 budget_ms=4.0
+  BENCH t4b_boxes_100 size=800x500 median_ms=0.3034 budget_ms=4.0
+  BENCH t4b_boxes_100 size=1344x756 median_ms=0.3776 budget_ms=4.0
+  BENCH t5_cables_100_200 size=800x500 median_ms=0.4263 budget_ms=4.0
+  BENCH t5_cables_100_200_move size=800x500 median_ms=0.4557 budget_ms=4.0
+  BENCH t5_cables_100_200 size=1344x756 median_ms=0.4968 budget_ms=4.0
+  BENCH t5_cables_100_200_move size=1344x756 median_ms=0.5466 budget_ms=4.0
+  BENCH t6a_arrange_100 median_ms=0.4476 budget_ms=4.0
+  BENCH t6a_frame_100 size=800x500 median_ms=0.0706 budget_ms=4.0
+pc-check: success 26ecbfe build 12s test 533s

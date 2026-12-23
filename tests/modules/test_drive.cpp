@@ -300,9 +300,17 @@ TEST_CASE("drive: crushers apply Drive, Bias, Level and fractional Crush to thei
       const long quant = std::lround(std::floor(double(cs.crush) + 0.5));
       const float gain = pmo::math::db_to_gain(cs.drive);
       const float pole = 0.995f;
+      const float u0 = cs.bias * gain;
       float counter = 0.0f;
-      float held = 0.0f;
-      float bx1 = 0.0f;
+      float held = model == 7 ? u0 : 0.0f;
+      float y0 = u0;
+      if (model == 6) {
+        const float steps0 = std::ldexp(1.0f, int(std::clamp(quant, 1L, 24L)) - 1);
+        const float q0 = u0 >= 0.0f ? std::floor(u0 * steps0 + 0.5f) / steps0
+                                    : -std::floor(-u0 * steps0 + 0.5f) / steps0;
+        y0 = std::min(1.0f, std::max(-1.0f, q0));
+      }
+      float bx1 = pmo::drive::steady_limited(y0, 1.0f);
       float by1 = 0.0f;
       int mismatches = 0;
       int first_bad = -1;
@@ -371,9 +379,18 @@ TEST_CASE("drive: moving crusher Parameters match the reference formulas") {
     c.bias_sig = bias;
     c.level_sig = level;
     const RigResult r = run_drive(c);
+    const float u0 = bias[0][0] * pmo::math::db_to_gain(drv[0][0]);
     float counter = 0.0f;
-    float held = 0.0f;
-    float bx1 = 0.0f;
+    float held = model == 7 ? u0 : 0.0f;
+    float y0 = u0;
+    if (model == 6) {
+      const long quant0 = std::clamp(std::lround(std::floor(double(crush[0][0]) + 0.5)), 1L, 24L);
+      const float steps0 = std::ldexp(1.0f, int(quant0) - 1);
+      const float q0 = u0 >= 0.0f ? std::floor(u0 * steps0 + 0.5f) / steps0
+                                  : -std::floor(-u0 * steps0 + 0.5f) / steps0;
+      y0 = std::min(1.0f, std::max(-1.0f, q0));
+    }
+    float bx1 = pmo::drive::steady_limited(y0, 1.0f);
     float by1 = 0.0f;
     int mismatches = 0;
     int first_bad = -1;

@@ -42,6 +42,7 @@ struct UiConfig {
   int height = 600;
   float dpi_scale = 1.0f;
   Rgba clear{32, 32, 32, 255};
+  bool rasterize = true;
 };
 
 class WidgetRegistry {

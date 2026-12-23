@@ -1,0 +1,10 @@
+T3 red run before implementation
+commit: see tests/ui/T3 and evidence/ui-v14/T3/api.md only
+command: DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer cmake --build build/t3-release --target test_ui_T3 -j 3
+result: failed compilation because shell/ui/chrome headers do not exist yet
+
+FAILED: [code=1] tests/CMakeFiles/test_ui_T3.dir/ui/T3/test_chrome.cpp.o
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T3/test_chrome.cpp:4:10: fatal error: 'chrome/alert.h' file not found
+FAILED: [code=1] tests/CMakeFiles/test_ui_T3.dir/ui/T3/test_files.cpp.o
+/src/pm-orchestra/.worktrees/ui-t3/tests/ui/T3/test_files.cpp:4:10: fatal error: 'chrome/alert.h' file not found
+ninja: build stopped: subcommand failed.

@@ -1,0 +1,266 @@
+{
+  "format": 1,
+  "name": "T6A COMMANDS",
+  "author": "PM Orchestra",
+  "tags": [
+    "t6a",
+    "commands"
+  ],
+  "notes": "Real Patch for command and undo tests.",
+  "settings": {
+    "polyphony": 16,
+    "mono": true,
+    "legato": true,
+    "glide_time": 0.015,
+    "note_priority": "low",
+    "rate_class": "high",
+    "block_size": 32,
+    "seed": 987654321,
+    "safety_limiter": false
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "analog_osc",
+      "label": "Main Osc",
+      "density": "exp",
+      "pos": [
+        420,
+        120
+      ],
+      "params": {
+        "coarse": 3.0,
+        "shape": 0.25,
+        "pulse_width": 0.4,
+        "unison": 2.0
+      }
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "density": "cmp",
+      "pos": [
+        120,
+        360
+      ],
+      "params": {
+        "attack": 0.02,
+        "decay": 0.25,
+        "sustain": 0.4,
+        "release": 0.5,
+        "attack_curve": 0.25
+      }
+    },
+    {
+      "id": 3,
+      "type": "vca",
+      "density": "cmp",
+      "pos": [
+        640,
+        330
+      ],
+      "params": {
+        "gain": 0.25
+      }
+    },
+    {
+      "id": 4,
+      "type": "filter",
+      "density": "exp",
+      "pos": [
+        860,
+        120
+      ],
+      "params": {
+        "response": 6,
+        "cutoff": 72.0,
+        "resonance": 0.2,
+        "gain": 6.0
+      }
+    },
+    {
+      "id": 5,
+      "type": "voice_mix",
+      "density": "min",
+      "pos": [
+        300,
+        600
+      ],
+      "params": {
+        "max_tail": 4.0
+      }
+    },
+    {
+      "id": 6,
+      "type": "reverb",
+      "density": "exp",
+      "pos": [
+        600,
+        620
+      ],
+      "params": {
+        "size": 0.6,
+        "decay": 2.4,
+        "mix": 0.35
+      }
+    },
+    {
+      "id": 7,
+      "type": "audio_out",
+      "density": "min",
+      "pos": [
+        950,
+        500
+      ],
+      "params": {
+        "gain": -1.0
+      }
+    },
+    {
+      "id": 8,
+      "type": "modal",
+      "bypass": true,
+      "density": "cmp",
+      "pos": [
+        100,
+        40
+      ],
+      "params": {
+        "modes": 31,
+        "pitch": 60.0,
+        "decay": 1.5,
+        "damping": 0.2,
+        "position": 0.25
+      },
+      "data": {
+        "table_a": {
+          "format": 1,
+          "name": "A",
+          "shape": "sin",
+          "modes": [
+            {
+              "ratio": 1,
+              "gain": 1,
+              "t60": 4,
+              "k": 1
+            }
+          ]
+        },
+        "table_b": {
+          "format": 1,
+          "name": "B",
+          "shape": "sin",
+          "modes": [
+            {
+              "ratio": 2,
+              "gain": 0.5,
+              "t60": 2,
+              "k": 2
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in"
+      }
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "param": "gain"
+      },
+      "amount": 0.5
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "right"
+      }
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "left"
+      }
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "right"
+      }
+    }
+  ],
+  "exposed": [
+    {
+      "module": 4,
+      "param": "cutoff",
+      "label": "CUTOFF",
+      "slot": 0,
+      "group": "TIMBRE",
+      "widget": "knob",
+      "curve": "EXP",
+      "visible": true
+    },
+    {
+      "module": 6,
+      "param": "mix",
+      "label": "MIX",
+      "slot": 3,
+      "group": "SPACE",
+      "widget": "vslider",
+      "curve": "LOG",
+      "visible": true
+    },
+    {
+      "module": 3,
+      "param": "gain",
+      "label": "LEVEL",
+      "slot": 5
+    }
+  ]
+}

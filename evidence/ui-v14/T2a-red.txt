@@ -1,0 +1,11 @@
+T2a red run before implementation
+commit be70616 (tests/ui/T2a and evidence/ui-v14/T2a-api.md only)
+
+Command:
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer cmake --build build/oc --target test_ui_T2a -j 3
+
+Result: failed compilation because shell/ui/tad/format.h and shell/ui/tad/value_widgets.h did not exist yet.
+
+tests/ui/T2a/gallery.cpp:2:10: fatal error: 'tad/format.h' file not found
+tests/ui/T2a/test_value_widgets.cpp:9:10: fatal error: 'tad/format.h' file not found
+ninja: build stopped: subcommand failed.

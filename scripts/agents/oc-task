@@ -6,6 +6,8 @@
   oc-task models                        # permitted models and their thinking levels
   oc-task list
   oc-task wait <name>                   # return when the session has finished; run it in the background
+  oc-task wait-idle [--limit minutes] <name...>  # return with reports when all have stopped, or at once when one
+                                        # fails, needs a permission, or left a dead job; run it in the background
   oc-task report <name> [chars]
   oc-task cost                          # tokens and value at list price, per session and in total
   oc-task say <name> <message...>      # continue a stopped session
@@ -32,7 +34,7 @@ def rules():
     r += [("shell", "*", "ask")]
     allowed = ("cmake", "ctest", "ninja", "ls", "pwd", "cat", "head", "tail", "wc", "grep", "rg", "sort", "uniq", "cut",
                "diff", "mkdir", "cp", "echo", "true", "cd", "find", "sed", "file",
-               "stat", "test", "[", "sleep", "which", "basename", "dirname", "tr", "xargs grep", "xargs head", "export", "bash tests/acceptance/", "./build", "build/", "git status", "git diff",
+               "stat", "test", "[", "which", "basename", "dirname", "tr", "xargs grep", "xargs head", "export", "bash tests/acceptance/", "./build", "build/", "git status", "git diff",
                "git log", "git show", "git add", "git commit", "git rev-parse", "git ls-files")
     for c in allowed:
         r += [("shell", c + "*" if c.endswith("/") or c == "./build" else c, "allow"), ("shell", c + " *", "allow")]
@@ -48,6 +50,7 @@ def rules():
                 "git merge-base", "git describe", "git restore --staged", "git cherry-pick", "git revert")
     r += [("shell", c + " *", "allow") for c in undoable]
     r += [("shell", "time " + c, "allow") for c in ("cmake *", "ctest *", "ninja", "ninja *", "bash tests/acceptance/*", "./build*", "build/*")]
+    r += [("shell", c + e, "deny") for c in ("sleep", "watch", "tail -f", "tail -F") for e in ("", " *")]
     for c in ("git push", "gh", "sudo", "opencode", "security", "osascript", "open", "find * -delete", "find * -exec", "find * -execdir", "find * -ok"):
         r += [("shell", c, "deny"), ("shell", c + " *", "deny")]
     return [dict(action=a, resource=p, effect=e) for a, p, e in r]
@@ -66,19 +69,37 @@ DEFAULT_MODEL = "opencode-go/deepseek-v4.1-flash"
 FREE_DEEPSEEK = "opencode/deepseek-v4.1-flash-free"
 
 
-def bg_running(tree):
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def bg_jobs(tree):
     d = tree if os.path.isabs(tree) else os.path.join(os.path.dirname(ROOT), tree)
     jobs = os.path.join(d, "build", "bg")
-    if not os.path.isdir(jobs):
-        return False
-    for f in os.listdir(jobs):
+    running, dead = [], []
+    for f in os.listdir(jobs) if os.path.isdir(jobs) else []:
         if f.endswith(".json"):
             try:
-                if json.load(open(os.path.join(jobs, f))).get("state") == "running":
-                    return True
+                with open(os.path.join(jobs, f)) as handle:
+                    info = json.load(handle)
             except (OSError, ValueError):
-                pass
-    return False
+                continue
+            if info.get("state") != "running":
+                continue
+            watched = any(alive(info[k]) for k in ("pid", "guard") if k in info)
+            young = time.time() - info.get("started", 0) < (30 if "limit" in info else 3 * 3600)
+            (running if watched or ("pid" not in info and young) else dead).append(f[:-5])
+    return running, dead
+
+
+def bg_running(tree):
+    return bool(bg_jobs(tree)[0])
 
 
 def permitted(provider, mid):
@@ -102,6 +123,54 @@ def status(sid, active):
     idle = int(time.time() - last[0]["time"]["created"] / 1000) if last else 0
     state = f"waiting for {len(asks)} permission(s)" if asks else "running" if sid in active else "stopped"
     return f"{state}, last message {idle} s ago"
+
+
+def try_api(path):
+    for pause in (0, 5, 15, 30, 60, 60):
+        time.sleep(pause)
+        try:
+            return api("GET", path)
+        except (SystemExit, ValueError) as e:
+            problem = e
+    print(f"ATTENTION: OpenCode's service does not answer: {problem}")
+    sys.exit(3)
+
+
+def wait_idle(tasks, limit, look_every=15, quiet_needed=120, permission_patience=120):
+    start, quiet_since, asking_since, problem = time.time(), None, {}, None
+    while problem is None:
+        active = try_api("/api/session/active")
+        busy = False
+        for n, t in tasks.items():
+            running, _ = bg_jobs(t["dir"])
+            busy = busy or t["id"] in active or bool(running)
+            if try_api(f"/api/session/{t['id']}/permission"):
+                busy = True
+                if time.time() - asking_since.setdefault(n, time.time()) > permission_patience:
+                    problem = f"{n} waits for a permission in the OpenCode app"
+            else:
+                asking_since.pop(n, None)
+        if busy:
+            quiet_since = None
+        elif quiet_since is None:
+            quiet_since = time.time()
+        elif time.time() - quiet_since >= quiet_needed:
+            break
+        if time.time() - start > limit * 60:
+            problem = f"still busy after {limit:g} minutes"
+        time.sleep(look_every)
+    for n, t in tasks.items():
+        dead = bg_jobs(t["dir"])[1]
+        last = try_api(f"/api/session/{t['id']}/message?order=desc&limit=1")
+        if dead:
+            problem = f"{problem + '; ' if problem else ''}{n} left dead jobs: {' '.join(dead)}"
+        if last and last[0].get("error"):
+            problem = f"{problem + '; ' if problem else ''}{n} stopped on an error"
+    print(f"ATTENTION: {problem}" if problem else "all stopped")
+    sys.stdout.flush()
+    for n in tasks:
+        subprocess.run([sys.executable, os.path.abspath(__file__), "report", n, "3000"])
+    return 3 if problem else 0
 
 
 def main(a):
@@ -138,6 +207,14 @@ def main(a):
                 break
             time.sleep(20)
         print(f"{a[1]} finished")
+    elif a[:1] == ["wait-idle"] and len(a) >= 2:
+        names, limit = a[1:], 360.0
+        if names[0] == "--limit" and len(names) > 2:
+            limit, names = float(names[1]), names[2:]
+        unknown = [n for n in names if n not in tasks]
+        if unknown:
+            sys.exit(f"unknown: {' '.join(unknown)}")
+        sys.exit(wait_idle({n: tasks[n] for n in names}, limit))
     elif a[:1] == ["list"]:
         active = api("GET", "/api/session/active")
         for n, t in tasks.items():
