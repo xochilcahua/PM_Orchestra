@@ -12,6 +12,7 @@
 #include <optional>
 #include <vector>
 
+#include "knob_steps.h"
 #include "module_checks.h"
 #include "drive/drive.h"
 
@@ -29,10 +30,46 @@ constexpr int kBlock = 16;
 constexpr double kPi = 3.141592653589793;
 constexpr double kSr = 48000.0;
 
-float limited_start(float y) {
-  const float a = std::abs(y);
-  return a > 1.0f ? y * (0.999f / std::max(a, 1e-30f)) : y;
+float crush_reference(float v, long bits) {
+  const float steps = std::ldexp(1.0f, int(std::clamp(bits, 1L, 24L)) - 1);
+  const float q = v >= 0.0f ? std::floor(v * steps + 0.5f) / steps : -std::floor(-v * steps + 0.5f) / steps;
+  return std::min(1.0f, std::max(-1.0f, q));
 }
+
+struct CrusherReference {
+  int model;
+  float pole = std::exp2(-1.4426950408889634f * 2.0f * 3.14159265358979323846f * 3.0f / 48000.0f);
+  float counter = 0.0f;
+  float held = 0.0f;
+  float previous = 0.0f;
+  float blocked = 0.0f;
+  float blocking = 0.0f;
+
+  float step(float in, float drive, float bias, float crush) {
+    const long quant = std::lround(std::floor(double(crush) + 0.5));
+    const float driven = in * pmo::math::db_to_gain(drive);
+    float y = 0.0f;
+    if (model == 6) {
+      y = crush_reference(driven, quant);
+    } else {
+      counter += 1.0f;
+      if (counter >= float(std::max(quant, 1L))) {
+        held = driven;
+        counter -= float(std::max(quant, 1L));
+      }
+      y = held;
+    }
+    if (bias != 0.0f && y * bias > 0.0f) {
+      const float room = 1.0f - std::fabs(bias);
+      y = y * room / (room + std::fabs(bias * y) * 3.0f + 1e-20f);
+    }
+    blocked = (y - previous) + pole * blocked;
+    previous = y;
+    const float step = 1.0f / (0.02f * 48000.0f);
+    blocking = std::clamp(blocking + (bias != 0.0f ? step : -step), 0.0f, 1.0f);
+    return blocking > 0.0f ? y + (blocked - y) * blocking : y;
+  }
+};
 
 const double kFolderX[] = {-10.0, -2.0, -1.0919091909190919, -0.815881588158816, -0.5986598659865987,
                            -0.3598359835983597, -0.11981198119811971, 0.11981198119811971,
@@ -45,7 +82,7 @@ const double kFolderY[] = {1.0, 0.9, -0.679765619488133, 0.5309659972270625, -0.
 
 double naive_shape(int model, double x, double drive_db, double bias) {
   const double g = std::pow(10.0, drive_db / 20.0);
-  const double u = (x + bias) * g;
+  const double u = x * g + bias;
   switch (model) {
     case 0: return std::tanh(u);
     case 1: return std::min(1.0, std::max(-1.0, u));
@@ -195,7 +232,7 @@ TEST_CASE("drive: Parameter ranges and Choices") {
   CHECK(std::string(Drive::info.inlets[0].id) == "in");
   REQUIRE(Drive::info.outlets.size() == 1);
   CHECK(std::string(Drive::info.outlets[0].id) == "out");
-  CHECK(crush.taper == pmo::Taper::Fine);
+  CHECK(crush.curve == pmo::Curve::logarithmic());
 }
 
 TEST_CASE("drive: alias level at 2 kHz and 5 kHz is at least 15 dB below the naive shaper") {
@@ -302,45 +339,11 @@ TEST_CASE("drive: crushers apply Drive, Bias, Level and fractional Crush to thei
       c.level = cs.level;
       c.in = LaneSignals{in0};
       const RigResult r = run_drive(c);
-      const long quant = std::lround(std::floor(double(cs.crush) + 0.5));
-      const float gain = pmo::math::db_to_gain(cs.drive);
-      const float pole = 0.995f;
-      const float u0 = cs.bias * gain;
-      float counter = 0.0f;
-      float held = model == 7 ? u0 : 0.0f;
-      float y0 = u0;
-      if (model == 6) {
-        const float steps0 = std::ldexp(1.0f, int(std::clamp(quant, 1L, 24L)) - 1);
-        const float q0 = u0 >= 0.0f ? std::floor(u0 * steps0 + 0.5f) / steps0
-                                    : -std::floor(-u0 * steps0 + 0.5f) / steps0;
-        y0 = std::min(1.0f, std::max(-1.0f, q0));
-      }
-      float bx1 = limited_start(y0);
-      float by1 = 0.0f;
+      CrusherReference reference{model};
       int mismatches = 0;
       int first_bad = -1;
       for (int i = 0; i < kFrames; ++i) {
-        const float v = (in0[size_t(i)] + cs.bias) * gain;
-        float y = 0.0f;
-        if (model == 6) {
-          const long bits = quant;
-          const float steps = std::ldexp(1.0f, int(bits) - 1);
-          const float q = v >= 0.0f ? std::floor(v * steps + 0.5f) / steps
-                                    : -std::floor(-v * steps + 0.5f) / steps;
-          y = std::min(1.0f, std::max(-1.0f, q));
-        } else {
-          const float period = float(std::max(quant, 1L));
-          counter += 1.0f;
-          if (counter >= period) {
-            held = v;
-            counter -= period;
-          }
-          y = held;
-        }
-        const float blocked = (y - bx1) + pole * by1;
-        bx1 = y;
-        by1 = blocked;
-        const float want = (cs.bias != 0.0f ? blocked : y) * cs.level;
+        const float want = reference.step(in0[size_t(i)], cs.drive, cs.bias, cs.crush) * cs.level;
         if (pmot::bits(r.outlets[Drive::kOut][0][size_t(i)]) != pmot::bits(want)) {
           ++mismatches;
           if (first_bad < 0) first_bad = i;
@@ -384,44 +387,12 @@ TEST_CASE("drive: moving crusher Parameters match the reference formulas") {
     c.bias_sig = bias;
     c.level_sig = level;
     const RigResult r = run_drive(c);
-    const float u0 = bias[0][0] * pmo::math::db_to_gain(drv[0][0]);
-    float counter = 0.0f;
-    float held = model == 7 ? u0 : 0.0f;
-    float y0 = u0;
-    if (model == 6) {
-      const long quant0 = std::clamp(std::lround(std::floor(double(crush[0][0]) + 0.5)), 1L, 24L);
-      const float steps0 = std::ldexp(1.0f, int(quant0) - 1);
-      const float q0 = u0 >= 0.0f ? std::floor(u0 * steps0 + 0.5f) / steps0
-                                  : -std::floor(-u0 * steps0 + 0.5f) / steps0;
-      y0 = std::min(1.0f, std::max(-1.0f, q0));
-    }
-    float bx1 = limited_start(y0);
-    float by1 = 0.0f;
+    CrusherReference reference{model};
     int mismatches = 0;
     int first_bad = -1;
     for (int i = 0; i < kFrames; ++i) {
-      const float cr = crush[0][size_t(i)];
-      const long quant = std::lround(std::floor(double(cr) + 0.5));
-      const float v = (in0[size_t(i)] + bias[0][size_t(i)]) * pmo::math::db_to_gain(drv[0][size_t(i)]);
-      float y = 0.0f;
-      if (model == 6) {
-        const float steps = std::ldexp(1.0f, int(quant) - 1);
-        const float q = v >= 0.0f ? std::floor(v * steps + 0.5f) / steps
-                                  : -std::floor(-v * steps + 0.5f) / steps;
-        y = std::min(1.0f, std::max(-1.0f, q));
-      } else {
-        const float period = float(std::max(quant, 1L));
-        counter += 1.0f;
-        if (counter >= period) {
-          held = v;
-          counter -= period;
-        }
-        y = held;
-      }
-      const float blocked = (y - bx1) + 0.995f * by1;
-      bx1 = y;
-      by1 = blocked;
-      const float want = (bias[0][size_t(i)] != 0.0f ? blocked : y) * level[0][size_t(i)];
+      const size_t n = size_t(i);
+      const float want = reference.step(in0[n], drv[0][n], bias[0][n], crush[0][n]) * level[0][n];
       if (pmot::bits(r.outlets[Drive::kOut][0][size_t(i)]) != pmot::bits(want)) {
         ++mismatches;
         if (first_bad < 0) first_bad = i;
@@ -567,7 +538,9 @@ TEST_CASE("drive: DC is below -80 dBFS after asymmetric shapes and whenever Bias
   const std::vector<float> in0 = sine_wave(kFrames, 220.0, 0.8);
   struct Case { int model; float bias; float drive; };
   std::vector<Case> cases = {{2, 0.0f, 12.0f}, {5, 0.0f, 12.0f}, {2, 0.0f, 0.0f}, {5, 0.0f, 0.0f}};
-  for (int m = 0; m < 8; ++m) cases.push_back({m, 0.3f, 12.0f});
+  for (int m = 0; m < 8; ++m)
+    for (float bias : {-0.025f, 0.01f, 0.025f, 0.3f})
+      for (float drive : {12.0f, 20.0f, 30.0f}) cases.push_back({m, bias, drive});
   for (const Case& cs : cases) {
     Cfg c;
     c.frames = kFrames;
@@ -580,7 +553,8 @@ TEST_CASE("drive: DC is below -80 dBFS after asymmetric shapes and whenever Bias
     const double mean_db = segment_mean_db(r.outlets[Drive::kOut][0], 48000, 96000);
     CAPTURE(cs.model);
     CAPTURE(cs.bias);
-    CHECK(mean_db < -80.0);
+    CAPTURE(cs.drive);
+    CHECK(mean_db < (cs.bias == 0.0f || cs.bias == 0.3f ? -80.0 : -60.0));
   }
 }
 
@@ -614,6 +588,157 @@ TEST_CASE("drive: Bias 0 with Soft has no even harmonics above -100 dB, Bias 0.3
     const std::vector<float> seg(r.outlets[Drive::kOut][0].begin() + (kFrames - kSeg),
                                  r.outlets[Drive::kOut][0].end());
     CHECK(harmonic_db(seg, 240.0, 2) > -40.0);
+  }
+}
+
+std::vector<float> saw_wave(int frames, double freq, double peak) {
+  std::vector<float> out(static_cast<size_t>(frames), 0.0f);
+  for (int k = 1; double(k) * freq < 18000.0; ++k)
+    for (int i = 0; i < frames; ++i)
+      out[size_t(i)] += float(peak * 0.55 * std::sin(2.0 * kPi * std::fmod(double(k) * freq * i / kSr, 1.0)) / k);
+  return out;
+}
+
+std::vector<float> biased(int model, float drive, float bias, const std::vector<float>& in) {
+  Cfg c;
+  c.frames = int(in.size());
+  c.model = model;
+  c.drive = drive;
+  c.bias = bias;
+  c.in = LaneSignals{in};
+  return run_drive(c).outlets[Drive::kOut][0];
+}
+
+TEST_CASE("drive: moving Bias off 0 changes the level of no Model") {
+  constexpr int kFrames = 96000;
+  for (const double freq : {55.0, 220.0}) {
+    const std::vector<float> in = saw_wave(kFrames, freq, 0.6);
+    for (int model = 0; model < 8; ++model) {
+      for (const float drive : {0.0f, 12.0f}) {
+        const double at_zero = pmot::knob_steps::level_db(biased(model, drive, 0.0f, in), 48000);
+        for (const float bias : {-0.01f, -0.001f, 0.001f, 0.01f}) {
+          CAPTURE(freq);
+          CAPTURE(model);
+          CAPTURE(drive);
+          CAPTURE(bias);
+          CHECK(std::fabs(pmot::knob_steps::level_db(biased(model, drive, bias, in), 48000) - at_zero) < 0.25);
+        }
+      }
+    }
+  }
+}
+
+TEST_CASE("drive: every tenth of Bias is heard and no Bias is silent, in every Model") {
+  constexpr int kFrames = 96000;
+  const std::vector<float> in = saw_wave(kFrames, 220.0, 0.4);
+  for (int model = 0; model < 8; ++model) {
+    std::vector<double> before;
+    double level_before = 0.0;
+    for (int step = -10; step <= 10; ++step) {
+      const std::vector<float> out = biased(model, 12.0f, float(step) * 0.1f, in);
+      const std::vector<double> bands = pmot::knob_steps::band_power(out, 48000, kSr);
+      const double level = pmot::knob_steps::level_db(out, 48000);
+      CAPTURE(model);
+      CAPTURE(step);
+      CHECK(level > -14.0);
+      if (step > -10) {
+        CHECK(pmot::knob_steps::spectral_change_db(bands, before) > 0.1);
+        CHECK(std::fabs(level - level_before) < 1.5);
+      }
+      before = bands;
+      level_before = level;
+    }
+  }
+}
+
+TEST_CASE("drive: every tenth of Bias is heard in the crushers at ordinary levels") {
+  constexpr int kFrames = 96000;
+  for (const double amp : {0.3, 0.7}) {
+    const std::vector<float> in = saw_wave(kFrames, 220.0, amp);
+    for (int model : {6, 7}) {
+      std::vector<double> before;
+      for (int step = 0; step <= 10; ++step) {
+        const std::vector<double> bands =
+            pmot::knob_steps::band_power(biased(model, 0.0f, float(step) * 0.1f, in), 48000, kSr);
+        CAPTURE(amp);
+        CAPTURE(model);
+        CAPTURE(step);
+        if (step > 0) CHECK(pmot::knob_steps::spectral_change_db(bands, before) > 0.08);
+        before = bands;
+      }
+    }
+  }
+}
+
+TEST_CASE("drive: no Bias threshold makes Bit Crush jump, and Bias back at 0 does not click") {
+  constexpr int kFrames = 48000;
+  for (int model : {0, 3, 4, 6, 7}) {
+    for (const float still : {0.0f, 0.1f}) {
+      if (model != 6 && still != 0.0f) continue;
+      Cfg c;
+      c.frames = kFrames;
+      c.model = model;
+      c.crush = 2.0f;
+      c.in = const_lanes(1, kFrames, still);
+      LaneSignals bias(1, std::vector<float>(size_t(kFrames)));
+      for (int i = 0; i < kFrames; ++i)
+        bias[0][size_t(i)] = std::clamp(float(i - 4000) / 12000.0f, 0.0f, 0.75f) * (i < 24000 ? 1.0f : std::max(0.0f, 1.0f - float(i - 24000) / 480.0f));
+      c.bias_sig = bias;
+      const std::vector<float> x = run_drive(c).outlets[Drive::kOut][0];
+      double worst = 0.0;
+      for (size_t i = 1; i < x.size(); ++i) worst = std::max(worst, std::fabs(double(x[i]) - double(x[i - 1])));
+      CAPTURE(model);
+      CAPTURE(still);
+      CHECK(worst < 0.02);
+    }
+  }
+  Cfg c;
+  c.frames = kFrames;
+  c.model = 2;
+  c.drive = 12.0f;
+  c.in = LaneSignals{sine_wave(kFrames, 55.0, 0.8)};
+  for (int model : {0, 1, 7}) {
+    c.model = model;
+    c.crush = 1.0f;
+    LaneSignals bias(1, std::vector<float>(size_t(kFrames)));
+    for (int i = 0; i < kFrames; ++i) bias[0][size_t(i)] = std::clamp(1.0f - float(i - 30000) / 240.0f, 0.0f, 1.0f) * 0.6f;
+    c.bias_sig = bias;
+    const std::vector<float> x = run_drive(c).outlets[Drive::kOut][0];
+    double before = 0.0, during = 0.0;
+    for (size_t i = 10000; i < 34000; ++i) {
+      const double step = std::fabs(double(x[i]) - double(x[i - 1]));
+      (i < 29000 ? before : during) = std::max(i < 29000 ? before : during, step);
+    }
+    CAPTURE(model);
+    CHECK(during < 1.5 * before);
+  }
+}
+
+TEST_CASE("drive: a Bias sweep is silent without input and makes no clicks on a low sine") {
+  constexpr int kFrames = 48000;
+  LaneSignals bias(1, std::vector<float>(size_t(kFrames)));
+  for (int i = 0; i < kFrames; ++i)
+    bias[0][size_t(i)] = float(std::sin(2.0 * kPi * 4.0 * i / kSr)) * float(i % 24000 < 12000 ? 0.5 : 0.05);
+  for (int model = 0; model < 5; ++model) {
+    Cfg c;
+    c.frames = kFrames;
+    c.model = model;
+    c.bias_sig = bias;
+    c.in = const_lanes(1, kFrames, 0.0f);
+    const RigResult quiet = run_drive(c);
+    double loudest = 0.0;
+    for (float v : quiet.outlets[Drive::kOut][0]) loudest = std::max(loudest, std::fabs(double(v)));
+    CAPTURE(model);
+    if (model != 2) CHECK(loudest < 0.02);
+    if (model == 3) continue;
+    c.in = LaneSignals{sine_wave(kFrames, 55.0, 0.5)};
+    const RigResult r = run_drive(c);
+    double step = 0.0;
+    for (size_t i = 2; i < size_t(kFrames); ++i) {
+      const std::vector<float>& x = r.outlets[Drive::kOut][0];
+      step = std::max(step, std::fabs(double(x[i]) - 2.0 * double(x[i - 1]) + double(x[i - 2])));
+    }
+    CHECK(step < 0.02);
   }
 }
 
@@ -884,4 +1009,74 @@ TEST_CASE("drive: CPU bench for the most expensive shape is within 0.5% of one c
 #ifndef PMO_MODULE_CHECKS_SANITIZED
   CHECK(pct <= 0.5);
 #endif
+}
+
+TEST_CASE("drive: a jump of Bias with a silent input makes no spike, in every Model") {
+  constexpr int kFrames = 4800;
+  for (int model = 0; model < 8; ++model)
+    for (float target : {0.5f, -0.5f, 0.9f}) {
+      Cfg c;
+      c.frames = kFrames;
+      c.model = model;
+      c.in = const_lanes(1, kFrames, 0.0f);
+      c.bias_sig = const_lanes(1, kFrames, 0.0f);
+      for (int i = 1600; i < 3200; ++i) (*c.bias_sig)[0][size_t(i)] = target;
+      const RigResult r = run_drive(c);
+      double loudest = 0.0;
+      for (float v : r.outlets[Drive::kOut][0]) loudest = std::max(loudest, std::fabs(double(v)));
+      CAPTURE(model);
+      CAPTURE(target);
+      CHECK(loudest < 1e-4);
+    }
+}
+
+TEST_CASE("drive: a Lane whose Bias moves leaves the other Lanes of the Group bit-identical, and scalar and SIMD agree") {
+  constexpr int kFrames = 4800;
+  for (int model = 0; model < 8; ++model) {
+    Cfg c;
+    c.lanes = 4;
+    c.frames = kFrames;
+    c.model = model;
+    c.bias = 0.3f;
+    c.drive = 6.0f;
+    c.in = LaneSignals(4, sine_wave(kFrames, 220.0, 0.5));
+    const RigResult still = run_drive(c);
+    c.bias_sig = const_lanes(4, kFrames, 0.3f);
+    for (int i = 1000; i < kFrames; ++i) (*c.bias_sig)[1][size_t(i)] = i < 3000 ? 0.7f : 0.3f;
+    const RigResult moved = run_drive(c);
+    const RigResult scalar = run_drive<DriveScalar>(c);
+    CAPTURE(model);
+    for (size_t lane : {size_t(0), size_t(2), size_t(3)})
+      require_exact_range(moved.outlets[Drive::kOut][lane], 0, still.outlets[Drive::kOut][lane]);
+    for (size_t lane = 0; lane < 4; ++lane)
+      require_exact_range(moved.outlets[Drive::kOut][lane], 0, scalar.outlets[Drive::kOut][lane]);
+  }
+}
+
+TEST_CASE("drive: after a Bias move has settled the sound is that of a Drive that always had this Bias, and a second move makes no spike") {
+  constexpr int kFrames = 24000;
+  for (int model = 0; model < 6; ++model) {
+    CAPTURE(model);
+    Cfg c;
+    c.lanes = 4;
+    c.frames = kFrames;
+    c.model = model;
+    c.in = const_lanes(4, kFrames, 0.0f);
+    c.bias_sig = const_lanes(4, kFrames, 0.0f);
+    for (int i = 1600; i < kFrames; ++i) (*c.bias_sig)[1][size_t(i)] = i < 12000 ? 0.5f : -0.4f;
+    const RigResult moved = run_drive(c);
+    double loudest = 0.0;
+    for (float v : moved.outlets[Drive::kOut][1]) loudest = std::max(loudest, std::fabs(double(v)));
+    CHECK(loudest < 1e-4);
+    c.in = LaneSignals(4, sine_wave(kFrames, 220.0, 0.5));
+    for (int i = 0; i < kFrames; ++i) (*c.bias_sig)[1][size_t(i)] = i < 1600 ? 0.1f : 0.5f;
+    const RigResult late = run_drive(c);
+    c.bias_sig = const_lanes(4, kFrames, 0.5f);
+    const RigResult always = run_drive(c);
+    double apart = 0.0;
+    for (int i = 20000; i < kFrames; ++i)
+      apart = std::max(apart, std::fabs(double(late.outlets[Drive::kOut][1][size_t(i)]) -
+                                        double(always.outlets[Drive::kOut][1][size_t(i)])));
+    CHECK(apart < 2e-4);
+  }
 }

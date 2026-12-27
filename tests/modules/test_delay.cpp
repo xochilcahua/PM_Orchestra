@@ -17,6 +17,7 @@
 #include <utility>
 #include <vector>
 
+#include "knob_steps.h"
 #include "module_checks.h"
 #include "delay/delay.h"
 
@@ -166,7 +167,7 @@ TEST_CASE("delay: Parameter ranges, Choices and ports") {
   CHECK(time.unit == pmo::Unit::Seconds);
   CHECK(time.min == doctest::Approx(0.001));
   CHECK(time.max == doctest::Approx(2.0));
-  CHECK(time.taper == pmo::Taper::Fine);
+  CHECK(time.curve == pmo::Curve::middle(0.12f));
   const auto& sync = Delay::info.params[size_t(Delay::kSync)];
   CHECK(int(sync.max) == 1);
   REQUIRE(sync.options.size() == 2);
@@ -484,6 +485,218 @@ TEST_CASE("delay: Feedback 0.5 falls by 6.02 dB per echo with filters open and m
     }
     prev = mag;
   }
+}
+
+std::vector<float> plucked_repeats(float drive, float peak, float feedback, int frames, float sr = 48000.0f) {
+  Run c;
+  c.frames = frames;
+  c.sr = sr;
+  c.feedback = feedback;
+  c.drive = drive;
+  LaneSignals in = silent_lanes(1, frames);
+  double loudest = 0.0;
+  for (int i = 0; i < int(0.4f * sr); ++i) {
+    const double t = double(i) / double(sr);
+    double v = 0.0;
+    for (int k = 1; k <= 20; ++k) v += std::sin(2.0 * kPi * 220.0 * double(k) * t) / double(k);
+    in[0][size_t(i)] = float(v * std::exp(-t / 0.08) * std::min(1.0, t / 0.002));
+    loudest = std::max(loudest, std::fabs(double(in[0][size_t(i)])));
+  }
+  for (float& v : in[0]) v *= float(double(peak) / loudest);
+  c.left = in;
+  return run_delay(c).outlets[Delay::kLeft][0];
+}
+
+TEST_CASE("delay: every tenth of Drive changes the repeats at usual levels without a level jump") {
+  for (const float peak : {0.2f, 0.4f, 0.8f}) {
+    std::vector<double> before;
+    double level_before = 0.0;
+    for (int step = 0; step <= 10; ++step) {
+      const std::vector<float> out = plucked_repeats(float(step) * 0.1f, peak, 0.6f, 48000);
+      const std::vector<double> bands = pmot::knob_steps::band_power(out, 0, 48000.0);
+      const double level = pmot::knob_steps::level_db(out);
+      if (step > 0) {
+        CAPTURE(peak);
+        CAPTURE(step);
+        CHECK(pmot::knob_steps::spectral_change_db(bands, before) > 0.12);
+        CHECK(std::fabs(level - level_before) < 1.25);
+      }
+      before = bands;
+      level_before = level;
+    }
+  }
+}
+
+TEST_CASE("delay: a small Drive is continuous with Drive 0") {
+  const std::vector<float> off = plucked_repeats(0.0f, 0.5f, 0.6f, 48000);
+  const std::vector<float> on = plucked_repeats(0.001f, 0.5f, 0.6f, 48000);
+  double worst = 0.0;
+  for (size_t i = 0; i < off.size(); ++i) worst = std::max(worst, std::fabs(double(off[i]) - double(on[i])));
+  CHECK(worst < 0.001);
+}
+
+TEST_CASE("delay: Drive adds odd harmonics that grow and alias little") {
+  constexpr int kFrames = 48000;
+  constexpr int kWindow = 8192;
+  for (const double sr : {44100.0, 48000.0, 96000.0}) {
+    for (const int cycles : {171, 853}) {
+      double previous = -200.0;
+      for (const float drive : {0.0f, 0.1f, 0.3f}) {
+        Run c;
+        c.frames = kFrames;
+        c.sr = float(sr);
+        c.time = 0.05f;
+        c.feedback = 0.6f;
+        c.drive = drive;
+        LaneSignals in = silent_lanes(1, kFrames);
+        for (int i = 0; i < kFrames; ++i)
+          in[0][size_t(i)] = float(0.4 * std::sin(2.0 * kPi * double(int64_t(cycles) * i % kWindow) / kWindow));
+        c.left = in;
+        const std::vector<float> out = run_delay(c).outlets[Delay::kLeft][0];
+        const double bin = sr / kWindow;
+        const auto at = [&](int k) { return dft_mag(out, kFrames - kWindow, kWindow, double(k) * bin, sr); };
+        const double tone = at(cycles);
+        const double third = 20.0 * std::log10(at(3 * cycles) / tone + 1e-12);
+        CAPTURE(sr);
+        CAPTURE(cycles);
+        CAPTURE(drive);
+        CHECK(third > previous + 6.0);
+        previous = third;
+        CHECK(at(0) / tone < 1e-3);
+        double alias = 0.0;
+        for (int k = 9; k * cycles < 4 * kWindow; k += 2) {
+          int folded = k * cycles % kWindow;
+          if (folded > kWindow / 2) folded = kWindow - folded;
+          if (k * cycles > kWindow / 2) alias = std::max(alias, at(folded) / tone);
+        }
+        CHECK(20.0 * std::log10(alias + 1e-12) < -38.0);
+      }
+    }
+  }
+}
+
+TEST_CASE("delay: with Feedback above 1 Drive settles the loop below its Drive 0 limit and keeps the repeat time") {
+  constexpr int kFrames = 48000 * 8;
+  double level_before = 100.0;
+  for (const float drive : {0.0f, 0.2f, 0.5f, 1.0f}) {
+    const std::vector<float> out = plucked_repeats(drive, 0.5f, 1.1f, kFrames);
+    const double level = pmot::knob_steps::level_db(out, kFrames - 48000);
+    CAPTURE(drive);
+    CHECK(level < level_before);
+    CHECK(std::isfinite(level));
+    level_before = level;
+    if (drive > 0.0f) {
+      double best = -1.0;
+      int lag_at = 0;
+      for (int lag = 11990; lag <= 12010; ++lag) {
+        double sum = 0.0;
+        for (int i = kFrames - 48000; i < kFrames; ++i) sum += double(out[size_t(i)]) * double(out[size_t(i - lag)]);
+        if (sum > best) {
+          best = sum;
+          lag_at = lag;
+        }
+      }
+      CHECK(std::abs(lag_at - 12000) <= 1);
+    }
+  }
+}
+
+TEST_CASE("delay: turning Drive leaves the sound already in the line at its level") {
+  constexpr int kFrames = 4 * 48000;
+  Run c;
+  c.frames = kFrames;
+  c.time = 1.0f;
+  c.feedback = 0.8f;
+  LaneSignals in = silent_lanes(1, kFrames);
+  for (int i = 0; i < 48000; ++i) in[0][size_t(i)] = float(0.5 * std::sin(2.0 * kPi * 220.0 * i / 48000.0));
+  c.left = in;
+  for (const float from : {0.0f, 1.0f}) {
+    c.drive_sig = LaneSignals(1, std::vector<float>(size_t(kFrames), from));
+    const std::vector<float> kept = run_delay(c).outlets[Delay::kLeft][0];
+    for (int i = 50000; i < kFrames; ++i)
+      (*c.drive_sig)[0][size_t(i)] = std::clamp(from + (from > 0.5f ? -1.0f : 1.0f) * float(i - 50000) / 4800.0f, 0.0f, 1.0f);
+    const std::vector<float> turned = run_delay(c).outlets[Delay::kLeft][0];
+    double worst = 0.0;
+    for (size_t i = 0; i < 97000; ++i) worst = std::max(worst, std::fabs(double(kept[i]) - double(turned[i])));
+    CAPTURE(from);
+    CHECK(worst < 0.001);
+    double loudest = 0.0;
+    for (const float v : turned) loudest = std::max(loudest, std::fabs(double(v)));
+    CHECK(loudest < 0.6);
+  }
+}
+
+TEST_CASE("delay: Drive sounds the same at every sample rate and keeps the treble of quiet repeats") {
+  for (const float amp : {0.003f, 0.1f, 0.5f})
+    for (const float drive : {0.2f, 0.5f, 1.0f})
+      for (const double freq : {1000.0, 5000.0, 10000.0}) {
+        double first = 0.0;
+        for (const float sr : {44100.0f, 48000.0f, 96000.0f, 192000.0f}) {
+          const int beat = int(0.05f * sr);
+          Run c;
+          c.sr = sr;
+          c.frames = beat * 6 / 64 * 64;
+          c.time = float(beat) / sr;
+          c.feedback = 0.9f;
+          c.drive = drive;
+          LaneSignals in = silent_lanes(1, c.frames);
+          for (int i = 0; i < beat * 4 / 5; ++i) {
+            const double window = std::sin(kPi * i / (beat * 0.8));
+            in[0][size_t(i)] = float(double(amp) * window * window * std::sin(2.0 * kPi * freq * i / double(sr)));
+          }
+          c.left = in;
+          const std::vector<float> out = run_delay(c).outlets[Delay::kLeft][0];
+          const auto level = [&](int beat_index) {
+            double re = 0.0, im = 0.0;
+            for (int i = beat_index * beat; i < (beat_index + 1) * beat - 64; ++i) {
+              re += double(out[size_t(i)]) * std::cos(2.0 * kPi * freq * i / double(sr));
+              im += double(out[size_t(i)]) * std::sin(2.0 * kPi * freq * i / double(sr));
+            }
+            return 20.0 * std::log10(std::sqrt(re * re + im * im) / double(sr));
+          };
+          const double now = level(5) - level(1);
+          CAPTURE(amp);
+          CAPTURE(drive);
+          CAPTURE(freq);
+          CAPTURE(sr);
+          if (sr == 44100.0f) first = now;
+          CHECK(std::fabs(now - first) < 0.6);
+          if (amp < 0.01f) CHECK(std::fabs(now - 80.0 * std::log10(0.9)) < 0.1);
+        }
+      }
+}
+
+TEST_CASE("delay: a little Drive also holds the highest treble with Feedback above 1") {
+  Run c;
+  c.frames = 48000 * 6;
+  c.time = 0.05f;
+  c.feedback = 1.1f;
+  c.drive = 0.02f;
+  LaneSignals in = silent_lanes(1, c.frames);
+  for (int i = 0; i < 2000; ++i) in[0][size_t(i)] = i % 2 ? 0.5f : -0.5f;
+  c.left = in;
+  const std::vector<float> out = run_delay(c).outlets[Delay::kLeft][0];
+  double loudest = 0.0;
+  for (const float v : out) loudest = std::max(loudest, std::fabs(double(v)));
+  CHECK(loudest < 2.95);
+}
+
+TEST_CASE("delay: sweeping Drive on a sine makes no clicks") {
+  constexpr int kFrames = 48000;
+  Run c;
+  c.frames = kFrames;
+  c.time = 0.05f;
+  c.feedback = 0.5f;
+  LaneSignals in = silent_lanes(1, kFrames), drive = silent_lanes(1, kFrames);
+  for (int i = 0; i < kFrames; ++i) {
+    in[0][size_t(i)] = float(0.3 * std::sin(2.0 * kPi * 220.0 * i / 48000.0));
+    drive[0][size_t(i)] = i < 24000 ? std::min(1.0f, float(std::max(0, i - 12000)) / 240.0f) : std::max(0.0f, 1.0f - float(i - 24000) / 240.0f);
+  }
+  c.left = in;
+  c.drive = 1.0f;
+  const double steepest_still = max_step(run_delay(c).outlets[Delay::kLeft][0]);
+  c.drive_sig = drive;
+  CHECK(max_step(run_delay(c).outlets[Delay::kLeft][0]) < 1.1 * steepest_still);
 }
 
 TEST_CASE("delay: maximum Feedback and Drive with full-scale noise for 60 s stays finite and bounded") {

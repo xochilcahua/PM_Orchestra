@@ -50,10 +50,10 @@ struct MixerInfo {
                                         {"in4_l", "In 4 L"},          {"in4_r", "In 4 R", kIn4L}};
   static constexpr PortInfo outlets[] = {{"left", "Left"}, {"right", "Right"}};
   static constexpr ParamInfo params[] = {
-      {"level1", "Level 1", kLevelMinDb, kLevelMaxDb, 0.0f, Unit::Decibels},
-      {"level2", "Level 2", kLevelMinDb, kLevelMaxDb, 0.0f, Unit::Decibels},
-      {"level3", "Level 3", kLevelMinDb, kLevelMaxDb, 0.0f, Unit::Decibels},
-      {"level4", "Level 4", kLevelMinDb, kLevelMaxDb, 0.0f, Unit::Decibels},
+      {"level1", "Level 1", kLevelMinDb, kLevelMaxDb, 0.0f, Unit::Decibels, {}, Curve::middle(-12.0f)},
+      {"level2", "Level 2", kLevelMinDb, kLevelMaxDb, 0.0f, Unit::Decibels, {}, Curve::middle(-12.0f)},
+      {"level3", "Level 3", kLevelMinDb, kLevelMaxDb, 0.0f, Unit::Decibels, {}, Curve::middle(-12.0f)},
+      {"level4", "Level 4", kLevelMinDb, kLevelMaxDb, 0.0f, Unit::Decibels, {}, Curve::middle(-12.0f)},
       {"pan1", "Pan 1", -1.0f, 1.0f, 0.0f, Unit::Plain},
       {"pan2", "Pan 2", -1.0f, 1.0f, 0.0f, Unit::Plain},
       {"pan3", "Pan 3", -1.0f, 1.0f, 0.0f, Unit::Plain},

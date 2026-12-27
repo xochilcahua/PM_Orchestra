@@ -286,6 +286,8 @@ TEST_CASE("patch settings: controls bind to real fields, callbacks fire and only
     CHECK_FALSE(rig.state.glide.editing);
     const Rect track = rig.r("glide/track");
     rig.h.click(track.x0 + 0.75f * track.w(), track.cy());
+    CHECK(rig.patch.settings.glide_time == doctest::Approx(0.35));
+    rig.h.drag(track.cx(), track.cy(), track.cx() + 0.25f * track.w(), track.cy());
     CHECK(rig.patch.settings.glide_time > 0.35);
     CHECK(rig.patch.settings.glide_time <= 30.0 + 1e-6);
     CHECK(rig.commits >= 1);

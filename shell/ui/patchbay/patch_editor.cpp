@@ -5,6 +5,7 @@
 #include <pmo/param_map.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 
@@ -28,6 +29,16 @@ bool same_params_values(const std::map<std::string, double>& a, const std::map<s
     if (it == b.end() || it->second != value) return false;
   }
   return true;
+}
+
+void put_metadata(Patch& patch, const PatchMetadata& metadata) {
+  const auto text = [](const std::string& value) {
+    return value.empty() ? std::nullopt : std::optional<std::string>(value);
+  };
+  patch.name = text(metadata.name);
+  patch.author = text(metadata.author);
+  patch.notes = text(metadata.notes);
+  patch.tags = metadata.tags.empty() ? std::nullopt : std::optional(metadata.tags);
 }
 
 bool same_settings(const PatchSettings& a, const PatchSettings& b) {
@@ -138,9 +149,19 @@ std::string format_param(const ParamInfo& p, double v) {
   return buf;
 }
 
+std::vector<ModulePlace> module_places(const Patch& patch) {
+  std::vector<ModulePlace> places;
+  places.reserve(patch.modules.size());
+  for (const PatchModule& m : patch.modules) places.push_back({m.id, m.pos[0], m.pos[1]});
+  return places;
+}
+
 void PatchEditor::notify(Edit edit) {
   if (restoring_) edit.restored = true;
+  const bool outer = notifying_;
+  notifying_ = true;
   if (on_edit) on_edit(edit);
+  notifying_ = outer;
 }
 
 LoadResult PatchEditor::load(std::string_view json) {
@@ -165,18 +186,88 @@ void PatchEditor::replace_patch(const Patch& patch, bool restored) {
   notify({Edit::Loaded, 0, {}, 0.0, restored});
 }
 
-void PatchEditor::replace_patch_silently(const Patch& patch) {
+namespace {
+
+const Json* clap_slots_of(const Patch& patch) {
+  if (!patch.unknown.is_object()) return nullptr;
+  const auto at = patch.unknown.find("clap_slots");
+  return at != patch.unknown.end() && at->is_object() ? &*at : nullptr;
+}
+
+}
+
+void PatchEditor::remember_host_values(const Patch& next) {
+  const uint64_t serial = ++host_serial_;
+  for (size_t i = 0; i < next.modules.size(); ++i) {
+    const PatchModule& before = patch_.modules[i];
+    for (const auto& [param, value] : next.modules[i].params) {
+      const auto old = before.params.find(param);
+      if (old != before.params.end() && old->second == value) continue;
+      const auto known = std::ranges::find_if(
+          host_values_, [&](const HostValue& v) { return v.module == before.id && v.param == param; });
+      if (known == host_values_.end())
+        host_values_.push_back({before.id, param, value, serial});
+      else
+        *known = {before.id, param, value, serial};
+    }
+  }
+  const Json* slots = clap_slots_of(next);
+  if (slots == nullptr) return;
+  const Json* old_slots = clap_slots_of(patch_);
+  for (const auto& [slot, value] : slots->items()) {
+    if (!value.is_number()) continue;
+    if (old_slots != nullptr && old_slots->contains(slot) && old_slots->at(slot) == value) continue;
+    const auto known = std::ranges::find_if(host_slots_, [&](const HostSlot& v) { return v.slot == slot; });
+    if (known == host_slots_.end())
+      host_slots_.push_back({slot, value.get<double>(), serial});
+    else
+      *known = {slot, value.get<double>(), serial};
+  }
+}
+
+void PatchEditor::put_host_values(Patch& patch, uint64_t since) const {
+  for (const HostValue& v : host_values_) {
+    if (v.serial <= since) continue;
+    const auto module = std::ranges::find_if(patch.modules, [&](const PatchModule& m) { return m.id == v.module; });
+    if (module == patch.modules.end()) continue;
+    const PatchModule* present = find_module(v.module);
+    if (present != nullptr && present->type != module->type) continue;
+    module->params[v.param] = v.value;
+  }
+  for (const HostSlot& v : host_slots_) {
+    if (v.serial <= since) continue;
+    if (!patch.unknown.is_object()) patch.unknown = Json::object();
+    Json& slots = patch.unknown["clap_slots"];
+    if (!slots.is_object()) slots = Json::object();
+    slots[v.slot] = v.value;
+  }
+}
+
+void PatchEditor::replace_patch_silently(const Patch& patch, PatchOrigin origin) {
   const bool same_shell = same_value_shell(patch_, patch);
   if (same_shell) {
     if (same_param_values(patch_, patch) && patch_.unknown == patch.unknown) return;
+    if (origin == PatchOrigin::Host) remember_host_values(patch);
     patch_ = patch;
     ++edit_;
     return;
   }
   patch_ = patch;
+  if (origin == PatchOrigin::Host && !notifying_) {
+    ++host_loads_;
+    ++other_patches_;
+  }
   ++structure_;
   ++layout_;
   ++edit_;
+}
+
+void PatchEditor::replace_patch_from_host(const Patch& patch, bool same_patch) {
+  const uint64_t before = edit_;
+  replace_patch_silently(patch, PatchOrigin::Editing);
+  if (edit_ == before) return;
+  ++host_loads_;
+  if (!same_patch) ++other_patches_;
 }
 
 const Json* PatchEditor::data_of(uint32_t id) const {
@@ -244,6 +335,22 @@ void PatchEditor::move_module(uint32_t id, double x, double y) {
     ++layout_;
     notify({Edit::PatchOnly, id, {}, 0.0});
   }
+}
+
+bool PatchEditor::move_modules(const std::vector<ModulePlace>& places) {
+  bool moved = false;
+  for (const ModulePlace& place : places) {
+    PatchModule* m = module(place.module);
+    const std::array<double, 2> to{place.x, place.y};
+    if (m == nullptr || m->pos == to) continue;
+    m->pos = to;
+    moved = true;
+  }
+  if (!moved) return false;
+  ++edit_;
+  ++layout_;
+  notify({Edit::PatchOnly, 0, {}, 0.0});
+  return true;
 }
 
 bool PatchEditor::set_density(uint32_t id, ModuleDensity density) {
@@ -336,18 +443,26 @@ CableCheck PatchEditor::check_cable(uint32_t from, std::string_view outlet, uint
 
 bool PatchEditor::add_cable(uint32_t from, std::string_view outlet, uint32_t to, std::string_view inlet,
                             std::string_view param) {
-  const CableCheck check = check_cable(from, outlet, to, inlet, param);
-  if (!check.ok) {
-    message_ = check.reason;
-    return false;
-  }
   PatchCable c;
   c.from.module = from;
   c.from.outlet = std::string(outlet);
   c.to.module = to;
   c.to.inlet = std::string(inlet);
   c.to.param = std::string(param);
-  patch_.cables.push_back(std::move(c));
+  return replace_cables({}, std::move(c));
+}
+
+bool PatchEditor::replace_cables(const std::set<size_t>& gone, PatchCable cable) {
+  const CableCheck check =
+      check_cable(cable.from.module, cable.from.outlet, cable.to.module, cable.to.inlet, cable.to.param);
+  if (!check.ok) {
+    message_ = check.reason;
+    return false;
+  }
+  for (auto at = gone.rbegin(); at != gone.rend(); ++at)
+    if (*at < patch_.cables.size()) patch_.cables.erase(patch_.cables.begin() + std::ptrdiff_t(*at));
+  const uint32_t from = cable.from.module;
+  patch_.cables.push_back(std::move(cable));
   ++structure_;
   ++edit_;
   ++layout_;
@@ -434,6 +549,26 @@ bool PatchEditor::set_label(int slot, std::string_view label) {
       return true;
     }
   return false;
+}
+
+const std::string& PatchEditor::saved_json() const {
+  if (saved_json_revision_ != edit_) {
+    saved_json_ = save_patch(patch_);
+    saved_json_revision_ = edit_;
+  }
+  return saved_json_;
+}
+
+std::string PatchEditor::save_with(const PatchMetadata& metadata) const {
+  Patch patch = patch_;
+  put_metadata(patch, metadata);
+  return save_patch(patch);
+}
+
+void PatchEditor::set_metadata(const PatchMetadata& metadata) {
+  put_metadata(patch_, metadata);
+  ++edit_;
+  notify({Edit::PatchOnly, 0, {}, 0.0});
 }
 
 bool PatchEditor::set_exposed_group(int slot, std::string_view group) {

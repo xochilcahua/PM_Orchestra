@@ -11,7 +11,7 @@ TEST_CASE("plugin_window: GL read-back screenshot shows named Patch Bay boxes") 
   REQUIRE_FALSE(fixture.empty());
   GuiHost host;
   REQUIRE(host.plug.load_state(fixture));
-  REQUIRE(host.plug.host.registered_period == 16);
+  REQUIRE(host.plug.host.registers == 0);
   for (int i = 0; i < 63; ++i) {
     host.plug.fire_timer();
     pmo_test_window_pump(host.view);
@@ -161,14 +161,14 @@ TEST_CASE("plugin_window: an injected edit is heard in the render and the saved 
   const uint64_t rev1 = probe->edit_revision(plug.p);
   RectF row;
   REQUIRE(rect_of(plug, "param/String#3/gain", row));
-  probe->inject_key(plug.p, int(ImGuiMod_Ctrl), true);
+  probe->inject_key(plug.p, int(ImGuiMod_Super), true);
   probe->inject_mouse_pos(plug.p, row.cx(), row.cy());
   advance_ui_then_audio();
   probe->inject_mouse_button(plug.p, 0, true);
   advance_ui_then_audio();
   probe->inject_mouse_button(plug.p, 0, false);
   advance_ui_then_audio();
-  probe->inject_key(plug.p, int(ImGuiMod_Ctrl), false);
+  probe->inject_key(plug.p, int(ImGuiMod_Super), false);
   for (int i = 0; i < 4; ++i) advance_ui_then_audio();
   probe->inject_text(plug.p, "0.25");
   advance_ui_then_audio();
@@ -348,7 +348,7 @@ TEST_CASE("plugin_window: live Parameter edit matches the exact Engine Slot rend
   REQUIRE(probe->param_value(plug.p, 2, "gain", &before));
   CHECK(before == doctest::Approx(0.25).epsilon(1e-12));
   const uint64_t rev0 = probe->edit_revision(plug.p);
-  probe->inject_key(plug.p, int(ImGuiMod_Ctrl), true);
+  probe->inject_key(plug.p, int(ImGuiMod_Super), true);
   tick();
   probe->inject_mouse_pos(plug.p, slider.cx(), slider.cy());
   tick();
@@ -356,7 +356,7 @@ TEST_CASE("plugin_window: live Parameter edit matches the exact Engine Slot rend
   tick();
   probe->inject_mouse_button(plug.p, 0, false);
   tick();
-  probe->inject_key(plug.p, int(ImGuiMod_Ctrl), false);
+  probe->inject_key(plug.p, int(ImGuiMod_Super), false);
   for (int i = 0; i < 4; ++i) tick();
   probe->inject_text(plug.p, "0.75");
   tick();
@@ -422,6 +422,14 @@ TEST_CASE("plugin_window: Mode Table edit changes Modal with no step above -40 d
   RectF open;
   REQUIRE(rect_of(plug, "data/open/Modal#2", open));
   probe->inject_mouse_pos(plug.p, open.cx(), open.cy());
+  tick();
+  probe->inject_mouse_button(plug.p, 0, true);
+  tick();
+  probe->inject_mouse_button(plug.p, 0, false);
+  RectF numbers;
+  for (int i = 0; i < 20 && !rect_of(plug, "modetable/tab/list", numbers); ++i) tick();
+  REQUIRE(rect_of(plug, "modetable/tab/list", numbers));
+  probe->inject_mouse_pos(plug.p, numbers.cx(), numbers.cy());
   tick();
   probe->inject_mouse_button(plug.p, 0, true);
   tick();
@@ -502,6 +510,14 @@ TEST_CASE("plugin_window: Mode Table edit preserves the table_a and table_b wrap
   ui_tick(plug, host.view);
   probe->inject_mouse_button(plug.p, 0, true);
   ui_tick(plug, host.view);
+  probe->inject_mouse_button(plug.p, 0, false);
+  RectF numbers;
+  for (int i = 0; i < 20 && !rect_of(plug, "modetable/tab/list", numbers); ++i) tick();
+  REQUIRE(rect_of(plug, "modetable/tab/list", numbers));
+  probe->inject_mouse_pos(plug.p, numbers.cx(), numbers.cy());
+  tick();
+  probe->inject_mouse_button(plug.p, 0, true);
+  tick();
   probe->inject_mouse_button(plug.p, 0, false);
   RectF field;
   bool have_field = false;
@@ -706,6 +722,11 @@ TEST_CASE("plugin_window: open and save a Patch JSON file") {
   ui_settle(plug, host.view, 6);
   auto set_path = [&](const std::string& path) {
     RectF r;
+    if (!rect_of(plug, "file/path", r)) {
+      REQUIRE(rect_of(plug, "topbar/bay/seg/2", r));
+      inject_click(plug, host.view, r.cx(), r.cy());
+      ui_settle(plug, host.view, 2);
+    }
     REQUIRE_MESSAGE(rect_of(plug, "file/path", r), "file/path");
     inject_click(plug, host.view, r.cx(), r.cy());
     probe->inject_text(plug.p, path.c_str());
@@ -961,7 +982,7 @@ TEST_CASE("plugin_window: pugl recipe and Delete in a text field keeps the Modul
   Plugin& plug = host.plug;
   REQUIRE(plug.load_state(fixture));
   const auto* probe = plug.probe();
-  CHECK(plug.host.registered_period == 16);
+  CHECK(plug.host.registers == 0);
   ui_settle(plug, host.view, 4);
   CHECK(probe->swap_interval(plug.p) == 0);
   CHECK(probe->display_scale(plug.p) > 0.0f);
@@ -975,14 +996,14 @@ TEST_CASE("plugin_window: pugl recipe and Delete in a text field keeps the Modul
   inject_click(plug, host.view, box.x0 + 40.0f, box.y0 + 8.0f);
   RectF row;
   REQUIRE(rect_of(plug, "param/Strike#2/level", row));
-  probe->inject_key(plug.p, int(ImGuiMod_Ctrl), true);
+  probe->inject_key(plug.p, int(ImGuiMod_Super), true);
   probe->inject_mouse_pos(plug.p, row.cx(), row.cy());
   ui_tick(plug, host.view);
   probe->inject_mouse_button(plug.p, 0, true);
   ui_tick(plug, host.view);
   probe->inject_mouse_button(plug.p, 0, false);
   ui_tick(plug, host.view);
-  probe->inject_key(plug.p, int(ImGuiMod_Ctrl), false);
+  probe->inject_key(plug.p, int(ImGuiMod_Super), false);
   ui_settle(plug, host.view, 4);
   probe->inject_key(plug.p, int(ImGuiKey_Delete), true);
   ui_tick(plug, host.view);

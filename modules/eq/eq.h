@@ -81,15 +81,15 @@ struct EqInfo {
   static constexpr PortInfo inlets[] = {{"left", "Left"}, {"right", "Right", 0}};
   static constexpr PortInfo outlets[] = {{"left", "Left"}, {"right", "Right"}};
   static constexpr ParamInfo params[] = {
-      {"low_freq", "Low Freq", 0.0f, 127.0f, 43.35f, Unit::Semitones, {}, Taper::Fine},
+      {"low_freq", "Low Freq", 0.0f, 135.0f, 43.35f, Unit::Semitones, {}},
       {"low_gain", "Low Gain", -12.0f, 12.0f, 0.0f, Unit::Decibels},
-      {"bell1_freq", "Bell 1 Freq", 0.0f, 127.0f, 62.90f, Unit::Semitones, {}, Taper::Fine},
+      {"bell1_freq", "Bell 1 Freq", 0.0f, 135.0f, 62.90f, Unit::Semitones, {}},
       {"bell1_gain", "Bell 1 Gain", -12.0f, 12.0f, 0.0f, Unit::Decibels},
-      {"bell1_q", "Bell 1 Q", 0.5f, 10.0f, 1.0f, Unit::Plain, {}, Taper::Fine},
-      {"bell2_freq", "Bell 2 Freq", 0.0f, 127.0f, 102.20f, Unit::Semitones, {}, Taper::Fine},
+      {"bell1_q", "Bell 1 Q", 0.5f, 10.0f, 1.0f, Unit::Plain, {}, Curve::middle(1.8f)},
+      {"bell2_freq", "Bell 2 Freq", 0.0f, 135.0f, 102.20f, Unit::Semitones, {}},
       {"bell2_gain", "Bell 2 Gain", -12.0f, 12.0f, 0.0f, Unit::Decibels},
-      {"bell2_q", "Bell 2 Q", 0.5f, 10.0f, 1.0f, Unit::Plain, {}, Taper::Fine},
-      {"high_freq", "High Freq", 0.0f, 127.0f, 119.20f, Unit::Semitones, {}, Taper::Fine},
+      {"bell2_q", "Bell 2 Q", 0.5f, 10.0f, 1.0f, Unit::Plain, {}, Curve::middle(1.8f)},
+      {"high_freq", "High Freq", 0.0f, 135.0f, 119.20f, Unit::Semitones, {}},
       {"high_gain", "High Gain", -12.0f, 12.0f, 0.0f, Unit::Decibels}};
 };
 

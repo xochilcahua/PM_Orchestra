@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <graphics/level_meter.h>
+#include <graphics/tap_views.h>
 #include <patchbay/module_box.h>
 
+#include <tad/focus.h>
 #include <tad/icons.h>
+#include <tad/shadow.h>
 #include <tad/tokens.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -10,6 +15,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -43,6 +49,7 @@ constexpr float kFlexGapY = 10.0f;
 constexpr float kParamsGap = 7.0f;
 constexpr float kStepWidth = 88.0f;
 constexpr float kDropdownWidth = 112.0f;
+constexpr float kGraphicMarginX = 10.0f;
 
 float line_h(float font) { return font * 1.35f; }
 
@@ -156,6 +163,7 @@ struct ModuleBoxLayout {
   std::string error;
   bool show_params = false;
   bool compact = false;
+  Rect graphic{};
   Rect params{};
   float ports_top = 0.0f;
   std::vector<ControlPlacement> controls;
@@ -236,6 +244,12 @@ ModuleBoxLayout compute_layout(const PatchModule& module, const ModuleInfo& info
   const size_t left_rows = info.inlets.size() + non_choice_params(info);
   const size_t right_rows = info.outlets.size();
   cursor += std::max(port_rows_height(left_rows), port_rows_height(right_rows));
+  if (density == ModuleDensity::Expanded && module_graphic_height(info.type) > 0.0f) {
+    cursor += kTokens.space.s;
+    lay.graphic = {b + kGraphicMarginX, cursor, width - b - kGraphicMarginX,
+                   cursor + module_graphic_height(info.type)};
+    cursor = lay.graphic.y1;
+  }
 
   std::vector<Child> children;
   if (density != ModuleDensity::Minimal) {
@@ -424,14 +438,11 @@ ModuleBoxLayout compute_layout(const PatchModule& module, const ModuleInfo& info
 }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
+  fill::outline(dl, r, c, t);
 }
 
 Color fade_color(Color fg, Color bg, float alpha) {
@@ -441,7 +452,34 @@ Color fade_color(Color fg, Color bg, float alpha) {
   return {ch(fg.r, bg.r), ch(fg.g, bg.g), ch(fg.b, bg.b), 255};
 }
 
+constexpr float kFadedPort = 0.3f;
+
 float fade_alpha(bool bypass) { return bypass ? 0.46f : 1.0f; }
+
+Color fade_to_panel_grey(Color fg, Color panel, float alpha) {
+  if (fg.r == panel.r && fg.g == panel.g && fg.b == panel.b) return fg;
+  const float luma = 0.2126f * float(fg.r) + 0.7152f * float(fg.g) + 0.0722f * float(fg.b);
+  const uint8_t g = uint8_t(std::clamp(int(std::lround(luma)), 0, 255));
+  return fade_color({g, g, g, fg.a}, panel, alpha);
+}
+
+void fade_body_vertices(ImDrawList* dl, int begin, std::vector<std::pair<int, int>>& kept, Color panel, float alpha) {
+  std::sort(kept.begin(), kept.end());
+  const int end = dl->VtxBuffer.Size;
+  size_t skip = 0;
+  for (int i = std::max(0, begin); i < end; ++i) {
+    while (skip < kept.size() && kept[skip].second <= i) ++skip;
+    if (skip < kept.size() && i >= kept[skip].first && i < kept[skip].second) continue;
+    ImU32& c = dl->VtxBuffer[i].col;
+    const uint8_t r = uint8_t((c >> IM_COL32_R_SHIFT) & 0xFFu);
+    const uint8_t g = uint8_t((c >> IM_COL32_G_SHIFT) & 0xFFu);
+    const uint8_t b = uint8_t((c >> IM_COL32_B_SHIFT) & 0xFFu);
+    const uint8_t a = uint8_t((c >> IM_COL32_A_SHIFT) & 0xFFu);
+    const Color faded = fade_to_panel_grey({r, g, b, a}, panel, alpha);
+    c = (ImU32(faded.r) << IM_COL32_R_SHIFT) | (ImU32(faded.g) << IM_COL32_G_SHIFT) |
+        (ImU32(faded.b) << IM_COL32_B_SHIFT) | (ImU32(a) << IM_COL32_A_SHIFT);
+  }
+}
 
 float text_w(ImFont* font, float size, std::string_view text) {
   if (font == nullptr || text.empty()) return 0.0f;
@@ -475,7 +513,7 @@ int count_cables(const Patch& patch, uint32_t module, PortKind kind, std::string
 }
 
 void draw_port(ImDrawList* dl, const Theme& theme, const FontSet& fonts, const Rect& viewport, const CanvasView& view,
-               float ui_scale, const Patch& patch, uint32_t module, const CanvasPort& port) {
+               float ui_scale, const Patch& patch, uint32_t module, const CanvasPort& port, PortEmphasis emphasis) {
   const ColorTokens& col = theme.colors().color;
   const float z = view.zoom * ui_scale;
   const Rect pin = canvas_rect_to_screen(port.pin, view, viewport, ui_scale);
@@ -486,9 +524,12 @@ void draw_port(ImDrawList* dl, const Theme& theme, const FontSet& fonts, const R
   const float radius = pin.w() * 0.5f;
   const float dx = mouse.x - c.x;
   const float dy = mouse.y - c.y;
-  const bool hovered = dx * dx + dy * dy <= (radius + 2.0f * z) * (radius + 2.0f * z);
-  const Color fill = hovered ? col.accent : (connected ? col.ink : col.panel);
-  const Color bd = hovered ? col.accent : (connected ? col.ink : col.border);
+  const bool near = dx * dx + dy * dy <= (radius + 2.0f * z) * (radius + 2.0f * z);
+  const bool faded = emphasis == PortEmphasis::Faded;
+  const bool lit = emphasis == PortEmphasis::Offered || emphasis == PortEmphasis::Target || (near && !faded);
+  const auto tone = [&](Color c) { return faded ? fade_color(c, col.panel, kFadedPort) : c; };
+  const Color fill = lit ? col.accent : (connected ? tone(col.ink) : col.panel);
+  const Color bd = lit ? col.accent : (connected ? tone(col.ink) : tone(col.border));
   const float thickness = std::max(1.0f, 1.5f * z);
   if (port.kind == PortKind::Parameter) {
     const float half = std::max(1.0f, pin.w() * 0.5f);
@@ -513,7 +554,8 @@ void draw_port(ImDrawList* dl, const Theme& theme, const FontSet& fonts, const R
   } else {
     label_x = pin.x1 + 6.0f * z;
   }
-  const Color label_col = port.kind == PortKind::Parameter ? col.ink_muted : col.ink;
+  const bool offered = emphasis == PortEmphasis::Offered || emphasis == PortEmphasis::Target;
+  const Color label_col = offered ? col.accent : tone(port.kind == PortKind::Parameter ? col.ink_muted : col.ink);
   if (font != nullptr && !label.empty())
     dl->AddText(font, font_size, ImVec2(label_x, label_y), to_u32(label_col), label.c_str());
   const Rect row = port.kind == PortKind::Outlet
@@ -576,10 +618,7 @@ void draw_compact_value(ImDrawList* dl, ImFont* font, float font_size, const Rec
 }
 
 void draw_bracket_box(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
+  fill::outline(dl, r, c, t);
 }
 
 }
@@ -644,7 +683,7 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
                      float ui_scale, const CanvasBox& box, const PatchModule& module, const ModuleInfo& info,
                      const Patch& patch, bool selected, std::string_view error, ZoomLevel level,
                      ParamControlStore& states, const ModuleBoxActions& actions, bool* input_consumed,
-                     bool input_blocked, bool popup_open) {
+                     bool input_blocked, bool popup_open, const ModuleGraphic* graphic) {
   const Rect sr = canvas_rect_to_screen(box.world, view, viewport, ui_scale);
   const std::string id = std::to_string(box.module);
   const std::string prefix = "patchbay/box/" + id;
@@ -665,8 +704,7 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
   ImDrawList* dl = ImGui::GetWindowDrawList();
   dl->PushClipRect(ImVec2(viewport.x0, viewport.y0), ImVec2(viewport.x1, viewport.y1), true);
 
-  const float shadow = (bypass ? 1.0f : float(kTokens.shadow.element_flat.dx)) * z;
-  fill_rect(dl, sr.x0 + shadow, sr.y0 + shadow, sr.x1 + shadow, sr.y1 + shadow, col.shadow_offset);
+  draw_shadow(dl, sr, bypass ? kTokens.shadow.pressed_flat : kTokens.shadow.element_flat, theme, z);
   fill_rect(dl, sr.x0, sr.y0, sr.x1, sr.y1, col.panel);
 
   const Rect header = to_screen_rect(lay.header, sr, z);
@@ -674,13 +712,13 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
   Color header_fg = col.module_header_text;
   if (has_error) {
     header_bg = col.status_error;
-    header_fg = col.ink_inverted;
+    header_fg = strongest_ink_on(header_bg);
   }
   if (bypass) {
     header_bg = col.border_subtle;
     header_fg = col.ink_muted;
   }
-  fill_rect(dl, header.x0, header.y0, header.x1, header.y1, header_bg);
+  fill_rect(dl, sr.x0, sr.y0, sr.x1, header.y1, header_bg);
   pmo::gui::name_rect((prefix + "/header").c_str(), header);
   const Rect body = to_screen_rect(lay.body, sr, z);
   pmo::gui::name_rect((prefix + "/body").c_str(), body);
@@ -700,6 +738,7 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
   ImGui::SetCursorScreenPos(ImVec2(density_screen.x0, density_screen.y0));
   density_pressed = ImGui::InvisibleButton("##density", ImVec2(density_screen.w(), density_screen.h()),
                                            ImGuiButtonFlags_EnableNav);
+  const bool density_focused = keyboard_focused();
   if (block_shell) ImGui::EndDisabled();
   ImGui::PopID();
   const char* density_icon = box.density == ModuleDensity::Expanded ? "density-exp"
@@ -710,6 +749,7 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
                              ImVec2(density_screen.x0 + (density_screen.w() - density_icon_size) * 0.5f,
                                     density_screen.y0 + (density_screen.h() - density_icon_size) * 0.5f),
                              density_icon_size, to_u32(header_fg), z >= 1.5f ? 2.0f : 1.0f);
+  if (density_focused) draw_focus_ring(dl, density_screen, theme);
   if (!block_shell && density_pressed && actions.on_density) {
     const ModuleDensity next = box.density == ModuleDensity::Expanded ? ModuleDensity::Compact
                                : box.density == ModuleDensity::Compact ? ModuleDensity::Minimal
@@ -779,6 +819,7 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
       const bool pressed = ImGui::InvisibleButton("##editor", ImVec2(editor_rect.w(), editor_rect.h()),
                                                   ImGuiButtonFlags_EnableNav);
       editor_hovered = ImGui::IsItemHovered();
+      const bool editor_focused = keyboard_focused();
       if (block_shell) ImGui::EndDisabled();
       ImGui::PopID();
       const float esz = 12.0f * z;
@@ -787,6 +828,7 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
                                  ImVec2(editor_rect.x0 + (editor_rect.w() - esz) * 0.5f,
                                         editor_rect.y0 + (editor_rect.h() - esz) * 0.5f),
                                  esz, to_u32(ec), z >= 1.5f ? 2.0f : 1.0f);
+      if (editor_focused) draw_focus_ring(dl, editor_rect, theme);
       if (!block_shell && pressed && actions.on_open_editor) actions.on_open_editor(box.module);
     } else if (item.kind == HeaderItem::Dot) {
       const Rect dot{ir.x0, header_cy - 3.0f * z, ir.x0 + 6.0f * z, header_cy + 3.0f * z};
@@ -812,9 +854,14 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
   }
   if (module_is_voice_boundary(box.type)) {
     const float line_t = std::max(1.0f, 2.0f * z);
-    fill_rect(dl, header.x0, header.y1 - line_t, header.x1, header.y1, col.accent);
+    fill_rect(dl, sr.x0, header.y1 - line_t, sr.x1, header.y1, col.accent);
   }
   draw_bracket_box(dl, sr, bypass ? col.border_disabled : has_error ? col.status_error : col.border, bdr);
+
+  const int body_vtx_start = dl->VtxBuffer.Size;
+  std::vector<std::pair<int, int>> kept_vertices;
+  std::optional<fill::KeptColors> keep_guard;
+  if (bypass) keep_guard.emplace(dl, &kept_vertices);
 
   if (lay.has_error) {
     const Rect er = to_screen_rect(lay.error_bar, sr, z);
@@ -822,16 +869,81 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
     pmo::gui::name_rect((prefix + "/error_bar").c_str(), er);
   }
 
-  for (const CanvasPort& port : box.inlets) draw_port(dl, theme, fonts, viewport, view, s, patch, box.module, port);
-  for (const CanvasPort& port : box.outlets) draw_port(dl, theme, fonts, viewport, view, s, patch, box.module, port);
-  for (const CanvasPort& port : box.parameters)
-    draw_port(dl, theme, fonts, viewport, view, s, patch, box.module, port);
+  for (const std::vector<CanvasPort>* ports : {&box.inlets, &box.outlets, &box.parameters})
+    for (const CanvasPort& port : *ports)
+      draw_port(dl, theme, fonts, viewport, view, s, patch, box.module, port,
+                actions.port_emphasis ? actions.port_emphasis(box.module, port.kind, port.id) : PortEmphasis::Normal);
 
-  const bool draw_params = lay.show_params && level != ZoomLevel::Far && view.zoom >= 0.75f;
+  const GraphicDetail detail = level == ZoomLevel::Near  ? GraphicDetail::Full
+                               : level == ZoomLevel::Mid ? GraphicDetail::Curve
+                                                         : GraphicDetail::Outline;
+  if (lay.graphic.h() > 0.0f && module_has_meter(info.type)) {
+    const Rect frame = to_screen_rect(lay.graphic, sr, z);
+    pmo::gui::name_rect((prefix + "/graphic").c_str(), frame);
+    draw_level_meter(dl, theme, fonts, frame, z, actions.output_levels, detail);
+  }
+  if (lay.graphic.h() > 0.0f && module_has_scope(info.type)) {
+    const Rect frame = to_screen_rect(lay.graphic, sr, z);
+    pmo::gui::name_rect((prefix + "/graphic").c_str(), frame);
+    if (actions.taps != nullptr && actions.taps->is_shown(box.module)) {
+      actions.taps->draw_scope(dl, theme, fonts, frame, z, module, info, detail);
+    } else if (actions.taps == nullptr) {
+      TapViewStore empty;
+      empty.draw_scope(dl, theme, fonts, frame, z, module, info, detail);
+    } else if (detail != GraphicDetail::Outline) {
+      fill::rect(dl, frame.x0, frame.y0, frame.x1, frame.y1, col.bg);
+      fill::outline(dl, frame, col.border_subtle, z);
+    }
+  }
+  if (lay.graphic.h() > 0.0f && module_has_level_meter(info.type)) {
+    const Rect frame = to_screen_rect(lay.graphic, sr, z);
+    pmo::gui::name_rect((prefix + "/graphic").c_str(), frame);
+    const bool meter_blocked = block_shell || detail != GraphicDetail::Full;
+    bool meter_consumed = false;
+    if (actions.taps != nullptr && actions.taps->is_shown(box.module)) {
+      meter_consumed = actions.taps->draw_meter(dl, theme, fonts, frame, z, module, info, detail,
+                                                actions.time_seconds, meter_blocked);
+    } else if (actions.taps == nullptr) {
+      TapViewStore empty;
+      meter_consumed = empty.draw_meter(dl, theme, fonts, frame, z, module, info, detail,
+                                        actions.time_seconds, meter_blocked);
+    } else if (detail != GraphicDetail::Outline) {
+      fill::rect(dl, frame.x0, frame.y0, frame.x1, frame.y1, col.bg);
+      fill::outline(dl, frame, col.border_subtle, z);
+    }
+    if (meter_consumed) consumed = true;
+  }
+  if (graphic == nullptr && lay.graphic.h() > 0.0f && module_has_graphic(info.type) &&
+      !module_has_live_graphic(info.type)) {
+    const Rect frame = to_screen_rect(lay.graphic, sr, z);
+    pmo::gui::name_rect((prefix + "/graphic").c_str(), frame);
+    draw_module_graphic(dl, theme, fonts, frame, z, {}, detail);
+  }
+  if (graphic != nullptr && lay.graphic.h() > 0.0f) {
+    const Rect frame = to_screen_rect(lay.graphic, sr, z);
+    pmo::gui::name_rect((prefix + "/graphic").c_str(), frame);
+    draw_module_graphic(dl, theme, fonts, frame, z, *graphic, detail);
+    if (level == ZoomLevel::Near && !graphic->handles.empty() && actions.graphic_drag != nullptr) {
+      GraphicEdit edit;
+      edit.info = [&](std::string_view param) { return find_param_info(info, param); };
+      edit.value = [&](std::string_view param) { return engine_value_of(module, *find_param_info(info, param)); };
+      edit.before = [&](std::string_view param) {
+        if (actions.on_param_before) actions.on_param_before(box.module, param);
+      };
+      edit.change = [&](std::string_view param, double value) {
+        if (actions.on_param) actions.on_param(box.module, param, value);
+      };
+      ImGui::BeginDisabled(block_shell);
+      if (drag_graphic_handles(prefix + "/graphic", box.module, frame, z, *graphic, *actions.graphic_drag, edit))
+        consumed = true;
+      ImGui::EndDisabled();
+    }
+  }
+
+  const bool draw_params = lay.show_params && level != ZoomLevel::Far;
   if (draw_params) {
     Theme widget_theme = theme;
-    const int pct = int(std::lround(100.0f * theme.scale() * view.zoom));
-    if (pct >= 75 && pct <= 200) widget_theme.set_scale_percent(pct);
+    widget_theme.set_zoomed_scale(theme.scale() * view.zoom);
     const float label_font = theme.font_size(FontSize::Micro) * view.zoom;
     for (const ControlPlacement& cp : lay.controls) {
       if (cp.param == nullptr || cp.spec == nullptr) continue;
@@ -848,12 +960,6 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
           modulated = true;
           break;
         }
-      bool exposed = false;
-      for (const ExposedControl& e : patch.exposed)
-        if (e.module == box.module && e.param == p.id) {
-          exposed = true;
-          break;
-        }
       const double engine = engine_value_of(module, p);
       double display = param_engine_to_display(info.type, p.id, engine);
       ParamControlState& state = states.get(box.module, p.id);
@@ -867,8 +973,6 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
       req.display_value = &display;
       req.disabled = disabled;
       req.modulated = modulated;
-      req.exposed = exposed;
-      req.selected = selected;
       req.show_label = !cp.compact && !(cp.widget == ParamWidgetKind::Dropdown ||
                                         cp.widget == ParamWidgetKind::Switcher ||
                                         cp.widget == ParamWidgetKind::Stepper);
@@ -896,14 +1000,14 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
       ImGui::BeginDisabled(control_blocked);
       const ParamControlResult result = draw_param_control(req, state);
       ImGui::EndDisabled();
+      if (result.modulation_mark.w() > 0.0f && actions.on_modulation_mark)
+        actions.on_modulation_mark(box.module, p.id, result.modulation_mark);
       if (cp.compact && !is_choice) {
         if (state.value_entry.editing) {
           ValueWidgetOptions vopt;
           vopt.name = base;
           vopt.disabled = disabled;
           vopt.modulated = modulated;
-          vopt.exposed = exposed;
-          vopt.selected = selected;
           vopt.on_before_change = [&] {
             if (actions.on_param_before) actions.on_param_before(box.module, p.id);
           };
@@ -946,6 +1050,7 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
     actions.on_open_editor(box.module);
 
   (void)editor_hovered;
+  if (bypass) fade_body_vertices(dl, body_vtx_start, kept_vertices, col.panel, fade_alpha(true));
   dl->PopClipRect();
   if (input_consumed != nullptr) *input_consumed = consumed;
 }

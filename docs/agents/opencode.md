@@ -39,17 +39,17 @@ The Go plan has a limit too, so don't waste it:
 | Modules, tests, fixes, cross-checks | `opencode-go/deepseek-v4.1-flash@high` |
 | Small, clear edits: documents, lists, renames | `opencode/deepseek-v4.1-flash-free@high`, or a free OpenRouter model. Their limits are small, so go back to the default when one stops |
 | One hard task per day that nothing waits for | `nvidia/moonshotai/kimi-k3.1-pro@high`, started in the evening to run overnight. Good but slow |
-| Clear fixes and first drafts, also when the Go quota is used up | `opencode-go/subq-savant-1.4-free@high`: free without a limit on the Go plan, trains on what it reads. Found a real cross-thread fault and its right fix in a trial on 2026-12-23. Audit its work like any other |
-| Same, second choice | `opencode-go/iceman-contributor-free`, `opencode-go/beam-contributor`: also free without a limit on the Go plan, but blocked until the human allows endpoints that train on request data in OpenCode's privacy settings. `opencode/*-free` is another route: its free models share a limit that resets at 18:00 |
 
 Continue the session that already knows the code instead of starting a new one. Run a check by script instead of by model where possible. `oc-task cost` shows what the sessions have used at the plan's prices; report it with each wave. An overnight brief must avoid every command that asks for permission, because nobody is there to answer.
 
-If DeepSeek is unavailable or fails a task twice, use a free model: first `opencode-go/subq-savant-1.4-free`, then `opencode/muse-ember-1.1-free`, then `nvidia/moonshotai/kimi-k3.1-pro`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b` or `openrouter/z-ai/glm-5.3:free`. The last three are often saturated, and a session may stop until someone says "continue". Name those sessions in the report so that the human can restart them.
+If DeepSeek is unavailable or fails a task twice, use a free model: first `opencode/muse-ember-1.1-free`, then `nvidia/moonshotai/kimi-k3.1-pro`, `nvidia/nvidia/nemotron-3-ultra-550b-a55b` or `openrouter/z-ai/glm-5.3:free`. The last three are often saturated, and a session may stop until someone says "continue". Name those sessions in the report so that the human can restart them.
 
 When one route to a model is saturated, try another: OpenRouter also has Muse Ember and Nemotron 3 Ultra for free.
 
 | Model | Did | Result |
 |---|---|---|
+| SubQ Savant 1.4, high | Fault search, first fixes (2026-12-23) | Good, but gone from OpenCode's list since 2026-12-25 |
+| DeepSeek 4.1 Flash free, high | Four Lanes at once for the clock blocks (2026-12-26) | Good code, bit-identical; stops for permissions it does not need, so the brief must list the allowed commands |
 | Muse Ember 1.1, high | 14 Modules of wave 4, eight sessions | Fast and complete; often corrected its own tests afterwards, which `prove history` now shows |
 | Muse Ember 1.1, high | Lane reset and stereo copies (#9, #12) | Good: correct, minimal, fast; one silent no-op found in review |
 | Kimi K3.1 Pro, high | Module interface tests (#9, round 2) | Good: complete, strict, and proved that its tests can fail |
@@ -57,11 +57,13 @@ When one route to a model is saturated, try another: OpenRouter also has Muse Em
 | GLM | SPDX lines in 23 test files | Clean, after Nemotron 3 Ultra hit a rate limit partway |
 | Mistral Large 4 | Probe | Retired by the provider on 2026-12-15 |
 
-## Antigravity, in reserve
+## Antigravity
 
-`scripts/agents/agy-ask [--model helium-medium|helium-high|neon-medium] < brief.md` asks one Google Antigravity model through the official `agy` CLI (the human's plan, 2026-12-23). Use it only when it is actually needed: a second opinion from another model family, or a contained job that DeepSeek can't do or has no quota for. Start with `helium-medium`; `neon-medium` is for hard work. The script refuses everything else, Carbon above all.
+`scripts/agents/agy-ask [--model helium-medium|helium-high|neon-medium] < brief.md` asks one Google Antigravity model through the official `agy` CLI (the human's plan, 2026-12-23). For version 2 it does the bulk of the building blocks and the audits (the human, 2026-12-25): one family writes, the other audits. `helium-high` and `neon-medium` have proved themselves for both. The script refuses everything else, Carbon above all. With `--through-quota HOURS` a used-up quota does not end a job: the script waits for the reset that Antigravity names, then continues the same conversation.
 
-- It is read-only unless `--edit` is given; then it needs its own worktree, and its result passes the same gate and audit.
+- It is read-only unless `--edit` is given; then it needs its own worktree, and its result passes the same gate and audit. It reads and writes files there but cannot build or run anything: the orchestrator builds and sends errors back.
+- `--follow <conversation id>` continues an agent that knows the code. It works only from the worktree where the conversation began.
+- Both models share one quota. When it is used up, the script fails with the time of the reset; start the job again after that time, in the same conversation.
 - Headless `agy` denies what needs approval, file reads included. The script exits 1 then: paste the content into the brief and say "use no tools". Never use `--dangerously-skip-permissions` without the human's yes.
 - Each call costs about 20,000 tokens of overhead, so batch small questions. No secrets or personal details in a brief. Tell the human when it was used and for what.
 

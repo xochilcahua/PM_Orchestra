@@ -3,6 +3,7 @@
 #include <controlbay/deck.h>
 #include <controlbay/layouts.h>
 #include <patchbay/patch_editor.h>
+#include <tad/scroll.h>
 
 #include <functional>
 #include <memory>
@@ -30,6 +31,7 @@ struct ControlBayViewState {
   bool inspector_open = true;
   int selected_slot = -1;
   float scroll_y = 0.0f;
+  ScrollbarDrag scrollbar;
   PerformanceDeckState deck;
   std::function<void(int)> on_select;
 };

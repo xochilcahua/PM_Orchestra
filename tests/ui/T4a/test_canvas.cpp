@@ -55,7 +55,7 @@ TEST_CASE("T4a geometry: real Patch fixtures lay out real Module boxes and ports
   CHECK(boxes[1].title == "DRIVE");
   CHECK(boxes[1].world.x0 == doctest::Approx(280.0f));
   CHECK(boxes[1].world.w() == doctest::Approx(260.0f));
-  CHECK(boxes[1].world.h() == doctest::Approx(220.5f));
+  CHECK(boxes[1].world.h() == doctest::Approx(292.5f));
   CHECK(boxes[1].parameters.size() == 4);
   CHECK(boxes[1].parameters[0].id == "drive");
   CHECK(boxes[1].parameters[1].id == "bias");
@@ -66,7 +66,7 @@ TEST_CASE("T4a geometry: real Patch fixtures lay out real Module boxes and ports
   CHECK(boxes[2].type == "audio_out");
   CHECK(boxes[2].title == "AUDIO OUT");
   CHECK(boxes[2].world.w() == doctest::Approx(176.0f));
-  CHECK(boxes[2].world.h() == doctest::Approx(157.5f));
+  CHECK(boxes[2].world.h() == doctest::Approx(207.5f));
   CHECK(boxes[2].inlets.size() == 2);
   CHECK(boxes[2].outlets.empty());
   CHECK(boxes[2].parameters.size() == 1);
@@ -158,8 +158,8 @@ TEST_CASE("T4a view: zoom range, LOD thresholds and prototype fit math") {
   CHECK(zoom_level(1.25f) == ZoomLevel::Near);
   CHECK(zoom_level(0.65f) == ZoomLevel::Near);
   CHECK(zoom_level(0.649f) == ZoomLevel::Mid);
-  CHECK(zoom_level(0.48f) == ZoomLevel::Mid);
-  CHECK(zoom_level(0.479f) == ZoomLevel::Far);
+  CHECK(zoom_level(0.36f) == ZoomLevel::Mid);
+  CHECK(zoom_level(0.359f) == ZoomLevel::Far);
   CHECK(zoom_level(0.32f) == ZoomLevel::Far);
 
   CanvasView v = clamp_canvas_view({12.0f, -9.0f, 0.01f});
@@ -221,7 +221,7 @@ TEST_CASE("T4a view: zoom range, LOD thresholds and prototype fit math") {
 }
 
 TEST_CASE("T4a empty state: card, text, three starters and zoom pill follow TAD layout and tokens") {
-  CHECK(std::string(canvas_empty_description()).find("27 Modules") != std::string::npos);
+  CHECK(std::string(canvas_empty_description()).find("67 Modules") != std::string::npos);
   CHECK(std::string(canvas_empty_description()).find("29") == std::string::npos);
 
   for (const ThemeMode mode : {ThemeMode::Light, ThemeMode::Dark}) {
@@ -324,7 +324,7 @@ TEST_CASE("T4a LOD: box styling and visibility follow zoom thresholds") {
   const Rect mid = rig.h().rect("patchbay/box/1");
   CHECK(mid.w() == doctest::Approx(176.0f * 0.64f));
 
-  rig.bay().set_view({0.0f, 0.0f, 0.47f});
+  rig.bay().set_view({0.0f, 0.0f, 0.35f});
   rig.h().settle();
   CHECK(rig.bay().zoom_level() == ZoomLevel::Far);
   CHECK(rig.h().has("patchbay/box/1"));
@@ -372,7 +372,6 @@ TEST_CASE("T4a empty state: each starter loads a real built Patch") {
       INFO(m.type);
       CHECK(pmo::Registry::global().find(m.type) != nullptr);
       CHECK(m.type != "midi_out");
-      CHECK(m.type != "string");
       CHECK(m.type != "t_string");
       if (m.type == c.required) has_required = true;
     }

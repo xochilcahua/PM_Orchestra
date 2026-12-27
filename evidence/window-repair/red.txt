@@ -1,0 +1,812 @@
+ctest -L window_real on 88cdf4c (the shell of version 1.0.0), Mac, 2026-12-24.
+Built bundles loaded in a real run loop; judged by pixels, view frames, saved Patches and rendered audio.
+
+Why each fails, by format:
+clap            Cmd, Ctrl and Shift never reach the window; it keeps 800x600 when its parent grows; swipe moves 1/20 of the finger travel; no pinch; hover stays lit after the pointer leaves; red ring after a mouse click.
+clap_no_timer   Nothing is redrawn after the first picture, because the window only draws when the host lends it a timer.
+standalone      The same as clap_no_timer: clap-wrapper's app refuses the timer. This is what the human saw.
+vst3            The same as clap: its timer runs while the component is active.
+vst3_inactive   The same as clap_no_timer.
+auv2            The same as clap_no_timer, and it draws only a quarter of its first window.
+
+Passes today only with a timer (clap, active vst3): redraw after click and plain keys, quick click, five reopenings, two windows, idle, a Module added and heard.
+
+window_real_clap_size               FAIL   9.98 s
+window_real_clap_keys               FAIL  10.87 s
+window_real_clap_pointer            FAIL   8.79 s
+window_real_clap_windows            pass   9.36 s
+window_real_clap_no_timer_size      FAIL   8.41 s
+window_real_clap_no_timer_keys      FAIL   8.44 s
+window_real_clap_no_timer_pointer   FAIL   6.15 s
+window_real_clap_no_timer_windows   FAIL   6.05 s
+window_real_standalone_size         FAIL   8.49 s
+window_real_standalone_keys         FAIL   8.44 s
+window_real_standalone_pointer      FAIL   6.25 s
+window_real_standalone_windows      FAIL   6.06 s
+window_real_vst3_size               FAIL  11.90 s
+window_real_vst3_keys               FAIL  14.60 s
+window_real_vst3_pointer            FAIL  11.39 s
+window_real_vst3_windows            pass  13.36 s
+window_real_vst3_inactive_size      FAIL   8.42 s
+window_real_vst3_inactive_keys      FAIL   8.43 s
+window_real_vst3_inactive_pointer   FAIL   6.14 s
+window_real_vst3_inactive_windows   FAIL   6.05 s
+window_real_auv2_size               FAIL   8.50 s
+window_real_auv2_keys               FAIL   8.39 s
+window_real_auv2_pointer            FAIL   6.20 s
+window_real_auv2_windows            FAIL   6.05 s
+
+Failed checks:
+
+== window_real_clap_size
+  opens filled, at 1280x800, no smaller than 900x600
+    line 61: CHECK( rig.size().w == 1280 )
+      values: CHECK( 800 == 1280 )
+    line 62: CHECK( rig.size().h == 800 )
+      values: CHECK( 600 == 800 )
+    line 65: CHECK( least.w == 900 )
+      values: CHECK( 320 == 900 )
+    line 66: CHECK( least.h == 600 )
+      values: CHECK( 200 == 600 )
+  follows the window up, down, zoomed and at full screen size
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-up: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.601329 <  0.02 )
+      logged: resize-up: differs from a fresh window of this size by 0.601329
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-down: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.21875 <  0.02 )
+      logged: resize-down: differs from a fresh window of this size by 0.21875
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: full-screen-size: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.751318 <  0.02 )
+      logged: full-screen-size: differs from a fresh window of this size by 0.751318
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-back: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.376623 <  0.02 )
+      logged: resize-back: differs from a fresh window of this size by 0.376623
+    line 105: CHECK( zoomed )
+      values: CHECK( false )
+    line 106: CHECK( fills(rig) )
+      values: CHECK( false )
+  follows a drag of the window corner step by step
+    line 119: CHECK( filled == 20 )
+      values: CHECK( 0 == 20 )
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: dragged-corner: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.503722 <  0.02 )
+      logged: dragged-corner: differs from a fresh window of this size by 0.503722
+  clicks land on the right control after resizing
+    line 132: CHECK( changed(before, after, {handle.x1 + 4, handle.y0 - 60, before.w / before.scale - 4, handle.y1 + 60}) > 0.05 )
+      values: CHECK( 0 >  0.05 )
+    line 136: CHECK( rig.state()["modules"][0]["type"] == "vca" )
+      values: CHECK( "audio_out" == vca )
+  the window remembers its size
+    line 300: CHECK( rig.size().w == 1120 )
+      values: CHECK( 800 == 1120 )
+    line 301: CHECK( rig.size().h == 720 )
+      values: CHECK( 600 == 720 )
+
+== window_real_clap_keys
+  Cmd shortcuts copy, paste and undo twice
+    line 144: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 146: CHECK( rig.modules() == 6 )
+      values: CHECK( 2 == 6 )
+    line 148: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Cmd+Shift+Z brings an undone paste back
+    line 161: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Shift and Ctrl shortcuts
+    line 168: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 172: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  typing adds a Module and Cmd+A replaces the text
+    line 186: REQUIRE( modules.size() == 3 )
+      values: REQUIRE( 2 == 3 )
+  the focus ring shows for Tab and not for a mouse click
+    line 267: CHECK( accent_pixels(clicked, whole) < accent_pixels(open, whole) + 20 )
+      values: CHECK( 792 <  20 )
+
+== window_real_clap_pointer
+  a swipe moves the canvas as far as the fingers, in their direction
+    line 207: CHECK( right < 0.05 )
+      values: CHECK( 0.3124 <  0.05 )
+      logged: expected 1 times the finger travel, the picture shows 0.05 times
+  a pinch zooms around the fingers
+    line 226: CHECK( best > 1.18 )
+      values: CHECK( 1 >  1.18 )
+      logged: zoom factor seen in the picture: 1
+  what the pointer lit up goes out when it leaves
+    line 253: CHECK( changed(before, gone, around) < 0.001 )
+      values: CHECK( 0.0512901 <  0.001 )
+    line 254: CHECK( changed(over, gone, around) > 0.001 )
+      values: CHECK( 0 >  0.001 )
+
+== window_real_clap_no_timer_size
+  opens filled, at 1280x800, no smaller than 900x600
+    line 61: CHECK( rig.size().w == 1280 )
+      values: CHECK( 800 == 1280 )
+    line 62: CHECK( rig.size().h == 800 )
+      values: CHECK( 600 == 800 )
+    line 65: CHECK( least.w == 900 )
+      values: CHECK( 320 == 900 )
+    line 66: CHECK( least.h == 600 )
+      values: CHECK( 200 == 600 )
+  follows the window up, down, zoomed and at full screen size
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-up: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.601329 <  0.02 )
+      logged: resize-up: differs from a fresh window of this size by 0.601329
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-down: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.21875 <  0.02 )
+      logged: resize-down: differs from a fresh window of this size by 0.21875
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: full-screen-size: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.751318 <  0.02 )
+      logged: full-screen-size: differs from a fresh window of this size by 0.751318
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-back: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.376623 <  0.02 )
+      logged: resize-back: differs from a fresh window of this size by 0.376623
+    line 105: CHECK( zoomed )
+      values: CHECK( false )
+    line 106: CHECK( fills(rig) )
+      values: CHECK( false )
+  follows a drag of the window corner step by step
+    line 119: CHECK( filled == 20 )
+      values: CHECK( 0 == 20 )
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: dragged-corner: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.503722 <  0.02 )
+      logged: dragged-corner: differs from a fresh window of this size by 0.503722
+  clicks land on the right control after resizing
+    line 132: CHECK( changed(before, after, {handle.x1 + 4, handle.y0 - 60, before.w / before.scale - 4, handle.y1 + 60}) > 0.05 )
+      values: CHECK( 0 >  0.05 )
+    line 135: CHECK( rig.modules() == 1 )
+      values: CHECK( 2 == 1 )
+  the window remembers its size
+    line 300: CHECK( rig.size().w == 1120 )
+      values: CHECK( 800 == 1120 )
+    line 301: CHECK( rig.size().h == 720 )
+      values: CHECK( 600 == 720 )
+
+== window_real_clap_no_timer_keys
+  redraws after a click and after plain keys
+    line 77: CHECK( changed(open, closed) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 80: CHECK( changed(closed, reopened) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 83: CHECK( changed(reopened, control) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 85: CHECK( changed(control, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  Cmd shortcuts copy, paste and undo twice
+    line 144: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 146: CHECK( rig.modules() == 6 )
+      values: CHECK( 2 == 6 )
+    line 148: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Cmd+Shift+Z brings an undone paste back
+    line 161: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Shift and Ctrl shortcuts
+    line 168: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 172: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  typing adds a Module and Cmd+A replaces the text
+    line 186: REQUIRE( modules.size() == 3 )
+      values: REQUIRE( 2 == 3 )
+  the focus ring shows for Tab and not for a mouse click
+    line 266: CHECK( changed(open, clicked) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 277: CHECK( accent_pixels(tabbed, content) > before + 60 )
+      values: CHECK( 0 >  60 )
+
+== window_real_clap_no_timer_pointer
+  a swipe moves the canvas as far as the fingers, in their direction
+    line 207: CHECK( right < 0.05 )
+      values: CHECK( 0.313062 <  0.05 )
+      logged: expected 1 times the finger travel, the picture shows -2.28983e-15 times
+  a pinch zooms around the fingers
+    line 226: CHECK( best > 1.18 )
+      values: CHECK( 1 >  1.18 )
+      logged: zoom factor seen in the picture: 1
+  a press and release between two frames is a click
+    line 235: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  what the pointer lit up goes out when it leaves
+    line 247: CHECK( changed(before, over, around) > 0.001 )
+      values: CHECK( 0 >  0.001 )
+    line 254: CHECK( changed(over, gone, around) > 0.001 )
+      values: CHECK( 0 >  0.001 )
+  a Module added and cabled in the window is heard
+    line 342: REQUIRE( rig.modules() == 2 )
+      values: REQUIRE( 1 == 2 )
+
+== window_real_clap_no_timer_windows
+  the window opens again five times
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 0
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 1
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 2
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 3
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 4
+  two windows at once do not disturb each other
+    line 312: CHECK( changed(first_before, first_after) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 317: CHECK( second.modules() == 0 )
+      values: CHECK( 2 == 0 )
+    line 319: CHECK( changed(second_before, second.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  nothing is redrawn while nothing happens
+    line 327: REQUIRE( rig.mouse->frames() > 1 )
+      values: REQUIRE( 1 >  1 )
+
+== window_real_standalone_size
+  opens filled, at 1280x800, no smaller than 900x600
+    line 61: CHECK( rig.size().w == 1280 )
+      values: CHECK( 800 == 1280 )
+    line 62: CHECK( rig.size().h == 800 )
+      values: CHECK( 600 == 800 )
+    line 65: CHECK( least.w == 900 )
+      values: CHECK( 320 == 900 )
+    line 66: CHECK( least.h == 600 )
+      values: CHECK( 200 == 600 )
+  follows the window up, down, zoomed and at full screen size
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-up: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.601329 <  0.02 )
+      logged: resize-up: differs from a fresh window of this size by 0.601329
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-down: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.21875 <  0.02 )
+      logged: resize-down: differs from a fresh window of this size by 0.21875
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: full-screen-size: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.751318 <  0.02 )
+      logged: full-screen-size: differs from a fresh window of this size by 0.751318
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-back: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.376623 <  0.02 )
+      logged: resize-back: differs from a fresh window of this size by 0.376623
+    line 105: CHECK( zoomed )
+      values: CHECK( false )
+    line 106: CHECK( fills(rig) )
+      values: CHECK( false )
+  follows a drag of the window corner step by step
+    line 119: CHECK( filled == 20 )
+      values: CHECK( 0 == 20 )
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: dragged-corner: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.503722 <  0.02 )
+      logged: dragged-corner: differs from a fresh window of this size by 0.503722
+  clicks land on the right control after resizing
+    line 132: CHECK( changed(before, after, {handle.x1 + 4, handle.y0 - 60, before.w / before.scale - 4, handle.y1 + 60}) > 0.05 )
+      values: CHECK( 0 >  0.05 )
+    line 135: CHECK( rig.modules() == 1 )
+      values: CHECK( 2 == 1 )
+  the window remembers its size
+    line 300: CHECK( rig.size().w == 1120 )
+      values: CHECK( 800 == 1120 )
+    line 301: CHECK( rig.size().h == 720 )
+      values: CHECK( 600 == 720 )
+
+== window_real_standalone_keys
+  redraws after a click and after plain keys
+    line 77: CHECK( changed(open, closed) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 80: CHECK( changed(closed, reopened) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 83: CHECK( changed(reopened, control) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 85: CHECK( changed(control, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  Cmd shortcuts copy, paste and undo twice
+    line 144: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 146: CHECK( rig.modules() == 6 )
+      values: CHECK( 2 == 6 )
+    line 148: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Cmd+Shift+Z brings an undone paste back
+    line 161: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Shift and Ctrl shortcuts
+    line 168: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 172: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  typing adds a Module and Cmd+A replaces the text
+    line 186: REQUIRE( modules.size() == 3 )
+      values: REQUIRE( 2 == 3 )
+  the focus ring shows for Tab and not for a mouse click
+    line 266: CHECK( changed(open, clicked) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 277: CHECK( accent_pixels(tabbed, content) > before + 60 )
+      values: CHECK( 0 >  60 )
+
+== window_real_standalone_pointer
+  a swipe moves the canvas as far as the fingers, in their direction
+    line 207: CHECK( right < 0.05 )
+      values: CHECK( 0.313062 <  0.05 )
+      logged: expected 1 times the finger travel, the picture shows -2.28983e-15 times
+  a pinch zooms around the fingers
+    line 226: CHECK( best > 1.18 )
+      values: CHECK( 1 >  1.18 )
+      logged: zoom factor seen in the picture: 1
+  a press and release between two frames is a click
+    line 235: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  what the pointer lit up goes out when it leaves
+    line 247: CHECK( changed(before, over, around) > 0.001 )
+      values: CHECK( 0 >  0.001 )
+    line 254: CHECK( changed(over, gone, around) > 0.001 )
+      values: CHECK( 0 >  0.001 )
+  a Module added and cabled in the window is heard
+    line 342: REQUIRE( rig.modules() == 2 )
+      values: REQUIRE( 1 == 2 )
+
+== window_real_standalone_windows
+  the window opens again five times
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 0
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 1
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 2
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 3
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 4
+  two windows at once do not disturb each other
+    line 312: CHECK( changed(first_before, first_after) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 317: CHECK( second.modules() == 0 )
+      values: CHECK( 2 == 0 )
+    line 319: CHECK( changed(second_before, second.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  nothing is redrawn while nothing happens
+    line 327: REQUIRE( rig.mouse->frames() > 1 )
+      values: REQUIRE( 1 >  1 )
+
+== window_real_vst3_size
+  opens filled, at 1280x800, no smaller than 900x600
+    line 61: CHECK( rig.size().w == 1280 )
+      values: CHECK( 800 == 1280 )
+    line 62: CHECK( rig.size().h == 800 )
+      values: CHECK( 600 == 800 )
+    line 65: CHECK( least.w == 900 )
+      values: CHECK( 320 == 900 )
+    line 66: CHECK( least.h == 600 )
+      values: CHECK( 200 == 600 )
+  follows the window up, down, zoomed and at full screen size
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-up: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.601329 <  0.02 )
+      logged: resize-up: differs from a fresh window of this size by 0.601329
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-down: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.21875 <  0.02 )
+      logged: resize-down: differs from a fresh window of this size by 0.21875
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: full-screen-size: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.751318 <  0.02 )
+      logged: full-screen-size: differs from a fresh window of this size by 0.751318
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-back: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.376623 <  0.02 )
+      logged: resize-back: differs from a fresh window of this size by 0.376623
+    line 105: CHECK( zoomed )
+      values: CHECK( false )
+    line 106: CHECK( fills(rig) )
+      values: CHECK( false )
+  follows a drag of the window corner step by step
+    line 119: CHECK( filled == 20 )
+      values: CHECK( 0 == 20 )
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: dragged-corner: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.503722 <  0.02 )
+      logged: dragged-corner: differs from a fresh window of this size by 0.503722
+  clicks land on the right control after resizing
+    line 132: CHECK( changed(before, after, {handle.x1 + 4, handle.y0 - 60, before.w / before.scale - 4, handle.y1 + 60}) > 0.05 )
+      values: CHECK( 0 >  0.05 )
+    line 136: CHECK( rig.state()["modules"][0]["type"] == "vca" )
+      values: CHECK( "audio_out" == vca )
+  the window remembers its size
+    line 300: CHECK( rig.size().w == 1120 )
+      values: CHECK( 800 == 1120 )
+    line 301: CHECK( rig.size().h == 720 )
+      values: CHECK( 600 == 720 )
+
+== window_real_vst3_keys
+  Cmd shortcuts copy, paste and undo twice
+    line 144: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 146: CHECK( rig.modules() == 6 )
+      values: CHECK( 2 == 6 )
+    line 148: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Cmd+Shift+Z brings an undone paste back
+    line 161: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Shift and Ctrl shortcuts
+    line 168: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 172: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  typing adds a Module and Cmd+A replaces the text
+    line 186: REQUIRE( modules.size() == 3 )
+      values: REQUIRE( 2 == 3 )
+  the focus ring shows for Tab and not for a mouse click
+    line 267: CHECK( accent_pixels(clicked, whole) < accent_pixels(open, whole) + 20 )
+      values: CHECK( 792 <  20 )
+
+== window_real_vst3_pointer
+  a swipe moves the canvas as far as the fingers, in their direction
+    line 207: CHECK( right < 0.05 )
+      values: CHECK( 0.3124 <  0.05 )
+      logged: expected 1 times the finger travel, the picture shows 0.05 times
+  a pinch zooms around the fingers
+    line 226: CHECK( best > 1.18 )
+      values: CHECK( 1 >  1.18 )
+      logged: zoom factor seen in the picture: 1
+  what the pointer lit up goes out when it leaves
+    line 253: CHECK( changed(before, gone, around) < 0.001 )
+      values: CHECK( 0.0512901 <  0.001 )
+    line 254: CHECK( changed(over, gone, around) > 0.001 )
+      values: CHECK( 0 >  0.001 )
+
+== window_real_vst3_inactive_size
+  opens filled, at 1280x800, no smaller than 900x600
+    line 61: CHECK( rig.size().w == 1280 )
+      values: CHECK( 800 == 1280 )
+    line 62: CHECK( rig.size().h == 800 )
+      values: CHECK( 600 == 800 )
+    line 65: CHECK( least.w == 900 )
+      values: CHECK( 320 == 900 )
+    line 66: CHECK( least.h == 600 )
+      values: CHECK( 200 == 600 )
+  follows the window up, down, zoomed and at full screen size
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-up: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.601329 <  0.02 )
+      logged: resize-up: differs from a fresh window of this size by 0.601329
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-down: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.21875 <  0.02 )
+      logged: resize-down: differs from a fresh window of this size by 0.21875
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: full-screen-size: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.751318 <  0.02 )
+      logged: full-screen-size: differs from a fresh window of this size by 0.751318
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-back: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.376623 <  0.02 )
+      logged: resize-back: differs from a fresh window of this size by 0.376623
+    line 105: CHECK( zoomed )
+      values: CHECK( false )
+    line 106: CHECK( fills(rig) )
+      values: CHECK( false )
+  follows a drag of the window corner step by step
+    line 119: CHECK( filled == 20 )
+      values: CHECK( 0 == 20 )
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: dragged-corner: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.503722 <  0.02 )
+      logged: dragged-corner: differs from a fresh window of this size by 0.503722
+  clicks land on the right control after resizing
+    line 132: CHECK( changed(before, after, {handle.x1 + 4, handle.y0 - 60, before.w / before.scale - 4, handle.y1 + 60}) > 0.05 )
+      values: CHECK( 0 >  0.05 )
+    line 135: CHECK( rig.modules() == 1 )
+      values: CHECK( 2 == 1 )
+  the window remembers its size
+    line 300: CHECK( rig.size().w == 1120 )
+      values: CHECK( 800 == 1120 )
+    line 301: CHECK( rig.size().h == 720 )
+      values: CHECK( 600 == 720 )
+
+== window_real_vst3_inactive_keys
+  redraws after a click and after plain keys
+    line 77: CHECK( changed(open, closed) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 80: CHECK( changed(closed, reopened) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 83: CHECK( changed(reopened, control) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 85: CHECK( changed(control, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  Cmd shortcuts copy, paste and undo twice
+    line 144: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 146: CHECK( rig.modules() == 6 )
+      values: CHECK( 2 == 6 )
+    line 148: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Cmd+Shift+Z brings an undone paste back
+    line 161: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Shift and Ctrl shortcuts
+    line 168: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 172: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  typing adds a Module and Cmd+A replaces the text
+    line 186: REQUIRE( modules.size() == 3 )
+      values: REQUIRE( 2 == 3 )
+  the focus ring shows for Tab and not for a mouse click
+    line 266: CHECK( changed(open, clicked) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 277: CHECK( accent_pixels(tabbed, content) > before + 60 )
+      values: CHECK( 0 >  60 )
+
+== window_real_vst3_inactive_pointer
+  a swipe moves the canvas as far as the fingers, in their direction
+    line 207: CHECK( right < 0.05 )
+      values: CHECK( 0.313062 <  0.05 )
+      logged: expected 1 times the finger travel, the picture shows -2.28983e-15 times
+  a pinch zooms around the fingers
+    line 226: CHECK( best > 1.18 )
+      values: CHECK( 1 >  1.18 )
+      logged: zoom factor seen in the picture: 1
+  a press and release between two frames is a click
+    line 235: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  what the pointer lit up goes out when it leaves
+    line 247: CHECK( changed(before, over, around) > 0.001 )
+      values: CHECK( 0 >  0.001 )
+    line 254: CHECK( changed(over, gone, around) > 0.001 )
+      values: CHECK( 0 >  0.001 )
+  a Module added and cabled in the window is heard
+    line 342: REQUIRE( rig.modules() == 2 )
+      values: REQUIRE( 1 == 2 )
+
+== window_real_vst3_inactive_windows
+  the window opens again five times
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 0
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 1
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 2
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 3
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 4
+  two windows at once do not disturb each other
+    line 312: CHECK( changed(first_before, first_after) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 317: CHECK( second.modules() == 0 )
+      values: CHECK( 2 == 0 )
+    line 319: CHECK( changed(second_before, second.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  nothing is redrawn while nothing happens
+    line 327: REQUIRE( rig.mouse->frames() > 1 )
+      values: REQUIRE( 1 >  1 )
+
+== window_real_auv2_size
+  opens filled, at 1280x800, no smaller than 900x600
+    line 59: CHECK( fills(rig) )
+      values: CHECK( false )
+    line 61: CHECK( rig.size().w == 1280 )
+      values: CHECK( 800 == 1280 )
+    line 62: CHECK( rig.size().h == 800 )
+      values: CHECK( 600 == 800 )
+  follows the window up, down, zoomed and at full screen size
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-up: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.900332 <  0.02 )
+      logged: resize-up: differs from a fresh window of this size by 0.900332
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-down: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.804688 <  0.02 )
+      logged: resize-down: differs from a fresh window of this size by 0.804688
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: full-screen-size: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.93783 <  0.02 )
+      logged: full-screen-size: differs from a fresh window of this size by 0.93783
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: resize-back: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.844156 <  0.02 )
+      logged: resize-back: differs from a fresh window of this size by 0.844156
+    line 105: CHECK( zoomed )
+      values: CHECK( false )
+    line 106: CHECK( fills(rig) )
+      values: CHECK( false )
+  follows a drag of the window corner step by step
+    line 119: CHECK( filled == 20 )
+      values: CHECK( 0 == 20 )
+    line 49: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: dragged-corner: the drawing does not fill the window
+    line 51: CHECK( difference < 0.02 )
+      values: CHECK( 0.875931 <  0.02 )
+      logged: dragged-corner: differs from a fresh window of this size by 0.875931
+  clicks land on the right control after resizing
+    line 132: CHECK( changed(before, after, {handle.x1 + 4, handle.y0 - 60, before.w / before.scale - 4, handle.y1 + 60}) > 0.05 )
+      values: CHECK( 0 >  0.05 )
+    line 135: CHECK( rig.modules() == 1 )
+      values: CHECK( 2 == 1 )
+  the window remembers its size
+    line 300: CHECK( rig.size().w == 1120 )
+      values: CHECK( 800 == 1120 )
+    line 301: CHECK( rig.size().h == 720 )
+      values: CHECK( 600 == 720 )
+    line 302: CHECK( fills(rig) )
+      values: CHECK( false )
+
+== window_real_auv2_keys
+  redraws after a click and after plain keys
+    line 77: CHECK( changed(open, closed) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 80: CHECK( changed(closed, reopened) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 83: CHECK( changed(reopened, control) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 85: CHECK( changed(control, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  Cmd shortcuts copy, paste and undo twice
+    line 144: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 146: CHECK( rig.modules() == 6 )
+      values: CHECK( 2 == 6 )
+    line 148: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Cmd+Shift+Z brings an undone paste back
+    line 161: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  Shift and Ctrl shortcuts
+    line 168: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+    line 172: CHECK( rig.modules() == 4 )
+      values: CHECK( 2 == 4 )
+  typing adds a Module and Cmd+A replaces the text
+    line 186: REQUIRE( modules.size() == 3 )
+      values: REQUIRE( 2 == 3 )
+  the focus ring shows for Tab and not for a mouse click
+    line 266: CHECK( changed(open, clicked) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 277: CHECK( accent_pixels(tabbed, content) > before + 60 )
+      values: CHECK( 0 >  60 )
+
+== window_real_auv2_pointer
+  a pinch zooms around the fingers
+    line 226: CHECK( best > 1.18 )
+      values: CHECK( 0.7 >  1.18 )
+      logged: zoom factor seen in the picture: 0.7
+  a press and release between two frames is a click
+    line 235: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  what the pointer lit up goes out when it leaves
+    line 247: CHECK( changed(before, over, around) > 0.001 )
+      values: CHECK( 0 >  0.001 )
+    line 254: CHECK( changed(over, gone, around) > 0.001 )
+      values: CHECK( 0 >  0.001 )
+  a Module added and cabled in the window is heard
+    line 342: REQUIRE( rig.modules() == 2 )
+      values: REQUIRE( 1 == 2 )
+
+== window_real_auv2_windows
+  the window opens again five times
+    line 287: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: i := 0
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 0
+    line 287: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: i := 1
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 1
+    line 287: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: i := 2
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 2
+    line 287: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: i := 3
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 3
+    line 287: CHECK( fills(rig) )
+      values: CHECK( false )
+      logged: i := 4
+    line 290: CHECK( changed(before, rig.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+      logged: i := 4
+  two windows at once do not disturb each other
+    line 312: CHECK( changed(first_before, first_after) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+    line 317: CHECK( second.modules() == 0 )
+      values: CHECK( 2 == 0 )
+    line 319: CHECK( changed(second_before, second.picture()) > 0.02 )
+      values: CHECK( 0 >  0.02 )
+  nothing is redrawn while nothing happens
+    line 327: REQUIRE( rig.mouse->frames() > 1 )
+      values: REQUIRE( 1 >  1 )

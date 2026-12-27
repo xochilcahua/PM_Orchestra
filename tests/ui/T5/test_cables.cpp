@@ -105,7 +105,7 @@ TEST_CASE("T5 cable rules come from the real Registry and PatchEditor check_cabl
       }
     }
   }
-  CHECK(types == 27);
+  CHECK(types == 67);
 
   PatchEditor ed(reg);
   REQUIRE(ed.add_module("lfo", 60.0, 80.0) == 1);

@@ -1,0 +1,9 @@
+0 note_on 48 0.9
+0 expr 48 pressure 0.4
+5760 note_off 48 0.4
+72000 note_on 48 0.9
+72000 expr 48 pressure 0.4
+77760 note_off 48 0.4
+108000 note_on 46 0.9
+108000 expr 46 pressure 0.4
+115200 note_off 46 0.4

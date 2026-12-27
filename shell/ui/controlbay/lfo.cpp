@@ -3,7 +3,9 @@
 
 #include <tad/format.h>
 #include <tad/icons.h>
+#include <tad/shadow.h>
 #include <tad/tokens.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 
@@ -33,14 +35,11 @@ std::string lower(std::string s) {
 }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
+  fill::outline(dl, r, c, t);
 }
 
 ImVec2 text_size(ImFont* font, float size, std::string_view text) {
@@ -168,10 +167,7 @@ bool draw_lfo(const char* id, const Rect& rect, PatchEditor& editor, uint32_t mo
   pmo::gui::name_rect((std::string(id) + "/row").c_str(), g.row);
   if (tempo) pmo::gui::name_rect((std::string(id) + "/division_label").c_str(), g.division_label);
 
-  fill_rect(dl, rect.x0 + float(kTokens.shadow.element_flat.dx) * s,
-            rect.y0 + float(kTokens.shadow.element_flat.dy) * s,
-            rect.x1 + float(kTokens.shadow.element_flat.dx) * s,
-            rect.y1 + float(kTokens.shadow.element_flat.dy) * s, col.shadow_offset);
+  draw_shadow(dl, rect, kTokens.shadow.element_flat, theme);
   fill_rect(dl, rect.x0, rect.y0, rect.x1, rect.y1, col.panel);
   fill_border(dl, rect, col.border, border);
   fill_rect(dl, g.header.x0, g.header.y0, g.header.x1, g.header.y1, col.module_header_bg);
@@ -236,7 +232,7 @@ bool draw_lfo(const char* id, const Rect& rect, PatchEditor& editor, uint32_t mo
     spec.unit = "Hertz";
     spec.display_unit = "Hz";
     spec.type = "float";
-    spec.taper = p_rate->taper == pmo::Taper::Fine ? Taper::Fine : Taper::Linear;
+    spec.curve = p_rate->curve;
     spec.centred = false;
     double rate = values.rate;
     ValueWidgetOptions opts;
@@ -246,7 +242,7 @@ bool draw_lfo(const char* id, const Rect& rect, PatchEditor& editor, uint32_t mo
     opts.name = rate_id;
     opts.on_before_change = [&] { before("EDIT RATE"); };
     opts.on_change = [&](double v) {
-      const double nv = std::round(v * 1000.0) / 1000.0;
+      const double nv = six_digits(v);
       if (editor.set_param(module_id, "rate", nv)) {
         changed = true;
         rate = nv;

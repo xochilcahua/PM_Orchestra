@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <chrome/alert.h>
 
+#include <tad/focus.h>
 #include <tad/icons.h>
 #include <tad/tokens.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -41,25 +43,11 @@ std::string ellipsize(ImFont* font, float size, const std::string& text, float m
 }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void outline(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
-}
-
-void draw_focus_ring(ImDrawList* dl, const Rect& r, const Theme& theme) {
-  const float s = theme.scale();
-  const float off = 1.0f * s;
-  const float t = 2.0f * s;
-  const Color c = theme.colors().color.accent;
-  fill_rect(dl, r.x0 - off - t, r.y0 - off - t, r.x1 + off + t, r.y0 - off, c);
-  fill_rect(dl, r.x0 - off - t, r.y1 + off, r.x1 + off + t, r.y1 + off + t, c);
-  fill_rect(dl, r.x0 - off - t, r.y0 - off, r.x0 - off, r.y1 + off, c);
-  fill_rect(dl, r.x1 + off, r.y0 - off, r.x1 + off + t, r.y1 + off, c);
+  fill::outline(dl, r, c, t);
 }
 
 }
@@ -143,7 +131,7 @@ AlertResult draw_alert_banner(const char* id, const Rect& rect, const AlertState
   ImGui::PushID(id == nullptr ? "alert" : id);
   ImGui::SetCursorScreenPos(ImVec2(dismiss.x0, dismiss.y0));
   const bool pressed = ImGui::InvisibleButton("##dismiss", ImVec2(dismiss.w(), dismiss.h()), ImGuiButtonFlags_EnableNav);
-  const bool focused = ImGui::IsItemFocused();
+  const bool focused = keyboard_focused();
   ImGui::PopID();
   if (focused) draw_focus_ring(dl, dismiss, theme);
   result.dismissed = pressed;

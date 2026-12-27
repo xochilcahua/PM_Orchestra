@@ -17,7 +17,7 @@ struct VoiceMixInfo {
   static constexpr PortInfo inlets[] = {{"left", "Left"}, {"right", "Right", kLeft}, {"pan", "Pan"}};
   static constexpr PortInfo outlets[] = {{"left", "Left"}, {"right", "Right"}};
   static constexpr ParamInfo params[] = {
-      {"max_tail", "Max Tail", kMaxTailMin, kMaxTailMax, kMaxTailDefault, Unit::Seconds}};
+      {"max_tail", "Max Tail", kMaxTailMin, kMaxTailMax, kMaxTailDefault, Unit::Seconds, {}, Curve::middle(8.0f)}};
 };
 
 struct VoiceMix : VoiceMixInfo {

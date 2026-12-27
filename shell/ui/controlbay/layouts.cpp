@@ -140,7 +140,7 @@ ValueSpec make_spec(const ParamInfo& param, double& to_display, double& to_engin
   spec.min = param.min;
   spec.max = param.max;
   spec.default_value = param.def;
-  spec.taper = param.taper == pmo::Taper::Fine ? Taper::Fine : Taper::Linear;
+  spec.curve = param.curve;
   spec.centred = param.min < 0.0f && param.max > 0.0f;
   switch (param.unit) {
     case Unit::Choice:
@@ -158,6 +158,7 @@ ValueSpec make_spec(const ParamInfo& param, double& to_display, double& to_engin
         spec.default_value = double(param.def) * 100.0;
         to_display = 100.0;
         to_engine = 0.01;
+        spec.curve = param.curve.scaled(to_display);
       } else {
         spec.unit = "Semitones";
         spec.display_unit = "Hz";
@@ -229,11 +230,27 @@ std::vector<ControlInfo> collect_controls(const PatchEditor& editor) {
   return out;
 }
 
+constexpr float kLargestKnob = 132.0f;
+constexpr float kLargestCompactKnob = 88.0f;
+constexpr float kLargestFader = 220.0f;
+constexpr float kGrowths[] = {2.5f, 2.2f, 2.0f, 1.8f, 1.6f, 1.4f, 1.2f, 1.0f};
+
 struct Sizes {
   float base_knob = 62.0f;
   float minimal_knob = 66.0f;
   float base_fader = 104.0f;
   float minimal_fader = 108.0f;
+  float compact_knob = 48.0f;
+  float compact_fader = 76.0f;
+
+  Sizes grown(float by) const {
+    Sizes z = *this;
+    z.base_knob = std::max(base_knob, std::min(kLargestKnob, base_knob * by));
+    z.compact_knob = std::min(kLargestCompactKnob, compact_knob * by);
+    z.base_fader = std::max(base_fader, std::min(kLargestFader, base_fader * by));
+    z.compact_fader = std::min(kLargestFader, compact_fader * by);
+    return z;
+  }
 };
 
 Sizes proportional_sizes(const Rect& viewport, bool inspector_open, float scale) {
@@ -243,10 +260,58 @@ Sizes proportional_sizes(const Rect& viewport, bool inspector_open, float scale)
   const float vh = viewport.h() / s;
   Sizes z;
   z.base_knob = float(js_round(std::max(46.0, std::min(82.0, std::min(vw * 0.052, vh * 0.084)))));
-  z.minimal_knob = float(js_round(std::max(66.0, std::min(118.0, std::min(vw * 0.075, vh * 0.12)))));
+  z.minimal_knob = float(js_round(std::max(66.0, std::min(180.0, std::min(vw * 0.075, vh * 0.12)))));
   z.base_fader = float(js_round(std::max(76.0, std::min(132.0, vh * 0.13))));
   z.minimal_fader = float(js_round(std::max(108.0, std::min(188.0, vh * 0.21))));
   return z;
+}
+
+constexpr float kHandleAndScrollbar = 40.0f;
+constexpr float kLeftPad = 24.0f;
+constexpr float kLeastRoomWidth = 250.0f;
+constexpr float kLeastRoomHeight = 312.0f;
+constexpr float kLeastScale = 0.5f;
+constexpr float kNarrowestTrack = 110.0f;
+constexpr float kNarrowestGlyphTrack = 40.0f;
+
+float covered_right(bool inspector_open, float scale) {
+  const float covered =
+      float(inspector_open ? kTokens.space.inspector_width : kTokens.space.inspector_collapsed_strip);
+  return (covered + kHandleAndScrollbar) * scale;
+}
+
+float scale_that_fits(const Rect& stage, float right_inset, float scale) {
+  const float by_width = (stage.w() - right_inset) / (kLeftPad + kLeastRoomWidth);
+  const float by_height = stage.h() / kLeastRoomHeight;
+  return std::min(scale, std::max(kLeastScale, std::min(by_width, by_height)));
+}
+
+constexpr int kMostLabelRows = 2;
+constexpr float kNarrowestPanel = 190.0f;
+constexpr float kNarrowestMacroPanel = 95.0f;
+
+int columns_that_fit(float width, float gap, float narrowest, int most) {
+  const int fit = int(std::floor((width + gap) / (narrowest + gap)));
+  return std::clamp(fit, 1, most);
+}
+
+std::string two_row_label(ImFont* font, float size, const std::string& text, float max_w) {
+  const std::vector<std::string> lines = wrap_words(font, size, text, max_w);
+  if (lines.size() < 2) return ellipsize(font, size, text, max_w);
+  std::string rest = lines[1];
+  for (size_t i = 2; i < lines.size(); ++i) rest += " " + lines[i];
+  return ellipsize(font, size, lines[0], max_w) + "\n" + ellipsize(font, size, rest, max_w);
+}
+
+float label_share(const std::vector<int>& indices, const std::vector<ControlBayItemLayout>& items, ImFont* font,
+                  float size, float width, float gap) {
+  float longest = 1.0f;
+  for (const int idx : indices)
+    for (const std::string& word : wrap_words(font, size, upper(items[size_t(idx)].label), 0.0f))
+      longest = std::max(longest, text_width(font, size, word));
+  const int most = std::max(1, int(indices.size()));
+  const int per_line = std::clamp(int(std::floor((width + gap) / (longest + gap))), 1, most);
+  return std::max(1.0f, (width - gap * float(per_line - 1)) / float(per_line));
 }
 
 struct PlanItem {
@@ -274,7 +339,8 @@ PlanItem measure_item(ControlBayItemLayout& item, const PatchEditor& editor, con
   p.idx = -1;
   p.label_budget = std::max(0.0f, label_budget);
   item.label_max_width = p.label_budget;
-  item.draw_label = ellipsize(fonts.mono_bold, micro, upper(item.label), p.label_budget);
+  item.draw_label = two_row_label(fonts.mono_bold, micro, upper(item.label), p.label_budget);
+  item.label_rows = 1;
   if (item.choice) {
     const float choice_h = 23.5f * s;
     const float box_h = lh + gap4 + choice_h;
@@ -291,7 +357,7 @@ PlanItem measure_item(ControlBayItemLayout& item, const PatchEditor& editor, con
   if (item.widget == ControlWidget::VerticalSlider) {
     const float logical = mode == ControlSizeMode::Minimal
                               ? sizes.minimal_fader
-                              : mode == ControlSizeMode::Compact ? 76.0f : sizes.base_fader;
+                              : mode == ControlSizeMode::Compact ? sizes.compact_fader : sizes.base_fader;
     const float w_px = 26.0f * s;
     const float h_px = logical * s;
     item.size_logical = logical;
@@ -320,7 +386,7 @@ PlanItem measure_item(ControlBayItemLayout& item, const PatchEditor& editor, con
   }
   const float logical = mode == ControlSizeMode::Minimal
                             ? sizes.minimal_knob
-                            : mode == ControlSizeMode::Compact ? 48.0f : sizes.base_knob;
+                            : mode == ControlSizeMode::Compact ? sizes.compact_knob : sizes.base_knob;
   item.size_logical = logical;
   const float size_px = logical * s;
   const std::string readout = format_spec_value(display, item.spec);
@@ -333,6 +399,20 @@ PlanItem measure_item(ControlBayItemLayout& item, const PatchEditor& editor, con
   p.h = wrap_h;
   p.widget_rel = {0.0f, 0.0f, wrap_w, wrap_h};
   return p;
+}
+
+void reserve_label_rows(std::vector<PlanItem>& plans, std::vector<ControlBayItemLayout>& items, const Theme& theme) {
+  int rows = 1;
+  for (const PlanItem& p : plans)
+    if (items[size_t(p.idx)].draw_label.find('\n') != std::string::npos) rows = kMostLabelRows;
+  for (PlanItem& p : plans) {
+    ControlBayItemLayout& item = items[size_t(p.idx)];
+    if (item.choice || item.widget == ControlWidget::TickSlider || item.label_rows == rows) continue;
+    item.label_rows = rows;
+    const float extra = float(rows - 1) * line_h(theme.font_size(FontSize::Micro));
+    p.h += extra;
+    p.widget_rel.y1 += extra;
+  }
 }
 
 struct LinePlan {
@@ -376,7 +456,63 @@ struct BoxPlan {
   float pad_y = 12.0f;
   float full_w = 0.0f;
   float min_height = 0.0f;
+  float x = 0.0f;
+  float width = 0.0f;
 };
+
+int rows_at_most(std::vector<BoxPlan>& plans, int most) {
+  int row = 0;
+  int used = 0;
+  for (BoxPlan& p : plans) {
+    if (used > 0 && used + p.span > most) {
+      ++row;
+      used = 0;
+    }
+    p.row = row;
+    p.col = used;
+    used += p.span;
+  }
+  return row + 1;
+}
+
+void balance_rows(std::vector<BoxPlan>& plans, int cols) {
+  const int rows = rows_at_most(plans, cols);
+  int widest = 1;
+  for (const BoxPlan& p : plans) widest = std::max(widest, p.span);
+  for (int most = widest; most <= cols; ++most)
+    if (rows_at_most(plans, most) <= rows) return;
+}
+
+void fill_rows(std::vector<BoxPlan>& plans, const Rect& content, float gap, float widest_beside_envelope) {
+  for (size_t first = 0; first < plans.size();) {
+    size_t last = first;
+    int spans = 0;
+    int envelopes = 0;
+    int others = 0;
+    for (; last < plans.size() && plans[last].row == plans[first].row; ++last) {
+      spans += plans[last].span;
+      plans[last].kind == ControlBayBoxKind::Envelope ? ++envelopes : ++others;
+    }
+    const float free = content.w() - gap * float(last - first - 1);
+    const float share = free / float(spans);
+    const float beside = envelopes > 0 ? std::min(share, widest_beside_envelope) : share;
+    float x = content.x0;
+    for (size_t i = first; i < last; ++i) {
+      BoxPlan& p = plans[i];
+      const bool envelope = p.kind == ControlBayBoxKind::Envelope;
+      p.x = x;
+      p.width = envelope ? (free - beside * float(others)) / float(envelopes) : share * float(p.span);
+      if (!envelope && envelopes > 0) p.width = beside;
+      x += p.width + gap;
+    }
+    first = last;
+  }
+}
+
+float tallest_row(const BoxPlan& plan, float s) {
+  if (plan.kind == ControlBayBoxKind::Envelope) return std::max(plan.min_height, std::min(plan.width * 0.5f, 720.0f * s));
+  return plan.min_height * 1.35f;
+}
 
 void plan_group_box(BoxPlan& plan, std::vector<ControlBayItemLayout>& items, const std::vector<ControlInfo>& infos,
                     const PatchEditor& editor, const Theme& theme, const FontSet& fonts, float width, float s,
@@ -405,14 +541,14 @@ void plan_group_box(BoxPlan& plan, std::vector<ControlBayItemLayout>& items, con
   if (!upper.empty()) {
     const ControlSizeMode mode = upper.size() >= 3 ? ControlSizeMode::Compact : ControlSizeMode::Base;
     const float budget =
-        upper.size() == 1 ? plan.full_w
-                          : std::max(1.0f, (plan.full_w - gap10 * float(upper.size() - 1)) / float(upper.size()));
+        label_share(upper, items, fonts.mono_bold, theme.font_size(FontSize::Micro), plan.full_w, gap10);
     std::vector<PlanItem> measured;
     for (int idx : upper) {
       PlanItem p = measure_item(items[size_t(idx)], editor, theme, fonts, mode, plan.full_w, budget, sizes);
       p.idx = idx;
       measured.push_back(p);
     }
+    reserve_label_rows(measured, items, theme);
     plan.lines = wrap_plans(measured, plan.full_w, gap10);
     for (size_t i = 0; i < plan.lines.size(); ++i)
       plan.upper_h += plan.lines[i].height + (i + 1 < plan.lines.size() ? gap10 : 0.0f);
@@ -497,7 +633,8 @@ void finalize_group_box(const BoxPlan& plan, ControlBayBoxLayout& box, std::vect
     box.sliders = {};
   } else if (box.has_sliders) {
     box.upper = {};
-    box.sliders = {content.x0, content.y0, content.x1, content.y0 + plan.sliders_h};
+    const float top = content.y0 + std::max(0.0f, (content.h() - plan.sliders_h) * 0.5f);
+    box.sliders = {content.x0, top, content.x1, top + plan.sliders_h};
   } else {
     box.upper = {};
     box.sliders = {};
@@ -560,6 +697,10 @@ void build_glyph_layout(ControlBayGlyphLayout& g, const Rect& cell, const std::s
 
 }
 
+ValueSpec control_value_spec(const ParamInfo& param, double& to_display, double& to_engine) {
+  return make_spec(param, to_display, to_engine);
+}
+
 std::string control_slot_text(int slot) {
   char buf[16];
   std::snprintf(buf, sizeof buf, "%02d", slot);
@@ -577,8 +718,10 @@ std::string control_bay_layout_kind_name(ControlBayLayoutKind kind) {
   return "empty";
 }
 
-ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rect& stage, const Rect& viewport,
-                                            bool inspector_open, const Theme& theme, const FontSet& fonts) {
+namespace {
+
+ControlBayLayout lay_out(const PatchEditor& editor, const Rect& stage, const Rect& viewport, bool inspector_open,
+                         float right_inset, const Theme& theme, const FontSet& fonts) {
   ControlBayLayout layout;
   const float s = theme.scale();
   layout.stage = stage;
@@ -592,10 +735,11 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
   layout.base_fader = sizes.base_fader;
   layout.minimal_fader = sizes.minimal_fader;
   const float pad_y = 19.0f * s;
-  const float pad_x = 24.0f * s;
-  const float gap = 20.0f * s;
-  const float right_inset = inspector_open ? (float(kTokens.space.inspector_width) + 20.0f) * s : pad_x;
-  layout.content = {stage.x0 + pad_x, stage.y0 + pad_y, stage.x1 - right_inset, stage.y1 - pad_y};
+  const float pad_x = kLeftPad * s;
+  const float gap = 20.0f * theme.scale();
+  const float left = stage.x0 + pad_x, top = stage.y0 + pad_y;
+  layout.content = {left, top, std::max(left + kLeastRoomWidth * s, stage.x1 - right_inset),
+                    std::max(top + 1.0f, stage.y1 - pad_y)};
 
   const std::vector<ControlInfo> infos = collect_controls(editor);
   std::vector<ControlBayItemLayout> items;
@@ -666,7 +810,7 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
   if (deck_y0 + layout.deck_height > stage.y1) deck_y0 = std::max(stage.y0, stage.y1 - layout.deck_height);
   layout.deck = {full_content.x0, deck_y0, full_content.x1, deck_y0 + layout.deck_height};
   layout.content = {full_content.x0, full_content.y0, full_content.x1,
-                    std::max(full_content.y0, layout.deck.y0 - gap)};
+                    std::max(full_content.y0 + 1.0f, layout.deck.y0 - gap)};
   const Rect content = layout.content;
 
   if (infos.empty()) {
@@ -680,7 +824,7 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
     const float micro = theme.font_size(FontSize::Micro);
     const float avail = std::max(40.0f, content.w() - 2.0f * padding - 2.0f * border);
     const std::string primary = "NO EXPOSED CONTROLS IN THIS PATCH";
-    const std::string secondary = "OPEN PATCH BAY \xE2\x86\x92 SELECT ANY MODULE \xE2\x86\x92 CHECK \"EXPOSE TO CONTROL\"";
+    const std::string secondary = "OPEN PATCH BAY \xE2\x86\x92 SELECT A MODULE AND A PARAMETER \xE2\x86\x92 CHECK \"EXPOSE\"";
     layout.empty_primary_lines = wrap_words(fonts.mono, label_size, primary, avail);
     layout.empty_secondary_lines = wrap_words(fonts.mono, micro, secondary, avail);
     layout.empty_lines = layout.empty_primary_lines;
@@ -721,9 +865,6 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
   if (infos.size() > 20) {
     layout.kind = ControlBayLayoutKind::Dense;
     const float gap10 = 10.0f * s;
-    const float min_card = 152.0f * s;
-    const int cols = std::max(1, int(std::floor((content.w() + gap10) / (min_card + gap10))));
-    const float card_w = (content.w() - gap10 * float(cols - 1)) / float(cols);
     struct DensePlan {
       int idx = -1;
       PlanItem item;
@@ -734,33 +875,46 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
       int col = 0;
     };
     std::vector<DensePlan> dense;
-    dense.reserve(items.size());
-    for (size_t i = 0; i < items.size(); ++i) {
-      DensePlan plan;
-      plan.idx = int(i);
-      const float inner_w = std::max(1.0f, card_w - 2.0f * s - 20.0f * s);
-      plan.item = measure_item(items[i], editor, theme, fonts, ControlSizeMode::Compact, inner_w, inner_w, sizes);
-      plan.item.idx = int(i);
-      plan.min_h = 2.0f * s + 30.0f * s + 20.0f * s + plan.item.h;
-      dense.push_back(plan);
-    }
-    const int rows = int((dense.size() + size_t(cols) - 1) / size_t(cols));
+    int cols = 1;
+    int rows = 1;
+    float card_w = 0.0f;
     float total = 0.0f;
-    for (int r = 0; r < rows; ++r) {
-      float row_h = 0.0f;
-      for (int c = 0; c < cols; ++c) {
-        const size_t idx = size_t(r * cols + c);
-        if (idx < dense.size()) {
-          dense[idx].row = r;
-          dense[idx].col = c;
-          row_h = std::max(row_h, dense[idx].min_h);
+    for (const float growth : kGrowths) {
+      const float min_card = 152.0f * growth * s;
+      cols = std::max(1, int(std::floor((content.w() + gap10) / (min_card + gap10))));
+      card_w = (content.w() - gap10 * float(cols - 1)) / float(cols);
+      dense.clear();
+      for (size_t i = 0; i < items.size(); ++i) {
+        DensePlan plan;
+        plan.idx = int(i);
+        const float inner_w = std::max(1.0f, card_w - 2.0f * s - 20.0f * s);
+        plan.item = measure_item(items[i], editor, theme, fonts, ControlSizeMode::Compact, inner_w, inner_w, sizes.grown(growth));
+        plan.item.idx = int(i);
+        std::vector<PlanItem> alone{plan.item};
+        reserve_label_rows(alone, items, theme);
+        plan.item = alone.front();
+        plan.min_h = 2.0f * s + 30.0f * s + 20.0f * s + plan.item.h;
+        dense.push_back(plan);
+      }
+      rows = int((dense.size() + size_t(cols) - 1) / size_t(cols));
+      total = 0.0f;
+      for (int r = 0; r < rows; ++r) {
+        float row_h = 0.0f;
+        for (int c = 0; c < cols; ++c) {
+          const size_t idx = size_t(r * cols + c);
+          if (idx < dense.size()) {
+            dense[idx].row = r;
+            dense[idx].col = c;
+            row_h = std::max(row_h, dense[idx].min_h);
+          }
         }
+        for (int c = 0; c < cols; ++c) {
+          const size_t idx = size_t(r * cols + c);
+          if (idx < dense.size()) dense[idx].row_h = row_h;
+        }
+        total += row_h + (r + 1 < rows ? gap10 : 0.0f);
       }
-      for (int c = 0; c < cols; ++c) {
-        const size_t idx = size_t(r * cols + c);
-        if (idx < dense.size()) dense[idx].row_h = row_h;
-      }
-      total += row_h + (r + 1 < rows ? gap10 : 0.0f);
+      if (total <= content.h()) break;
     }
     float y = content.y0;
     for (int r = 0; r < rows; ++r) {
@@ -808,50 +962,55 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
   }
 
   const bool minimal = kind == ControlBayLayoutKind::Minimal;
-  const bool macro = kind == ControlBayLayoutKind::Macro;
+  const bool macro = kind == ControlBayLayoutKind::Macro &&
+                     columns_that_fit(content.w(), gap, kNarrowestMacroPanel * s, 4) == 4;
 
   if (minimal) {
     layout.kind = ControlBayLayoutKind::Minimal;
-    const float stage_h = std::max(content.h(), 320.0f * s);
-    layout.content_height = stage_h;
-    layout.scrollable = stage_h > content.h() + 0.5f;
-    layout.max_scroll = std::max(0.0f, layout.content_height - content.h());
-    layout.grid = {content.x0, content.y0, content.x1, content.y0 + layout.content_height};
     const float pad_top = layout.media_small ? 6.0f * s : 8.0f * s;
     const float pad_side = layout.media_small ? 6.0f * s : 12.0f * s;
     const Rect inner{content.x0 + pad_side, content.y0 + pad_top, content.x1 - pad_side, content.y1 - pad_top};
     const float gap_min = (layout.media_small ? 12.0f : 20.0f) * s;
     const float min_side = (layout.media_small ? 160.0f : 190.0f) * s;
     const float frac = layout.media_small ? 0.30f : 0.27f;
-    const float side = std::max(min_side, inner.w() * frac);
-    const float center_w = std::max(0.0f, inner.w() - 2.0f * side - 2.0f * gap_min);
-    const float track_x[3] = {inner.x0, inner.x0 + side + gap_min, inner.x0 + side + gap_min + center_w + gap_min};
-    const float track_w[3] = {side, center_w, side};
+    const bool alone = group_order.size() == 1;
+    const float equal_side = (inner.w() - gap_min) * 0.5f;
+    const float side_with_glyph = std::max(min_side, inner.w() * frac);
+    const float glyph_w = alone ? equal_side : inner.w() - 2.0f * side_with_glyph - 2.0f * gap_min;
+    const bool has_glyph = glyph_w >= (alone ? kNarrowestTrack : kNarrowestGlyphTrack) * s;
+    const bool stacked = !alone && !has_glyph && equal_side < kNarrowestTrack * s;
+    const float side = has_glyph ? (alone ? equal_side : side_with_glyph)
+                                 : (alone || stacked ? inner.w() : equal_side);
+    const float second_x = stacked ? inner.x0 : inner.x1 - side;
     const float heading_font = theme.font_size(FontSize::Body);
     const float heading_lh = line_h(heading_font);
     const float heading_h = heading_lh + 6.0f * s + 1.0f * s;
     const float gap18 = 18.0f * s;
     const float gap12 = 12.0f * s;
+    float used_h = 0.0f;
     for (size_t g = 0; g < group_order.size() && g < 2; ++g) {
-      const int ti = g == 0 ? 0 : 2;
-      const float track_w_g = track_w[ti];
+      const float track_w_g = side;
+      const float track_x_g = g == 0 ? inner.x0 : second_x;
       std::vector<PlanItem> measured;
-      const size_t n = groups[g].size();
-      const float budget = n <= 1 ? track_w_g : std::max(1.0f, (track_w_g - gap12 * float(n - 1)) / float(n));
+      const float budget =
+          label_share(groups[g], items, fonts.mono_bold, theme.font_size(FontSize::Micro), track_w_g, gap12);
       for (int idx : groups[g]) {
         PlanItem p = measure_item(items[size_t(idx)], editor, theme, fonts, ControlSizeMode::Minimal, track_w_g, budget,
                                   sizes);
         p.idx = idx;
         measured.push_back(p);
       }
+      reserve_label_rows(measured, items, theme);
       const std::vector<LinePlan> lines = wrap_plans(measured, track_w_g, gap12);
       float controls_h = 0.0f;
       for (size_t i = 0; i < lines.size(); ++i) controls_h += lines[i].height + (i + 1 < lines.size() ? gap12 : 0.0f);
       const float col_h = heading_h + gap18 + controls_h;
-      const float col_y = inner.y0 + std::max(0.0f, (inner.h() - col_h) * 0.5f);
+      const float col_y = stacked ? inner.y0 + (g == 0 ? 0.0f : used_h + gap18)
+                                  : inner.y0 + std::max(0.0f, (inner.h() - col_h) * 0.5f);
+      used_h = std::max(used_h, col_y + col_h - inner.y0);
       ControlBayMinimalColumn col;
       col.group = group_order[g];
-      col.rect = {track_x[ti], col_y, track_x[ti] + track_w_g, col_y + col_h};
+      col.rect = {track_x_g, col_y, track_x_g + track_w_g, col_y + col_h};
       col.heading = {col.rect.x0, col_y, col.rect.x1, col_y + heading_h};
       col.controls = {col.rect.x0, col.heading.y1 + gap18, col.rect.x1, col.rect.y1};
       col.items = groups[g];
@@ -875,13 +1034,20 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
       }
       layout.minimal_columns.push_back(std::move(col));
     }
-    const Rect glyph_cell{track_x[1], inner.y0, track_x[1] + center_w, inner.y1};
-    build_glyph_layout(layout.glyph, glyph_cell, caption, theme, fonts);
+    if (has_glyph) {
+      const float glyph_x = inner.x0 + side + gap_min;
+      build_glyph_layout(layout.glyph, {glyph_x, inner.y0, glyph_x + glyph_w, inner.y1}, caption, theme, fonts);
+    }
+    layout.content_height = std::max({content.h(), 320.0f * s, used_h + 2.0f * pad_top});
+    layout.scrollable = layout.content_height > content.h() + 0.5f;
+    layout.max_scroll = std::max(0.0f, layout.content_height - content.h());
+    layout.grid = {content.x0, content.y0, content.x1, content.y0 + layout.content_height};
     layout.items = std::move(items);
     return layout;
   }
 
-  const int cols = macro ? 4 : (layout.media_small ? 2 : 4);
+  const int most = layout.media_small ? 2 : std::clamp(int(content.w() / (380.0f * s)), 4, 6);
+  const int cols = macro ? 4 : columns_that_fit(content.w(), gap, kNarrowestPanel * s, most);
   const float col_w = (content.w() - gap * float(cols - 1)) / float(cols);
   auto col_x = [&](int c) { return content.x0 + float(c) * (col_w + gap); };
   auto span_w = [&](int span) { return float(span) * col_w + float(span - 1) * gap; };
@@ -908,8 +1074,12 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
     env.module = env_module;
     env.col = 1;
     env.row = 1;
-    env.span = 2;
+    env.span = group_order.size() == 3 ? 3 : 2;
     plans.push_back(std::move(env));
+    for (BoxPlan& p : plans) {
+      p.x = col_x(p.col);
+      p.width = span_w(p.span);
+    }
   } else {
     const int sequence_lfo = std::min(2, int(lfo_modules.size()));
     std::vector<BoxPlan> appended;
@@ -924,7 +1094,7 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
       BoxPlan env;
       env.kind = ControlBayBoxKind::Envelope;
       env.module = env_module;
-      env.span = lfo_modules.empty() ? 2 : (sequence_lfo >= 2 ? 2 : 3);
+      env.span = cols > 2 ? 2 : 1;
       appended.push_back(std::move(env));
     }
     if (sequence_lfo >= 2) {
@@ -935,69 +1105,74 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
       appended.push_back(std::move(lfo));
     }
     for (BoxPlan& p : appended) plans.push_back(std::move(p));
-    const int group_span = group_order.size() == 2 ? 2 : 1;
-    for (size_t i = 0; i < plans.size(); ++i) {
-      if (plans[i].kind == ControlBayBoxKind::Group) plans[i].span = group_span;
-      plans[i].span = std::max(1, std::min(cols, plans[i].span));
-    }
-    int row = 0;
-    int col = 0;
-    for (BoxPlan& p : plans) {
-      if (col + p.span > cols) {
-        ++row;
-        col = 0;
-      }
-      p.row = row;
-      p.col = col;
-      col += p.span;
-      if (col >= cols) {
-        col = 0;
-        ++row;
-      }
-    }
+    balance_rows(plans, cols);
+    fill_rows(plans, content, gap, 420.0f * s);
   }
   const int rows = [&] {
     int max_row = 0;
     for (const BoxPlan& p : plans) max_row = std::max(max_row, p.row);
     return max_row + 1;
   }();
-  for (BoxPlan& plan : plans) {
-    if (plan.kind == ControlBayBoxKind::Group)
-      plan_group_box(plan, items, infos, editor, theme, fonts, span_w(plan.span), s, sizes, layout.media_small);
-    if (plan.kind == ControlBayBoxKind::Envelope) plan.min_height = 166.5f * s;
-    if (plan.kind == ControlBayBoxKind::Lfo) {
-      const float knob_px = sizes.base_knob * s;
-      const float micro = theme.font_size(FontSize::Micro);
-      const float knob_wrap_h = knob_px + 3.0f * s + line_h(micro) + 3.0f * s + line_h(micro);
-      const float div_block = line_h(theme.font_size(FontSize::Label)) + 4.0f * s + 24.0f * s;
-      const float row_min = std::max(knob_wrap_h, div_block);
-      plan.min_height = 2.0f * s + 30.0f * s + 24.0f * s + 24.0f * s + 24.0f * s + 20.0f * s + row_min;
-    }
-  }
   const float row_min = (layout.media_small ? 176.0f : 186.0f) * s;
-  std::vector<float> row_intrinsic(size_t(rows), row_min);
-  for (const BoxPlan& plan : plans)
-    row_intrinsic[size_t(plan.row)] = std::max(row_intrinsic[size_t(plan.row)], plan.min_height);
-  const float total_gap = gap * float(rows > 0 ? rows - 1 : 0);
-  float sum_rows = total_gap;
-  for (float h : row_intrinsic) sum_rows += h;
+  const float total_gap = gap * float(rows - 1);
+  std::vector<float> row_intrinsic;
+  Sizes used = sizes;
+  auto measure = [&](float growth) {
+    used = sizes.grown(growth);
+    row_intrinsic.assign(size_t(rows), row_min);
+    size_t lines = 0;
+    for (BoxPlan& plan : plans) {
+      if (plan.kind == ControlBayBoxKind::Group)
+        plan_group_box(plan, items, infos, editor, theme, fonts, plan.width, s, used, layout.media_small);
+      if (plan.kind == ControlBayBoxKind::Envelope) plan.min_height = 166.5f * s;
+      if (plan.kind == ControlBayBoxKind::Lfo) {
+        const float knob_px = used.base_knob * s;
+        const float micro = theme.font_size(FontSize::Micro);
+        const float knob_wrap_h = knob_px + 3.0f * s + line_h(micro) + 3.0f * s + line_h(micro);
+        const float div_block = line_h(theme.font_size(FontSize::Label)) + 4.0f * s + 24.0f * s;
+        const float row_h = std::max(knob_wrap_h, div_block);
+        plan.min_height = 2.0f * s + 30.0f * s + 24.0f * s + 24.0f * s + 24.0f * s + 20.0f * s + row_h;
+      }
+      row_intrinsic[size_t(plan.row)] = std::max(row_intrinsic[size_t(plan.row)], plan.min_height);
+      lines += plan.lines.size();
+    }
+    return lines;
+  };
+  auto sum_of = [&](const std::vector<float>& heights) {
+    float sum = total_gap;
+    for (float h : heights) sum += h;
+    return sum;
+  };
+  const size_t fewest_lines = measure(1.0f);
+  for (const float growth : kGrowths) {
+    const size_t lines = measure(growth);
+    if (growth == 1.0f || (lines <= fewest_lines && sum_of(row_intrinsic) <= content.h())) break;
+  }
+  layout.base_knob = used.base_knob;
   std::vector<float> row_heights = row_intrinsic;
-  if (sum_rows <= content.h() + 0.001f) {
-    const float extra = (content.h() - sum_rows) / float(rows);
-    for (float& h : row_heights) h += extra;
+  float grid_top = content.y0;
+  if (sum_of(row_intrinsic) <= content.h() + 0.001f) {
+    std::vector<float> row_most = row_intrinsic;
+    for (const BoxPlan& plan : plans)
+      row_most[size_t(plan.row)] = std::max(row_most[size_t(plan.row)], tallest_row(plan, s));
+    const float wanted = sum_of(row_most) - sum_of(row_intrinsic);
+    const float extra = content.h() - sum_of(row_intrinsic);
+    const float share = wanted > 0.0f ? std::min(1.0f, extra / wanted) : 0.0f;
+    for (size_t r = 0; r < row_heights.size(); ++r) row_heights[r] += share * (row_most[r] - row_intrinsic[r]);
+    grid_top += std::max(0.0f, content.h() - sum_of(row_heights)) * 0.5f;
     layout.content_height = content.h();
   } else {
-    layout.content_height = sum_rows;
+    layout.content_height = sum_of(row_intrinsic);
   }
   layout.scrollable = layout.content_height > content.h() + 0.5f;
   layout.max_scroll = std::max(0.0f, layout.content_height - content.h());
   layout.grid = {content.x0, content.y0, content.x1, content.y0 + layout.content_height};
-  std::vector<float> row_y(size_t(rows), content.y0);
+  std::vector<float> row_y(size_t(rows), grid_top);
   for (int r = 1; r < rows; ++r) row_y[size_t(r)] = row_y[size_t(r - 1)] + row_heights[size_t(r - 1)] + gap;
   for (const BoxPlan& plan : plans) {
-    const float x = col_x(plan.col);
+    const float x = plan.x;
     const float y = row_y[size_t(plan.row)];
-    const Rect rect{x, y, x + span_w(plan.span), y + row_heights[size_t(plan.row)]};
+    const Rect rect{x, y, x + plan.width, y + row_heights[size_t(plan.row)]};
     if (plan.kind == ControlBayBoxKind::Group) {
       ControlBayBoxLayout box;
       box.kind = ControlBayBoxKind::Group;
@@ -1028,6 +1203,16 @@ ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rec
   }
   layout.items = std::move(items);
   return layout;
+}
+
+}
+
+ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rect& stage, const Rect& viewport,
+                                            bool inspector_open, const Theme& theme, const FontSet& fonts) {
+  const float right_inset = covered_right(inspector_open, theme.scale());
+  Theme fitted = theme;
+  fitted.set_zoomed_scale(scale_that_fits(stage, right_inset, theme.scale()));
+  return lay_out(editor, stage, viewport, inspector_open, right_inset, fitted, fonts);
 }
 
 }

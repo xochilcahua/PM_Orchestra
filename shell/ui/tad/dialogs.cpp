@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <tad/focus.h>
 #include <tad/dialogs.h>
+#include <tad/fill.h>
 
 #include <tad/icons.h>
 #include <tad/popups.h>
+#include <tad/shadow.h>
 #include <tad/tokens.h>
 
 #include <imgui.h>
@@ -64,32 +67,11 @@ float clampf(float v, float lo, float hi) {
 bool point_in(const Rect& r, const ImVec2& p) { return p.x >= r.x0 && p.x < r.x1 && p.y >= r.y0 && p.y < r.y1; }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border_solid(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
-}
-
-void draw_shadow_popover(ImDrawList* dl, const Rect& r, const Theme& theme) {
-  const float s = theme.scale();
-  const float dx = float(kTokens.shadow.popover_flat.dx) * s;
-  const float dy = float(kTokens.shadow.popover_flat.dy) * s;
-  fill_rect(dl, r.x0 + dx, r.y0 + dy, r.x1 + dx, r.y1 + dy, theme.colors().color.shadow_offset);
-}
-
-void draw_focus_ring(ImDrawList* dl, const Rect& r, const Theme& theme) {
-  const float s = theme.scale();
-  const float off = 1.0f * s;
-  const float t = 2.0f * s;
-  const Color c = theme.colors().color.accent;
-  fill_rect(dl, r.x0 - off - t, r.y0 - off - t, r.x1 + off + t, r.y0 - off, c);
-  fill_rect(dl, r.x0 - off - t, r.y1 + off, r.x1 + off + t, r.y1 + off + t, c);
-  fill_rect(dl, r.x0 - off - t, r.y0 - off, r.x0 - off, r.y1 + off, c);
-  fill_rect(dl, r.x1 + off, r.y0 - off, r.x1 + off + t, r.y1 + off, c);
+  fill::outline(dl, r, c, t);
 }
 
 std::vector<std::string> wrap_lines(ImFont* font, float size, std::string_view text, float max_w) {
@@ -133,7 +115,7 @@ void clamp_box(float& x, float& y, float w, float h, const Rect& viewport, float
 
 void draw_modal_frame(ImDrawList* dl, const Rect& dialog, const Theme& theme, const Rect& header_rect,
                       const ColorTokens& c) {
-  draw_shadow_popover(dl, dialog, theme);
+  draw_shadow(dl, dialog, kTokens.shadow.popover_flat, theme);
   fill_rect(dl, dialog.x0, dialog.y0, dialog.x1, dialog.y1, c.panel);
   fill_rect(dl, header_rect.x0, header_rect.y0, header_rect.x1, header_rect.y1, c.module_header_bg);
 }
@@ -157,6 +139,7 @@ void draw_header_title(ImDrawList* dl, const Rect& header_rect, std::string_view
 void open_dialog(DialogState& state) {
   state.open = true;
   state.request_focus = true;
+  state.opening.arm();
 }
 
 void close_dialog(DialogState& state) {
@@ -168,6 +151,8 @@ DialogResult draw_dialog(const char* id, DialogState& state, const DialogSpec& s
                          const FontSet& fonts, const Rect& viewport) {
   enable_nav();
   if (!state.open) return DialogResult::None;
+  mark_popup_open();
+  state.opening.update();
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const ColorTokens& c = theme.colors().color;
   const float s = theme.scale();
@@ -217,9 +202,14 @@ DialogResult draw_dialog(const char* id, DialogState& state, const DialogSpec& s
   const float by = actions_rect.y0 + 10.0f * s;
   const Rect confirm_rect{actions_rect.x1 - 12.0f * s - confirm_w, by, actions_rect.x1 - 12.0f * s, by + btn_h};
   const Rect cancel_rect{confirm_rect.x0 - btn_gap - cancel_w, by, confirm_rect.x0 - btn_gap, by + btn_h};
+  const bool has_discard = !spec.discard_label.empty();
+  const float discard_w = text_width(fonts.mono_bold, sz_btn, upper(spec.discard_label)) + 18.0f * s;
+  const Rect discard_rect{cancel_rect.x0 - btn_gap - discard_w, by, cancel_rect.x0 - btn_gap, by + btn_h};
+  const bool discard_pressed =
+      has_discard && draw_button((base + "/discard").c_str(), discard_rect, spec.discard_label.c_str(),
+                                 ButtonVariant::Secondary, theme, fonts, IconCategory::Ui, nullptr, true);
   if (state.request_focus) {
     ImGui::SetKeyboardFocusHere();
-    ImGui::SetNavCursorVisible(true);
     state.request_focus = false;
   }
   const bool cancel_pressed =
@@ -231,11 +221,15 @@ DialogResult draw_dialog(const char* id, DialogState& state, const DialogSpec& s
                   nullptr, true);
   fill_border_solid(dl, dialog, c.border, border);
   DialogResult result = DialogResult::None;
-  if (cancel_pressed) result = DialogResult::Cancel;
-  if (confirm_pressed) result = DialogResult::Confirm;
-  if (ImGui::IsKeyPressed(ImGuiKey_Escape)) result = DialogResult::Cancel;
+  const bool may_press = !state.opening.holds_activation();
+  if (cancel_pressed && may_press) result = DialogResult::Cancel;
+  if (confirm_pressed && may_press) result = DialogResult::Confirm;
+  if (discard_pressed && may_press) result = DialogResult::Discard;
+  if (!spec.danger && !focus_ring_visible() && state.opening.enter(false))
+    result = DialogResult::Confirm;
+  if (state.opening.pressed(ImGuiKey_Escape)) result = DialogResult::Cancel;
   const ImVec2 mouse = ImGui::GetIO().MousePos;
-  if (ImGui::IsMouseClicked(0) && !point_in(dialog, mouse)) result = DialogResult::Cancel;
+  if (state.opening.clicked() && !point_in(dialog, mouse)) result = DialogResult::Cancel;
   if (result != DialogResult::None) {
     close_dialog(state);
   }
@@ -245,6 +239,7 @@ DialogResult draw_dialog(const char* id, DialogState& state, const DialogSpec& s
 void open_folder_dialog(FolderDialogState& state, std::string_view current_path) {
   state.open = true;
   state.request_focus = true;
+  state.opening.arm();
   state.invalid = false;
   state.path = std::string(current_path);
 }
@@ -260,6 +255,8 @@ FolderDialogResult draw_folder_dialog(const char* id, FolderDialogState& state, 
   enable_nav();
   FolderDialogResult out;
   if (!state.open) return out;
+  mark_popup_open();
+  state.opening.update();
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const ColorTokens& c = theme.colors().color;
   const float s = theme.scale();
@@ -329,27 +326,24 @@ FolderDialogResult draw_folder_dialog(const char* id, FolderDialogState& state, 
   const float pad_y = std::max(0.0f, (input_h - fh) * 0.5f - border);
   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f * s, pad_y));
   ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-  ImGui::PushStyleColor(ImGuiCol_FrameBg, to_vec4(c.panel));
-  ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, to_vec4(c.surface_elevated));
-  ImGui::PushStyleColor(ImGuiCol_FrameBgActive, to_vec4(c.surface_elevated));
+  fill::push_input_frame("##path_input", path_rect, c.panel, c.surface_elevated);
   ImGui::PushStyleColor(ImGuiCol_Text, to_vec4(state.invalid ? c.status_error : c.ink));
   ImGui::PushStyleColor(ImGuiCol_TextDisabled, to_vec4(c.ink_muted));
   ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, to_vec4(c.accent));
+  ImGui::PushStyleColor(ImGuiCol_NavCursor, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
   ImGui::SetCursorScreenPos(ImVec2(path_rect.x0, path_rect.y0));
   if (state.request_focus) {
     ImGui::SetKeyboardFocusHere();
-    ImGui::SetNavCursorVisible(true);
     state.request_focus = false;
   }
   ImGui::SetNextItemWidth(path_rect.w());
   ImGui::InputText("##path_input", buf, sizeof buf, ImGuiInputTextFlags_AutoSelectAll);
-  const bool path_active = ImGui::IsItemActive();
   state.path = buf;
-  ImGui::PopStyleColor(6);
+  ImGui::PopStyleColor(7);
   ImGui::PopStyleVar(2);
   ImGui::PopFont();
   ImGui::PopID();
-  fill_border_solid(dl, path_rect, state.invalid ? c.status_error : (path_active ? c.accent : c.border), border);
+  fill_border_solid(dl, path_rect, state.invalid ? c.status_error : c.border, border);
   pmo::gui::name_rect((base + "/path").c_str(), path_rect);
   cy += input_h + gap;
   const char* quick_dirs[3] = {"~/Documents/PM Orchestra", "~/Music/PM Orchestra Library", "/Users/Shared/PM Orchestra"};
@@ -365,7 +359,7 @@ FolderDialogResult draw_folder_dialog(const char* id, FolderDialogState& state, 
     ImGui::SetCursorScreenPos(ImVec2(qr.x0, qr.y0));
     pressed = ImGui::InvisibleButton("quick", ImVec2(qr.w(), qr.h()), ImGuiButtonFlags_EnableNav);
     hovered = ImGui::IsItemHovered();
-    focused = ImGui::IsItemFocused();
+    focused = keyboard_focused();
     ImGui::PopID();
     ImGui::PopID();
     const Color qbg = hovered || pressed ? c.button_primary_bg : c.panel;
@@ -400,22 +394,23 @@ FolderDialogResult draw_folder_dialog(const char* id, FolderDialogState& state, 
                   fonts, IconCategory::Ui, nullptr, true);
   fill_border_solid(dl, dialog, c.border, border);
 
-  if (quick_clicked) {
+  const bool may_press = !state.opening.holds_activation();
+  if (quick_clicked && may_press) {
     state.path = quick_value;
     state.invalid = false;
   }
   const ImVec2 mouse = ImGui::GetIO().MousePos;
-  if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+  if (state.opening.pressed(ImGuiKey_Escape)) {
     close_folder_dialog(state);
     out.result = DialogResult::Cancel;
     return out;
   }
-  if (cancel_pressed || (ImGui::IsMouseClicked(0) && !point_in(dialog, mouse))) {
+  if ((cancel_pressed && may_press) || (state.opening.clicked() && !point_in(dialog, mouse))) {
     close_folder_dialog(state);
     out.result = DialogResult::Cancel;
     return out;
   }
-  if (confirm_pressed) {
+  if (confirm_pressed && may_press) {
     const std::string trimmed = trim(state.path);
     if (trimmed.empty()) {
       state.invalid = true;
@@ -432,6 +427,7 @@ FolderDialogResult draw_folder_dialog(const char* id, FolderDialogState& state, 
 void open_add_module_modal(AddModuleModalState& state, float x, float y) {
   state.open = true;
   state.request_focus = true;
+  state.opening.arm();
   state.search.clear();
   state.active = 0;
   state.scroll = 0.0f;
@@ -451,6 +447,8 @@ std::string draw_add_module_modal(const char* id, AddModuleModalState& state, co
                                   const Theme& theme, const FontSet& fonts, const Rect& viewport) {
   enable_nav();
   if (!state.open) return std::string();
+  mark_popup_open();
+  state.opening.update();
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const ColorTokens& c = theme.colors().color;
   const float s = theme.scale();
@@ -494,6 +492,7 @@ std::string draw_add_module_modal(const char* id, AddModuleModalState& state, co
       const AddModuleItem& it = items[size_t(i)];
       if (!query_lower.empty()) {
         if (lower(it.title).find(query_lower) == std::string::npos &&
+            lower(it.id).find(query_lower) == std::string::npos &&
             lower(it.group).find(query_lower) == std::string::npos)
           continue;
       }
@@ -564,7 +563,7 @@ std::string draw_add_module_modal(const char* id, AddModuleModalState& state, co
   pmo::gui::name_rect((base + "/search").c_str(), search_input);
   pmo::gui::name_rect((base + "/list").c_str(), list_rect);
 
-  draw_shadow_popover(dl, modal, theme);
+  draw_shadow(dl, modal, kTokens.shadow.popover_flat, theme);
   fill_rect(dl, modal.x0, modal.y0, modal.x1, modal.y1, c.panel);
   fill_rect(dl, header_rect.x0, header_rect.y0, header_rect.x1, header_rect.y1, c.module_header_bg);
   const std::string title = "ADD MODULE";
@@ -585,24 +584,24 @@ std::string draw_add_module_modal(const char* id, AddModuleModalState& state, co
   ImGui::PushID(id);
   ImGui::PushFont(fonts.mono, sz_input);
   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f * s, 5.0f * s));
-  ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, border);
-  ImGui::PushStyleColor(ImGuiCol_FrameBg, to_vec4(c.panel));
-  ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, to_vec4(c.surface_elevated));
-  ImGui::PushStyleColor(ImGuiCol_FrameBgActive, to_vec4(c.surface_elevated));
-  ImGui::PushStyleColor(ImGuiCol_Border, to_vec4(c.border));
+  ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+  fill::push_input_frame("##search", {search_input.x0, search_input.y0, search_input.x1,
+                                      search_input.y0 + ImGui::GetFrameHeight()},
+                         c.panel, c.surface_elevated);
   ImGui::PushStyleColor(ImGuiCol_Text, to_vec4(c.ink));
   ImGui::PushStyleColor(ImGuiCol_TextDisabled, to_vec4(c.ink_muted));
   ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, to_vec4(c.accent));
+  ImGui::PushStyleColor(ImGuiCol_NavCursor, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
   ImGui::SetCursorScreenPos(ImVec2(search_input.x0, search_input.y0));
   if (state.request_focus) {
     ImGui::SetKeyboardFocusHere();
-    ImGui::SetNavCursorVisible(true);
     state.request_focus = false;
   }
   ImGui::SetNextItemWidth(search_input.w());
   const bool input_return = ImGui::InputTextWithHint("##search", "SEARCH MODULES...", search_buf, sizeof search_buf,
                                                      ImGuiInputTextFlags_EnterReturnsTrue);
   const bool search_changed = ImGui::IsItemEdited();
+  fill::item_outline(c.border, border);
   state.search = search_buf;
   ImGui::PopStyleColor(7);
   ImGui::PopStyleVar(2);
@@ -613,22 +612,28 @@ std::string draw_add_module_modal(const char* id, AddModuleModalState& state, co
     state.scroll = 0.0f;
     build(lower(trim(state.search)), groups, flat_items, rows, list_content_h);
   }
+  const int active_before = state.active;
   const int flat_count = int(flat_items.size());
 
-  bool enter = input_return || ImGui::IsKeyPressed(ImGuiKey_Enter);
+  const bool opener_held = state.opening.holds_activation();
+  if (input_return && opener_held) state.request_focus = true;
+  const bool enter = !opener_held && (input_return || state.opening.enter());
   if (ImGui::IsKeyPressed(ImGuiKey_UpArrow) && flat_count > 0) state.active = std::max(0, state.active - 1);
   if (ImGui::IsKeyPressed(ImGuiKey_DownArrow) && flat_count > 0) state.active = std::min(flat_count - 1, state.active + 1);
   if (flat_count == 0) state.active = 0;
   else state.active = std::clamp(state.active, 0, flat_count - 1);
 
   const float max_scroll = std::max(0.0f, list_content_h - list_h);
-  if (flat_count > 0) {
-    for (const Row& row : rows) {
-      if (!row.group && row.item == state.active) {
-        if (row.y < state.scroll) state.scroll = row.y;
-        if (row.y + row.h > state.scroll + list_h) state.scroll = row.y + row.h - list_h;
-        break;
-      }
+  if (flat_count > 0 && (search_changed || state.active != active_before)) {
+    for (size_t ri = 0; ri < rows.size(); ++ri) {
+      const Row& row = rows[ri];
+      if (row.group || row.item != state.active) continue;
+      float top = row.y;
+      if (ri > 0 && rows[ri - 1].group) top = rows[ri - 1].y - (ri == 1 ? list_pad_top : 0.0f);
+      if (top < state.scroll) state.scroll = top;
+      if (row.y + row.h + list_pad_bottom > state.scroll + list_h)
+        state.scroll = row.y + row.h + list_pad_bottom - list_h;
+      break;
     }
   }
   state.scroll = std::max(0.0f, std::min(max_scroll, state.scroll));
@@ -640,14 +645,14 @@ std::string draw_add_module_modal(const char* id, AddModuleModalState& state, co
 
   std::string picked;
   bool picked_this_frame = false;
-  if (ImGui::IsKeyPressed(ImGuiKey_Escape) || ImGui::IsKeyPressed(ImGuiKey_Tab)) {
+  if (state.opening.pressed(ImGuiKey_Escape) || state.opening.pressed(ImGuiKey_Tab)) {
     close_add_module_modal(state);
     return std::string();
   }
   if (enter && flat_count > 0) {
     picked = items[size_t(flat_items[size_t(state.active)])].id;
     picked_this_frame = true;
-  } else if (ImGui::IsMouseClicked(0)) {
+  } else if (state.opening.clicked()) {
     for (const Row& row : rows) {
       if (row.group) continue;
       const float ry0 = list_y - state.scroll + row.y;
@@ -692,13 +697,13 @@ std::string draw_add_module_modal(const char* id, AddModuleModalState& state, co
         const bool hovered = point_in(ir, mouse) && point_in(list_rect, mouse);
         if (hovered) {
           hovered_item = row.item;
-          if (ImGui::IsMouseClicked(0)) click_hovered = true;
+          if (state.opening.clicked()) click_hovered = true;
         }
         const bool active_row = row.item == state.active;
-        if (active_row || hovered) {
+        if (active_row) {
           pmo::gui::name_rect((base + "/item/" + item.id).c_str(), ir);
-          const Color bg = active_row || hovered ? c.button_primary_bg : c.panel;
-          const Color fg = active_row || hovered ? c.button_primary_text : c.ink;
+          const Color bg = c.button_primary_bg;
+          const Color fg = c.button_primary_text;
           fill_rect(dl, ir.x0, ir.y0, ir.x1, ir.y1, bg);
           const float icon_sz = 13.0f * s;
           float tx = ir.x0 + 6.0f * s;

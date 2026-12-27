@@ -1,0 +1,1 @@
+An audio effect: the sound speaks and breathes with the beat. Two band-pass filters follow vowel curves that are stored in Wavetables, and a tempo-synced LFO ducks the result like a pumping kick.

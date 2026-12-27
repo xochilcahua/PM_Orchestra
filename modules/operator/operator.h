@@ -281,12 +281,12 @@ struct OperatorInfo {
   static constexpr const char* warp_options[] = {"Off", "Bend", "Squeeze", "Quantize", "Sync", "Pulse Width"};
   static constexpr const char* quality_options[] = {"1x", "2x", "4x"};
   static constexpr ParamInfo params[] = {
-      {"ratio", "Ratio", 0.0625f, 32.0f, 1.0f, Unit::Plain, {}, Taper::Fine},
-      {"fine", "Fine", -100.0f, 100.0f, 0.0f, Unit::Plain},
-      {"level", "Level", 0.0f, 1.0f, 1.0f, Unit::Plain},
+      {"ratio", "Ratio", 0.0625f, 32.0f, 1.0f, Unit::Plain, {}, Curve::logarithmic()},
+      {"fine", "Fine", -100.0f, 100.0f, 0.0f, Unit::Plain, {}, Curve::two_sided(20.0f)},
+      {"level", "Level", 0.0f, 1.0f, 1.0f, Unit::Plain, {}, Curve::middle(0.35f)},
       {"feedback", "Feedback", 0.0f, 1.0f, 0.0f, Unit::Plain},
       {"warp_model", "Warp Model", 0.0f, 5.0f, 0.0f, Unit::Choice, warp_options},
-      {"warp_amount", "Warp Amount", 0.0f, 1.0f, 0.0f, Unit::Plain},
+      {"warp_amount", "Warp Amount", 0.0f, 1.0f, 0.0f, Unit::Plain, {}, Curve::middle(0.3f)},
       {"quality", "Quality", 0.0f, 2.0f, 0.0f, Unit::Choice, quality_options}};
 };
 
@@ -428,7 +428,7 @@ inline void process_operator(const Io& io, OperatorState<std::remove_pointer_t<d
 }
 
 struct OperatorScalar : OperatorInfo {
-  static constexpr ModuleInfo info = {"operator", "Operator", inlets, outlets, params, "Oscillators", "FM/PM sine with feedback and Warp."};
+  static constexpr ModuleInfo info = {"operator", "Operator", inlets, outlets, params, "Oscillators", "FM/PM sine with feedback and Warp.", true};
   void prepare(const pmo::Setup& setup) {
     state_.configure_rate(setup.sample_rate);
     state_.init_decimators();
@@ -442,7 +442,7 @@ struct OperatorScalar : OperatorInfo {
 };
 
 struct Operator : OperatorInfo {
-  static constexpr ModuleInfo info = {"operator", "Operator", inlets, outlets, params, "Oscillators", "FM/PM sine with feedback and Warp."};
+  static constexpr ModuleInfo info = {"operator", "Operator", inlets, outlets, params, "Oscillators", "FM/PM sine with feedback and Warp.", true};
   void prepare(const pmo::Setup& setup) {
     state_.configure_rate(setup.sample_rate);
     state_.init_decimators();

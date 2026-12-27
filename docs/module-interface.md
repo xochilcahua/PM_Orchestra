@@ -39,7 +39,7 @@ The enum values are indexes into the `info` arrays. SIMD `reset` takes the Lanes
 
 `Setup::sample_rate` is the internal rate in Hz. `Setup::max_frames` is the block size. Do not store a global sample rate; keep state in members.
 
-## Units, Parameters and Tapers
+## Units, Parameters and Curves
 
 A Parameter's `Unit` is also the unit a Cable into it adds in.
 
@@ -52,7 +52,17 @@ Parameters arrive complete: smoothed, modulated, cabled, and inside [`min`, `max
 
 A Choice value is stored in Patches as an index. Its options are append-only. Never reorder or remove one. Add new ones at the end: raise `max` and append its label to `ParamInfo::options`. `options` holds exactly `max + 1` labels for a Choice and is empty otherwise.
 
-`Taper::Fine` is the non-linear slot taper in `<pmo/param_map.h>`: slot to value raises the slot to the fourth power, value to slot takes the fourth root; `Choice` Parameters are exempt. `Linear` is direct.
+`ParamInfo::curve` says how the knob, the Control Slot and the host lane travel through the range. The formulas are only in `<pmo/param_map.h>`; the window, the Control Bay, the host, the MCP server and the Engine all call them. Choices ignore the curve.
+
+| Curve | Use |
+| --- | --- |
+| `Curve::linear()` | the default: pitch and cutoff in semitones, mixes, amounts that sound even |
+| `Curve::logarithmic()` | ranges above 0 where the ear hears ratios and the middle falls well by itself |
+| `Curve::middle(v)` | `v` sits at the middle of the knob. `v` below the centre opens the low end and works with `min` 0; `v` above it is a fader |
+| `Curve::two_sided(v)` | zero exactly at the middle, `v` half way to each end |
+| `Curve::core(low, high)` | semitones: linear from `low` to `high`; an end outside them gets 5 % of the travel |
+
+A pitch or cutoff in semitones is linear or `core`, never another curve: a note number is already a logarithm. Fine tuning is a detune and is two-sided. Ranges may be widened, never narrowed; ids, units and defaults stay. `tests/ui/test_knob_curves.cpp` checks every Parameter of every Module, and a new Parameter needs a row with its usual values there. `docs/design/knob-curves.md` has the measurements.
 
 `ParamInfo::jump` is for a non-continuous Parameter such as Noise Seed. A change writes the new value from its own frame on, without the 5 ms ramp.
 
@@ -157,14 +167,54 @@ A Module marked `bypass` in the Patch is not processed after its 5 ms equal-powe
 | Compressor | `compressor` | Pass | `left` to `left`, `right` to `right`; `sidechain` ignored, `envelope` outputs 0 |
 | Blown | `blown` | Pass | `in` to `out` |
 | Modal | `modal` | Pass | `in` to `left`, `in` to `right` |
+| String | `string` | Pass | `in` to `left`, `in` to `right` |
 | VCA | `vca` | Pass | `in` to `out` |
 | Mixer | `mixer` | Pass | `in1_l` to `left`, `in1_r` to `right`; In 2-4 ignored |
+| Math | `math` | Silence | |
+| Range | `range` | Pass | `in` to `out` |
+| Compare | `compare` | Silence | |
+| Hold | `hold` | Pass | `in` to `out` |
+| Slew | `slew` | Pass | `in` to `out` |
+| Comb | `comb` | Pass | `in` to `out` |
+| Function | `function` | Silence | |
+| Convert | `convert` | Silence | |
+| Values | `values` | Silence | |
+| Accumulate | `accumulate` | Silence | |
+| Statistics | `statistics` | Silence | |
+| Logic | `logic` | Silence | |
+| Select | `select` | Silence | |
+| Route | `route` | Pass | `in` to `out1`; Out 2-8 output 0 |
+| Edge | `edge` | Silence | |
+| Chance | `chance` | Silence | |
+| Clock | `clock` | Silence | |
+| Transport | `transport` | Silence | |
+| Divider | `divider` | Silence | |
+| Counter | `counter` | Silence | |
+| Timer | `timer` | Silence | |
+| Rhythm | `rhythm` | Silence | |
+| Gate Length | `gate_length` | Silence | |
+| Gate Delay | `gate_delay` | Silence | |
+| Random | `random` | Silence | |
+| Quantizer | `quantizer` | Silence | |
+| Follower | `follower` | Silence | |
+| Table | `table` | Silence | |
+| One Pole | `one_pole` | Pass | `in` to `out` |
+| Crossfade | `crossfade` | Pass | `left_a` to `left`, `right_a` to `right`; `left_b`, `right_b` ignored |
+| Pan | `pan` | Pass | `in` to `left`, `in` to `right` |
+| Mid/Side | `mid_side` | Pass | `a` to `out_a`, `b` to `out_b` |
+| CC In | `cc_in` | Silence | |
+| Curve | `curve` | Pass | `in` to `out` |
+| Expression | `expression` | Silence | |
+| Meter | `meter` | Pass | `in` to `out` |
+| Scope | `scope` | Pass | `in` to `out` |
+| Segments | `segments` | Silence | |
+| Sequencer | `sequencer` | Silence | |
 
 Changing a Module's `bypass` live crossfades over 5 ms per Voice from the old output to the new output with equal-power gains. On return the fresh instance's Inlets fade in over the same 5 ms, and the zero-input response fades with the output so offsets and bias do not step. Unfinished fades carry over through any later schedule swap, and old Nodes stay alive until their fades finish, bounded by the Engine's deferred-return capacity. A Module returning from bypass starts from reset with no old tail. The bypassed Module has no prepared instance, allocates nothing on the audio thread, and is not processed after the fade. A Module type outside this table has no bypass rule and fails compilation if marked bypassed; the per-Module test checks every registered Module has a row.
 
 ## Optional members
 
-`int max_silent_frames() const` runs on the audio thread. It is the longest silence, in frames, that can still be followed by sound without new input. A delay line returns its current delay time. A Voice is not ended sooner than this. The default is 0.
+`int max_silent_frames() const` runs on the audio thread. It is the longest silence, in frames, that can still be followed by sound without new input. A delay line returns its current delay time. A Voice is not ended sooner than this. The default is 0. A Module that holds an event for later, such as a delayed Gate, returns `kEventWaiting` until the event has happened; the Engine then starts its silence check anew, so the Voice has time to sound. In the SIMD form the function may take `int lane` (0 to 3) and answer for that Lane alone. A waiting event keeps a Voice only when a signal from Note In reaches the Module, and no Module whose `ModuleInfo` says `runs_by_itself` (Clock, LFO, Random, Noise and the oscillators) drives it through its Inlets, directly or through others. Inlets whose `PortInfo` says `only_scales` (Velocity) do not count, because they start no event. So a Clock cannot hold silent Voices, also when the note resets it or a Module behind it, and never beyond Max Tail.
 
 `static std::shared_ptr<const Data> load(const pmo::Json& data, const pmo::Setup&)` runs on the main thread. It turns the Module's `data` from the Patch, such as a Mode Table or a Wavetable, into an immutable object. Read it in `process` with `io.data<Data>()`. `data()` returns null when the Module has no `data`; an edit can change the pointer between two blocks, without a reset.
 

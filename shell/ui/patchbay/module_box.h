@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include <graphics/graphic.h>
+#include <output_meter/output_meter.h>
 #include <patchbay/canvas.h>
 #include <patchbay/param_controls.h>
 #include <pmo/patch.h>
@@ -13,6 +15,8 @@
 
 namespace pmo::ui {
 
+class TapViewStore;
+
 class ParamControlStore {
  public:
   ParamControlState& get(uint32_t module, std::string_view param);
@@ -23,11 +27,19 @@ class ParamControlStore {
   std::map<std::pair<uint32_t, std::string>, ParamControlState> states_;
 };
 
+enum class PortEmphasis { Normal, Faded, Offered, Target };
+
 struct ModuleBoxActions {
+  std::function<PortEmphasis(uint32_t, PortKind, std::string_view)> port_emphasis;
   std::function<void(uint32_t, ModuleDensity)> on_density;
   std::function<void(uint32_t, std::string_view)> on_param_before;
   std::function<void(uint32_t, std::string_view, double)> on_param;
   std::function<void(uint32_t)> on_open_editor;
+  std::function<void(uint32_t, std::string_view, const Rect&)> on_modulation_mark;
+  GraphicDrag* graphic_drag = nullptr;
+  MeterLevels output_levels;
+  TapViewStore* taps = nullptr;
+  double time_seconds = 0.0;
 };
 
 CanvasSize module_box_size(const PatchModule& module, const ModuleInfo& info, ModuleDensity density);
@@ -41,6 +53,6 @@ void draw_module_box(const Theme& theme, const FontSet& fonts, const Rect& viewp
                      float ui_scale, const CanvasBox& box, const PatchModule& module, const ModuleInfo& info,
                      const Patch& patch, bool selected, std::string_view error, ZoomLevel level,
                      ParamControlStore& states, const ModuleBoxActions& actions, bool* input_consumed,
-                     bool input_blocked = false, bool popup_open = false);
+                     bool input_blocked = false, bool popup_open = false, const ModuleGraphic* graphic = nullptr);
 
 }

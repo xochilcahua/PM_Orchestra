@@ -39,6 +39,46 @@ double max_step_both(const RenderOut& out) {
   return std::max(max_step(out.l), max_step(out.r));
 }
 
+double max_peak(const std::vector<float>& x) {
+  double worst = 0.0;
+  for (float v : x) worst = std::max(worst, std::abs(double(v)));
+  return worst;
+}
+
+double max_peak_both(const RenderOut& out) {
+  return std::max(max_peak(out.l), max_peak(out.r));
+}
+
+bool is_gate_or_pulse(std::string_view type) {
+  return type == "edge" || type == "logic" || type == "chance" || type == "compare" ||
+         type == "clock" || type == "random" || type == "rhythm" || type == "divider" ||
+         type == "counter" || type == "gate_length" || type == "gate_delay" || type == "timer" ||
+         type == "transport" || type == "quantizer" || type == "table" || type == "sequencer";
+}
+
+bool is_number_block(std::string_view type) {
+  return type == "math" || type == "range" || type == "function" || type == "convert" ||
+         type == "values" || type == "accumulate" || type == "statistics" || type == "select" ||
+         type == "route" || type == "expression";
+}
+
+double allowed_step(double own, double peak) {
+  if (peak <= 1.0) return std::sqrt(2.0) * own + kTolerance;
+  const double fade_slope = 0.5 * kPi / (0.005 * 48000.0 - 1.0);
+  return std::sqrt(2.0) * own + peak * (fade_slope + kTolerance);
+}
+
+uint32_t seed_for(std::string_view type, int mode) {
+  uint32_t h = 2166136261u;
+  for (unsigned char c : type) {
+    h ^= c;
+    h *= 16777619u;
+  }
+  h ^= uint32_t(mode);
+  h *= 16777619u;
+  return h;
+}
+
 RenderOut process_arrays(pmo::Engine& engine, const std::vector<float>& in_l,
                          const std::vector<float>& in_r, int offset, int frames,
                          std::span<const pmo::Event> events = {}) {
@@ -132,7 +172,7 @@ pmo::Patch wiring_patch(const std::string& type, bool feedback, uint32_t* extra_
     stereo("left", "right", "left", "right");
   } else if (type == "mixer") {
     stereo("in1_l", "in1_r", "left", "right");
-  } else if (type == "modal") {
+  } else if (type == "modal" || type == "string") {
     patch.cables.push_back(cable_of(1, "left", 2, "in"));
     patch.cables.push_back(cable_of(2, "left", 5, "in"));
     patch.cables.push_back(cable_of(2, "right", 6, "in"));
@@ -142,12 +182,23 @@ pmo::Patch wiring_patch(const std::string& type, bool feedback, uint32_t* extra_
     patch.cables.push_back(cable_of(2, "up", 5, "in"));
     patch.cables.push_back(cable_of(2, "down", 6, "in"));
     if (feedback) patch.cables.push_back(cable_of(2, "up", 2, "in", 0.1));
-  } else if (type == "analog_filter" || type == "blown" || type == "drive" || type == "filter" ||
-             type == "vca") {
+  } else if (type == "accumulate" || type == "analog_filter" || type == "blown" ||
+             type == "chance" || type == "comb" || type == "convert" || type == "curve" ||
+             type == "drive" || type == "filter" || type == "function" || type == "hold" ||
+             type == "meter" || type == "range" || type == "scope" || type == "slew" ||
+             type == "statistics" || type == "vca") {
     mono("in", "out");
+  } else if (type == "edge") {
+    mono("in", "rise");
+  } else if (type == "compare" || type == "expression" || type == "logic" || type == "math") {
+    mono("a", "out");
+  } else if (type == "select") {
+    mono("in1", "out");
+  } else if (type == "route") {
+    mono("in", "out1");
   } else {
     const pmo::RegistryEntry* entry = pmo::Registry::global().find(type);
-    if (type == "strike" || type == "envelope")
+    if (type == "strike" || type == "envelope" || type == "segments")
       patch.cables.push_back(cable_of(1, "left", 2, "gate"));
     if (!entry->info->outlets.empty()) {
       const char* outlet = entry->info->outlets[0].id;
@@ -197,12 +248,14 @@ Target open_editor_engine(pmo::PatchEditor& editor, std::unique_ptr<pmo::Engine>
 }
 
 void step_check_engine(const pmo::Patch& patch, const std::vector<float>& in_l,
-                       const std::vector<float>& in_r, int warm, int frames, bool mixed) {
+                       const std::vector<float>& in_r, int warm, int frames, bool mixed,
+                       std::string_view type = {}) {
   const RenderOut active = static_render(patch, in_l, in_r, warm, frames);
   pmo::Patch bypass_patch = patch;
   set_bypass_field(bypass_patch, 2, true);
   const RenderOut bypass = static_render(bypass_patch, in_l, in_r, warm, frames);
-  const double allowed = std::sqrt(2.0) * std::max(max_step_both(active), max_step_both(bypass)) + kTolerance;
+  double peak = std::max(max_peak_both(active), max_peak_both(bypass));
+  double own = std::max(max_step_both(active), max_step_both(bypass));
   pmo::PatchEditor editor(patch, pmo::Registry::global(), 48000.0);
   std::unique_ptr<pmo::Engine> engine;
   open_editor_engine(editor, engine);
@@ -225,6 +278,12 @@ void step_check_engine(const pmo::Patch& patch, const std::vector<float>& in_l,
       bypassed = !bypassed;
       REQUIRE(editor.set_bypass(2, bypassed));
       REQUIRE(editor.flush(*engine));
+      if (!bypassed) {
+        const std::vector<float> tail_in_l(in_l.begin() + at, in_l.end());
+        const std::vector<float> tail_in_r(in_r.begin() + at, in_r.end());
+        const RenderOut restarted = static_render(patch, tail_in_l, tail_in_r, 0, frames - local);
+        own = std::max(own, max_step_both(restarted));
+      }
       did_toggle = true;
       ++toggle_count;
       next_toggle = local + 200 + int(rng() % 1800u);
@@ -237,6 +296,14 @@ void step_check_engine(const pmo::Patch& patch, const std::vector<float>& in_l,
     append(out, process_arrays(*engine, in_l, in_r, at, 16));
   }
   REQUIRE(toggle_count >= 2);
+  const double allowed = allowed_step(own, peak);
+  if (is_gate_or_pulse(type)) {
+    const double gate_allowed = allowed_step(std::max(own, peak), peak);
+    CAPTURE(max_step_both(out));
+    CAPTURE(gate_allowed);
+    CHECK(max_step_both(out) <= gate_allowed);
+    return;
+  }
   CAPTURE(max_step_both(out));
   CAPTURE(allowed);
   CHECK(max_step_both(out) <= allowed);
@@ -573,11 +640,14 @@ void apply_param_set(pmo::Patch& patch, const pmo::ModuleInfo& info, int mode, s
 
 TEST_CASE("bypass audit: every Module toggles smoothly with random and extreme Parameters in both directions") {
   const std::vector<std::string> expected = {
-      "additive", "analog_filter", "analog_osc", "audio_in", "audio_out", "blown", "chorus",
-      "compressor", "delay", "drive", "envelope", "eq", "filter", "freq_shifter", "lfo",
-      "mixer", "modal", "noise", "note_in", "operator", "particles", "phaser", "reverb",
-      "strike", "vca", "voice_mix", "wavetable"};
-  std::mt19937 rng(0xB7A55u);
+      "accumulate", "additive", "analog_filter", "analog_osc", "audio_in", "audio_out", "blown",
+      "cc_in", "chance", "chorus", "clock", "comb", "compare", "compressor", "convert", "counter",
+      "crossfade", "curve", "delay", "divider", "drive", "edge", "envelope", "eq", "expression",
+      "filter", "follower", "freq_shifter", "function", "gate_delay", "gate_length", "hold", "lfo",
+      "logic", "math", "meter", "mid_side", "mixer", "modal", "noise", "note_in", "one_pole",
+      "operator", "pan", "particles", "phaser", "quantizer", "random", "range", "reverb", "rhythm",
+      "route", "scope", "segments", "select", "sequencer", "slew", "statistics", "strike", "string",
+      "table", "timer", "transport", "values", "vca", "voice_mix", "wavetable"};
   const int warm = 512;
   const int span = 512;
   for (const std::string& type : expected) {
@@ -590,6 +660,7 @@ TEST_CASE("bypass audit: every Module toggles smoothly with random and extreme P
     double largest_ratio = 0.0;
     for (int mode = 0; mode < 5; ++mode) {
       CAPTURE(mode);
+      std::mt19937 rng(seed_for(type, mode));
       pmo::Patch patch = wiring_patch(type, false, nullptr);
       apply_param_set(patch, *entry->info, mode, rng);
       const int total = warm + span * 4 + 64;
@@ -599,8 +670,19 @@ TEST_CASE("bypass audit: every Module toggles smoothly with random and extreme P
       set_bypass_field(bypass_patch, 2, true);
       const RenderOut active = static_render(patch, in, in, warm, span);
       const RenderOut bypass = static_render(bypass_patch, in, in, warm, span);
-      const double allowed =
-          std::sqrt(2.0) * std::max(max_step_both(active), max_step_both(bypass)) + kTolerance;
+      const std::vector<float> silence(in.size(), 0.0f);
+      const RenderOut undriven = static_render(patch, silence, silence, warm, span);
+      const std::vector<float> tail_in(in.begin() + warm + 2 * span, in.end());
+      const RenderOut restarted = static_render(patch, tail_in, tail_in, 0, span);
+      double own = std::max({max_step_both(active), max_step_both(bypass), max_step_both(undriven),
+                             max_step_both(restarted)});
+      double peak = std::max({max_peak_both(active), max_peak_both(bypass), max_peak_both(undriven)});
+      if (is_gate_or_pulse(type)) {
+        const RenderOut active_full = static_render(patch, in, in, 0, warm + span * 4);
+        own = std::max({own, max_step_both(active_full), max_peak_both(active_full)});
+        peak = std::max(peak, max_peak_both(active_full));
+      }
+      const double allowed = allowed_step(own, peak);
       largest_on = std::max(largest_on, steps.on);
       largest_off = std::max(largest_off, steps.off);
       largest_ratio = std::max(largest_ratio, std::max(steps.on, steps.off) / allowed);
@@ -618,10 +700,14 @@ TEST_CASE("bypass audit: every Module toggles smoothly with random and extreme P
 TEST_CASE("bypass audit: every registered Module toggles smoothly across signals, edits and feedback") {
   const bool with_feedback = true;
   const std::vector<std::string> expected = {
-      "additive", "analog_filter", "analog_osc", "audio_in", "audio_out", "blown", "chorus",
-      "compressor", "delay", "drive", "envelope", "eq", "filter", "freq_shifter", "lfo",
-      "mixer", "modal", "noise", "note_in", "operator", "particles", "phaser", "reverb",
-      "strike", "vca", "voice_mix", "wavetable"};
+      "accumulate", "additive", "analog_filter", "analog_osc", "audio_in", "audio_out", "blown",
+      "cc_in", "chance", "chorus", "clock", "comb", "compare", "compressor", "convert", "counter",
+      "crossfade", "curve", "delay", "divider", "drive", "edge", "envelope", "eq", "expression",
+      "filter", "follower", "freq_shifter", "function", "gate_delay", "gate_length", "hold", "lfo",
+      "logic", "math", "meter", "mid_side", "mixer", "modal", "noise", "note_in", "one_pole",
+      "operator", "pan", "particles", "phaser", "quantizer", "random", "range", "reverb", "rhythm",
+      "route", "scope", "segments", "select", "sequencer", "slew", "statistics", "strike", "string",
+      "table", "timer", "transport", "values", "vca", "voice_mix", "wavetable"};
   for (const std::string& type : expected) {
     CAPTURE(type);
     const pmo::RegistryEntry* entry = pmo::Registry::global().find(type);
@@ -638,10 +724,11 @@ TEST_CASE("bypass audit: every registered Module toggles smoothly across signals
     const int warm = 512;
     const int frames = 12000;
     const int total = warm + frames;
+    const bool mixed = !is_number_block(type) && !is_gate_or_pulse(type);
     for (int kind = 0; kind < 3; ++kind) {
       CAPTURE(kind);
       std::vector<float> in = make_signal(kind, total);
-      step_check_engine(patch, in, in, warm, frames, true);
+      step_check_engine(patch, in, in, warm, frames, mixed, type);
     }
   }
 }

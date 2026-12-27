@@ -14,6 +14,10 @@ _Avoid_: runtime, host (the host is the DAW), engine for a single unit
 A self-contained, patchable processing unit (a Karplus-Strong string, a modal Resonator, an oscillator, a filter, a reverb) with Inlets, Outlets and Parameters.
 _Avoid_: node, object, block, device, engine
 
+**Building Block**:
+A Module that does one small function, made to be combined with others (Math, Slew, Edge). Functions share one only when they are alternatives for the same place in a Patch.
+_Avoid_: utility, primitive, helper
+
 **Patch**:
 A complete graph of Modules and Cables, plus its Exposed Controls and Patch Settings. Presets and saved plugin state are both Patches.
 _Avoid_: rack, scene, chain
@@ -31,7 +35,7 @@ A connection from one Outlet to one Inlet.
 _Avoid_: wire, link, edge
 
 **Cable Amount**:
-The gain a Cable applies before its signal is added to an Inlet or Parameter (default 1).
+The gain a Cable applies to its signal on the way to an Inlet or Parameter (default 1).
 _Avoid_: depth, attenuation
 
 **Feedback Cable**:
@@ -45,6 +49,26 @@ _Avoid_: output, master
 **Parameter**:
 A named, adjustable setting of a Module (frequency, damping, cutoff).
 _Avoid_: knob, attribute
+
+**Gate**:
+A signal that is high above 0.5 for as long as something is held, such as a key.
+_Avoid_: trigger (that is a Pulse), note-on
+
+**Pulse**:
+A Gate of 1 ms that marks one moment, such as a beat of Clock.
+_Avoid_: trigger, tick, bang
+
+**Rise** / **Fall**:
+The sample at which a Gate goes high or low. Modules act on it to the sample.
+_Avoid_: edge (alone), onset
+
+**Bypass**:
+A Module switched off by the user. It stays in the Patch, greyed out, and passes its signal on by the routes in `docs/module-interface.md`.
+_Avoid_: mute, disable
+
+**View Density**:
+How much of a Module its box shows in the Patch Bay: Expanded, Compact or Minimal.
+_Avoid_: size, collapse
 
 **Model**:
 A Choice Parameter that selects a Module's algorithm (for example the Analog Filter's Transistor, Diode or Sallen-Key).
@@ -60,9 +84,29 @@ _Avoid_: setup parameter, config choice
 The editing view, in the style of plugdata/Pure Data, where Modules are placed and cabled.
 _Avoid_: canvas, editor, graph view
 
+**Inspector Handle**:
+The small square with an arrow on the Inspector's edge that opens and closes the Inspector.
+_Avoid_: toggle, arrow, tab
+
 **Control Bay**:
 The performance view, showing only the Exposed Controls as simple sliders.
 _Avoid_: macro page, performance page
+
+**Preset Bay**:
+The library view, where a Patch is found, opened, described and saved.
+_Avoid_: browser, library page, preset manager
+
+**Preset**:
+A Patch as it is listed in the Preset Bay, either a Factory Preset or a file in the Patch folder. Its category is its first tag.
+_Avoid_: program, sound
+
+**Factory Preset**:
+A Patch that is built into the plugin and can never be changed or deleted; saving it asks for a file.
+_Avoid_: stock preset, demo
+
+**Laptop Keys**:
+The computer's own keyboard played as notes, in the standalone only.
+_Avoid_: musical typing, virtual keyboard
 
 **Exposed Control**:
 A Parameter the user has promoted from the Patch Bay to the Control Bay, like a Group Input in Blender's Geometry Nodes.

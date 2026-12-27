@@ -28,6 +28,7 @@ struct ControlBayItemLayout {
   std::string group;
   std::string slot_text;
   std::string draw_label;
+  int label_rows = 1;
   ControlWidget widget = ControlWidget::Knob;
   bool choice = false;
   bool disabled = false;
@@ -130,6 +131,7 @@ struct ControlBayLayout {
 };
 
 std::string control_slot_text(int slot);
+ValueSpec control_value_spec(const ParamInfo& param, double& to_display, double& to_engine);
 std::string control_bay_layout_kind_name(ControlBayLayoutKind kind);
 ControlBayLayout compute_control_bay_layout(const PatchEditor& editor, const Rect& stage, const Rect& viewport,
                                             bool inspector_open, const Theme& theme, const FontSet& fonts);

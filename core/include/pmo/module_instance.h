@@ -165,7 +165,11 @@ class SimdInstance final : public ModuleInstance {
   }
 
   int max_silent_frames(int lane) const override {
-    return max_silent_frames_of(modules_[static_cast<size_t>(lane / kLanes)]);
+    const M& group = modules_[static_cast<size_t>(lane / kLanes)];
+    if constexpr (requires { { group.max_silent_frames(lane) } -> std::convertible_to<int>; })
+      return group.max_silent_frames(lane % kLanes);
+    else
+      return max_silent_frames_of(group);
   }
 
  private:
@@ -191,8 +195,10 @@ RegistryEntry entry_of() {
                 "reset() with process(const LaneIo&) or reset(m4) with process(const GroupIo&)");
   static_assert(!(ScalarModule<M> && SimdModule<M>), "a Module has one form, not both");
   static_assert(!requires { &M::max_silent_frames; } ||
-                    requires(const M& m) { { m.max_silent_frames() } -> std::convertible_to<int>; },
-                "the signature is: int max_silent_frames() const");
+                    requires(const M& m) { { m.max_silent_frames() } -> std::convertible_to<int>; } ||
+                    (SimdModule<M> &&
+                     requires(const M& m) { { m.max_silent_frames(0) } -> std::convertible_to<int>; }),
+                "the signature is: int max_silent_frames() const, or with int lane in the SIMD form");
   constexpr bool has_load = requires(const Json& j, const Setup& s) {
     { M::load(j, s) } -> std::convertible_to<std::shared_ptr<const void>>;
   };

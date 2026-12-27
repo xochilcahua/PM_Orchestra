@@ -76,16 +76,16 @@ TEST_CASE("T4a wheel: scroll pans, Ctrl and Cmd zoom about the pointer and clamp
   CanvasRig rig("small.json", 800, 500);
   rig.h().wheel(400.0f, 250.0f, 2.0f, 5.0f);
   CanvasView v = rig.bay().view();
-  CHECK(v.pan_x == doctest::Approx(2.0f));
-  CHECK(v.pan_y == doctest::Approx(5.0f));
+  CHECK(v.pan_x == doctest::Approx(40.0f));
+  CHECK(v.pan_y == doctest::Approx(100.0f));
   CHECK(v.zoom == doctest::Approx(1.0f));
 
   rig.reset_view();
   rig.h().press(ImGuiMod_Ctrl);
-  rig.h().wheel(400.0f, 250.0f, 0.0f, 10.0f);
+  rig.h().wheel(400.0f, 250.0f, 0.0f, 0.5f);
   rig.h().release(ImGuiMod_Ctrl);
   rig.h().settle();
-  const float ctrl_zoom = std::exp(10.0f * 0.0075f);
+  const float ctrl_zoom = std::exp(10.0f * 0.0035f);
   v = rig.bay().view();
   CHECK(v.zoom == doctest::Approx(ctrl_zoom));
   CHECK(v.pan_x == doctest::Approx(400.0f - 400.0f * ctrl_zoom));
@@ -93,7 +93,7 @@ TEST_CASE("T4a wheel: scroll pans, Ctrl and Cmd zoom about the pointer and clamp
 
   rig.reset_view();
   rig.h().press(ImGuiMod_Super);
-  rig.h().wheel(400.0f, 250.0f, 0.0f, 10.0f);
+  rig.h().wheel(400.0f, 250.0f, 0.0f, 0.5f);
   rig.h().release(ImGuiMod_Super);
   rig.h().settle();
   const float cmd_zoom = std::exp(10.0f * 0.0035f);
@@ -217,6 +217,7 @@ TEST_CASE("T4a marquee: drag selects, Shift adds, clicks select and empty click 
 
 TEST_CASE("T4a drag: dragging a selected box header moves selected Modules and rounds positions") {
   CanvasRig rig("small.json", 800, 500);
+  rig.bay().set_snap_to_grid(false);
   rig.h().click(148.0f, 140.0f);
   rig.h().settle();
   REQUIRE(rig.bay().selected_modules() == std::set<uint32_t>{1});

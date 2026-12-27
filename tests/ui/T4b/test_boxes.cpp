@@ -51,10 +51,18 @@ TEST_CASE("T4b every Module renders EXP, CMP and MIN with real ports, header mar
   const Rect viewport{0.0f, 0.0f, 1200.0f, 900.0f};
   const std::vector<std::string> types = {"note_in",   "voice_mix", "audio_in",    "audio_out", "envelope",
                                           "lfo",       "analog_osc", "wavetable",  "operator",  "additive",
-                                          "noise",     "strike",    "particles",   "modal",     "blown",
+                                          "noise",     "strike",    "string",      "particles",   "modal",     "blown",
                                           "filter",    "analog_filter", "eq",     "drive",     "chorus",
                                           "phaser",    "freq_shifter", "delay",   "reverb",    "compressor",
-                                          "vca",       "mixer"};
+                                          "vca",       "mixer",     "math",       "range",     "compare",
+                                          "hold",      "slew",      "comb",       "function",  "convert",
+                                          "values",    "accumulate", "statistics", "logic",    "select",
+                                          "route",     "edge",      "chance",     "clock",     "transport",
+                                          "divider",   "counter",   "timer",      "rhythm",    "gate_length",
+                                          "gate_delay", "random",   "quantizer",  "follower",  "table",
+                                          "one_pole",  "crossfade", "pan",        "mid_side",
+                                          "curve",     "sequencer", "segments",   "expression",
+                                          "cc_in",     "scope",     "meter"};
   for (const std::string& type : types) {
     const pmo::ModuleInfo& info = *pmo::Registry::global().find(type)->info;
     for (ModuleDensity density : {ModuleDensity::Expanded, ModuleDensity::Compact, ModuleDensity::Minimal}) {
@@ -325,7 +333,7 @@ TEST_CASE("T4b parameter controls edit real values through knob, fader, switcher
   {
     const Rect svg = rig.h().rect("patchbay/box/1/param/gain/svg");
     rig.h().drag(svg.cx(), svg.cy(), svg.cx(), svg.cy() - 40.0f, 0, 10);
-    CHECK(rig.ed().find_module(1)->params.at("gain") > doctest::Approx(0.3));
+    CHECK(rig.ed().find_module(1)->params.at("gain") > doctest::Approx(0.15));
     CHECK(rig.ed().find_module(1)->params.at("gain") <= doctest::Approx(1.0));
   }
 
@@ -454,10 +462,18 @@ TEST_CASE("T4b compact rows share label and readout columns with no clipped text
   t4btest::Rig rig(800, 500);
   const std::vector<std::string> types = {"note_in",   "voice_mix", "audio_in",    "audio_out", "envelope",
                                           "lfo",       "analog_osc", "wavetable",  "operator",  "additive",
-                                          "noise",     "strike",    "particles",   "modal",     "blown",
+                                          "noise",     "strike",    "string",      "particles",   "modal",     "blown",
                                           "filter",    "analog_filter", "eq",     "drive",     "chorus",
                                           "phaser",    "freq_shifter", "delay",   "reverb",    "compressor",
-                                          "vca",       "mixer"};
+                                          "vca",       "mixer",     "math",       "range",     "compare",
+                                          "hold",      "slew",      "comb",       "function",  "convert",
+                                          "values",    "accumulate", "statistics", "logic",    "select",
+                                          "route",     "edge",      "chance",     "clock",     "transport",
+                                          "divider",   "counter",   "timer",      "rhythm",    "gate_length",
+                                          "gate_delay", "random",   "quantizer",  "follower",  "table",
+                                          "one_pole",  "crossfade", "pan",        "mid_side",
+                                          "curve",     "sequencer", "segments",   "expression",
+                                          "cc_in",     "scope",     "meter"};
   const auto upper = [](std::string_view text) {
     std::string out(text);
     for (char& c : out)

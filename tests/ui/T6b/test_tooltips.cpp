@@ -40,7 +40,7 @@ TEST_CASE("T6b tooltips: unsaved dot shows Unsaved changes and hides when not ho
   CHECK_FALSE(rig.h().has("topbar/unsaved_tooltip"));
 }
 
-TEST_CASE("T6b tooltips: Inspector handle shows Collapse and Expand Inspector (N)") {
+TEST_CASE("T6b tooltips: Inspector handle shows Collapse and Expand Inspector (P)") {
   Harness h(800, 500);
   InspectorShellState state;
   state.open = true;
@@ -58,7 +58,7 @@ TEST_CASE("T6b tooltips: Inspector handle shows Collapse and Expand Inspector (N
   h.settle();
   REQUIRE(h.has("inspector/handle_tooltip"));
   CHECK(state.tooltip.visible);
-  CHECK(state.tooltip.text == "Collapse Inspector (N)");
+  CHECK(state.tooltip.text == "Collapse Inspector (P)");
   CHECK(inside(h.rect("inspector/handle_tooltip"), h.viewport()));
   h.click("inspector/handle");
   h.settle();
@@ -70,5 +70,23 @@ TEST_CASE("T6b tooltips: Inspector handle shows Collapse and Expand Inspector (N
   h.move(handle.cx(), handle.cy());
   h.settle();
   REQUIRE(h.has("inspector/handle_tooltip"));
-  CHECK(state.tooltip.text == "Expand Inspector (N)");
+  CHECK(state.tooltip.text == "Expand Inspector (P)");
+}
+
+TEST_CASE("T6b tooltips: a port says what it takes when the pointer rests on it, and not on the way past") {
+  WindowRig rig(1344, 756);
+  REQUIRE(rig.load_fixture("commands.json"));
+  rig.h().settle();
+  const std::string port = "patchbay/box/1/port/inlet/pitch";
+  const char* tip = "patchbay/port_tooltip";
+  REQUIRE(rig.h().has(port));
+  const Rect pin = rig.h().rect(port);
+  rig.h().move(pin.cx(), pin.cy());
+  CHECK_FALSE(rig.h().has(tip));
+  for (int i = 0; i < 60; ++i) rig.h().step();
+  REQUIRE(rig.h().has(tip));
+  CHECK(inside(rig.h().rect(tip), rig.h().viewport()));
+  rig.h().move(pin.cx() + 60.0f, pin.cy() + 200.0f);
+  rig.h().step();
+  CHECK_FALSE(rig.h().has(tip));
 }

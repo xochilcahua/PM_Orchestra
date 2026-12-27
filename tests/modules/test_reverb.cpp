@@ -15,6 +15,7 @@
 #include <utility>
 #include <vector>
 
+#include "knob_steps.h"
 #include "module_checks.h"
 #include "reverb/reverb.h"
 
@@ -737,12 +738,12 @@ TEST_CASE("reverb: ports, Parameters, Model choices and tapers match the ticket"
   CHECK(decay.unit == pmo::Unit::Seconds);
   CHECK(decay.min >= 0.05f);
   CHECK(decay.max >= 60.0f);
-  CHECK(decay.taper == pmo::Taper::Fine);
+  CHECK(decay.curve == pmo::Curve::logarithmic());
   const auto& pred = Reverb::info.params[size_t(Reverb::kPredelay)];
   CHECK(pred.unit == pmo::Unit::Seconds);
   CHECK(pred.min == 0.0f);
   CHECK(pred.max >= 0.2f);
-  CHECK(pred.taper == pmo::Taper::Fine);
+  CHECK(pred.curve == pmo::Curve::middle(0.05f));
   for (int p : {Reverb::kSize, Reverb::kDiffusion, Reverb::kBuildup, Reverb::kDamping, Reverb::kModulation,
                Reverb::kWidth, Reverb::kMix}) {
     const auto& pi = Reverb::info.params[size_t(p)];
@@ -1298,7 +1299,10 @@ TEST_CASE("reverb Vast: Size steps while ringing crossfade without a high-freque
       CAPTURE(before);
       CAPTURE(after);
       MESSAGE("crossfade outlet=", outlet, " step=", step_s, " before_db=", before, " after_db=", after);
-      CHECK(after <= before + 3.0);
+      double loudest_before = before;
+      for (size_t w = 2; w <= 5; ++w)
+        loudest_before = std::max(loudest_before, hf_energy_db(x, at - 960 * w, at - 960 * (w - 1), 48000.0));
+      CHECK(after <= loudest_before + 3.0);
       CHECK(after >= before - 6.0);
       CHECK(x[at] == kr.outlets[size_t(outlet)][0][at]);
     }
@@ -1553,6 +1557,134 @@ TEST_CASE("reverb Vast: non-direct Diffusion of a constant input settles to a co
   CAPTURE(mean);
   CHECK(std::fabs(mean) > 0.0);
   CHECK(hi - lo <= 1e-3 * std::fabs(mean));
+}
+
+Cfg vast_with_noise_burst(int frames) {
+  Cfg c;
+  c.frames = frames;
+  c.model = 1.0f;
+  c.in_l.assign(1, std::vector<float>(size_t(frames), 0.0f));
+  pmot::XorShift random(77);
+  for (int i = 0; i < 4800; ++i)
+    c.in_l[0][size_t(i)] = (float(random.next() & 0xFFFF) / 32768.0f - 1.0f) * 0.5f;
+  c.in_r = c.in_l;
+  return c;
+}
+
+double correlation(const std::vector<float>& a, const std::vector<float>& b, size_t begin) {
+  double ab = 0.0, aa = 0.0, bb = 0.0;
+  for (size_t i = begin; i < a.size(); ++i) {
+    ab += double(a[i]) * double(b[i]);
+    aa += double(a[i]) * double(a[i]);
+    bb += double(b[i]) * double(b[i]);
+  }
+  return ab / std::sqrt(aa * bb);
+}
+
+TEST_CASE("reverb Vast: every tenth of Diffusion changes the tail without a level jump") {
+  Cfg c = vast_with_noise_burst(5 * 48000);
+  std::vector<double> before;
+  double level_before = 0.0;
+  for (int step = 10; step >= 0; --step) {
+    c.diffusion = float(step) * 0.1f;
+    const std::vector<float> x = run_reverb(c).outlets[size_t(Reverb::kOutL)][0];
+    const std::vector<double> bands = pmot::knob_steps::band_power(x, 0, 48000.0);
+    const double level = pmot::knob_steps::level_db(x);
+    CAPTURE(step);
+    if (step < 10) {
+      CHECK(pmot::knob_steps::spectral_change_db(bands, before) > 0.7);
+      CHECK(std::fabs(level - level_before) < 3.0);
+    }
+    level_before = level;
+    before = bands;
+  }
+}
+
+TEST_CASE("reverb Vast: a small move of Diffusion is a small change of the echo times") {
+  for (const float diffusion : {0.33f, 0.5f, 0.75f, 1.0f}) {
+    Cfg c = vast_with_noise_burst(48000);
+    c.in_l.assign(1, std::vector<float>(48000, 0.0f));
+    for (int i = 0; i < 48000; ++i) c.in_l[0][size_t(i)] = float(0.5 * std::sin(2.0 * 3.141592653589793 * 60.0 * i / 48000.0));
+    c.in_r = c.in_l;
+    c.modulation = 0.0f;
+    c.decay = 0.5f;
+    c.diffusion = diffusion;
+    const std::vector<float> a = run_reverb(c).outlets[size_t(Reverb::kOutL)][0];
+    c.diffusion = diffusion - 0.0001f;
+    const std::vector<float> b = run_reverb(c).outlets[size_t(Reverb::kOutL)][0];
+    CAPTURE(diffusion);
+    CHECK(correlation(a, b, 24000) > 0.98);
+  }
+}
+
+TEST_CASE("reverb Vast: Diffusion below 1 adds no images to a low tone") {
+  constexpr int kFrames = 4 * 48000;
+  constexpr int kWindow = 65536;
+  constexpr double kPi = 3.141592653589793;
+  const double tone = 410.0 / double(kWindow);
+  for (const float slots : {2.0f, 2.5f, 4.0f, 4.6f}) {
+    Cfg c;
+    c.frames = kFrames;
+    c.model = 1.0f;
+    c.decay = 0.5f;
+    c.modulation = 0.0f;
+    c.mix = 1.0f;
+    c.diffusion = 1.0f - std::log(slots) / std::log(20.0f);
+    c.in_l.assign(1, std::vector<float>(size_t(kFrames)));
+    for (int i = 0; i < kFrames; ++i) c.in_l[0][size_t(i)] = float(0.5 * std::sin(2.0 * kPi * tone * i));
+    c.in_r = c.in_l;
+    const std::vector<float> x = run_reverb(c).outlets[size_t(Reverb::kOutL)][0];
+    double re = 0.0, im = 0.0, total = 0.0;
+    for (int i = 0; i < kWindow; ++i) {
+      const double v = double(x[size_t(kFrames - kWindow + i)]) * (1.0 - std::cos(2.0 * kPi * i / kWindow));
+      re += v * std::cos(2.0 * kPi * tone * i);
+      im += v * std::sin(2.0 * kPi * tone * i);
+      total += v * v;
+    }
+    const double kept = (re * re + im * im) * 3.0 / kWindow;
+    CAPTURE(slots);
+    CHECK(10.0 * std::log10(std::fabs(total - kept) / total + 1e-12) < -60.0);
+  }
+}
+
+TEST_CASE("reverb Vast: every tenth of Modulation moves the tail") {
+  Cfg c = vast_with_noise_burst(4 * 48000);
+  c.modulation = 0.0f;
+  std::vector<float> before = run_reverb(c).outlets[size_t(Reverb::kOutL)][0];
+  for (int step = 1; step <= 10; ++step) {
+    c.modulation = float(step) / 10.0f;
+    const std::vector<float> x = run_reverb(c).outlets[size_t(Reverb::kOutL)][0];
+    CAPTURE(step);
+    CHECK(correlation(x, before, 24000) < 0.7);
+    before = x;
+  }
+}
+
+TEST_CASE("reverb Vast: fast moves of Diffusion and Modulation make no clicks") {
+  constexpr int kFrames = 4 * 48000;
+  Cfg c;
+  c.frames = kFrames;
+  c.model = 1.0f;
+  c.in_l.assign(1, std::vector<float>(size_t(kFrames)));
+  for (int i = 0; i < kFrames; ++i)
+    c.in_l[0][size_t(i)] = float(0.5 * std::sin(2.0 * 3.141592653589793 * 220.0 * i / 48000.0));
+  c.in_r = c.in_l;
+  const auto sharpest = [&] {
+    const std::vector<float> x = run_reverb(c).outlets[size_t(Reverb::kOutL)][0];
+    double most = 0.0;
+    for (size_t i = 72000; i < x.size(); ++i)
+      most = std::max(most, std::fabs(double(x[i]) - 2.0 * double(x[i - 1]) + double(x[i - 2])));
+    return most;
+  };
+  const double still = sharpest();
+  LaneSignals ramp(1, std::vector<float>(size_t(kFrames)));
+  for (int i = 0; i < kFrames; ++i)
+    ramp[0][size_t(i)] = std::clamp(1.0f - float(i - 96000) / 240.0f, 0.4f, 1.0f);
+  c.diffusion_sig = ramp;
+  CHECK(sharpest() < 2.5 * still);
+  c.diffusion_sig.clear();
+  c.modulation_sig = ramp;
+  CHECK(sharpest() < 2.5 * still);
 }
 
 TEST_CASE("reverb Vast: Damping attenuates the tail above 5 kHz within a musical range") {

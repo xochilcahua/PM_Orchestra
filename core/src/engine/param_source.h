@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include <pmo/module.h>
+#include <pmo/param_map.h>
 
 #include <algorithm>
 #include <cmath>
@@ -11,8 +12,12 @@ namespace pmo {
 class ParamSource {
  public:
   ParamSource(const ParamInfo& info, float value, int block, int ramp_frames)
-      : info_(&info), ramp_frames_(ramp_frames), block_(block) {
+      : info_(&info),
+        map_(double(info.min), double(info.max), info.curve),
+        ramp_frames_(ramp_frames),
+        block_(block) {
     initial_ = in_range(value);
+    initial_slot_ = slot_from_param(info, initial_);
     configure(1, block, false);
   }
 
@@ -28,6 +33,11 @@ class ParamSource {
 
   const ParamInfo& info() const { return *info_; }
   float initial_value() const { return initial_; }
+  float initial_slot() const { return initial_slot_; }
+  float value_at_slot(float slot) const {
+    if (slot == initial_slot_ && info_->curve.kind != Curve::Kind::Linear) return initial_;
+    return param_from_slot(*info_, map_, slot);
+  }
   void take_live_state_from(ParamSource& other) {
     if (frames_.size() == other.frames_.size())
       std::copy(other.frames_.begin(), other.frames_.end(), frames_.begin());
@@ -209,11 +219,13 @@ class ParamSource {
   }
 
   const ParamInfo* info_;
+  CurveMap map_;
   int ramp_frames_ = 1;
   int block_ = 1;
   int groups_ = 1;
   bool per_voice_ = false;
   float initial_ = 0.0f;
+  float initial_slot_ = 0.0f;
   bool pending_choice_ = false;
   uint32_t module_ = 0;
   int index_ = 0;

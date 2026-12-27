@@ -4,7 +4,7 @@
 #include <chrome/app.h>
 #include <controlbay/controlbay.h>
 #include <inspector/inspector.h>
-#include <meter/meter.h>
+#include <output_meter/output_meter.h>
 #include <modetable/mode_table_editor.h>
 #include <patchbay/commands.h>
 #include <patchbay/history.h>
@@ -57,7 +57,7 @@ inline void host_begin(int width, int height) {
   io.ConfigInputTextCursorBlink = false;
   ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
   ImGui::SetNextWindowSize(ImVec2(float(width), float(height)));
-  ImGui::SetNextWindowFocus();
+  if (ImGui::GetFrameCount() < 4) ImGui::SetNextWindowFocus();
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
   ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
   ImGui::Begin("##pmo_t17_host", nullptr,
@@ -221,7 +221,9 @@ class Harness {
 class WindowRig {
  public:
   explicit WindowRig(int width = 800, int height = 500, float dpi = 1.0f, ThemeMode mode = ThemeMode::Light,
-                     std::string_view accent = "#C93B2B", std::size_t history_limit = 60, bool rasterize = true)
+                     std::string_view accent = "#C93B2B", std::size_t history_limit = 60, bool rasterize = true,
+                     pmo::ui::AudioMidiHost* audio_midi = nullptr,
+                     pmo::ui::HostMode host = pmo::ui::HostMode::Plugin)
       : width_(width),
         height_(height),
         h_(width, height, dpi, mode, accent, rasterize),
@@ -229,17 +231,18 @@ class WindowRig {
         modetable_(ed_),
         wavetable_(ed_),
         app_(ed_),
-        v14_(ed_, h_.theme(), h_.fonts(), modetable_, wavetable_, app_, pmo::ui::HostMode::Plugin, nullptr,
+        v14_(ed_, h_.theme(), h_.fonts(), modetable_, wavetable_, app_, 
+             audio_midi != nullptr ? pmo::ui::HostMode::Standalone : host, audio_midi,
              history_limit),
         control_(ed_, h_.theme(), h_.fonts(), &feed_, &controllers_) {
     pmo::ensure_builtin_modules();
     v14_.attach_controlbay(control_);
+    v14_.bay().set_graphics_budget(1e9);
     h_.set_root_scene([this] {
       app_.draw(h_.theme(), h_.fonts(), float(width_), float(height_),
                 [this](const Rect& stage) { v14_.draw(stage, h_.viewport()); });
       v14_.handle_shortcuts();
-      modetable_.draw("Mode Table");
-      wavetable_.draw("Wavetable");
+      v14_.draw_editors();
     });
     h_.settle();
   }
@@ -270,6 +273,8 @@ class WindowRig {
   pmo::ui::ControlBayView& control() { return control_; }
   const pmo::ui::ControlBayView& control() const { return control_; }
   pmo::gui::V14PatchBay& v14() { return v14_; }
+  pmo::ui::ModeTableEditor& modetable() { return modetable_; }
+  pmo::ui::WavetablePicker& wavetable() { return wavetable_; }
   pmo::LiveControllers& controllers() { return controllers_; }
   pmo::ui::MeterFeed& feed() { return feed_; }
   pmo::gui::Ui& ui() { return h_.ui(); }
@@ -287,10 +292,21 @@ class WindowRig {
   void move(float x, float y) { h_.move(x, y); }
   void wheel(float x, float y, float dy) { h_.wheel(x, y, dy); }
   void click(const std::string& name) { h_.click(name); }
+  void click_file(const std::string& name) {
+    const pmo::ui::chrome::Bay before = app_.bay();
+    app_.select_bay(pmo::ui::chrome::Bay::Preset);
+    settle();
+    click(name);
+    app_.select_bay(before);
+    settle();
+  }
   void click(float x, float y) { h_.click(x, y); }
   void right_click(float x, float y) { h_.right_click(x, y); }
   void drag(float x0, float y0, float x1, float y1, int frames = 10) { h_.drag(x0, y0, x1, y1, frames); }
-  void settle() { h_.settle(); }
+  void settle() {
+    v14_.take_file_answers();
+    h_.settle();
+  }
   void step() { h_.step(); }
   bool has(const std::string& name) const { return h_.has(name); }
   Rect rect(const std::string& name) const { return h_.rect(name); }

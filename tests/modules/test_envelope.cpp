@@ -146,9 +146,9 @@ TEST_CASE("envelope: Parameter and port ranges follow the ticket") {
   CHECK(Envelope::info.params[size_t(Envelope::kVelocityAmount)].min == 0.0f);
   CHECK(Envelope::info.params[size_t(Envelope::kVelocityAmount)].max == 1.0f);
   CHECK(Envelope::info.params[size_t(Envelope::kVelocityAmount)].def == 1.0f);
-  CHECK(Envelope::info.params[size_t(Envelope::kAttack)].taper == pmo::Taper::Fine);
-  CHECK(Envelope::info.params[size_t(Envelope::kDecay)].taper == pmo::Taper::Fine);
-  CHECK(Envelope::info.params[size_t(Envelope::kRelease)].taper == pmo::Taper::Fine);
+  CHECK(Envelope::info.params[size_t(Envelope::kAttack)].curve == pmo::Curve::middle(0.3f));
+  CHECK(Envelope::info.params[size_t(Envelope::kDecay)].curve == pmo::Curve::middle(0.3f));
+  CHECK(Envelope::info.params[size_t(Envelope::kRelease)].curve == pmo::Curve::middle(0.3f));
   REQUIRE(Envelope::info.inlets.size() == 2);
   CHECK(std::string(Envelope::info.inlets[size_t(Envelope::kGate)].label) == "Gate");
   CHECK(std::string(Envelope::info.inlets[size_t(Envelope::kVelocity)].label) == "Velocity");

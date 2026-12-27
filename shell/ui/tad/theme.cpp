@@ -101,6 +101,8 @@ Color readable_ink_on(Color background, ThemeMode mode) {
                                                                                             : base.ink_inverted;
 }
 
+Color strongest_ink_on(Color background) { return readable_ink_on(background, ThemeMode::Light); }
+
 Theme::Theme() { colors_ = resolve_colors(mode_, accent_); }
 
 void Theme::set_mode(ThemeMode mode) {
@@ -118,13 +120,16 @@ void Theme::set_accent(std::string_view hex) {
 const std::string& Theme::accent_hex() const { return accent_; }
 
 int Theme::set_scale_percent(int percent) {
-  scale_percent_ = std::clamp(percent, 75, 200);
-  return scale_percent_;
+  const int clamped = std::clamp(percent, 75, 200);
+  scale_ = float(clamped) / 100.0f;
+  return clamped;
 }
 
-int Theme::scale_percent() const { return scale_percent_; }
+void Theme::set_zoomed_scale(float scale) { scale_ = std::clamp(scale, 0.1f, 8.0f); }
 
-float Theme::scale() const { return float(scale_percent_) / 100.0f; }
+int Theme::scale_percent() const { return int(std::lround(scale_ * 100.0f)); }
+
+float Theme::scale() const { return scale_; }
 
 const ResolvedColors& Theme::colors() const { return colors_; }
 

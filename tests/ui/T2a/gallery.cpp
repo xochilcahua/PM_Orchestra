@@ -27,14 +27,14 @@ using pmo::ui::to_u32;
 namespace {
 
 ValueSpec spec(double min, double max, double def, std::string unit = "", std::string display = "-",
-               pmo::ui::Taper taper = pmo::ui::Taper::Linear, bool centred = false) {
+               pmo::Curve curve = {}, bool centred = false) {
   ValueSpec s;
   s.min = min;
   s.max = max;
   s.default_value = def;
   s.unit = std::move(unit);
   s.display_unit = std::move(display);
-  s.taper = taper;
+  s.curve = curve;
   s.centred = centred;
   return s;
 }
@@ -77,12 +77,11 @@ void draw_label(ImDrawList* dl, ImFont* font, float size, float x, float y, floa
   if (name) name_rect(name, {x, ty, x + ts.x, ty + ts.y});
 }
 
-float label_content_width(ImFont* font, float font_size, const std::string& label, bool modulated, bool exposed,
+float label_content_width(ImFont* font, float font_size, const std::string& label, bool modulated,
                            float badge, float gap) {
   const std::string text = upper(label);
   float w = font->CalcTextSizeA(font_size, FLT_MAX, 0.0f, text.c_str()).x;
   if (modulated) w += badge + gap;
-  if (exposed) w += badge + gap;
   return w;
 }
 
@@ -90,7 +89,7 @@ float knob_wrap_width(GalleryState& st, const GalleryWidget& gw, float s) {
   const float micro = st.theme.font_size(FontSize::Micro);
   const float logical_size = gw.options.size > 0.0f ? gw.options.size : float(pmo::ui::kTokens.component.knob_size);
   const float lw = label_content_width(st.fonts.mono_bold, micro, gw.options.label, gw.options.modulated,
-                                       gw.options.exposed, 5.0f * s, 3.0f * s);
+                                       5.0f * s, 3.0f * s);
   const std::string readout = pmo::ui::format_spec_value(gw.value, gw.spec);
   const float ro =
       logical_size >= 40.0f
@@ -102,7 +101,7 @@ float knob_wrap_width(GalleryState& st, const GalleryWidget& gw, float s) {
 float fader_wrap_width(GalleryState& st, const GalleryWidget& gw, float s) {
   const float micro = st.theme.font_size(FontSize::Micro);
   const float lw = label_content_width(st.fonts.mono_bold, micro, gw.options.label, gw.options.modulated,
-                                       gw.options.exposed, 5.0f * s, 3.0f * s);
+                                       5.0f * s, 3.0f * s);
   return std::max(26.0f * s, lw);
 }
 
@@ -128,37 +127,32 @@ GalleryState::GalleryState() { rebuild_gallery(); }
 void GalleryState::rebuild_gallery() {
   widgets.clear();
   add_widget(*this, "knob", "gallery/knob/default", "DEFAULT", spec(0, 100, 50), 50);
-  add_widget(*this, "knob", "gallery/knob/centred", "CENTRED", spec(-12, 12, 0, "Decibels", "dB", pmo::ui::Taper::Linear, true), 6);
-  add_widget(*this, "knob", "gallery/knob/taper", "FINE TAPER", spec(0.01, 100, 1, "", "Hz", pmo::ui::Taper::Fine), 1);
+  add_widget(*this, "knob", "gallery/knob/centred", "CENTRED", spec(-12, 12, 0, "Decibels", "dB", pmo::Curve::linear(), true), 6);
+  add_widget(*this, "knob", "gallery/knob/taper", "FINE TAPER", spec(0.01, 100, 1, "", "Hz", pmo::Curve::logarithmic()), 1);
   add_widget(*this, "knob", "gallery/knob/modulated", "MODULATED", spec(0, 1, 0.5), 0.5);
   widgets.back().options.modulated = true;
-  add_widget(*this, "knob", "gallery/knob/exposed", "EXPOSED", spec(0, 100, 25), 25);
-  widgets.back().options.exposed = true;
   add_widget(*this, "knob", "gallery/knob/selected", "SELECTED", spec(0, 100, 50), 75);
   widgets.back().options.selected = true;
   add_widget(*this, "knob", "gallery/knob/disabled", "DISABLED", spec(0, 100, 40), 40);
   widgets.back().options.disabled = true;
-  add_widget(*this, "knob", "gallery/knob/focus", "FOCUS", spec(0, 127, 69, "Semitones", "Hz", pmo::ui::Taper::Fine), 69);
+  add_widget(*this, "knob", "gallery/knob/focus", "FOCUS", spec(0, 127, 69, "Semitones", "Hz", pmo::Curve::linear()), 69);
 
   add_widget(*this, "fader", "gallery/fader/default", "DEFAULT", spec(-60, 6, 0, "Decibels", "dB"), 0);
   add_widget(*this, "fader", "gallery/fader/selected", "SELECTED", spec(-60, 6, 0, "Decibels", "dB"), -12);
   widgets.back().options.selected = true;
   add_widget(*this, "fader", "gallery/fader/modulated", "MODULATED", spec(-60, 6, 0, "Decibels", "dB"), 3);
   widgets.back().options.modulated = true;
-  widgets.back().options.exposed = true;
   add_widget(*this, "fader", "gallery/fader/disabled", "DISABLED", spec(-60, 6, 0, "Decibels", "dB"), -30);
   widgets.back().options.disabled = true;
 
   add_widget(*this, "tick", "gallery/tick/linear", "LINEAR", spec(0, 100, 50), 50);
-  add_widget(*this, "tick", "gallery/tick/centred", "CENTRED", spec(-12, 12, 0, "Decibels", "dB", pmo::ui::Taper::Linear, true), 0);
+  add_widget(*this, "tick", "gallery/tick/centred", "CENTRED", spec(-12, 12, 0, "Decibels", "dB", pmo::Curve::linear(), true), 0);
   widgets.back().options.accent_thumb = true;
-  add_widget(*this, "tick", "gallery/tick/taper", "FINE", spec(0, 127, 69, "Semitones", "Hz", pmo::ui::Taper::Fine), 69);
+  add_widget(*this, "tick", "gallery/tick/taper", "FINE", spec(0, 127, 69, "Semitones", "Hz", pmo::Curve::linear()), 69);
   add_widget(*this, "tick", "gallery/tick/stepped", "STEPPED", spec(0, 100, 35, "", "%"), 35);
   widgets.back().options.step = 5.0f;
-  add_widget(*this, "tick", "gallery/tick/modulated", "MODULATED", spec(-1, 1, 0, "", "-", pmo::ui::Taper::Linear, true), 0.5);
+  add_widget(*this, "tick", "gallery/tick/modulated", "MODULATED", spec(-1, 1, 0, "", "-", pmo::Curve::linear(), true), 0.5);
   widgets.back().options.modulated = true;
-  add_widget(*this, "tick", "gallery/tick/exposed", "EXPOSED", spec(0, 1, 0.25), 0.25);
-  widgets.back().options.exposed = true;
   add_widget(*this, "tick", "gallery/tick/disabled", "DISABLED", spec(0, 100, 30), 30);
   widgets.back().options.disabled = true;
   add_widget(*this, "tick", "gallery/tick/typed", "TYPED OK", spec(0, 100, 25), 25);
@@ -278,7 +272,10 @@ void draw_gallery(GalleryState& state, int width, int height) {
       const float cx = lay.margin + lay.knob_pitch * (float(knob_i) + 0.5f);
       const float ww = knob_wrap_width(state, gw, s);
       ImGui::SetCursorScreenPos(ImVec2(cx - ww * 0.5f, lay.knob_top));
-      if (gw.id == "gallery/knob/focus") ImGui::SetKeyboardFocusHere();
+      if (gw.id == "gallery/knob/focus") {
+        ImGui::SetKeyboardFocusHere();
+        ImGui::SetNavCursorVisible(true);
+      }
       pmo::ui::draw_knob(vui, gw.id.c_str(), gw.spec, gw.value, gw.options, gw.state);
       ++knob_i;
     } else if (gw.kind == "fader") {

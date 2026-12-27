@@ -18,24 +18,19 @@ struct TopbarState {
   std::string toast;
   ToastKind toast_kind = ToastKind::Info;
   int bay = 1;
-  bool preset_enabled = false;
-  char* file_path = nullptr;
-  int file_path_size = 0;
+  std::string first_note;
 };
 
 struct TopbarResult {
   bool bay_changed = false;
-  bool preset_blocked = false;
-  Rect preset_rect{};
-  bool open_clicked = false;
-  bool save_clicked = false;
-  bool file_path_changed = false;
+  Rect keys_rect{};
+  bool keys_visible = false;
   Rect unsaved_rect{};
   bool unsaved_visible = false;
 };
 
 float topbar_height(const Theme& theme);
-float topbar_height(const Theme& theme, const FontSet& fonts, float width);
+float topbar_height(const Theme& theme, const FontSet& fonts, float width, bool keys_on = false);
 TopbarResult draw_topbar(const char* id, const Rect& rect, TopbarState& state, bool inspector_open,
                          const Theme& theme, const FontSet& fonts);
 

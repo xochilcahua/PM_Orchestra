@@ -1,1 +1,1 @@
-A layered percussion kit hit with a low Modal membrane kick and Particles noise for snare and hat. Velocity and pressure vary the hit strength and noise brightness across the pattern before the stereo room.
+A drum whose Modal head shakes the Particles under it, like the wires of a real snare. The keyboard tunes the head from kick to high tom, and velocity sets how hard it is hit.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include <pmo/gui/ui.h>
+#include <tad/opening_input.h>
 #include <tad/font.h>
 #include <tad/theme.h>
 
@@ -17,15 +18,17 @@ struct DialogSpec {
   std::string message;
   std::string cancel_label = "CANCEL";
   std::string confirm_label = "CONFIRM";
+  std::string discard_label;
   bool danger = false;
 };
 
 struct DialogState {
   bool open = false;
   bool request_focus = false;
+  OpeningInput opening;
 };
 
-enum class DialogResult { None, Cancel, Confirm };
+enum class DialogResult { None, Cancel, Confirm, Discard };
 
 void open_dialog(DialogState& state);
 void close_dialog(DialogState& state);
@@ -35,6 +38,7 @@ DialogResult draw_dialog(const char* id, DialogState& state, const DialogSpec& s
 struct FolderDialogState {
   bool open = false;
   bool request_focus = false;
+  OpeningInput opening;
   bool invalid = false;
   std::string path;
 };
@@ -59,6 +63,7 @@ struct AddModuleItem {
 struct AddModuleModalState {
   bool open = false;
   bool request_focus = false;
+  OpeningInput opening;
   std::string search;
   int active = 0;
   float scroll = 0.0f;

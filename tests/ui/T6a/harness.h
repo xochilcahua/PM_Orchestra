@@ -47,7 +47,7 @@ inline std::string upper(std::string_view text) {
 inline void host_begin(int width, int height) {
   ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
   ImGui::SetNextWindowSize(ImVec2(float(width), float(height)));
-  ImGui::SetNextWindowFocus();
+  if (ImGui::GetFrameCount() < 4) ImGui::SetNextWindowFocus();
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
   ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
   ImGui::Begin("##pmo_t6a_host", nullptr,
@@ -174,6 +174,7 @@ class CommandRig {
     pmo::ensure_builtin_modules();
     commands_.set_on_toast([this](std::string_view text) { toasts.emplace_back(text); });
     ed_.on_edit = [this](const pmo::ui::Edit& event) { edit_log.push_back(event); };
+    bay_.set_graphics_budget(1e9);
     h_.set_scene([this] { bay_.draw("patchbay", Rect{0.0f, 0.0f, float(width_), float(height_)}); });
     h_.settle();
   }

@@ -46,7 +46,12 @@ class AppRig {
       theme_.apply_to_context(&fonts_);
       const float density = io.DisplayFramebufferScale.x > 0.0f ? io.DisplayFramebufferScale.x : 1.0f;
       ImGui::SetFontRasterizerDensity(density);
-      app_.draw(theme_, fonts_, float(w_), float(h_), draw_bay);
+      app_.draw(theme_, fonts_, float(w_), float(h_), [this](const Rect& stage) {
+        if (draw_bay) draw_bay(stage);
+        if (app_.bay() == pmo::ui::chrome::Bay::Preset)
+          app_.draw_file_controls({stage.x0 + 20.0f, stage.y0 + 14.0f, stage.x1 - 40.0f, stage.y0 + 44.0f}, theme_,
+                                  fonts_);
+      });
     });
   }
 
@@ -76,6 +81,14 @@ class AppRig {
   bool has(const std::string& name) const { return ui_.widgets().has(name); }
   Rect rect(const std::string& name) const { return ui_.widgets().rect(name); }
   void click(const std::string& name) { ui_.click(name); }
+  void click_file(const std::string& name) {
+    const pmo::ui::chrome::Bay before = app_.bay();
+    app_.select_bay(pmo::ui::chrome::Bay::Preset);
+    settle();
+    click(name);
+    app_.select_bay(before);
+    settle();
+  }
   void click(float x, float y) { ui_.click(x, y); }
   void key_tap(ImGuiKey key) {
     ui_.key(key, true);
@@ -88,6 +101,8 @@ class AppRig {
     ui_.settle();
   }
   void set_path_and_type(const std::string& path) {
+    app_.select_bay(pmo::ui::chrome::Bay::Preset);
+    settle();
     click("file/path");
     type(path);
   }

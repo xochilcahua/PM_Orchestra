@@ -44,14 +44,22 @@ bool point_in_box_overlay(const Rig& rig, CanvasPoint p) {
   return false;
 }
 
+bool only_cable_near(const Rig& rig, size_t index, CanvasPoint p) {
+  for (size_t other = 0; other < rig.ed().patch().cables.size(); ++other)
+    if (other != index && polyline_distance(rig.bay().cable_points_screen(other), p) < 3.5) return false;
+  return true;
+}
+
 CanvasPoint cable_click_point(const Rig& rig, size_t index) {
   const std::vector<CanvasPoint> pts = rig.bay().cable_points_screen(index);
   REQUIRE(pts.size() >= 2);
-  for (size_t i = 1; i < pts.size(); ++i) {
-    const CanvasPoint mid{0.5f * (pts[i].x + pts[i - 1].x), 0.5f * (pts[i].y + pts[i - 1].y)};
-    if (mid.x > 30.0f && mid.x < 770.0f && mid.y > 30.0f && mid.y < 450.0f && !point_in_box_overlay(rig, mid))
-      return mid;
-  }
+  for (const float t : {0.5f, 0.25f, 0.75f, 0.9f})
+    for (size_t i = 1; i < pts.size(); ++i) {
+      const CanvasPoint at{pts[i - 1].x + t * (pts[i].x - pts[i - 1].x), pts[i - 1].y + t * (pts[i].y - pts[i - 1].y)};
+      if (at.x > 30.0f && at.x < 770.0f && at.y > 30.0f && at.y < 450.0f && !point_in_box_overlay(rig, at) &&
+          only_cable_near(rig, index, at))
+        return at;
+    }
   FAIL("no cable point outside boxes");
   return {0.0f, 0.0f};
 }
@@ -145,7 +153,7 @@ TEST_CASE("T5 drag creates Inlet and Parameter cables through PatchEditor with o
   CHECK(count_exact(dark.h(), {d1.x - 3.0f, d1.y - 3.0f, d1.x + 3.0f, d1.y + 3.0f}, dc.cable_modulation) == 0);
 }
 
-TEST_CASE("T5 drag from Inlet detaches and re-patches, empty release disconnects, multi-cable stays") {
+TEST_CASE("T5 drag from Inlet detaches and re-patches, empty release disconnects, a new Cable replaces several") {
   {
     Rig rig;
     REQUIRE(rig.load_fixture("interaction.json"));
@@ -191,13 +199,12 @@ TEST_CASE("T5 drag from Inlet detaches and re-patches, empty release disconnects
     const CanvasPoint in2 = rig.port_screen(2, PortKind::Inlet, "in");
     const CanvasPoint out3 = rig.port_screen(3, PortKind::Outlet, "out");
     rig.h().drag(in2.x, in2.y, out3.x, out3.y, 0, 8);
-    REQUIRE(rig.ed().patch().cables.size() == 3);
-    CHECK(rig.ed().patch().cables[0].from.module == 1);
-    CHECK(rig.ed().patch().cables[1].from.module == 4);
-    CHECK(rig.ed().patch().cables[2].from.module == 3);
-    CHECK(rig.ed().patch().cables[2].to.module == 2);
-    CHECK(rig.ed().patch().cables[2].to.inlet == "in");
-    if (!toasts.empty()) CHECK(toasts.back() == "SUMMED +3 CABLES ON PORT");
+    REQUIRE(rig.ed().patch().cables.size() == 1);
+    CHECK(rig.ed().patch().cables[0].from.module == 3);
+    CHECK(rig.ed().patch().cables[0].to.module == 2);
+    CHECK(rig.ed().patch().cables[0].to.inlet == "in");
+    REQUIRE_FALSE(toasts.empty());
+    CHECK(toasts.back() == "REPLACED 2 CABLES");
   }
 }
 
@@ -261,8 +268,9 @@ TEST_CASE("T5 invalid drops toast core message and empty drops start add-and-con
     REQUIRE(rig.ed().patch().cables.size() == 2);
     if (!toasts.empty()) CHECK(toasts.back() == "CONNECTED CABLE");
     rig.h().drag(out1.x, out1.y, in2.x, in2.y, 0, 8);
-    REQUIRE(rig.ed().patch().cables.size() == 3);
-    if (!toasts.empty()) CHECK(toasts.back() == "SUMMED +2 CABLES ON PORT");
+    CHECK(rig.ed().patch().cables.size() == 2);
+    REQUIRE_FALSE(toasts.empty());
+    CHECK(toasts.back() == "ALREADY CONNECTED");
   }
 }
 
@@ -353,6 +361,9 @@ TEST_CASE("T5 wire drag preview stays anchored and module drag keeps cables atta
     Rig rig;
     REQUIRE(rig.load_fixture("interaction.json"));
     REQUIRE(rig.ed().add_cable(1, "out", 2, "in", ""));
+    rig.bay().set_snap_to_grid(false);
+    const auto clear_of_the_drop = rig.ed().find_module(2)->pos;
+    rig.ed().move_module(2, clear_of_the_drop[0] + 80.0, clear_of_the_drop[1]);
     rig.h().settle();
     const Rect header = rig.h().rect("patchbay/box/1/header");
     const CanvasPoint start{header.x0 + header.w() * 0.7f, header.cy()};
@@ -451,7 +462,7 @@ TEST_CASE("T5 a Patch replaced during a Cable drag never loses another Cable") {
       REQUIRE(rig.ed().add_cable(2, "out", 3, "in", ""));
       rig.h().settle();
       const CanvasPoint in = rig.port_screen(2, PortKind::Inlet, "in");
-      const CanvasPoint other = rig.port_screen(3, PortKind::Inlet, "in");
+      const CanvasPoint other = rig.port_screen(4, PortKind::Inlet, "in");
       rig.h().ui().mouse_move(in.x, in.y);
       rig.h().settle();
       rig.h().ui().mouse_button(0, true);

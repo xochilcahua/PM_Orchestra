@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Ported from sst-filters include/sst/filters/HalfRateFilter.h (commit 67fcbae3, Surge Synth
-// Team). The original header follows.
+// Ported from sst-filters include/sst/filters/HalfRateFilter.h (commit 67fcbae3, Surge Synth Team); the original header follows.
 /*
  * sst-filters - A header-only collection of SIMD filter
  * implementations by the Surge Synth Team

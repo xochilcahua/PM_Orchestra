@@ -93,9 +93,9 @@ struct ChorusInfo {
   static constexpr const char* model_options[] = {"Chorus", "Ensemble", "Flanger", "Vibrato"};
   static constexpr ParamInfo params[] = {
       {"model", "Model", 0.0f, 3.0f, 0.0f, Unit::Choice, model_options},
-      {"rate", "Rate", 0.0f, 20.0f, 0.5f, Unit::Plain, {}, Taper::Fine},
-      {"amount", "Amount", 0.0f, 1.0f, 0.5f, Unit::Plain},
-      {"delay", "Delay", 0.0001f, 0.008f, 0.0035f, Unit::Seconds, {}, Taper::Fine},
+      {"rate", "Rate", 0.0f, 20.0f, 0.5f, Unit::Plain, {}, Curve::middle(0.8f)},
+      {"amount", "Amount", 0.0f, 1.0f, 0.5f, Unit::Plain, {}, Curve::middle(0.35f)},
+      {"delay", "Delay", 0.0001f, 0.008f, 0.0035f, Unit::Seconds, {}, Curve::logarithmic()},
       {"feedback", "Feedback", -1.0f, 1.0f, 0.0f, Unit::Plain},
       {"mix", "Mix", 0.0f, 1.0f, 0.5f, Unit::Plain}};
 };

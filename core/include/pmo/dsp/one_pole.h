@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The structure is the standard zero-delay one-pole (Zavalishin); stmlib's dsp/filter.h is a
-// reference only (Copyright 2014 Emilie Gillet, MIT).
+// Own code; stmlib dsp/filter.h (Copyright 2014 Emilie Gillet, MIT) was a reference only.
 #pragma once
 #include <pmo/lanes.h>
 #include <pmo/math.h>

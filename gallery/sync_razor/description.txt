@@ -1,0 +1,1 @@
+A hard-sync lead: one oscillator restarts the other on every cycle, and an ADSR sweeps the second one upwards. The pitch stays put while the overtones tear.

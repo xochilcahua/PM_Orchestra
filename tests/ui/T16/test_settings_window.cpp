@@ -41,6 +41,17 @@ void type_into(WindowRig& rig, const std::string& name, const std::string& text)
   rig.h().settle();
 }
 
+void choose_scale(WindowRig& rig, int percent) {
+  scroll_to(rig, "settings/app/ui_scale");
+  rig.h().click("settings/app/ui_scale");
+  REQUIRE(rig.has("settings/app/ui_scale/popup"));
+  rig.h().tap(ImGuiKey_End);
+  rig.h().tap(ImGuiKey_Enter);
+  rig.h().type(std::to_string(percent));
+  rig.h().tap(ImGuiKey_Enter);
+  rig.h().settle();
+}
+
 void write_text(const std::filesystem::path& path, const std::string& text) {
   if (path.has_parent_path()) std::filesystem::create_directories(path.parent_path());
   std::ofstream out(path, std::ios::binary | std::ios::trunc);
@@ -105,7 +116,7 @@ TEST_CASE("T16 window composition: Inspector shows Patch and app Settings pages,
   CHECK(rig.has("settings/app/mode/seg/1"));
   CHECK(rig.has("settings/app/accent"));
   CHECK(rig.has("settings/app/ui_scale"));
-  CHECK(rig.has("settings/app/ui_scale/value"));
+  CHECK(rig.has("settings/app/snap_to_grid"));
   CHECK(rig.has("settings/app/path"));
   CHECK(rig.has("settings/app/folder_button"));
   CHECK(rig.has("settings/app/version"));
@@ -126,27 +137,24 @@ TEST_CASE("T16 window composition: Inspector shows Patch and app Settings pages,
 
   const float top100 = rig.rect("topbar").h();
   const float bar100 = rig.rect("topbar").h();
-  type_into(rig, "settings/app/ui_scale/value", "150");
+  choose_scale(rig, 150);
   CHECK(rig.h().theme().scale_percent() == 150);
   CHECK(rig.rect("topbar").h() > top100);
-  type_into(rig, "settings/app/ui_scale/value", "75");
+  choose_scale(rig, 75);
   CHECK(rig.h().theme().scale_percent() == 75);
   CHECK(rig.rect("topbar").h() < top100);
-  type_into(rig, "settings/app/ui_scale/value", "200");
+  choose_scale(rig, 200);
   CHECK(rig.h().theme().scale_percent() == 200);
   const float top200 = rig.rect("topbar").h();
   const float s200 = rig.h().theme().scale();
   const float row1_h = float(kTokens.space.topbar_height) * s200;
   REQUIRE(rig.has("topbar/bay"));
-  REQUIRE(rig.has("file/open"));
-  REQUIRE(rig.has("file/save"));
-  const float row2_controls_h =
-      std::max({rig.rect("topbar/bay").h(), rig.rect("file/open").h(), rig.rect("file/save").h()});
+  const float row2_controls_h = rig.rect("topbar/bay").h();
   const float top200_max = row1_h + row2_controls_h + 12.0f * s200;
   CHECK(top200 > top100);
   CHECK(top200 >= doctest::Approx(bar100 * 2.0f).epsilon(0.01));
   CHECK(top200 <= doctest::Approx(top200_max).epsilon(0.01));
-  type_into(rig, "settings/app/ui_scale/value", "100");
+  choose_scale(rig, 100);
   CHECK(rig.h().theme().scale_percent() == 100);
   CHECK(rig.rect("topbar").h() == doctest::Approx(top100));
 

@@ -1,0 +1,582 @@
+{
+  "format": 1,
+  "name": "Metal Works",
+  "author": "PM Orchestra",
+  "tags": [
+    "drums",
+    "metal",
+    "fm",
+    "percussion"
+  ],
+  "notes": "The Shift control moves every partial by the same number of Hz, which is what makes a bell turn into a cymbal. Try it near zero first, and shorten Length for closed hats.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 42,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        504
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 0.0005,
+        "attack_curve": 0,
+        "decay": 0.5,
+        "decay_curve": -0.55,
+        "delay": 0,
+        "release": 0.35,
+        "release_curve": -0.5,
+        "sustain": 0,
+        "velocity_amount": 0.4
+      },
+      "pos": [
+        984,
+        408
+      ]
+    },
+    {
+      "id": 3,
+      "type": "operator",
+      "label": "Metal A",
+      "params": {
+        "feedback": 0.55,
+        "fine": 0,
+        "level": 1,
+        "quality": 1,
+        "ratio": 1.414,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        312,
+        432
+      ]
+    },
+    {
+      "id": 4,
+      "type": "operator",
+      "label": "Metal B",
+      "params": {
+        "feedback": 0.2,
+        "fine": 0,
+        "level": 1,
+        "quality": 1,
+        "ratio": 3.73,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        648,
+        528
+      ]
+    },
+    {
+      "id": 5,
+      "type": "freq_shifter",
+      "label": "Shifter",
+      "params": {
+        "feedback": 0.3,
+        "mix": 1,
+        "shift": 180
+      },
+      "pos": [
+        984,
+        864
+      ]
+    },
+    {
+      "id": 6,
+      "type": "vca",
+      "label": "VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1320,
+        648
+      ]
+    },
+    {
+      "id": 7,
+      "type": "strike",
+      "label": "Stick",
+      "params": {
+        "hardness": 115,
+        "length": 0.006,
+        "level": 1,
+        "model": 2,
+        "velocity_to_hardness": 0
+      },
+      "pos": [
+        984,
+        48
+      ]
+    },
+    {
+      "id": 8,
+      "type": "modal",
+      "label": "Plate",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.4,
+        "decay": 0.9,
+        "modes": 23,
+        "pitch": 0,
+        "position": 0.014999999664723873,
+        "stretch": 0,
+        "tone": -0.2,
+        "width": 0.7
+      },
+      "data": {
+        "format": 1,
+        "formula": {
+          "count": 24,
+          "name": "chladni"
+        }
+      },
+      "pos": [
+        1320,
+        240
+      ]
+    },
+    {
+      "id": 9,
+      "type": "mixer",
+      "label": "Metal + Plate",
+      "params": {
+        "level1": -6,
+        "level2": -2,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -0.15,
+        "pan2": 0.15,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1656,
+        312
+      ]
+    },
+    {
+      "id": 10,
+      "type": "filter",
+      "label": "Low Cut L",
+      "params": {
+        "cutoff": 76,
+        "gain": 0,
+        "resonance": 0,
+        "response": 1,
+        "slope": 0
+      },
+      "pos": [
+        1992,
+        168
+      ]
+    },
+    {
+      "id": 11,
+      "type": "filter",
+      "label": "Low Cut R",
+      "params": {
+        "cutoff": 76,
+        "gain": 0,
+        "resonance": 0,
+        "response": 1,
+        "slope": 0
+      },
+      "pos": [
+        1992,
+        528
+      ]
+    },
+    {
+      "id": 12,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 1.5
+      },
+      "pos": [
+        1464,
+        1224
+      ]
+    },
+    {
+      "id": 13,
+      "type": "reverb",
+      "label": "Reverb",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.35,
+        "decay": 1.1,
+        "diffusion": 0.85,
+        "mix": 0.14,
+        "model": 0,
+        "modulation": 0.4,
+        "predelay": 0.004,
+        "size": 0.4,
+        "width": 1
+      },
+      "pos": [
+        1728,
+        1128
+      ]
+    },
+    {
+      "id": 14,
+      "type": "audio_out",
+      "params": {
+        "gain": -13
+      },
+      "pos": [
+        2064,
+        1224
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "pm"
+      },
+      "amount": 3
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "up"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 8,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 5,
+        "param": "shift"
+      },
+      "amount": 900
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in2_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 5,
+      "param": "shift",
+      "label": "Shift",
+      "slot": 0,
+      "group": "Metal"
+    },
+    {
+      "module": 3,
+      "param": "ratio",
+      "label": "Ratio A",
+      "slot": 1,
+      "group": "Metal"
+    },
+    {
+      "module": 4,
+      "param": "ratio",
+      "label": "Ratio B",
+      "slot": 2,
+      "group": "Metal"
+    },
+    {
+      "module": 3,
+      "param": "feedback",
+      "label": "Noise",
+      "slot": 3,
+      "group": "Metal"
+    },
+    {
+      "module": 2,
+      "param": "decay",
+      "label": "Length",
+      "slot": 4,
+      "group": "ADSR"
+    },
+    {
+      "module": 2,
+      "param": "release",
+      "label": "Release",
+      "slot": 5,
+      "group": "ADSR"
+    },
+    {
+      "module": 8,
+      "param": "decay",
+      "label": "Plate Ring",
+      "slot": 6,
+      "group": "Plate"
+    },
+    {
+      "module": 13,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 7,
+      "group": "Space"
+    }
+  ]
+}

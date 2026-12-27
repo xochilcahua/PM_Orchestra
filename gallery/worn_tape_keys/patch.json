@@ -1,0 +1,737 @@
+{
+  "format": 1,
+  "name": "Worn Tape Keys",
+  "author": "PM Orchestra",
+  "tags": [
+    "keys",
+    "electric-piano",
+    "lo-fi",
+    "fm"
+  ],
+  "notes": "Tape Age is the depth of the random pitch, from a new machine to a broken one. The Tine Operator bends the Body Operator: velocity brings it in, as a harder key does.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 51,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        264
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 0.002,
+        "attack_curve": 0,
+        "decay": 2.6,
+        "decay_curve": -0.45,
+        "delay": 0,
+        "release": 0.28,
+        "release_curve": 0,
+        "sustain": 0,
+        "velocity_amount": 0.85
+      },
+      "pos": [
+        384,
+        528
+      ]
+    },
+    {
+      "id": 3,
+      "type": "envelope",
+      "label": "Tine ADSR",
+      "params": {
+        "attack": 0.001,
+        "attack_curve": 0,
+        "decay": 0.45,
+        "decay_curve": -0.4,
+        "delay": 0,
+        "release": 0.2,
+        "release_curve": 0,
+        "sustain": 0.05,
+        "velocity_amount": 1
+      },
+      "pos": [
+        384,
+        48
+      ]
+    },
+    {
+      "id": 4,
+      "type": "lfo",
+      "label": "Wow",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 0.8,
+        "shape": 5,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        504
+      ]
+    },
+    {
+      "id": 5,
+      "type": "lfo",
+      "label": "Flutter",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 7.3,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        888
+      ]
+    },
+    {
+      "id": 6,
+      "type": "mixer",
+      "label": "Tape Age",
+      "params": {
+        "level1": -6,
+        "level2": -17,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        384,
+        1008
+      ]
+    },
+    {
+      "id": 7,
+      "type": "operator",
+      "label": "Tine",
+      "params": {
+        "feedback": 0,
+        "fine": 0,
+        "level": 0,
+        "quality": 1,
+        "ratio": 14,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        720,
+        336
+      ]
+    },
+    {
+      "id": 8,
+      "type": "operator",
+      "label": "Reed",
+      "params": {
+        "feedback": 0,
+        "fine": 0,
+        "level": 0,
+        "quality": 1,
+        "ratio": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        720,
+        768
+      ]
+    },
+    {
+      "id": 9,
+      "type": "mixer",
+      "label": "Tine + Reed",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1056,
+        408
+      ]
+    },
+    {
+      "id": 10,
+      "type": "operator",
+      "label": "Body",
+      "params": {
+        "feedback": 0.12,
+        "fine": 0,
+        "level": 1,
+        "quality": 1,
+        "ratio": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        1392,
+        312
+      ]
+    },
+    {
+      "id": 11,
+      "type": "noise",
+      "label": "Tape Hiss",
+      "params": {
+        "color": 1,
+        "density": 0,
+        "rate": 0,
+        "seed": 0
+      },
+      "pos": [
+        1056,
+        888
+      ]
+    },
+    {
+      "id": 12,
+      "type": "mixer",
+      "label": "Body + Hiss",
+      "params": {
+        "level1": 0,
+        "level2": -50,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1392,
+        744
+      ]
+    },
+    {
+      "id": 13,
+      "type": "vca",
+      "label": "VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1728,
+        120
+      ]
+    },
+    {
+      "id": 14,
+      "type": "drive",
+      "label": "Tape",
+      "params": {
+        "bias": 0.135,
+        "crush": 8,
+        "drive": 1,
+        "level": 0.9,
+        "model": 0
+      },
+      "pos": [
+        1728,
+        312
+      ]
+    },
+    {
+      "id": 15,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 1
+      },
+      "pos": [
+        1728,
+        672
+      ]
+    },
+    {
+      "id": 16,
+      "type": "eq",
+      "label": "Tape EQ",
+      "params": {
+        "bell1_freq": 76,
+        "bell1_gain": -2,
+        "bell1_q": 1,
+        "bell2_freq": 102.19999694824219,
+        "bell2_gain": 0,
+        "bell2_q": 1,
+        "high_freq": 106,
+        "high_gain": -7,
+        "low_freq": 50,
+        "low_gain": 2
+      },
+      "pos": [
+        1728,
+        912
+      ]
+    },
+    {
+      "id": 17,
+      "type": "chorus",
+      "label": "Chorus",
+      "params": {
+        "amount": 0.45,
+        "delay": 0.004,
+        "feedback": 0,
+        "mix": 0.3,
+        "model": 0,
+        "rate": 0.45
+      },
+      "pos": [
+        2064,
+        240
+      ]
+    },
+    {
+      "id": 18,
+      "type": "reverb",
+      "label": "Reverb",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.35,
+        "decay": 1.6,
+        "diffusion": 1,
+        "mix": 0.14,
+        "model": 1,
+        "modulation": 0.256,
+        "predelay": 0.02,
+        "size": 0.45,
+        "width": 1
+      },
+      "pos": [
+        2064,
+        576
+      ]
+    },
+    {
+      "id": 19,
+      "type": "audio_out",
+      "params": {
+        "gain": -11
+      },
+      "pos": [
+        2064,
+        1032
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "param": "fine"
+      },
+      "amount": 30
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "param": "level"
+      },
+      "amount": 0.45
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "param": "level"
+      },
+      "amount": 0.9
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "pm"
+      },
+      "amount": 1.6
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 10,
+        "param": "feedback"
+      },
+      "amount": 0.4
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 6,
+      "param": "level1",
+      "label": "Tape Age",
+      "slot": 0,
+      "group": "Tape"
+    },
+    {
+      "module": 4,
+      "param": "rate",
+      "label": "Wow Rate",
+      "slot": 1,
+      "group": "Tape"
+    },
+    {
+      "module": 12,
+      "param": "level2",
+      "label": "Hiss",
+      "slot": 2,
+      "group": "Tape"
+    },
+    {
+      "module": 14,
+      "param": "drive",
+      "label": "Tape Drive",
+      "slot": 3,
+      "group": "Tape"
+    },
+    {
+      "module": 7,
+      "param": "ratio",
+      "label": "Tine",
+      "slot": 4,
+      "group": "Piano"
+    },
+    {
+      "module": 2,
+      "param": "decay",
+      "label": "Decay",
+      "slot": 5,
+      "group": "Piano"
+    },
+    {
+      "module": 2,
+      "param": "release",
+      "label": "Release",
+      "slot": 6,
+      "group": "Piano"
+    },
+    {
+      "module": 18,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 7,
+      "group": "Space"
+    }
+  ]
+}

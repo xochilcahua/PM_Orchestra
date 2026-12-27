@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <settings/accent_picker.h>
 
+#include <tad/focus.h>
+#include <tad/popups.h>
+#include <tad/shadow.h>
 #include <tad/tokens.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -20,25 +24,11 @@ void enable_nav() {
 }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
-}
-
-void draw_focus_ring(ImDrawList* dl, const Rect& r, const Theme& theme) {
-  const float s = theme.scale();
-  const float off = 1.0f * s;
-  const float t = 2.0f * s;
-  const Color c = theme.colors().color.accent;
-  fill_rect(dl, r.x0 - off - t, r.y0 - off - t, r.x1 + off + t, r.y0 - off, c);
-  fill_rect(dl, r.x0 - off - t, r.y1 + off, r.x1 + off + t, r.y1 + off + t, c);
-  fill_rect(dl, r.x0 - off - t, r.y0 - off, r.x0 - off, r.y1 + off, c);
-  fill_rect(dl, r.x1 + off, r.y0 - off, r.x1 + off + t, r.y1 + off, c);
+  fill::outline(dl, r, c, t);
 }
 
 std::string upper(std::string_view s) {
@@ -82,9 +72,7 @@ bool draw_accent_trigger(const char* id, const Rect& rect, AccentPickerState& st
   state.trigger_rect = rect;
   pmo::gui::name_rect(id, rect);
 
-  const float dx = float(kTokens.shadow.element_flat.dx) * s;
-  const float dy = float(kTokens.shadow.element_flat.dy) * s;
-  fill_rect(dl, rect.x0 + dx, rect.y0 + dy, rect.x1 + dx, rect.y1 + dy, c.shadow_offset);
+  draw_shadow(dl, rect, kTokens.shadow.element_flat, theme);
   fill_rect(dl, rect.x0, rect.y0, rect.x1, rect.y1, c.panel);
   fill_border(dl, rect, c.border, border);
 
@@ -110,7 +98,7 @@ bool draw_accent_trigger(const char* id, const Rect& rect, AccentPickerState& st
   ImGui::PushID(id);
   ImGui::SetCursorScreenPos(ImVec2(rect.x0, rect.y0));
   pressed = ImGui::InvisibleButton("trigger", ImVec2(rect.w(), rect.h()), ImGuiButtonFlags_EnableNav);
-  focused = ImGui::IsItemFocused();
+  focused = keyboard_focused();
   ImGui::PopID();
   if (focused) draw_focus_ring(dl, rect, theme);
   if (pressed) {
@@ -128,6 +116,7 @@ AccentPickerResult draw_accent_popover(const char* id, AccentPickerState& state,
   AccentPickerResult out;
   out.hex = normalize_accent(current_hex);
   if (!state.open) return out;
+  mark_popup_open();
   enable_nav();
   const float s = theme.scale();
   const float width = 224.0f * s;

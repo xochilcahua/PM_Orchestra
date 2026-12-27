@@ -573,8 +573,8 @@ TEST_CASE("lfo: CPU bench at 48 kHz, block 16, 16 Lanes is within 0.1% of one co
   check_bench_budget(rig, 1.0, "lfo");
 }
 
-TEST_CASE("lfo: Rate has a Fine taper") {
-  CHECK(Lfo::info.params[size_t(Lfo::kRate)].taper == pmo::Taper::Fine);
+TEST_CASE("lfo: Rate has a logarithmic knob") {
+  CHECK(Lfo::info.params[size_t(Lfo::kRate)].curve == pmo::Curve::logarithmic());
 }
 
 TEST_CASE("lfo: tempo phase at beat 20000 keeps boundaries and step size for triplet and dotted Divisions") {

@@ -137,13 +137,10 @@ TEST_CASE("T7 Patch Inspector: real Parameter table, choices, badges, units and 
   const Rect cutoff_key{g.inner.x0, row_cutoff.y0 + 5.0f, g.inner.x0 + g.key_w, row_cutoff.y1 - g.border - 5.0f};
   check_rect_near(rig.rect("inspector/param/cutoff/key"), cutoff_key, 0.01f);
   REQUIRE(rig.has("inspector/param/cutoff/badge/modulated"));
-  REQUIRE(rig.has("inspector/param/cutoff/badge/exposed"));
+  CHECK_FALSE(rig.has("inspector/param/cutoff/badge/exposed"));
   CHECK_FALSE(rig.has("inspector/param/model/badge/modulated"));
-  CHECK_FALSE(rig.has("inspector/param/model/badge/exposed"));
   const Rect mod_badge = rig.rect("inspector/param/cutoff/badge/modulated");
   check_px(rig.ui(), int(mod_badge.cx()), int(mod_badge.cy()), c.accent);
-  const Rect exp_badge = rig.rect("inspector/param/cutoff/badge/exposed");
-  check_px(rig.ui(), int(exp_badge.cx()), int(exp_badge.cy()), c.panel);
 
   const Rect row_expose{g.inner.x0, table_bottom + g.gap, g.inner.x1, table_bottom + g.gap + g.row_h(g.checkbox_h)};
   check_rect_near(rig.rect("inspector/expose_row"), row_expose, 0.01f);
@@ -237,9 +234,11 @@ TEST_CASE("T7 Patch Inspector: inline value drag, reset, typed entry, invalid in
   const Rect value = rig.rect("inspector/param/cutoff/control");
   CHECK(value.h() == doctest::Approx(g.inline_h).epsilon(0.01));
 
-  const double start_norm = val_to_norm(84.0, 0.0, 127.0, Taper::Fine, false);
-  const double expected_norm = std::clamp(start_norm - 20.0 / 140.0, 0.0, 1.0);
-  const double expected = norm_to_val(expected_norm, 0.0, 127.0, Taper::Fine, false);
+  ValueSpec cutoff_spec;
+  cutoff_spec.max = 135.0;
+  const double start_norm = val_to_norm(84.0, cutoff_spec);
+  const double expected_norm = std::clamp(start_norm - 20.0 / 200.0, 0.0, 1.0);
+  const double expected = norm_to_val(expected_norm, cutoff_spec);
   rig.drag(value.cx(), value.cy(), value.cx(), value.cy() + 20.0f, 0, 10);
   CHECK(rig.ed().find_module(1)->params.at("cutoff") == doctest::Approx(expected).epsilon(1e-3));
   CHECK(format_param_value(cutoff, rig.ed().find_module(1)->params.at("cutoff")) != "1.05 KHZ");
@@ -433,9 +432,9 @@ TEST_CASE("T7 Patch Inspector: expose and unexpose use first free slot, all-64 e
   CHECK_FALSE(rig.ed().exposed_in_slot(3)->widget.has_value());
   CHECK_FALSE(rig.ed().exposed_in_slot(3)->curve.has_value());
   CHECK_FALSE(rig.ed().exposed_in_slot(3)->visible.has_value());
-  REQUIRE(rig.panel().last_toast() == "EXPOSED TO SLOT 03 / 63");
+  REQUIRE(rig.panel().last_toast() == "BIAS EXPOSED TO SLOT 03 / 63");
   CHECK(toasts.size() == 1);
-  CHECK(toasts.back() == "EXPOSED TO SLOT 03 / 63");
+  CHECK(toasts.back() == "BIAS EXPOSED TO SLOT 03 / 63");
   const Json saved = Json::parse(rig.ed().save());
   const Json& exposed = saved.at("exposed");
   bool found = false;
@@ -455,7 +454,7 @@ TEST_CASE("T7 Patch Inspector: expose and unexpose use first free slot, all-64 e
 
   rig.click("inspector/expose");
   CHECK(rig.ed().exposed_in_slot(3) == nullptr);
-  CHECK(rig.panel().last_toast() == "REMOVED FROM CONTROL BAY");
+  CHECK(rig.panel().last_toast() == "BIAS REMOVED FROM CONTROL BAY");
   rig.settle();
   check_px(rig.ui(), int(rig.rect("inspector/expose/box").cx()), int(rig.rect("inspector/expose/box").cy()),
            rig.theme().colors().color.panel);
@@ -466,7 +465,7 @@ TEST_CASE("T7 Patch Inspector: expose and unexpose use first free slot, all-64 e
   rig.click("inspector/expose");
   CHECK(rig.ed().exposed_in_slot(3) != nullptr);
   CHECK(rig.ed().exposed_in_slot(3)->param == "level");
-  CHECK(rig.panel().last_toast() == "EXPOSED TO SLOT 03 / 63");
+  CHECK(rig.panel().last_toast() == "LEVEL EXPOSED TO SLOT 03 / 63");
 
   rig.state().selected_modules = {1};
   rig.state().selected_param = "cutoff";
@@ -475,7 +474,7 @@ TEST_CASE("T7 Patch Inspector: expose and unexpose use first free slot, all-64 e
            rig.theme().colors().color.ink);
   rig.click("inspector/expose");
   CHECK(rig.ed().exposed_in_slot(0) == nullptr);
-  CHECK(rig.panel().last_toast() == "REMOVED FROM CONTROL BAY");
+  CHECK(rig.panel().last_toast() == "CUTOFF REMOVED FROM CONTROL BAY");
 
   Rig full(800, 500);
   REQUIRE(full.load_fixture("full64.json"));

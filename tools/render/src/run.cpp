@@ -28,10 +28,12 @@ namespace pmo::render {
 
 namespace {
 
+constexpr double kClapBeatSteps = double(int64_t{1} << 31);
+
 constexpr const char* kUsage =
     "usage: pmo-render patch.json [notes.txt] [--in in.wav] [--out out.wav] [--seconds S] [--rate R]\n"
     "                  [--seed N] [--tempo BPM] [--rate-class eco|normal|high] [--bench]\n"
-    "                  [--dump-schedule] [--host-buffer N|random]";
+    "                  [--dump-schedule] [--host-buffer N|random] [--clap-beats]";
 
 struct Options {
   std::string patch, notes, in, out;
@@ -41,6 +43,7 @@ struct Options {
   double tempo = 120.0;
   bool bench = false;
   bool dump_schedule = false;
+  bool clap_beats = false;
   std::string host_buffer = "512";
 };
 
@@ -99,6 +102,10 @@ Options parse(int argc, char** argv) {
     }
     if (arg == "--dump-schedule") {
       o.dump_schedule = true;
+      continue;
+    }
+    if (arg == "--clap-beats") {
+      o.clap_beats = true;
       continue;
     }
     constexpr std::string_view known[] = {"--in", "--out", "--seconds", "--rate", "--seed",
@@ -195,7 +202,9 @@ Outcome render(const Request& o) {
       if (e.frame < 0) e.frame = 0;
       slice.push_back(e);
     }
-    const Transport transport{.tempo = o.tempo, .beat = double(at) * o.tempo / (60.0 * rate), .playing = true};
+    const double exact_beat = double(at) * o.tempo / (60.0 * rate);
+    const double beat = o.clap_beats ? double(std::llround(exact_beat * kClapBeatSteps)) / kClapBeatSteps : exact_beat;
+    const Transport transport{.tempo = o.tempo, .beat = beat, .playing = true};
     const float* const from[2] = {input[0].data() + at, input[1].data() + at};
     float* const to[2] = {result.channels[0].data() + at, result.channels[1].data() + at};
     engine.process(from, to, n, transport, slice);
@@ -230,6 +239,7 @@ int run(int argc, char** argv) {
     request.tempo = o.tempo;
     request.random_host_buffer = o.host_buffer == "random";
     if (!request.random_host_buffer) request.host_buffer = std::stoi(o.host_buffer);
+    request.clap_beats = o.clap_beats;
     request.dump_schedule = o.dump_schedule;
     const Outcome outcome = render(request);
     if (o.dump_schedule) {

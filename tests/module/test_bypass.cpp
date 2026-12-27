@@ -30,30 +30,70 @@ struct Expected {
 
 const std::map<std::string, Expected, std::less<>>& expected_bypass() {
   static const std::map<std::string, Expected, std::less<>> table = {
+      {"accumulate", {Kind::Silence, {}}},
       {"additive", {Kind::Silence, {}}},
       {"analog_filter", {Kind::Pass, {{"in", "out"}}}},
       {"analog_osc", {Kind::Silence, {}}},
       {"audio_in", {Kind::Forbidden, {}}},
       {"audio_out", {Kind::Forbidden, {}}},
       {"blown", {Kind::Pass, {{"in", "out"}}}},
+      {"cc_in", {Kind::Silence, {}}},
+      {"chance", {Kind::Silence, {}}},
       {"chorus", {Kind::Pass, {{"left", "left"}, {"right", "right"}}}},
+      {"clock", {Kind::Silence, {}}},
+      {"comb", {Kind::Pass, {{"in", "out"}}}},
+      {"compare", {Kind::Silence, {}}},
       {"compressor", {Kind::Pass, {{"left", "left"}, {"right", "right"}}}},
+      {"convert", {Kind::Silence, {}}},
+      {"counter", {Kind::Silence, {}}},
+      {"crossfade", {Kind::Pass, {{"left_a", "left"}, {"right_a", "right"}}}},
+      {"curve", {Kind::Pass, {{"in", "out"}}}},
       {"delay", {Kind::Pass, {{"left", "left"}, {"right", "right"}}}},
+      {"divider", {Kind::Silence, {}}},
       {"drive", {Kind::Pass, {{"in", "out"}}}},
+      {"edge", {Kind::Silence, {}}},
       {"envelope", {Kind::Silence, {}}},
       {"eq", {Kind::Pass, {{"left", "left"}, {"right", "right"}}}},
+      {"expression", {Kind::Silence, {}}},
       {"filter", {Kind::Pass, {{"in", "out"}}}},
+      {"follower", {Kind::Silence, {}}},
       {"freq_shifter", {Kind::Pass, {{"in", "up"}, {"in", "down"}}}},
+      {"function", {Kind::Silence, {}}},
+      {"gate_delay", {Kind::Silence, {}}},
+      {"gate_length", {Kind::Silence, {}}},
+      {"hold", {Kind::Pass, {{"in", "out"}}}},
       {"lfo", {Kind::Silence, {}}},
+      {"logic", {Kind::Silence, {}}},
+      {"math", {Kind::Silence, {}}},
+      {"meter", {Kind::Pass, {{"in", "out"}}}},
+      {"mid_side", {Kind::Pass, {{"a", "out_a"}, {"b", "out_b"}}}},
       {"mixer", {Kind::Pass, {{"in1_l", "left"}, {"in1_r", "right"}}}},
       {"modal", {Kind::Pass, {{"in", "left"}, {"in", "right"}}}},
       {"noise", {Kind::Silence, {}}},
       {"note_in", {Kind::Forbidden, {}}},
+      {"one_pole", {Kind::Pass, {{"in", "out"}}}},
       {"operator", {Kind::Silence, {}}},
+      {"pan", {Kind::Pass, {{"in", "left"}, {"in", "right"}}}},
       {"particles", {Kind::Silence, {}}},
       {"phaser", {Kind::Pass, {{"left", "left"}, {"right", "right"}}}},
+      {"quantizer", {Kind::Silence, {}}},
+      {"random", {Kind::Silence, {}}},
+      {"range", {Kind::Pass, {{"in", "out"}}}},
       {"reverb", {Kind::Pass, {{"left", "left"}, {"right", "right"}}}},
+      {"rhythm", {Kind::Silence, {}}},
+      {"route", {Kind::Pass, {{"in", "out1"}}}},
+      {"scope", {Kind::Pass, {{"in", "out"}}}},
+      {"segments", {Kind::Silence, {}}},
+      {"select", {Kind::Silence, {}}},
+      {"sequencer", {Kind::Silence, {}}},
+      {"slew", {Kind::Pass, {{"in", "out"}}}},
+      {"statistics", {Kind::Silence, {}}},
       {"strike", {Kind::Silence, {}}},
+      {"string", {Kind::Pass, {{"in", "left"}, {"in", "right"}}}},
+      {"table", {Kind::Silence, {}}},
+      {"timer", {Kind::Silence, {}}},
+      {"transport", {Kind::Silence, {}}},
+      {"values", {Kind::Silence, {}}},
       {"vca", {Kind::Pass, {{"in", "out"}}}},
       {"voice_mix", {Kind::Forbidden, {}}},
       {"wavetable", {Kind::Silence, {}}},
@@ -120,7 +160,8 @@ void connect_inputs(pmo::Patch& patch, const pmo::ModuleInfo& info, const Expect
   for (const Route& route : expected.routes) {
     if (connected[route.inlet]) continue;
     connected[route.inlet] = true;
-    const bool right = route.inlet == "right" || route.inlet == "in1_r";
+    const bool right = route.inlet == "right" || route.inlet == "in1_r" ||
+                       route.inlet == "right_a" || route.inlet == "b";
     patch.cables.push_back(cable_of(1, right ? "right" : "left", 2, route.inlet));
   }
   for (const pmo::PortInfo& inlet : info.inlets) {
@@ -140,7 +181,7 @@ TEST_CASE("module bypass: every registered Module has a documented bypass rule")
   const auto& expected = expected_bypass();
   const auto entries = pmo::Registry::global().entries();
   CHECK(entries.size() == expected.size());
-  CHECK(expected.size() == 27);
+  CHECK(expected.size() == 67);
   for (const pmo::RegistryEntry& entry : entries) {
     const std::string type(entry.info->type);
     CAPTURE(type);
@@ -177,7 +218,11 @@ TEST_CASE("module bypass: every Module passes or silences its documented Outlets
       const Render out = render_patch(patch, pass ? 0.25f : 1.0f, pass ? 0.5f : -1.0f, 128);
       float want = 0.0f;
       for (const Route& route : rule.routes)
-        if (route.outlet == outlet_id) want = (route.inlet == "right" || route.inlet == "in1_r") ? 0.5f : 0.25f;
+        if (route.outlet == outlet_id)
+          want = (route.inlet == "right" || route.inlet == "in1_r" ||
+                  route.inlet == "right_a" || route.inlet == "b")
+                     ? 0.5f
+                     : 0.25f;
       for (size_t i = 0; i < out.left.size(); ++i) {
         CAPTURE(i);
         CHECK(out.right[i] == out.left[i]);

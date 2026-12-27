@@ -1,0 +1,511 @@
+{
+  "format": 1,
+  "name": "Clockwork",
+  "author": "PM Orchestra",
+  "tags": [
+    "generative",
+    "sequence",
+    "clock",
+    "euclidean"
+  ],
+  "notes": "Hold a note to hear a self-running Euclidean melody: Clock drives Rhythm and Divider, Random mutates an eight-step pattern that Quantizer locks to C minor pentatonic, Gate Length shapes the pluck gates, and Pan spreads each note across stereo.",
+  "settings": {
+    "polyphony": 1,
+    "mono": true,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 42,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        420
+      ]
+    },
+    {
+      "id": 2,
+      "type": "clock",
+      "label": "Master Clock",
+      "params": {
+        "division": 7,
+        "rate": 6,
+        "swing": 0.2,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 3,
+      "type": "divider",
+      "label": "Bar Reset",
+      "params": {
+        "amount": 16,
+        "model": 0,
+        "offset": 0
+      },
+      "pos": [
+        368,
+        420
+      ]
+    },
+    {
+      "id": 4,
+      "type": "rhythm",
+      "label": "Euclid 5/16",
+      "params": {
+        "hits": 5,
+        "rotate": 0,
+        "steps": 16
+      },
+      "pos": [
+        368,
+        48
+      ]
+    },
+    {
+      "id": 5,
+      "type": "gate_length",
+      "label": "Note Gate",
+      "params": {
+        "length": 0.14,
+        "model": 0
+      },
+      "pos": [
+        664,
+        48
+      ]
+    },
+    {
+      "id": 6,
+      "type": "random",
+      "label": "Note Pattern",
+      "params": {
+        "amount": 1,
+        "change": 0.25,
+        "length": 8,
+        "model": 3,
+        "rate": 2
+      },
+      "pos": [
+        664,
+        300
+      ]
+    },
+    {
+      "id": 7,
+      "type": "range",
+      "label": "Pitch Span",
+      "params": {
+        "in_high": 1,
+        "in_low": -1,
+        "model": 1,
+        "out_high": 72,
+        "out_low": 48
+      },
+      "pos": [
+        960,
+        300
+      ]
+    },
+    {
+      "id": 8,
+      "type": "quantizer",
+      "label": "Scale Lock",
+      "params": {
+        "root": 0,
+        "scale": 9,
+        "transpose": 0
+      },
+      "pos": [
+        960,
+        560
+      ]
+    },
+    {
+      "id": 9,
+      "type": "envelope",
+      "label": "Pluck Env",
+      "params": {
+        "attack": 0.004,
+        "attack_curve": 0,
+        "decay": 0.16,
+        "decay_curve": -0.3,
+        "delay": 0,
+        "release": 0.08,
+        "release_curve": -0.2,
+        "sustain": 0.15,
+        "velocity_amount": 0.5
+      },
+      "pos": [
+        1240,
+        48
+      ]
+    },
+    {
+      "id": 10,
+      "type": "analog_osc",
+      "label": "Pluck Osc",
+      "params": {
+        "coarse": 0,
+        "detune": 10,
+        "fine": 0,
+        "fm_amount": 0,
+        "pulse_width": 0.5,
+        "shape": 0.35,
+        "unison": 0
+      },
+      "pos": [
+        1240,
+        560
+      ]
+    },
+    {
+      "id": 11,
+      "type": "vca",
+      "label": "Amp VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1560,
+        48
+      ]
+    },
+    {
+      "id": 12,
+      "type": "pan",
+      "label": "Stereo Pan",
+      "params": {
+        "model": 0,
+        "pan": 0
+      },
+      "pos": [
+        1560,
+        320
+      ]
+    },
+    {
+      "id": 13,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 0.6
+      },
+      "pos": [
+        1560,
+        600
+      ]
+    },
+    {
+      "id": 14,
+      "type": "audio_out",
+      "params": {
+        "gain": -2
+      },
+      "pos": [
+        1800,
+        320
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "clock"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "clock"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "clock"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "trigger"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "param": "shape"
+      },
+      "amount": 0.25
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "param": "gain"
+      },
+      "amount": 0.65
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "param": "pan"
+      },
+      "amount": 0.7
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 10,
+        "param": "detune"
+      },
+      "amount": 20
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "rate",
+      "label": "Rate",
+      "slot": 0,
+      "group": "Clock"
+    },
+    {
+      "module": 2,
+      "param": "swing",
+      "label": "Swing",
+      "slot": 1,
+      "group": "Clock"
+    },
+    {
+      "module": 4,
+      "param": "hits",
+      "label": "Hits",
+      "slot": 2,
+      "group": "Rhythm"
+    },
+    {
+      "module": 5,
+      "param": "length",
+      "label": "Gate Len",
+      "slot": 3,
+      "group": "Rhythm"
+    },
+    {
+      "module": 6,
+      "param": "change",
+      "label": "Mutate",
+      "slot": 4,
+      "group": "Melody"
+    },
+    {
+      "module": 14,
+      "param": "gain",
+      "label": "Master",
+      "slot": 5,
+      "group": "Output"
+    }
+  ]
+}

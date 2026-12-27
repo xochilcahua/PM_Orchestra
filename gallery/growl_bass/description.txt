@@ -1,0 +1,1 @@
+An FM bass whose growl moves in time with the host. One Operator bends the phase of another, an LFO opens and closes that bend, and a transistor filter keeps the bottom round.

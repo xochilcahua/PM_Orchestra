@@ -1,0 +1,1 @@
+One held key plays a sixteen-step bass line in time with the host. The notes and the accents are steps in two Wavetables that one LFO reads, and each step opens an ADSR on a diode filter.

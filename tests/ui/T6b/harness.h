@@ -50,7 +50,7 @@ inline void host_begin(int width, int height) {
   io.ConfigInputTextCursorBlink = false;
   ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
   ImGui::SetNextWindowSize(ImVec2(float(width), float(height)));
-  ImGui::SetNextWindowFocus();
+  if (ImGui::GetFrameCount() < 4) ImGui::SetNextWindowFocus();
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
   ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
   ImGui::Begin("##pmo_t6b_host", nullptr,
@@ -220,15 +220,18 @@ class WindowRig {
     shortcut_context_.open_editor = [this](uint32_t id) { open_editor(id); };
     shortcut_context_.switch_bay = [this](int bay) { app_.select_bay(pmo::ui::chrome::Bay(bay)); };
     shortcut_context_.status = [this](std::string_view text) { app_.show_toast(text); };
+    bay_.set_graphics_budget(1e9);
     h_.set_root_scene([this] {
       sync();
       shortcut_context_.patch_bay_active = app_.bay() == pmo::ui::chrome::Bay::Patch;
-      shortcut_context_.preset_enabled = false;
       app_.draw(h_.theme(), h_.fonts(), float(width_), float(height_), [this](const Rect& stage) {
         if (app_.bay() == pmo::ui::chrome::Bay::Control) {
           view_.draw("controlbay", stage, h_.viewport(), app_.inspector_open());
         } else if (app_.bay() == pmo::ui::chrome::Bay::Patch) {
           bay_.draw("patchbay", stage);
+        } else {
+          app_.draw_file_controls({stage.x0 + 20.0f, stage.y0 + 14.0f, stage.x1 - 40.0f, stage.y0 + 44.0f}, h_.theme(),
+                                  h_.fonts());
         }
       });
       pmo::ui::handle_patch_shortcuts(shortcut_context_);
@@ -289,6 +292,14 @@ class WindowRig {
   void type(const std::string& text) { h_.type(text); }
   void move(float x, float y) { h_.move(x, y); }
   void click(const std::string& name) { h_.click(name); }
+  void click_file(const std::string& name) {
+    const pmo::ui::chrome::Bay before = app_.bay();
+    app_.select_bay(pmo::ui::chrome::Bay::Preset);
+    h_.settle();
+    click(name);
+    app_.select_bay(before);
+    h_.settle();
+  }
   void click(float x, float y) { h_.click(x, y); }
   void right_click(float x, float y) { h_.right_click(x, y); }
 

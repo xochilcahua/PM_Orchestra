@@ -226,10 +226,10 @@ TEST_CASE("tokens: spacing, radii, strokes, shadows, layout, font, rules, motion
   CHECK(t.stroke.cable_selected == doctest::Approx(1.8f));
   CHECK(t.stroke.selection_bracket == doctest::Approx(1.5f));
   CHECK(t.stroke.glyph_default == doctest::Approx(1.5f));
-  CHECK(t.shadow.element_flat.dx == 2);
+  CHECK(t.shadow.element_flat.dx == -2);
   CHECK(t.shadow.element_flat.dy == 2);
   CHECK(t.shadow.element_flat.blur == 0);
-  CHECK(t.shadow.popover_flat.dx == 3);
+  CHECK(t.shadow.popover_flat.dx == -3);
   CHECK(t.shadow.popover_flat.dy == 3);
   CHECK(t.shadow.popover_flat.blur == 0);
   CHECK(t.shadow.header_bar_flat.dx == 0);
@@ -237,11 +237,11 @@ TEST_CASE("tokens: spacing, radii, strokes, shadows, layout, font, rules, motion
   CHECK(t.shadow.header_bar_flat.height == 3);
   CHECK(t.shadow.header_bar_flat.blur == 0);
   CHECK(t.shadow.inspector_open_flat.dx == -4);
-  CHECK(t.shadow.inspector_open_flat.dy == 0);
+  CHECK(t.shadow.inspector_open_flat.dy == 4);
   CHECK(t.shadow.inspector_open_flat.width == 4);
   CHECK(t.shadow.inspector_open_flat.blur == 0);
   CHECK(t.shadow.inspector_collapsed_flat.dx == -3);
-  CHECK(t.shadow.inspector_collapsed_flat.dy == 0);
+  CHECK(t.shadow.inspector_collapsed_flat.dy == 3);
   CHECK(t.shadow.inspector_collapsed_flat.width == 3);
   CHECK(t.shadow.inspector_collapsed_flat.blur == 0);
   CHECK(t.layout.preset_grid_open.cols == 4);
@@ -624,26 +624,27 @@ TEST_CASE("fonts: four pinned IBM Plex fonts load with no default fallback") {
   ImGui::DestroyContext(ctx);
 }
 
-TEST_CASE("icons: atlas holds all 63 prototype icons with 1x and 2x alpha cells") {
+TEST_CASE("icons: atlas holds all 102 icons with 1x and 2x alpha cells") {
   const IconAtlas& atlas = IconAtlas::instance();
-  CHECK(atlas.count() == 63);
-  CHECK(atlas.count(IconCategory::Modules) == 29);
+  CHECK(atlas.count() == 102);
+  CHECK(atlas.count(IconCategory::Modules) == 68);
   CHECK(atlas.count(IconCategory::Filter) == 9);
   CHECK(atlas.count(IconCategory::Lfo) == 6);
   CHECK(atlas.count(IconCategory::Ui) == 19);
-  CHECK(atlas.entries().size() == 63);
+  CHECK(atlas.entries().size() == 102);
   CHECK(atlas.cell_size(1) == 16);
   CHECK(atlas.cell_size(2) == 32);
   CHECK(atlas.atlas_width(1) == 64 * 16);
-  CHECK(atlas.atlas_height(1) == 16);
+  CHECK(atlas.atlas_height(1) == 2 * 16);
   CHECK(atlas.atlas_width(2) == 64 * 32);
-  CHECK(atlas.atlas_height(2) == 32);
+  CHECK(atlas.atlas_height(2) == 2 * 32);
   CHECK(atlas.alpha(1).size() == size_t(atlas.atlas_width(1)) * size_t(atlas.atlas_height(1)));
   CHECK(atlas.alpha(2).size() == size_t(atlas.atlas_width(2)) * size_t(atlas.atlas_height(2)));
   const char* required[][2] = {{"modules", "note_in"}, {"modules", "mixer"}, {"modules", "string"},
-                               {"modules", "midi_out"}, {"filter", "low-pass"}, {"filter", "high-shelf"},
-                               {"lfo", "sine"}, {"lfo", "smooth-random"}, {"ui", "add"}, {"ui", "editor"},
-                               {"ui", "density-min"}};
+                               {"modules", "midi_out"}, {"modules", "accumulate"}, {"modules", "math"},
+                               {"modules", "scope"}, {"modules", "values"}, {"filter", "low-pass"},
+                               {"filter", "high-shelf"}, {"lfo", "sine"}, {"lfo", "smooth-random"},
+                               {"ui", "add"}, {"ui", "editor"}, {"ui", "density-min"}};
   for (const auto& req : required) {
     const IconEntry* e = atlas.find(req[0], req[1]);
     INFO(req[0] << "/" << req[1]);
@@ -714,6 +715,36 @@ TEST_CASE("icons: atlas holds all 63 prototype icons with 1x and 2x alpha cells"
     for (int x = 0; x < 64; ++x)
       if (ui2.image().at(x, y).r < 128) ++dark2;
   CHECK(dark2 > 80);
+}
+
+TEST_CASE("icons: no two new module icons have the same or nearly the same pixels at 16 px") {
+  const IconAtlas& atlas = IconAtlas::instance();
+  const int w = atlas.atlas_width(1);
+  const auto& a1 = atlas.alpha(1);
+  std::vector<const IconEntry*> added;
+  for (const IconEntry& e : atlas.entries())
+    if (e.category == IconCategory::Modules && e.index >= 64) added.push_back(&e);
+  REQUIRE(added.size() == 39);
+  constexpr double kMinMeanAbsCoverageDiff = 5.0;
+  for (size_t i = 0; i < added.size(); ++i) {
+    for (size_t j = i + 1; j < added.size(); ++j) {
+      const pmo::gui::Rect ri = atlas.entry_rect(*added[i], 1);
+      const pmo::gui::Rect rj = atlas.entry_rect(*added[j], 1);
+      double abs_sum = 0.0;
+      for (int y = 0; y < 16; ++y) {
+        for (int x = 0; x < 16; ++x) {
+          const int pi = a1[size_t(int(ri.y0) + y) * size_t(w) + size_t(int(ri.x0) + x)];
+          const int pj = a1[size_t(int(rj.y0) + y) * size_t(w) + size_t(int(rj.x0) + x)];
+          abs_sum += std::abs(pi - pj);
+        }
+      }
+      const double mean_abs_coverage_diff = abs_sum / 256.0;
+      CAPTURE(std::string(added[i]->name));
+      CAPTURE(std::string(added[j]->name));
+      CAPTURE(mean_abs_coverage_diff);
+      CHECK(mean_abs_coverage_diff >= kMinMeanAbsCoverageDiff);
+    }
+  }
 }
 
 TEST_CASE("glyphs: 13 built-in glyphs render paths and accent points") {
@@ -797,7 +828,7 @@ TEST_CASE("specimen: layout rects follow tokens at both sizes and 75-200% scale"
     CHECK(rect("specimen/font/mono_bold").y0 >= rect("specimen/font/mono").y0 + 12.0f);
     const auto& entries = IconAtlas::instance().entries();
     for (size_t i = 0; i < entries.size(); ++i) {
-      const int c = int(i % 12), r = int(i / 12);
+      const int c = int(i % 17), r = int(i / 17);
       const float x = 16.0f + 312.0f + float(c) * 26.0f + 4.0f;
       const float y = 56.0f + 16.0f + float(r) * 26.0f + 4.0f;
       const char* cat = entries[i].category == IconCategory::Modules ? "modules"

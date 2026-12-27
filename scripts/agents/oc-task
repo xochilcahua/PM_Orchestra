@@ -200,7 +200,6 @@ def main(a):
         for m, levels in sorted(models().items()):
             print(m, " ".join(levels))
     elif a[:1] == ["wait"] and len(a) == 2:
-        # Stalls and permission requests are the human's to handle, so only success ends the wait.
         while True:
             s = api("GET", f"/api/session/{tasks[a[1]]['id']}")
             if s.get("outcome") == "succeeded" and s["time"].get("idle", 0) >= s["time"].get("busy", 0) \

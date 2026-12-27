@@ -76,6 +76,7 @@ struct Engine::Impl {
   int collected = 0;
   Transport transport;
   Stereo host_in, host_out, inner_in, inner_out;
+  std::vector<float> swap_dip;
   StereoRateConverter convert_in, convert_out;
   dsp::SafetyLimiter limiter;
   moodycamel::ReaderWriterQueue<QueuedEdit> edit_queue;
@@ -88,6 +89,7 @@ struct Engine::Impl {
   const std::atomic<uint64_t>* host_slots = own_slots.data();
   std::atomic<bool> structural_notify{false};
   std::shared_ptr<MailboxStats> mailbox_stats = std::make_shared<MailboxStats>();
+  std::shared_ptr<TapHub> taps;
   std::vector<std::weak_ptr<StructuralMailbox>> mailbox_refs;
   std::vector<StructuralRequest> carried_requests;
   struct Deferred {
@@ -97,14 +99,16 @@ struct Engine::Impl {
   static constexpr int kMaxDeferred = 128;
   std::array<Deferred, kMaxDeferred> deferred{};
   int deferred_count = 0;
-  struct SwapCorr {
-    float p = 0.0f, r = 0.0f, q = 0.0f, decay = 0.0f;
+  struct SwapFade {
+    ClickFade fade;
+    ClickFade dip;
+    LastSamples last;
+    RecentPeak peak;
     bool active = false;
     bool pending = false;
   };
-  std::array<SwapCorr, 2> swap_corr;
-  std::array<float, 2> swap_old_last{};
-  std::array<float, 2> swap_old_prev{};
+  std::array<SwapFade, 2> swap_fades;
+  int swap_peak_frames = 0;
   int shape_block = 0;
   int shape_octaves = 0;
   double shape_host_rate = 0.0;
@@ -121,7 +125,8 @@ struct Engine::Impl {
     guard_total += delta;
   }
 
-  explicit Impl(std::unique_ptr<CompiledSchedule> s, std::size_t capacity)
+  explicit Impl(std::unique_ptr<CompiledSchedule> s, std::size_t capacity,
+                std::shared_ptr<TapHub> hub)
       : owner(std::move(s)),
         schedule(&owner->impl()),
         quantum(quantum_of(*schedule)),
@@ -129,10 +134,13 @@ struct Engine::Impl {
         host_out(host_in),
         inner_in(silence(inner_frames())),
         inner_out(inner_in),
+        swap_dip(size_t(inner_frames())),
         convert_in(schedule->octaves, quantum.host_frames),
         convert_out(-schedule->octaves, inner_frames()),
         edit_queue(std::max<std::size_t>(1, capacity)),
         return_queue(64) {
+    taps = hub ? std::move(hub) : std::make_shared<TapHub>();
+    for (const std::shared_ptr<TapSlot>& slot : schedule->taps) taps->register_slot(slot);
     auto mailbox = std::make_shared<StructuralMailbox>(
         size_t(std::max(1, schedule->structural_count)) + 1, &structural_notify, mailbox_stats);
     schedule->mailbox_holder = mailbox;
@@ -143,6 +151,7 @@ struct Engine::Impl {
     shape_octaves = schedule->octaves;
     shape_host_rate = schedule->host_rate;
     shape_internal_rate = schedule->internal_rate;
+    prepare_swap_fades();
   }
 
   void prune_mailboxes() {
@@ -255,13 +264,9 @@ struct Engine::Impl {
       return;
     }
     for (size_t side = 0; side < 2; ++side) {
-      swap_old_last[side] = host_out[side].empty() ? 0.0f : host_out[side].back();
-      swap_old_prev[side] = host_out[side].size() >= 2
-                                ? host_out[side][host_out[side].size() - 2]
-                                : swap_old_last[side];
       if (ni.output_signature[side] != schedule->output_signature[side]) {
-        swap_corr[side].pending = true;
-        swap_corr[side].active = false;
+        swap_fades[side].pending = true;
+        swap_fades[side].active = false;
       }
     }
     const bool replace_all = ni.polyphony != schedule->polyphony || ni.groups != schedule->groups;
@@ -315,9 +320,7 @@ struct Engine::Impl {
     convert_in.reset();
     convert_out.reset();
     limiter.reset();
-    swap_corr = {};
-    swap_old_last.fill(0.0f);
-    swap_old_prev.fill(0.0f);
+    prepare_swap_fades();
     collected = 0;
     transport = {};
     schedule->note_end_ctx = note_end_ctx;
@@ -357,10 +360,12 @@ struct Engine::Impl {
                            event.bend_semitones, frame);
     } else if (event.kind == Event::ModWheel) {
       schedule->controller(event.port, event.channel, event.key, event.note_id, 1, event.value,
-                           0.0f, frame);
+                           0.0f, frame, !event.from_reset);
     } else if (event.kind == Event::Expression) {
       schedule->controller(event.port, event.channel, event.key, event.note_id, 2, event.value,
-                           0.0f, frame);
+                           0.0f, frame, !event.from_reset);
+    } else if (event.kind == Event::ControlChange) {
+      schedule->control_change(event.channel, event.index, event.value, frame);
     }
   }
 
@@ -399,37 +404,92 @@ struct Engine::Impl {
         inner_out[side][start + size_t(i)] = simde_mm_cvtss_f32(schedule->audio_out[side][size_t(i)].v);
   }
 
+  void prepare_swap_fades() {
+    for (SwapFade& side : swap_fades) {
+      side = {};
+      side.fade.prepare(float(schedule->internal_rate));
+      side.dip.prepare(float(schedule->internal_rate));
+    }
+    swap_peak_frames = 0;
+  }
+
+  static float peak_of(const std::vector<float>& samples) {
+    float peak = 0.0f;
+    for (float x : samples) peak = std::max(peak, std::fabs(within_fade_range(x)));
+    return peak;
+  }
+
+  static void start_swap_fade(SwapFade& side, const std::vector<float>& next) {
+    constexpr float kContinues = 0.03f;
+    constexpr float kReplaced = 0.1f;
+    constexpr float kSlopeRoom = 0.1f;
+    constexpr float kSameSlope = 0.01f;
+    constexpr float kNoStep = 0.001f;
+    constexpr float kSilent = 0.0001f;
+    constexpr size_t kFramesToJudgeQuiet = 16;
+    constexpr float kNothing = 1e-5f;
+    const LastSamples last = side.last.within_range();
+    const float first = within_fade_range(next[0]);
+    const float next_peak = peak_of(next);
+    const float loudest = std::max(side.peak.value(), next_peak);
+    const float quiet = next.size() >= kFramesToJudgeQuiet ? kContinues : kSilent;
+    const bool next_is_quiet = next_peak <= quiet * loudest;
+    const float next_slope = next_is_quiet      ? 0.0f
+                             : next.size() >= 2 ? within_fade_range(next[1]) - first
+                                                : last.slope();
+    const float next_before = first - next_slope;
+    const float jump = std::fabs(last.newest - next_before);
+    const float depth =
+        next_is_quiet
+            ? 1.0f
+            : std::clamp((jump / loudest - kContinues) / (kReplaced - kContinues), 0.0f, 1.0f);
+    const float kept = 1.0f - depth;
+    const float value = last.newest - kept * next_before;
+    float slope = last.slope() - kept * next_slope;
+    if (depth == 0.0f && std::fabs(slope) < kSameSlope * loudest) slope = 0.0f;
+    const bool no_step = std::fabs(last.newest - first) <= kNoStep * loudest;
+    const bool same_course = slope == 0.0f && depth == 0.0f && std::fabs(value) <= kNoStep * loudest;
+    const float full_room = ClickFade::room_for_slope(value, slope, loudest);
+    const float shared_room = kSlopeRoom * loudest + depth * full_room / ClickFade::kE;
+    side.fade.clear();
+    side.dip.clear();
+    if (loudest <= kNothing || (!next_is_quiet && (no_step || same_course))) return;
+    side.fade.add(value, slope, next_is_quiet ? full_room : std::min(shared_room, full_room),
+                  last.jumped(loudest));
+    side.dip.add(depth, 0.0f, 0.0f, false);
+  }
+
   void apply_swap_correction() {
     for (size_t side = 0; side < 2; ++side) {
-      SwapCorr& c = swap_corr[side];
-      if (!c.pending && !c.active) continue;
+      SwapFade& c = swap_fades[side];
+      std::vector<float>& out = inner_out[side];
+      const int frames = int(out.size());
       if (c.pending) {
         c.pending = false;
         c.active = true;
-        const float d = swap_old_last[side] - host_out[side][0];
-        const float slope = swap_old_last[side] - swap_old_prev[side];
-        const float inv_sr = float(1.0 / schedule->host_rate);
-        const float tau = 0.002f;
-        const float b = slope + d * inv_sr / tau;
-        c.decay = math::exp2(-inv_sr / tau * 1.4426950408889634f);
-        c.p = d * c.decay;
-        c.r = b * c.decay;
-        c.q = b * c.decay;
+        start_swap_fade(c, out);
       }
-      for (float& sample : host_out[side]) {
-        float x = sample + c.p + c.q;
-        if (schedule->safety_limiter) x = std::clamp(x, -1.0f, 1.0f);
-        sample = x;
-        const float old_r = c.r;
-        c.p *= c.decay;
-        c.r *= c.decay;
-        c.q = c.decay * (c.q + old_r);
+      if (c.active) {
+        std::fill(swap_dip.begin(), swap_dip.end(), 0.0f);
+        c.dip.add_to(swap_dip.data(), frames);
+        for (size_t i = 0; i < out.size(); ++i) {
+          out[i] = finite_or_zero(out[i]);
+          out[i] -= out[i] * swap_dip[i];
+        }
+        c.fade.add_to(out.data(), frames);
+        c.active = !(c.fade.finished() && c.dip.finished());
       }
-      if (std::abs(c.p) + std::abs(c.r) + std::abs(c.q) < 1e-12f) c.active = false;
+      if (swap_peak_frames == 0) c.peak.renew();
+      c.peak.now = std::max(c.peak.now, peak_of(out));
+      for (size_t i = out.size() - std::min<size_t>(3, out.size()); i < out.size(); ++i)
+        c.last.push(finite_or_zero(out[i]));
     }
+    swap_peak_frames += inner_frames();
+    if (swap_peak_frames >= RecentPeak::frames_held(float(schedule->internal_rate))) swap_peak_frames = 0;
   }
 
   void write_audio_out() {
+    apply_swap_correction();
     if (schedule->safety_limiter)
       limiter.process(inner_out[0].data(), inner_out[1].data(), inner_frames());
     else
@@ -439,7 +499,6 @@ struct Engine::Impl {
     else
       convert_out.process(inner_out[0].data(), inner_out[1].data(), host_out[0].data(), host_out[1].data());
     if (schedule->safety_limiter && schedule->octaves != 0) clamp_to_ceiling(host_out);
-    apply_swap_correction();
   }
 
   void render_quantum() {
@@ -450,8 +509,8 @@ struct Engine::Impl {
 };
 
 Engine::Engine(std::unique_ptr<CompiledSchedule> schedule, std::size_t edit_queue_capacity,
-               const std::atomic<uint64_t>* host_slots)
-    : impl_(std::make_unique<Impl>(std::move(schedule), edit_queue_capacity)) {
+               const std::atomic<uint64_t>* host_slots, std::shared_ptr<TapHub> taps)
+    : impl_(std::make_unique<Impl>(std::move(schedule), edit_queue_capacity, std::move(taps))) {
   if (host_slots != nullptr) impl_->host_slots = host_slots;
 }
 Engine::~Engine() {
@@ -536,6 +595,8 @@ bool Engine::post_schedule(std::unique_ptr<CompiledSchedule> next, bool reset_va
   next->impl().snapshot_counts = counts;
   next->impl().mailbox_holder = mailbox;
   next->impl().mailbox = mailbox.get();
+  for (const std::shared_ptr<TapSlot>& slot : next->impl().taps)
+    impl_->taps->register_slot(slot);
   CompiledSchedule* raw = next.release();
   impl_->mailbox_refs.push_back(mailbox);
   QueuedEdit edit;
@@ -618,6 +679,8 @@ bool Engine::param_value(uint32_t module, int index, float* value) const {
   *value = param->current_choice();
   return true;
 }
+
+const std::shared_ptr<TapHub>& Engine::taps() const { return impl_->taps; }
 
 int Engine::latency() const {
   return impl_->quantum.host_frames + output_converter_delay(impl_->schedule->octaves);

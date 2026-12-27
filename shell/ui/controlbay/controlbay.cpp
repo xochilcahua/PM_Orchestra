@@ -6,8 +6,11 @@
 #include <patchbay/history.h>
 #include <tad/glyph.h>
 #include <tad/popups.h>
+#include <tad/scroll.h>
+#include <tad/shadow.h>
 #include <tad/tokens.h>
 #include <tad/value_widgets.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 #include <pmo/gui/ui.h>
@@ -44,14 +47,11 @@ Color blend(Color fg, Color bg, float alpha) {
 }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
+  fill::outline(dl, r, c, t);
 }
 
 void dashed_line(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c, float width, float dash, float gap) {
@@ -140,7 +140,8 @@ void ControlBay::draw(float x, float y, float w, float h) {
 
 struct ControlBayView::Impl {
   PatchEditor& editor;
-  const Theme& theme;
+  const Theme& chosen_theme;
+  Theme theme;
   const FontSet& fonts;
   const MeterFeed* meter = nullptr;
   LiveControllers owned_controllers;
@@ -154,7 +155,7 @@ struct ControlBayView::Impl {
   std::map<uint32_t, LfoControlState> lfos;
 
   Impl(PatchEditor& e, const Theme& t, const FontSet& f, const MeterFeed* m, LiveControllers* c)
-      : editor(e), theme(t), fonts(f), meter(m), controllers(c != nullptr ? *c : owned_controllers) {}
+      : editor(e), chosen_theme(t), theme(t), fonts(f), meter(m), controllers(c != nullptr ? *c : owned_controllers) {}
 
   static void select_slot(ControlBayViewState& state, int slot) {
     state.selected_slot = slot;
@@ -164,8 +165,12 @@ struct ControlBayView::Impl {
   bool any_dropdown_open() const {
     for (const auto& [key, st] : dropdowns)
       if (st.open) return true;
+    for (const auto& [module, st] : lfos)
+      if (lfo_popup_open(st)) return true;
     return false;
   }
+
+  static bool lfo_popup_open(const LfoControlState& st) { return st.shape.open || st.division.open; }
 
   void draw_item(const ControlBayItemLayout& item, float scroll, const Rect& viewport, ControlBayViewState& state) {
     const float s = theme.scale();
@@ -229,6 +234,7 @@ struct ControlBayView::Impl {
     ValueSpec spec = item.spec;
     ValueWidgetOptions opts;
     opts.label = item.draw_label;
+    opts.label_rows = item.label_rows;
     opts.name = base;
     opts.disabled = item.disabled || input_blocked || popup_open;
     opts.selected = item.slot == state.selected_slot;
@@ -240,7 +246,7 @@ struct ControlBayView::Impl {
       double eng = v * to_engine;
       if (const ParamInfo* p = editor.param_info(module, param))
         eng = std::clamp(eng, double(p->min), double(p->max));
-      eng = std::round(eng * 10000.0) / 10000.0;
+      eng = six_digits(eng);
       editor.set_param(module, param, eng);
     };
     ImGui::SetCursorScreenPos(ImVec2(cell.x0, cell.y0));
@@ -288,14 +294,13 @@ struct ControlBayView::Impl {
         if (history) history->record(label);
       };
       const std::string id = "controlbay/lfo/" + std::to_string(box.module);
-      if (frame_popup_open) ImGui::BeginDisabled();
+      const bool other_popup = frame_popup_open && !lfo_popup_open(ls);
+      if (other_popup) ImGui::BeginDisabled();
       draw_lfo(id.c_str(), rect, editor, box.module, ls, theme, fonts, viewport, layout.base_knob);
-      if (frame_popup_open) ImGui::EndDisabled();
+      if (other_popup) ImGui::EndDisabled();
       return;
     }
-    const float dx = float(kTokens.shadow.element_flat.dx) * s;
-    const float dy = float(kTokens.shadow.element_flat.dy) * s;
-    fill_rect(dl, rect.x0 + dx, rect.y0 + dy, rect.x1 + dx, rect.y1 + dy, c.shadow_offset);
+    draw_shadow(dl, rect, kTokens.shadow.element_flat, theme);
     fill_rect(dl, rect.x0, rect.y0, rect.x1, rect.y1, c.panel);
     fill_border(dl, rect, c.border, 1.0f * s);
     const Rect header = shifted(box.header, scroll);
@@ -326,6 +331,7 @@ struct ControlBayView::Impl {
   }
 
   void draw_glyph_block(const ControlBayLayout& layout, float scroll) {
+    if (layout.glyph.glyph.w() <= 0.0f) return;
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const ColorTokens& c = theme.colors().color;
     const float s = theme.scale();
@@ -347,15 +353,17 @@ struct ControlBayView::Impl {
 
   void draw(const char* id, const Rect& stage, const Rect& viewport, bool inspector_open, ControlBayViewState& state,
             ControlBayLayout& layout) {
+    layout = compute_control_bay_layout(editor, stage, viewport, inspector_open, chosen_theme, fonts);
+    theme = chosen_theme;
+    theme.set_zoomed_scale(layout.scale);
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const ColorTokens& c = theme.colors().color;
     const float s = theme.scale();
-    layout = compute_control_bay_layout(editor, stage, viewport, inspector_open, theme, fonts);
     state.inspector_open = inspector_open;
     state.scroll_y = std::clamp(state.scroll_y, 0.0f, layout.max_scroll);
     const ImVec2 mouse = ImGui::GetIO().MousePos;
     if (layout.max_scroll > 0.0f && layout.content.contains(mouse.x, mouse.y) && ImGui::GetIO().MouseWheel != 0.0f) {
-      state.scroll_y = std::clamp(state.scroll_y - ImGui::GetIO().MouseWheel * 40.0f * s, 0.0f, layout.max_scroll);
+      state.scroll_y = std::clamp(state.scroll_y - wheel_pixels(), 0.0f, layout.max_scroll);
     }
     const float scroll = state.scroll_y;
     frame_popup_open = any_dropdown_open();
@@ -440,15 +448,10 @@ struct ControlBayView::Impl {
       const float bar_w = 8.0f * s;
       const Rect track{layout.content.x1 + 4.0f * s, layout.content.y0, layout.content.x1 + 4.0f * s + bar_w,
                        layout.content.y1};
-      name_rect("controlbay/scrollbar", track);
-      fill_rect(dl, track.x0, track.y0, track.x1, track.y1, c.bg);
-      const float thumb_h = std::max(20.0f * s, layout.content.h() * layout.content.h() / layout.content_height);
-      const float ratio = layout.max_scroll > 0.0f ? scroll / layout.max_scroll : 0.0f;
-      const float thumb_y = layout.content.y0 + (layout.content.h() - thumb_h) * ratio;
-      const Rect thumb{track.x0, thumb_y, track.x1, thumb_y + thumb_h};
-      name_rect("controlbay/scrollbar/thumb", thumb);
-      fill_rect(dl, thumb.x0, thumb.y0, thumb.x1, thumb.y1, c.border_subtle);
-      fill_border(dl, thumb, c.border, 1.0f * s);
+      if (input_blocked) ImGui::BeginDisabled();
+      draw_scrollbar("controlbay/scrollbar", track, layout.content.h(), layout.content_height, layout.max_scroll,
+                     state.scroll_y, state.scrollbar, theme);
+      if (input_blocked) ImGui::EndDisabled();
     }
   }
 };

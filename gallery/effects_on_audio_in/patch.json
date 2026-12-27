@@ -5,8 +5,8 @@
   "tags": [
     "effects",
     "audio-in",
-    "stereo",
-    "delay"
+    "delay",
+    "filter"
   ],
   "notes": "Drive, swept filter, chorus, ping-pong delay and reverb on the Audio In signal.",
   "settings": {
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 81,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -26,13 +26,14 @@
       "type": "audio_in",
       "params": {},
       "pos": [
-        56,
-        56
+        48,
+        600
       ]
     },
     {
       "id": 2,
       "type": "lfo",
+      "label": "Sweep",
       "params": {
         "division": 10,
         "phase_offset": 0,
@@ -41,8 +42,8 @@
         "sync": 0
       },
       "pos": [
-        56,
-        180
+        312,
+        96
       ]
     },
     {
@@ -56,8 +57,8 @@
         "model": 0
       },
       "pos": [
-        428,
-        56
+        312,
+        480
       ]
     },
     {
@@ -71,8 +72,8 @@
         "slope": 1
       },
       "pos": [
-        800,
-        56
+        648,
+        240
       ]
     },
     {
@@ -87,8 +88,8 @@
         "rate": 0.3
       },
       "pos": [
-        1172,
-        56
+        984,
+        192
       ]
     },
     {
@@ -106,8 +107,8 @@
         "time": 0.375
       },
       "pos": [
-        1552,
-        56
+        1320,
+        96
       ]
     },
     {
@@ -117,28 +118,28 @@
         "buildup": 0.6,
         "damping": 0.4,
         "decay": 2.5,
-        "diffusion": 0.85,
+        "diffusion": 1,
         "mix": 0.22,
         "model": 1,
-        "modulation": 0.4,
+        "modulation": 0.256,
         "predelay": 0.02,
         "size": 0.55,
         "width": 0.9
       },
       "pos": [
-        1932,
-        56
+        1656,
+        48
       ]
     },
     {
       "id": 8,
       "type": "audio_out",
       "params": {
-        "gain": -0.536234609287888
+        "gain": 3.1
       },
       "pos": [
-        2312,
-        56
+        1992,
+        120
       ]
     }
   ],
@@ -184,17 +185,6 @@
       "to": {
         "module": 5,
         "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 4,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 5,
-        "inlet": "right"
       },
       "amount": 1
     },

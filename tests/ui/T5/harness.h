@@ -41,7 +41,7 @@ inline void host_begin(int width, int height) {
   io.ConfigInputTextCursorBlink = false;
   ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
   ImGui::SetNextWindowSize(ImVec2(float(width), float(height)));
-  ImGui::SetNextWindowFocus();
+  if (ImGui::GetFrameCount() < 4) ImGui::SetNextWindowFocus();
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
   ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
   ImGui::Begin("##pmo_t5_host", nullptr,
@@ -200,6 +200,7 @@ class Rig {
                std::string_view accent = "#C93B2B")
       : h_(width, height, dpi, mode, accent), ed_(pmo::Registry::global()), bay_(ed_, h_.theme(), h_.fonts()) {
     pmo::ensure_builtin_modules();
+    bay_.set_graphics_budget(1e9);
     h_.set_scene([this, width, height] { bay_.draw("patchbay", Rect{0.0f, 0.0f, float(width), float(height)}); });
     h_.settle();
   }

@@ -1,0 +1,1 @@
+A gliding plucked voice combining all six building blocks around a noise-struck Comb resonator. Hold samples an LFO on each note while Range sets the filter Cutoff and Compare with Math turns high samples and key pressure into resonant accents.

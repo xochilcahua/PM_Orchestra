@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Layered Drum Kit",
+  "name": "Snare Drum Physics",
   "author": "PM Orchestra",
   "tags": [
     "drums",
@@ -8,7 +8,7 @@
     "particles",
     "percussion"
   ],
-  "notes": "A layered kick, snare and hat hit from Modal membrane and Particles noise.",
+  "notes": "A Strike hits a Modal drum head, and the head itself shakes the Particles, as the wires under a real snare drum. The keyboard tunes the head: low keys are toms and kicks.",
   "settings": {
     "polyphony": 16,
     "mono": false,
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 71,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -28,42 +28,44 @@
         "bend_to_pitch": 1
       },
       "pos": [
-        56,
-        56
+        48,
+        384
       ]
     },
     {
       "id": 2,
       "type": "envelope",
+      "label": "Snare ADSR",
       "params": {
         "attack": 0.001,
         "attack_curve": 0,
-        "decay": 0.1,
+        "decay": 0.22,
         "decay_curve": 0,
         "delay": 0,
-        "release": 0.04,
+        "release": 0.12,
         "release_curve": 0,
         "sustain": 0,
-        "velocity_amount": 0.7
+        "velocity_amount": 0.5
       },
       "pos": [
-        344,
-        56
+        1320,
+        48
       ]
     },
     {
       "id": 3,
       "type": "particles",
+      "label": "Snare Wires",
       "params": {
-        "decay": 0.13,
-        "density": 20000,
-        "grain": 0.4,
-        "grain_decay": 0.002,
+        "decay": 0.12,
+        "density": 5000,
+        "grain": 0.7,
+        "grain_decay": 0.003,
         "level": 2
       },
       "pos": [
-        724,
-        56
+        984,
+        384
       ]
     },
     {
@@ -77,20 +79,21 @@
         "velocity_to_hardness": 1.2
       },
       "pos": [
-        344,
-        460
+        312,
+        312
       ]
     },
     {
       "id": 5,
       "type": "modal",
+      "label": "Drum Head",
       "params": {
         "b_ratio": 1,
         "coupling": 0,
-        "damping": 0.6,
-        "decay": 0.3,
+        "damping": 0.5,
+        "decay": 0.8,
         "modes": 7,
-        "pitch": 36,
+        "pitch": 6,
         "position": 0.3,
         "stretch": 0,
         "tone": 0.2,
@@ -105,8 +108,8 @@
         "name": "Membrane"
       },
       "pos": [
-        724,
-        316
+        648,
+        288
       ]
     },
     {
@@ -120,8 +123,8 @@
         "slope": 0
       },
       "pos": [
-        1104,
-        56
+        1320,
+        528
       ]
     },
     {
@@ -139,8 +142,8 @@
         "pan4": 0
       },
       "pos": [
-        1476,
-        56
+        1920,
+        240
       ]
     },
     {
@@ -150,8 +153,8 @@
         "max_tail": 1
       },
       "pos": [
-        56,
-        792
+        1392,
+        1008
       ]
     },
     {
@@ -170,19 +173,31 @@
         "width": 0.9
       },
       "pos": [
-        344,
-        792
+        1656,
+        912
       ]
     },
     {
       "id": 12,
       "type": "audio_out",
       "params": {
-        "gain": -4.015007407878795
+        "gain": -10.2
       },
       "pos": [
-        724,
-        792
+        1992,
+        1008
+      ]
+    },
+    {
+      "id": 13,
+      "type": "vca",
+      "label": "Snare VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1656,
+        384
       ]
     }
   ],
@@ -233,17 +248,6 @@
     },
     {
       "from": {
-        "module": 2,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 3,
-        "inlet": "shake"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
         "module": 1,
         "outlet": "pressure"
       },
@@ -283,28 +287,6 @@
       "to": {
         "module": 8,
         "inlet": "in"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 8,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 9,
-        "inlet": "in2_l"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 8,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 9,
-        "inlet": "in2_r"
       },
       "amount": 1
     },
@@ -391,10 +373,54 @@
         "outlet": "left"
       },
       "to": {
-        "module": 9,
-        "inlet": "in1_r"
+        "module": 3,
+        "inlet": "shake"
+      },
+      "amount": 8
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in"
       },
       "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 5,
+        "param": "pitch"
+      },
+      "amount": 0.5
     }
   ],
   "exposed": [
@@ -443,16 +469,16 @@
     {
       "module": 2,
       "param": "decay",
-      "label": "Envelope Decay",
+      "label": "Snare Length",
       "slot": 6,
-      "group": "Envelope"
+      "group": "Kit"
     },
     {
-      "module": 12,
-      "param": "gain",
-      "label": "Master",
+      "module": 9,
+      "param": "level2",
+      "label": "Snare Level",
       "slot": 7,
-      "group": "Output"
+      "group": "Kit"
     }
   ]
 }

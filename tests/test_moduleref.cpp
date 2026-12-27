@@ -12,7 +12,6 @@ namespace {
 using pmo::ModuleInfo;
 using pmo::ParamInfo;
 using pmo::PortInfo;
-using pmo::Taper;
 using pmo::Unit;
 
 constexpr PortInfo kStereoInlets[] = {{"left", "Left"}, {"right", "Right", 0}, {"pipe", "In | Pipe"}};
@@ -21,7 +20,7 @@ constexpr const char* kChoices[] = {"A | B", "Two", "Three"};
 constexpr ParamInfo kParams[] = {
     {"model", "Model | Choice", 0.0f, 2.0f, 1.0f, Unit::Choice, kChoices},
     {"gain", "Gain", -1.5f, 2.0f, 0.25f},
-    {"time", "Time", 0.0f, 30.0f, 0.01f, Unit::Seconds, {}, Taper::Fine},
+    {"time", "Time", 0.0f, 30.0f, 0.01f, Unit::Seconds, {}, pmo::Curve::middle(0.3f)},
 };
 constexpr ModuleInfo kFake = {"fake", "Fake", kStereoInlets, kStereoOutlets, kParams, "Utilities",
                              "Help | text"};
@@ -52,7 +51,7 @@ TEST_CASE("moduleref: fake Module lists inlets, outlets, parameters and Choices"
   CHECK(out.find("| `right` | Right |") != std::string::npos);
   CHECK(out.find("| `model` | Model \\| Choice | 0 .. 2 | Choice | 1 | Linear |") != std::string::npos);
   CHECK(out.find("| `gain` | Gain | -1.5 .. 2 | Plain | 0.25 | Linear |") != std::string::npos);
-  CHECK(out.find("| `time` | Time | 0 .. 30 | Seconds | 0.01 | Fine |") != std::string::npos);
+  CHECK(out.find("| `time` | Time | 0 .. 30 | Seconds | 0.01 | 0.3 at the middle |") != std::string::npos);
   CHECK(out.find("0 = A \\| B; 1 = Two; 2 = Three") != std::string::npos);
 }
 

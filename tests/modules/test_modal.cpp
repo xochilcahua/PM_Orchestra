@@ -667,7 +667,7 @@ TEST_CASE("modal: Inlet Outlets Parameters and Choices match Part 1") {
   CHECK(Modal::info.params[Modal::kBRatio].min == 0.25f);
   CHECK(Modal::info.params[Modal::kBRatio].max == 4.0f);
   CHECK(Modal::info.params[Modal::kBRatio].def == 1.0f);
-  CHECK(Modal::info.params[Modal::kBRatio].taper == pmo::Taper::Fine);
+  CHECK(Modal::info.params[Modal::kBRatio].curve == pmo::Curve::logarithmic());
   CHECK(std::string(Modal::info.params[Modal::kCoupling].id) == "coupling");
   CHECK(std::string(Modal::info.params[Modal::kCoupling].label) == "Coupling");
   CHECK(Modal::info.params[Modal::kCoupling].min == 0.0f);
@@ -1088,11 +1088,11 @@ TEST_CASE("modal: Parameter ranges and defaults match the contract") {
   CHECK(p[Modal::kPitch].min == 0.0f);
   CHECK(p[Modal::kPitch].max == 144.0f);
   CHECK(p[Modal::kPitch].def == 69.0f);
-  CHECK(p[Modal::kPitch].taper == pmo::Taper::Fine);
+  CHECK(p[Modal::kPitch].curve == pmo::Curve::core(0.0f, 120.0f));
   CHECK(p[Modal::kDecay].min == 0.001f);
   CHECK(p[Modal::kDecay].max == 60.0f);
   CHECK(p[Modal::kDecay].def == 1.0f);
-  CHECK(p[Modal::kDecay].taper == pmo::Taper::Fine);
+  CHECK(p[Modal::kDecay].curve == pmo::Curve::middle(1.0f));
   CHECK(p[Modal::kDamping].min == 0.0f);
   CHECK(p[Modal::kDamping].max == 3.0f);
   CHECK(p[Modal::kDamping].def == 0.0f);

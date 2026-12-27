@@ -3,12 +3,12 @@
   "name": "Flute Wind",
   "author": "PM Orchestra",
   "tags": [
+    "winds",
+    "flute",
     "physical-modeling",
-    "wind",
-    "blown",
-    "flute"
+    "blown"
   ],
-  "notes": "Blown's Jet model with airy breath noise and weak even partials.",
+  "notes": "The ADSR is the player's breath: it feeds Blown's Breath, because the air jet makes the tone. Turn Breath Noise up for a wooden flute and Tension from a round tone to a bright, edgy one.",
   "settings": {
     "polyphony": 16,
     "mono": false,
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 21,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -28,13 +28,14 @@
         "bend_to_pitch": 1
       },
       "pos": [
-        56,
-        56
+        48,
+        96
       ]
     },
     {
       "id": 2,
       "type": "envelope",
+      "label": "Breath ADSR",
       "params": {
         "attack": 0.07,
         "attack_curve": 0,
@@ -47,13 +48,14 @@
         "velocity_amount": 0.15
       },
       "pos": [
-        428,
-        56
+        384,
+        48
       ]
     },
     {
       "id": 3,
       "type": "lfo",
+      "label": "Vibrato",
       "params": {
         "division": 10,
         "phase_offset": 0,
@@ -62,8 +64,8 @@
         "sync": 0
       },
       "pos": [
-        56,
-        292
+        48,
+        312
       ]
     },
     {
@@ -71,8 +73,8 @@
       "type": "blown",
       "params": {
         "breath": 0,
-        "breath_noise": 0.3,
-        "brightness": 8,
+        "breath_noise": 0.18,
+        "brightness": 6,
         "level": 0.4,
         "model": 1,
         "pitch": 0,
@@ -80,8 +82,8 @@
         "tension": 0.5
       },
       "pos": [
-        808,
-        56
+        1056,
+        120
       ]
     },
     {
@@ -91,8 +93,8 @@
         "max_tail": 1
       },
       "pos": [
-        56,
-        636
+        1392,
+        264
       ]
     },
     {
@@ -102,28 +104,48 @@
         "buildup": 0.6,
         "damping": 0.4,
         "decay": 1.8,
-        "diffusion": 0.8,
+        "diffusion": 1,
         "mix": 0.18,
         "model": 1,
-        "modulation": 0.3,
+        "modulation": 0.108,
         "predelay": 0.01,
         "size": 0.5,
         "width": 0.85
       },
       "pos": [
-        344,
-        636
+        1656,
+        192
       ]
     },
     {
       "id": 7,
       "type": "audio_out",
       "params": {
-        "gain": -4.456077736901733
+        "gain": -10
       },
       "pos": [
-        724,
-        636
+        1992,
+        312
+      ]
+    },
+    {
+      "id": 8,
+      "type": "mixer",
+      "label": "Pitch + Vibrato",
+      "params": {
+        "level1": 0,
+        "level2": -26.02,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        720,
+        144
       ]
     }
   ],
@@ -164,17 +186,6 @@
     {
       "from": {
         "module": 1,
-        "outlet": "pitch"
-      },
-      "to": {
-        "module": 4,
-        "param": "pitch"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 1,
         "outlet": "pressure"
       },
       "to": {
@@ -182,17 +193,6 @@
         "param": "breath_noise"
       },
       "amount": 0.2
-    },
-    {
-      "from": {
-        "module": 3,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 4,
-        "param": "pitch"
-      },
-      "amount": 0.05
     },
     {
       "from": {
@@ -259,6 +259,39 @@
         "param": "level"
       },
       "amount": 0.8
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 4,
+        "param": "pitch"
+      },
+      "amount": 1
     }
   ],
   "exposed": [
@@ -312,11 +345,11 @@
       "group": "Space"
     },
     {
-      "module": 7,
-      "param": "gain",
-      "label": "Master",
+      "module": 8,
+      "param": "level2",
+      "label": "Vibrato",
       "slot": 7,
-      "group": "Output"
+      "group": "Wind"
     }
   ]
 }

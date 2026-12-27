@@ -15,6 +15,7 @@
 #include "engine/t13.h"
 #include "module_checks.h"
 #include "filter/filter.h"
+#include "../support/svf_worst_peak.h"
 
 using namespace pmot::module_checks;
 using pmo::testing::LaneSignals;
@@ -29,7 +30,6 @@ namespace {
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kQMin = 0.70710678118654752440;
 constexpr double kQMax = 12.0;
-constexpr double kPeak24Db = 15.848931924611134;
 
 double q_from_resonance(double r) { return kQMin * std::pow(kQMax / kQMin, r); }
 double note_from_hz(double hz) { return 69.0 + 12.0 * std::log2(hz / 440.0); }
@@ -554,9 +554,9 @@ TEST_CASE("filter: ports and Parameters match the ticket") {
   CHECK(std::string(slope.options[1]) == "24 dB");
   const auto& cutoff = params[size_t(Filter::kCutoff)];
   CHECK(cutoff.unit == pmo::Unit::Semitones);
-  CHECK(cutoff.taper == pmo::Taper::Fine);
+  CHECK(cutoff.curve == pmo::Curve::linear());
   CHECK(cutoff.min == 0.0f);
-  CHECK(cutoff.max == 127.0f);
+  CHECK(cutoff.max == 135.0f);
   const auto& res = params[size_t(Filter::kResonance)];
   CHECK(res.min == 0.0f);
   CHECK(res.max == 1.0f);
@@ -847,28 +847,55 @@ TEST_CASE("filter: Choices read Lane 0 correctly through the Engine with a Voice
   CHECK(std::abs(to_db(amp / 0.5) - to_db(ref)) <= 0.1);
 }
 
-TEST_CASE("filter: audio-rate Cutoff sweep at maximum Resonance and 24 dB stays bounded for 60 s") {
+namespace {
+
+double worst_peak(int mode, bool slope24, float fs, const LaneSignals& cutoff, const LaneSignals& resonance,
+                  const LaneSignals& gain) {
+  const int frames = std::min(int(cutoff[0].size()), 5 * int(fs));
+  return pmo::testing::svf_worst_peak(frames, [&](int n) {
+    const StageSpec stage = stage_spec(mode, slope24, resonance[0][size_t(n)], gain[0][size_t(n)]);
+    return std::vector<pmo::testing::SvfSection>(
+        size_t(stage.stages), pmo::testing::SvfSection::at(pmo::filter::mode_of(mode),
+                                                         cutoff[0][size_t(n)], fs, stage.q, stage.gain_db));
+  });
+}
+
+void check_peaks(const RigResult& r, const std::array<double, 4>& limits) {
+  for (size_t outlet = 0; outlet < 4; ++outlet) {
+    CAPTURE(outlet);
+    require_clean(r.outlets[outlet][0]);
+    CHECK(peak_abs(r.outlets[outlet]) <= limits[outlet]);
+  }
+}
+
+}
+
+TEST_CASE("filter: audio-rate Cutoff sweep at maximum Resonance stays below the worst peak of the ideal section for 60 s") {
   const float fs = 48000.0f;
   constexpr int kFrames = 60 * 48000;
-  const float lo = Filter::info.params[size_t(Filter::kCutoff)].min;
-  const float hi = Filter::info.params[size_t(Filter::kCutoff)].max;
-  const LaneSignals cutoff = cutoff_sweep(1, kFrames, fs, lo, hi, 1000.0);
+  const pmo::ParamInfo& range = Filter::info.params[size_t(Filter::kCutoff)];
+  const LaneSignals cutoff = cutoff_sweep(1, kFrames, fs, range.min, range.max, 1000.0);
   const LaneSignals noise = noise_lanes(1, kFrames, 424242);
   const LaneSignals sine = sine_at_cutoff(1, kFrames, fs, cutoff);
-  for (int mode = 0; mode < 9; ++mode) {
-    CAPTURE(mode);
-    const RigResult rn = run_filter(1, kFrames, fs, 16, mode, true, cutoff, 1.0f, 12.0f, noise);
-    CAPTURE(require_stable(rn, kPeak24Db));
-    const RigResult rs = run_filter(1, kFrames, fs, 16, mode, true, cutoff, 1.0f, 12.0f, sine);
-    CAPTURE(require_stable(rs, kPeak24Db));
-  }
+  const LaneSignals resonance = const_lanes(1, kFrames, 1.0f), gain = const_lanes(1, kFrames, 12.0f);
+  for (int mode = 0; mode < 9; ++mode)
+    for (const bool slope24 : {false, true}) {
+      CAPTURE(mode);
+      CAPTURE(slope24);
+      const std::array<double, 4> limits = {worst_peak(mode, slope24, fs, cutoff, resonance, gain),
+                                            worst_peak(kLP, slope24, fs, cutoff, resonance, gain),
+                                            worst_peak(kBP, slope24, fs, cutoff, resonance, gain),
+                                            worst_peak(kHP, slope24, fs, cutoff, resonance, gain)};
+      check_peaks(run_filter(1, kFrames, fs, 16, mode, slope24, cutoff, 1.0f, 12.0f, noise), limits);
+      check_peaks(run_filter(1, kFrames, fs, 16, mode, slope24, cutoff, 1.0f, 12.0f, sine), limits);
+    }
 }
 
 TEST_CASE("filter: 60 s stability with every Parameter moving at audio rate for both slopes and every Response") {
   const float fs = 48000.0f;
   constexpr int kFrames = 60 * 48000;
   const LaneSignals noise = noise_lanes(1, kFrames, 141414);
-  const LaneSignals cutoff = cutoff_sweep(1, kFrames, fs, 0.0, 127.0, 1000.0);
+  const LaneSignals cutoff = cutoff_sweep(1, kFrames, fs, 0.0, 135.0, 1000.0);
   LaneSignals resonance(1, std::vector<float>(size_t(kFrames)));
   LaneSignals gain(1, std::vector<float>(size_t(kFrames)));
   for (int i = 0; i < kFrames; ++i) {
@@ -889,8 +916,53 @@ TEST_CASE("filter: 60 s stability with every Parameter moving at audio rate for 
       rig.set_param(Filter::kCutoff, cutoff);
       rig.set_param(Filter::kResonance, resonance);
       rig.set_param(Filter::kGain, gain);
-      CAPTURE(require_stable(rig.run(kFrames), kPeak24Db));
+      check_peaks(rig.run(kFrames), {worst_peak(mode, slope24, fs, cutoff, resonance, gain),
+                                     worst_peak(kLP, slope24, fs, cutoff, resonance, gain),
+                                     worst_peak(kBP, slope24, fs, cutoff, resonance, gain),
+                                     worst_peak(kHP, slope24, fs, cutoff, resonance, gain)});
     }
+  }
+}
+
+TEST_CASE("filter: Cutoff up to its top is at most 3.5 dB louder than up to 127 when slow and 6 dB when fast") {
+  for (const float fs : {44100.0f, 48000.0f, 96000.0f}) {
+    const int frames = int(5.0f * fs) / 16 * 16;
+    const LaneSignals noise = noise_lanes(1, frames, 515151);
+    for (int mode = 0; mode < 9; ++mode)
+      for (const bool slope24 : {false, true})
+        for (const double rate : {5.0, 2903.0}) {
+          CAPTURE(fs);
+          CAPTURE(mode);
+          CAPTURE(slope24);
+          CAPTURE(rate);
+          const auto peak_up_to = [&](double top) {
+            const LaneSignals cutoff = cutoff_sweep(1, frames, fs, 0.0, top, rate);
+            return require_stable(run_filter(1, frames, fs, 16, mode, slope24, cutoff, 1.0f, 12.0f, noise), 1e3);
+          };
+          CHECK(peak_up_to(135.0) <= (rate < 10.0 ? 1.5 : 2.0) * peak_up_to(127.0));
+        }
+  }
+}
+
+TEST_CASE("filter: ringing dies when the input stops while Cutoff keeps moving fast up to its top") {
+  for (const float fs : {44100.0f, 48000.0f, 96000.0f}) {
+    const int second = int(fs) / 16 * 16;
+    LaneSignals burst = noise_lanes(1, 2 * second, 616161);
+    std::fill(burst[0].begin() + second, burst[0].end(), 0.0f);
+    for (int mode = 0; mode < 9; ++mode)
+      for (const bool slope24 : {false, true})
+        for (const double rate : {300.0, 2903.0, 7919.0}) {
+          CAPTURE(fs);
+          CAPTURE(mode);
+          CAPTURE(slope24);
+          CAPTURE(rate);
+          const LaneSignals cutoff = cutoff_sweep(1, 2 * second, fs, 60.0, 135.0, rate);
+          const RigResult r = run_filter(1, 2 * second, fs, 16, mode, slope24, cutoff, 1.0f, 12.0f, burst);
+          const std::vector<float>& out = r.outlets[0][0];
+          double late = 0.0;
+          for (int i = second + second / 2; i < 2 * second; ++i) late = std::max(late, std::abs(double(out[size_t(i)])));
+          CHECK(late < 1e-4);
+        }
   }
 }
 

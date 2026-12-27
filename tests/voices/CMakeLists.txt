@@ -14,7 +14,7 @@ function(pmo_add_voices_test name source)
   set_tests_properties(${name} PROPERTIES TIMEOUT 900)
 endfunction()
 
-foreach(_t inference lifetime guard lanes note_in voice_mix script determinism cpu cpu_sound cpu_audit alloc glide end_of_block mpe controllers)
+foreach(_t inference lifetime guard lanes note_in voice_mix script determinism cpu cpu_sound cpu_audit alloc glide end_of_block mpe controllers cut_click waiting_events)
   pmo_add_voices_test(voices_${_t} voices_${_t}.cpp)
 endforeach()
 

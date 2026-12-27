@@ -35,7 +35,7 @@ void release(WindowRig& rig) {
 
 }
 
-TEST_CASE("T16 open editor windows block Patch Bay controls and Control Bay deck bars underneath") {
+TEST_CASE("T16 an open editor blocks the Patch Bay underneath, and the Control Bay closes it and is free") {
   WindowRig rig(900, 600, 1.0f, ThemeMode::Light, "#C93B2B", 60, false);
   const std::string fixture = slurp_path(std::string(PMO_SOURCE_DIR) + "/tests/window/fixtures/modal_table.json");
   REQUIRE_FALSE(fixture.empty());
@@ -60,17 +60,17 @@ TEST_CASE("T16 open editor windows block Patch Bay controls and Control Bay deck
   rig.h().tap(ImGuiKey_1);
   rig.settle();
   REQUIRE(rig.app().bay() == Bay::Control);
-  REQUIRE(rig.has("modetable/close"));
+  CHECK_FALSE(rig.has("modetable/close"));
   REQUIRE(rig.has("controlbay/deck/pitch_bend/bar"));
   const Rect bar = rig.rect("controlbay/deck/pitch_bend/bar");
   press_at(rig, bar.x0 + bar.w() * 0.2f, bar.cy());
   rig.ui().mouse_move(bar.x0 + bar.w() * 0.85f, bar.cy());
   rig.ui().step();
   rig.ui().step();
-  CHECK_FALSE(rig.control().state().deck.dragging_pitch);
-  float pitch_value = 123.0f;
-  const bool changed = rig.controllers().take(pmo::Controller::PitchBend, pitch_value);
-  if (changed) CHECK(pitch_value == doctest::Approx(0.0f));
+  CHECK(rig.control().state().deck.dragging_pitch);
+  float pitch_value = 0.0f;
+  CHECK(rig.controllers().take(pmo::Controller::PitchBend, pitch_value));
+  CHECK(pitch_value > 0.0f);
   release(rig);
   CHECK_FALSE(rig.control().state().deck.dragging_pitch);
 
@@ -78,8 +78,10 @@ TEST_CASE("T16 open editor windows block Patch Bay controls and Control Bay deck
   REQUIRE(has_control);
   const char* target = "controlbay/control/0/svg";
   const Rect ctrl = rig.rect(target);
-  const std::string before = rig.ed().save();
+  const std::map<std::string, double> before = rig.ed().find_module(2)->params;
   press_at(rig, ctrl.cx(), ctrl.cy());
+  rig.ui().mouse_move(ctrl.cx(), ctrl.cy() - 20.0f);
+  rig.ui().step();
   release(rig);
-  CHECK(rig.ed().save() == before);
+  CHECK(rig.ed().find_module(2)->params.at("pitch") > before.at("pitch"));
 }

@@ -52,7 +52,7 @@ TEST_CASE("T16 new window: GL read-back screenshot shows named Patch Bay boxes")
   REQUIRE_FALSE(fixture.empty());
   GuiHost host;
   REQUIRE(host.plug.load_state(fixture));
-  REQUIRE(host.plug.host.registered_period == 16);
+  REQUIRE(host.plug.host.registers == 0);
   key_press(host.plug, host.view, ImGuiKey_N);
   fit_window(host.plug, host.view);
   for (int i = 0; i < 20; ++i) {
@@ -412,11 +412,11 @@ TEST_CASE("T16 new window: live Parameter edit matches the exact Engine Slot ren
   edited.l = out_l;
   edited.r = out_r;
   const size_t total_blocks = edited.blocks();
-  const AudioRun reference = render_plain_slot(fixture, total_blocks, edit_block, 0, 0.75);
+  const AudioRun reference = render_plain_slot(fixture, total_blocks, edit_block, 0, vca_gain_slot(0.5f));
   REQUIRE(any_equal_before(edited, reference, size_t(edit_block)));
   CHECK(peak_in_blocks(reference, 0, size_t(edit_block)) > 0.01);
   CHECK(first_diff_block(edited, reference) == edited.blocks());
-  const AudioRun unchanged = render_plain_slot(fixture, total_blocks, -1, 0, 0.75);
+  const AudioRun unchanged = render_plain_slot(fixture, total_blocks, -1, 0, vca_gain_slot(0.5f));
   CHECK(max_abs_diff(edited, unchanged, size_t(edit_block)) > 1e-3);
   note_log("t16_liveparam: edit_block=" + std::to_string(edit_block) + " gain=" +
            std::to_string(gain) + " blocks=" + std::to_string(total_blocks));
@@ -460,6 +460,14 @@ TEST_CASE("T16 new window: Mode Table edit changes Modal with no step above -40 
   }
   REQUIRE(have_open);
   probe->inject_mouse_pos(plug.p, open.cx(), open.cy());
+  tick();
+  probe->inject_mouse_button(plug.p, 0, true);
+  tick();
+  probe->inject_mouse_button(plug.p, 0, false);
+  RectF numbers;
+  for (int i = 0; i < 20 && !rect_of(plug, "modetable/tab/list", numbers); ++i) tick();
+  REQUIRE(rect_of(plug, "modetable/tab/list", numbers));
+  probe->inject_mouse_pos(plug.p, numbers.cx(), numbers.cy());
   tick();
   probe->inject_mouse_button(plug.p, 0, true);
   tick();
@@ -535,6 +543,8 @@ TEST_CASE("T16 new window: Mode Table edit preserves the table_a and table_b wra
   const auto* probe = plug.probe();
   pump_until_widget(plug, host.view, "patchbay/box/2/header/editor");
   click_widget(plug, host.view, "patchbay/box/2/header/editor");
+  pump_until_widget(plug, host.view, "modetable/tab/list");
+  click_widget(plug, host.view, "modetable/tab/list");
   pump_until_widget(plug, host.view, "modetable/ratio/0");
   RectF field;
   REQUIRE(rect_of(plug, "modetable/ratio/0", field));
@@ -603,6 +613,15 @@ TEST_CASE("T16 new window: picking a factory Wavetable changes the Wavetable sou
   probe->inject_mouse_button(plug.p, 0, true);
   tick();
   probe->inject_mouse_button(plug.p, 0, false);
+  RectF generated;
+  for (int i = 0; i < 20 && !rect_of(plug, "wavetable/category/generated", generated); ++i) tick();
+  REQUIRE(rect_of(plug, "wavetable/category/generated", generated));
+  probe->inject_mouse_pos(plug.p, generated.cx(), generated.cy());
+  tick();
+  probe->inject_mouse_button(plug.p, 0, true);
+  tick();
+  probe->inject_mouse_button(plug.p, 0, false);
+  for (int i = 0; i < 4; ++i) tick();
   RectF item;
   bool have_item = false;
   for (int i = 0; i < 20; ++i) {
@@ -732,6 +751,8 @@ TEST_CASE("T16 new window: open and save a Patch JSON file") {
   const std::string open_path = dir + "/t16_open_save_source.json";
   const std::string save_a = dir + "/t16_open_save_a.json";
   const std::string save_b = dir + "/t16_open_save_b.json";
+  std::remove(save_a.c_str());
+  std::remove(save_b.c_str());
   const std::string broken_path = dir + "/t16_open_save_broken.json";
   const std::string plugin_wav = dir + "/t16_open_save_plugin.wav";
   const std::string render_wav = dir + "/t16_open_save_render.wav";
@@ -746,6 +767,11 @@ TEST_CASE("T16 new window: open and save a Patch JSON file") {
   ui_settle(plug, host.view, 6);
   auto set_path = [&](const std::string& path) {
     RectF r;
+    if (!rect_of(plug, "file/path", r)) {
+      REQUIRE(rect_of(plug, "topbar/bay/seg/2", r));
+      inject_click(plug, host.view, r.cx(), r.cy());
+      ui_settle(plug, host.view, 2);
+    }
     REQUIRE_MESSAGE(rect_of(plug, "file/path", r), "file/path");
     inject_click(plug, host.view, r.cx(), r.cy());
     probe->inject_text(plug.p, path.c_str());
@@ -986,6 +1012,32 @@ TEST_CASE("T16 new window: open and close 20 times leaks no GL objects or ImGui 
   pmo_test_window_destroy(view);
 }
 
+TEST_CASE("T16 new window: Mac view callbacks during shutdown do not touch destroyed state") {
+  const std::string fixture = slurp(std::string(kFixtures) + "/window_v14.json");
+  REQUIRE_FALSE(fixture.empty());
+  Plugin plug;
+  REQUIRE(plug.load_state(fixture));
+  void* view = pmo_test_window_create(900, 600);
+  const auto* gui = plug.ext<clap_plugin_gui_t>(CLAP_EXT_GUI);
+  REQUIRE(gui->create(plug.p, CLAP_WINDOW_API_COCOA, false));
+  REQUIRE(gui->set_size(plug.p, 900, 600));
+  clap_window_t win{};
+  win.api = CLAP_WINDOW_API_COCOA;
+  win.cocoa = view;
+  REQUIRE(gui->set_parent(plug.p, &win));
+  REQUIRE(gui->show(plug.p));
+  for (int k = 0; k < 3; ++k) {
+    plug.fire_timer();
+    pmo_test_window_pump(view);
+  }
+  pmo_test_fire_mac_callbacks_on_pugl_removal(true);
+  gui->destroy(plug.p);
+  pmo_test_fire_mac_callbacks_on_pugl_removal(false);
+  CHECK(plug.probe()->live_imgui_contexts(plug.p) == 0);
+  CHECK(plug.probe()->live_gl_objects(plug.p) == 0);
+  pmo_test_window_destroy(view);
+}
+
 TEST_CASE("T16 new window: pugl recipe and Delete in a text field keeps the Module") {
   const std::string fixture = slurp(std::string(kFixtures) + "/window_v14.json");
   REQUIRE_FALSE(fixture.empty());
@@ -994,7 +1046,7 @@ TEST_CASE("T16 new window: pugl recipe and Delete in a text field keeps the Modu
   REQUIRE(plug.load_state(fixture));
   fit_window(plug, host.view);
   const auto* probe = plug.probe();
-  CHECK(plug.host.registered_period == 16);
+  CHECK(plug.host.registers == 0);
   ui_settle(plug, host.view, 4);
   CHECK(probe->swap_interval(plug.p) == 0);
   CHECK(probe->display_scale(plug.p) > 0.0f);

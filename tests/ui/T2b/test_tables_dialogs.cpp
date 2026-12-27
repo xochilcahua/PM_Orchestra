@@ -258,6 +258,14 @@ TEST_CASE("dialogs centre, colour by token, wrap text and handle click, Escape, 
   spec.danger = false;
   open_dialog(ds);
   h.settle();
+  h.key_tap(ImGuiKey_Enter);
+  CHECK(last == DialogResult::Confirm);
+  CHECK_FALSE(ds.open);
+
+  last = DialogResult::None;
+  open_dialog(ds);
+  h.settle();
+  h.key_tap(ImGuiKey_Tab);
   h.key_tap(ImGuiKey_Tab);
   h.key_tap(ImGuiKey_Enter);
   CHECK(last == DialogResult::Confirm);

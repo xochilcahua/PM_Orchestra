@@ -87,8 +87,10 @@ Json make_module_patch(const std::string& type, const Json& params, bool bypass)
     cable(2, "up", 3, "left");
     cable(2, "down", 3, "right");
   } else {
-    cable(1, "left", 2, "in");
-    cable(2, "out", 3, "left");
+    const pmo::RegistryEntry* entry = pmo::Registry::global().find(type);
+    REQUIRE(entry != nullptr);
+    if (!entry->info->inlets.empty()) cable(1, "left", 2, entry->info->inlets[0].id);
+    if (!entry->info->outlets.empty()) cable(2, entry->info->outlets[0].id, 3, "left");
   }
   return patch;
 }
@@ -283,6 +285,13 @@ bool is_skipped_for_sweep(std::string_view type) {
          type == "particles" || type == "strike" || type == "wavetable";
 }
 
+bool is_gate_or_pulse(std::string_view type) {
+  return type == "edge" || type == "clock" || type == "logic" || type == "chance" ||
+         type == "compare" || type == "rhythm" || type == "divider" || type == "counter" ||
+         type == "gate_length" || type == "gate_delay" || type == "timer" ||
+         type == "transport" || type == "quantizer" || type == "random";
+}
+
 std::vector<double> param_sweep_values(const pmo::ParamInfo& p) {
   const double lo = double(p.min);
   const double hi = double(p.max);
@@ -352,7 +361,6 @@ TEST_CASE("core bypass return: every other audio-input Module with silent input"
   for (const pmo::RegistryEntry& entry : pmo::Registry::global().entries()) {
     const std::string type(entry.info->type);
     if (!pmo::can_bypass(type) || is_skipped_for_sweep(type)) continue;
-    REQUIRE_FALSE(entry.info->inlets.empty());
 
     double worst_excess = -1.0;
     double worst_peak = 0.0;
@@ -387,7 +395,21 @@ TEST_CASE("core bypass return: every other audio-input Module with silent input"
         const PhaseStats s_return =
             run_phase(engine, kRate, return_frames, tail_frames, 0.0f, sample_pos, prev_left, true, {});
 
-        const double baseline = std::max(s_settle.tail_peak, s_bypass.tail_peak);
+        double baseline = std::max(s_settle.tail_peak, s_bypass.tail_peak);
+        bool ref_finite = true;
+        if (is_gate_or_pulse(type)) {
+          pmo::NodeCache ref_cache;
+          Json ref_json = make_module_patch(type, Json{{p.id, val}}, false);
+          pmo::CompileResult ref_compiled = compile_json(ref_json, kRate, ref_cache);
+          pmo::Engine ref_engine(std::move(ref_compiled.schedule));
+          int64_t ref_pos = 0;
+          float ref_prev = 0.0f;
+          const PhaseStats s_ref = run_phase(ref_engine, kRate,
+                                             settle_frames + bypass_frames + return_frames,
+                                             tail_frames, 0.0f, ref_pos, ref_prev, true, {});
+          baseline = std::max(baseline, s_ref.full_peak);
+          ref_finite = s_ref.all_finite;
+        }
         const double excess = s_return.full_peak - baseline;
         if (excess > worst_excess) {
           worst_excess = excess;
@@ -396,7 +418,7 @@ TEST_CASE("core bypass return: every other audio-input Module with silent input"
           worst_param = p.id;
           worst_value = val;
         }
-        CHECK((s_settle.all_finite && s_bypass.all_finite && s_return.all_finite));
+        CHECK((s_settle.all_finite && s_bypass.all_finite && s_return.all_finite && ref_finite));
         CHECK(s_return.full_peak <= baseline + kTolerance);
       }
     }

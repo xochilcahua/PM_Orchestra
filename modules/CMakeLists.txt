@@ -4,6 +4,45 @@ set(PMO_MODULE_NAMES
   voice_mix
   vca
   mixer
+  math
+  range
+  compare
+  hold
+  slew
+  comb
+  function
+  convert
+  values
+  accumulate
+  statistics
+  logic
+  select
+  route
+  edge
+  chance
+  clock
+  transport
+  divider
+  counter
+  timer
+  rhythm
+  gate_length
+  gate_delay
+  random
+  quantizer
+  follower
+  table
+  one_pole
+  crossfade
+  pan
+  mid_side
+  curve
+  sequencer
+  segments
+  expression
+  cc_in
+  scope
+  meter
   envelope
   noise
   lfo
@@ -21,6 +60,7 @@ set(PMO_MODULE_NAMES
   freq_shifter
   delay
   reverb
+  string
   modal
   strike
   particles
@@ -31,6 +71,7 @@ foreach(_name IN LISTS PMO_MODULE_NAMES)
   target_link_libraries(pmo_modules_${_name} PRIVATE pmo_core)
   target_include_directories(pmo_modules_${_name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 endforeach()
+target_sources(pmo_modules_expression PRIVATE expression/formula.cpp)
 target_include_directories(pmo_modules_wavetable PRIVATE ${CMAKE_SOURCE_DIR}/third_party/pocketfft)
 target_compile_definitions(pmo_modules_wavetable PRIVATE POCKETFFT_NO_MULTITHREADING POCKETFFT_CACHE_SIZE=0)
 set(_pmo_wavetable_factory_cpp "${CMAKE_CURRENT_BINARY_DIR}/wavetable_factory.cpp")

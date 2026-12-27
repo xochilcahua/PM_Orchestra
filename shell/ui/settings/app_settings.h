@@ -19,6 +19,8 @@ namespace pmo::ui {
 
 using gui::Rect;
 
+class NoteKeys;
+
 enum class HostMode { Standalone, Plugin };
 
 struct AppSettings {
@@ -26,6 +28,8 @@ struct AppSettings {
   std::string accent_light = "#C93B2B";
   std::string accent_dark = "#3B6EA5";
   int ui_scale = 100;
+  int layout_spacing = 50;
+  bool snap_to_grid = true;
   std::string storage_path = "~/Documents/PM Orchestra";
 
   std::string accent() const;
@@ -77,7 +81,9 @@ struct AppSettingsPanelState {
   std::map<std::string, DropdownState> audio_midi_dropdowns;
   std::string audio_midi_error;
   AccentPickerState accent;
-  ValueWidgetState ui_scale;
+  DropdownState ui_scale;
+  ValueWidgetState ui_scale_custom;
+  bool ui_scale_refused = false;
   FolderDialogState folder;
   TooltipState folder_tooltip;
   bool accent_drag_changed = false;
@@ -86,6 +92,8 @@ struct AppSettingsPanelState {
 struct AppSettingsCallbacks {
   std::function<void()> on_change;
   std::function<void()> on_commit;
+  std::function<bool()> choose_folder;
+  NoteKeys* note_keys = nullptr;
 };
 
 struct AppSettingsPanelResult {

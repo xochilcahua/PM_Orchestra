@@ -266,13 +266,13 @@ struct AnalogOscInfo {
   static constexpr PortInfo outlets[] = {{"out", "Out"}, {"phase", "Phase"}};
   static constexpr const char* unison_options[] = {"1", "2", "3", "4", "5", "6", "7"};
   static constexpr ParamInfo params[] = {
-      {"coarse", "Coarse", -48.0f, 127.0f, 0.0f, Unit::Semitones},
-      {"fine", "Fine", -100.0f, 100.0f, 0.0f, Unit::Plain},
+      {"coarse", "Coarse", -48.0f, 127.0f, 0.0f, Unit::Semitones, {}, Curve::core(-48.0f, 43.2f)},
+      {"fine", "Fine", -100.0f, 100.0f, 0.0f, Unit::Plain, {}, Curve::two_sided(20.0f)},
       {"shape", "Shape", 0.0f, 1.0f, 0.0f, Unit::Plain},
       {"pulse_width", "Pulse Width", 0.0f, 1.0f, 0.5f, Unit::Plain},
       {"fm_amount", "FM Amount", 0.0f, 4.0f, 1.0f, Unit::Plain},
       {"unison", "Unison", 0.0f, 6.0f, 0.0f, Unit::Choice, unison_options},
-      {"detune", "Detune", 0.0f, 100.0f, 10.0f, Unit::Plain}};
+      {"detune", "Detune", 0.0f, 100.0f, 10.0f, Unit::Plain, {}, Curve::middle(15.0f)}};
 };
 
 template <class Io>
@@ -508,7 +508,7 @@ inline void process_osc(const Io& io, OscState<std::remove_pointer_t<decltype(io
 }
 
 struct AnalogOscScalar : AnalogOscInfo {
-  static constexpr ModuleInfo info = {"analog_osc", "Analog Osc", inlets, outlets, params, "Oscillators", "Saw, triangle and pulse; sync; FM and PM; Unison 1-7."};
+  static constexpr ModuleInfo info = {"analog_osc", "Analog Osc", inlets, outlets, params, "Oscillators", "Saw, triangle and pulse; sync; FM and PM; Unison 1-7.", true};
   void prepare(const pmo::Setup& setup) { state_.prepare_state(setup.sample_rate); }
   void reset() { state_.reset_lanes(true); }
   void process(const pmo::LaneIo& io) { process_osc(io, state_); }
@@ -518,7 +518,7 @@ struct AnalogOscScalar : AnalogOscInfo {
 };
 
 struct AnalogOsc : AnalogOscInfo {
-  static constexpr ModuleInfo info = {"analog_osc", "Analog Osc", inlets, outlets, params, "Oscillators", "Saw, triangle and pulse; sync; FM and PM; Unison 1-7."};
+  static constexpr ModuleInfo info = {"analog_osc", "Analog Osc", inlets, outlets, params, "Oscillators", "Saw, triangle and pulse; sync; FM and PM; Unison 1-7.", true};
   void prepare(const pmo::Setup& setup) { state_.prepare_state(setup.sample_rate); }
   void reset(m4 lanes) { state_.reset_lanes(lanes); }
   void process(const pmo::GroupIo& io) { process_osc(io, state_); }

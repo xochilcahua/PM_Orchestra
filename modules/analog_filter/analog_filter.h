@@ -61,6 +61,14 @@
 
 namespace pmo::analog_filter {
 
+inline constexpr float kTransistorSpan = 0.8f;
+inline constexpr float kTransistorOnset = 0.56f;
+inline constexpr float kTransistorSettle = 0.14f;
+inline constexpr float kSallenKeyOctaves = -4.328085122666891f;
+inline constexpr float kSallenKeySpan = 2.146889f;
+inline constexpr float kDiodeDriveOctaves = 3.0f;
+inline constexpr float kDiodeLevelOctaves = -1.4f;
+
 inline int choice_of(float v) { return int(v); }
 inline int choice_of(f4 v) { return int(v[0]); }
 
@@ -305,14 +313,21 @@ struct AnalogState {
     k35.reset_lanes(lanes);
   }
 
+  static T limited_cutoff(T cutoff_note, T resonance) {
+    const T high_resonance = math::min(math::max((resonance - T(0.25f)) * T(4.0f), T(0.0f)), T(1.0f));
+    return math::min(cutoff_note, T(135.0f) - T(8.0f) * high_resonance);
+  }
+
   void set_transistor(T cutoff_note, T resonance, T drive) {
-    const T res = math::min(math::max(resonance, T(0.0f)), T(1.0f));
+    const T res = math::min(math::max(resonance, T(0.0f)), T(1.0f)) * T(kTransistorSpan);
     const T drv = math::min(math::max(drive, T(0.0f)), T(1.0f));
-    T fc = math::note_to_freq(cutoff_note);
+    T fc = math::note_to_freq(limited_cutoff(cutoff_note, res));
     const T corr_cents = T(20.0f) * math::exp2(fc * T(-0.0007213475f));
     const T tune = math::exp2(corr_cents * T(0.0008333333f));
     const T one_minus_res = T(1.0f) - res;
-    const T res_scale = T(1.0f) + T(0.29f) * one_minus_res * one_minus_res;
+    T below_onset = math::min(math::max((T(kTransistorOnset) - res) * T(1.0f / kTransistorSettle), T(0.0f)), T(1.0f));
+    below_onset = below_onset * below_onset * (T(3.0f) - T(2.0f) * below_onset);
+    const T res_scale = T(1.0f) + T(0.29f) * one_minus_res * one_minus_res * below_onset;
     fc = fc * tune * res_scale;
     fc = math::min(math::max(fc, T(5.0f)), T(sample_rate * 0.425f));
     const T wc = fc * T(1.57079632679f) * T(inv_sr);
@@ -364,22 +379,21 @@ struct AnalogState {
     const T rp = res * res * res;
     const T resmax = T(17.0f) + T(3.0f) * (T(440.0f) / (T(440.0f) + fc));
     diode.resonance = T(0.7f) + (resmax - T(0.7f)) * rp;
-    const T drive_input = T(1.0f) + T(3.0f) * drv;
+    const T drive_input = math::exp2(drv * T(kDiodeDriveOctaves));
     diode.drive = (diode.resonance * T(0.5f) + T(1.0f)) * drive_input;
     diode.post_multiply =
-        (T(1.0f) + T(0.65f) * (T(440.0f) / (T(440.0f) + fc))) /
-        math::exp2(math::log2(drive_input) * T(0.5f));
+        (T(1.0f) + T(0.65f) * (T(440.0f) / (T(440.0f) + fc))) * math::exp2(drv * T(kDiodeLevelOctaves));
   }
 
   void set_k35(T cutoff_note, T resonance, T drive) {
     const T res = math::min(math::max(resonance, T(0.0f)), T(1.0f));
     const T drv = math::min(math::max(drive, T(0.0f)), T(1.0f));
-    T fc = math::note_to_freq(cutoff_note);
+    T fc = math::note_to_freq(limited_cutoff(cutoff_note, res));
     fc = math::min(math::max(fc, T(5.0f)), T(sample_rate * 0.3f));
     const T g = math::tan_pi(fc * T(inv_sr));
     const T gp1 = T(1.0f) + g;
     k35.g = g / gp1;
-    const T mk = T(0.01f) + T(2.04f) * res;
+    const T mk = T(0.01f) + T(kSallenKeySpan) * (T(1.0f) - math::exp2(res * T(kSallenKeyOctaves)));
     k35.mk = mk;
     k35.lb = (mk - mk * k35.g) / gp1;
     k35.hb = T(-1.0f) / gp1;
@@ -405,7 +419,7 @@ struct AnalogInfo {
   static constexpr const char* model_options[] = {"Transistor", "Diode", "Sallen-Key"};
   static constexpr ParamInfo params[] = {
       {"model", "Model", 0.0f, 2.0f, 0.0f, Unit::Choice, model_options},
-      {"cutoff", "Cutoff", 0.0f, 127.0f, 69.0f, Unit::Semitones, {}, Taper::Fine},
+      {"cutoff", "Cutoff", 0.0f, 135.0f, 69.0f, Unit::Semitones, {}},
       {"resonance", "Resonance", 0.0f, 1.0f, 0.0f, Unit::Plain},
       {"drive", "Drive", 0.0f, 1.0f, 0.0f, Unit::Plain}};
 };

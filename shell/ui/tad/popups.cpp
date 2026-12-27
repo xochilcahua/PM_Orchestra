@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <tad/fill.h>
+#include <tad/focus.h>
 #include <tad/popups.h>
+#include <tad/popup_layer.h>
 
 #include <tad/icons.h>
+#include <tad/shadow.h>
+#include <tad/shortcut.h>
 #include <tad/tokens.h>
 
 #include <imgui.h>
@@ -67,36 +72,14 @@ float clampf(float v, float lo, float hi) {
 bool point_in(const Rect& r, const ImVec2& p) { return p.x >= r.x0 && p.x < r.x1 && p.y >= r.y0 && p.y < r.y1; }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void outline_rect_solid(ImDrawList* dl, const Rect& r, Color c, float thickness) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + thickness, c);
-  fill_rect(dl, r.x0, r.y1 - thickness, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + thickness, r.x0 + thickness, r.y1 - thickness, c);
-  fill_rect(dl, r.x1 - thickness, r.y0 + thickness, r.x1, r.y1 - thickness, c);
+  fill::outline(dl, r, c, thickness);
 }
 
 void fill_border(ImDrawList* dl, const Rect& r, Color c, float t) { outline_rect_solid(dl, r, c, t); }
-
-void draw_shadow(ImDrawList* dl, const Rect& r, const Theme& theme, bool popover) {
-  const Tokens& t = kTokens;
-  const float s = theme.scale();
-  const float dx = float(popover ? t.shadow.popover_flat.dx : t.shadow.element_flat.dx) * s;
-  const float dy = float(popover ? t.shadow.popover_flat.dy : t.shadow.element_flat.dy) * s;
-  fill_rect(dl, r.x0 + dx, r.y0 + dy, r.x1 + dx, r.y1 + dy, theme.colors().color.shadow_offset);
-}
-
-void draw_focus_ring(ImDrawList* dl, const Rect& r, const Theme& theme) {
-  const float s = theme.scale();
-  const float off = 1.0f * s;
-  const float t = 2.0f * s;
-  const Color c = theme.colors().color.accent;
-  fill_rect(dl, r.x0 - off - t, r.y0 - off - t, r.x1 + off + t, r.y0 - off, c);
-  fill_rect(dl, r.x0 - off - t, r.y1 + off, r.x1 + off + t, r.y1 + off + t, c);
-  fill_rect(dl, r.x0 - off - t, r.y0 - off, r.x0 - off, r.y1 + off, c);
-  fill_rect(dl, r.x1 + off, r.y0 - off, r.x1 + off + t, r.y1 + off, c);
-}
 
 void draw_icon(ImDrawList* dl, IconCategory category, const char* name, float x, float y, float size, Color c) {
   if (name == nullptr || name[0] == '\0') return;
@@ -204,6 +187,23 @@ int first_menu_index(const std::vector<MenuItem>& items) {
   return -1;
 }
 
+constexpr ImGuiID kPopupFrame = 0x504d4f50;
+
+ImGuiStorage* memory_of_this_window() {
+  if (ImGui::GetCurrentContext() == nullptr) return nullptr;
+  ImGuiWindow* always_there = ImGui::FindWindowByName("Debug##Default");
+  return always_there != nullptr ? &always_there->StateStorage : nullptr;
+}
+
+}
+
+void mark_popup_open() {
+  if (ImGuiStorage* memory = memory_of_this_window()) memory->SetInt(kPopupFrame, ImGui::GetFrameCount());
+}
+
+bool any_popup_open() {
+  const ImGuiStorage* memory = memory_of_this_window();
+  return memory != nullptr && memory->GetInt(kPopupFrame, INT_MIN) >= ImGui::GetFrameCount() - 1;
 }
 
 bool draw_button(const char* id, const Rect& rect, const char* label, ButtonVariant variant, const Theme& theme,
@@ -226,17 +226,11 @@ bool draw_button(const char* id, const Rect& rect, const char* label, ButtonVari
     pressed = ImGui::InvisibleButton("##button", ImVec2(rect.w(), rect.h()), ImGuiButtonFlags_EnableNav);
     hovered = ImGui::IsItemHovered();
     active = ImGui::IsItemActive();
-    focused = ImGui::IsItemFocused();
+    focused = keyboard_focused();
     ImGui::PopID();
   }
-  const float dx = float(kTokens.shadow.element_flat.dx) * s;
-  const float dy = float(kTokens.shadow.element_flat.dy) * s;
-  if (active) {
-    fill_rect(dl, rect.x0 + s, rect.y0 + s, rect.x1 + s, rect.y1 + s, c.shadow_offset);
-  } else {
-    fill_rect(dl, rect.x0 + dx, rect.y0 + dy, rect.x1 + dx, rect.y1 + dy, c.shadow_offset);
-  }
-  const Rect draw_rect = active ? Rect{rect.x0 + s, rect.y0 + s, rect.x1 + s, rect.y1 + s} : rect;
+  if (!active) draw_shadow(dl, rect, kTokens.shadow.element_flat, theme);
+  const Rect draw_rect = active ? shadow_rect(rect, kTokens.shadow.pressed_flat, s) : rect;
   Color bg = c.button_primary_bg;
   Color fg = c.button_primary_text;
   Color bd = c.border;
@@ -248,7 +242,7 @@ bool draw_button(const char* id, const Rect& rect, const char* label, ButtonVari
     fg = c.button_secondary_text;
   } else if (variant == ButtonVariant::Accent) {
     bg = hovered ? c.accent_hover : c.accent;
-    fg = c.ink_inverted;
+    fg = strongest_ink_on(c.accent);
     bd = bg;
   } else {
     bg = c.button_disabled_bg;
@@ -262,7 +256,7 @@ bool draw_button(const char* id, const Rect& rect, const char* label, ButtonVari
   const ImVec2 ts = text_size(fonts.mono_bold, sz, text);
   const float tw = ts.x;
   const bool has_icon = icon != nullptr && icon[0] != '\0';
-  const float total = tw + (has_icon ? icon_sz + gap : 0.0f);
+  const float total = tw + (has_icon ? icon_sz + (text.empty() ? 0.0f : gap) : 0.0f);
   float tx = draw_rect.x0 + (draw_rect.w() - total) * 0.5f;
   const float ty = draw_rect.y0 + (draw_rect.h() - ts.y) * 0.5f;
   if (has_icon) {
@@ -308,7 +302,7 @@ bool draw_checkbox(const char* id, const Rect& rect, const char* label, bool* ch
   ImGui::PushID(id);
   ImGui::SetCursorScreenPos(ImVec2(rect.x0, rect.y0));
   pressed = ImGui::InvisibleButton("##checkbox", ImVec2(rect.w(), rect.h()), ImGuiButtonFlags_EnableNav);
-  focused = ImGui::IsItemFocused();
+  focused = keyboard_focused();
   ImGui::PopID();
   if (focused) draw_focus_ring(dl, rect, theme);
   if (pressed && checked != nullptr) {
@@ -337,7 +331,7 @@ bool draw_switcher(const char* id, const Rect& rect, const std::vector<std::stri
   const Color fg_secondary = col(c.button_secondary_text);
   const Color fg_primary = col(c.button_primary_text);
   const Color bd = col(c.border);
-  draw_shadow(dl, rect, theme, false);
+  draw_shadow(dl, rect, kTokens.shadow.element_flat, theme);
   fill_rect(dl, rect.x0, rect.y0, rect.x1, rect.y1, bg_secondary);
   pmo::gui::name_rect(id, rect);
   bool changed = false;
@@ -353,7 +347,7 @@ bool draw_switcher(const char* id, const Rect& rect, const std::vector<std::stri
       ImGui::SetCursorScreenPos(ImVec2(sr.x0, sr.y0));
       pressed = ImGui::InvisibleButton("##segment", ImVec2(sr.w(), sr.h()), ImGuiButtonFlags_EnableNav);
       hovered = ImGui::IsItemHovered();
-      focused = ImGui::IsItemFocused();
+      focused = keyboard_focused();
       ImGui::PopID();
       ImGui::PopID();
     }
@@ -426,7 +420,7 @@ bool draw_stepper(const char* id, const Rect& rect, int* value, int min, int max
   }
   const bool editing_now = state.editing && !disabled;
 
-  draw_shadow(dl, rect, theme, false);
+  draw_shadow(dl, rect, kTokens.shadow.element_flat, theme);
   fill_rect(dl, rect.x0, rect.y0, rect.x1, rect.y1, bg_panel);
   fill_rect(dl, minus_rect.x0, minus_rect.y0, minus_rect.x1, minus_rect.y1, bg_button);
   fill_rect(dl, plus_rect.x0, plus_rect.y0, plus_rect.x1, plus_rect.y1, bg_button);
@@ -458,7 +452,7 @@ bool draw_stepper(const char* id, const Rect& rect, int* value, int min, int max
     ImGui::PushID(id);
     ImGui::SetCursorScreenPos(ImVec2(minus_rect.x0, minus_rect.y0));
     minus_pressed = ImGui::InvisibleButton("minus", ImVec2(minus_rect.w(), minus_rect.h()), ImGuiButtonFlags_EnableNav);
-    minus_focused = ImGui::IsItemFocused();
+    minus_focused = keyboard_focused();
     char buf[64] = {};
     if (editing_now) {
       const size_t n = std::min<size_t>(state.buffer.size(), sizeof(buf) - 1);
@@ -473,9 +467,8 @@ bool draw_stepper(const char* id, const Rect& rect, int* value, int min, int max
       ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(pad_x, pad_y));
       ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
       ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
-      ImGui::PushStyleColor(ImGuiCol_FrameBg, to_vec4(c.panel));
-      ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, to_vec4(c.surface_elevated));
-      ImGui::PushStyleColor(ImGuiCol_FrameBgActive, to_vec4(c.surface_elevated));
+      fill::KeepColor keep(dl);
+      fill::push_input_frame("##input", val_rect, c.panel, c.surface_elevated);
       ImGui::PushStyleColor(ImGuiCol_Border, to_vec4(state.invalid ? c.status_error : c.accent));
       ImGui::PushStyleColor(ImGuiCol_Text, to_vec4(state.invalid ? c.status_error : c.ink));
       ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, to_vec4(c.accent));
@@ -488,7 +481,7 @@ bool draw_stepper(const char* id, const Rect& rect, int* value, int min, int max
       input_return = ImGui::InputText("##input", buf, sizeof buf,
                                       ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
       state.buffer = buf;
-      val_focused = ImGui::IsItemFocused();
+      val_focused = keyboard_focused();
       input_deactivated = ImGui::IsItemDeactivated();
       ImGui::PopStyleColor(6);
       ImGui::PopStyleVar(3);
@@ -498,11 +491,11 @@ bool draw_stepper(const char* id, const Rect& rect, int* value, int min, int max
     } else {
       ImGui::SetCursorScreenPos(ImVec2(val_rect.x0, val_rect.y0));
       val_pressed = ImGui::InvisibleButton("val", ImVec2(val_rect.w(), val_rect.h()), ImGuiButtonFlags_EnableNav);
-      val_focused = ImGui::IsItemFocused();
+      val_focused = keyboard_focused();
     }
     ImGui::SetCursorScreenPos(ImVec2(plus_rect.x0, plus_rect.y0));
     plus_pressed = ImGui::InvisibleButton("plus", ImVec2(plus_rect.w(), plus_rect.h()), ImGuiButtonFlags_EnableNav);
-    plus_focused = ImGui::IsItemFocused();
+    plus_focused = keyboard_focused();
     ImGui::PopID();
     if (minus_focused) draw_focus_ring(dl, minus_rect, theme);
     if (val_focused && !editing_now) draw_focus_ring(dl, val_rect, theme);
@@ -607,18 +600,17 @@ bool draw_dropdown(const char* id, const Rect& rect, const std::vector<std::stri
     if (was_open) ImGui::PushID("open_trigger");
     if (!was_open && state.request_focus) {
       ImGui::SetKeyboardFocusHere();
-      ImGui::SetNavCursorVisible(true);
       state.request_focus = false;
     }
     ImGui::SetCursorScreenPos(ImVec2(rect.x0, rect.y0));
     pressed = ImGui::InvisibleButton("trigger", ImVec2(rect.w(), rect.h()), ImGuiButtonFlags_EnableNav);
     hovered = ImGui::IsItemHovered();
-    focused = ImGui::IsItemFocused();
+    focused = keyboard_focused();
     if (was_open) ImGui::PopID();
     ImGui::PopID();
   }
 
-  draw_shadow(dl, rect, theme, false);
+  draw_shadow(dl, rect, kTokens.shadow.element_flat, theme);
   fill_rect(dl, rect.x0, rect.y0, rect.x1, rect.y1, hovered && !disabled ? col(c.surface_elevated) : bg_panel);
   fill_border(dl, rect, bd, border);
   const float sz = sz_micro;
@@ -649,6 +641,7 @@ bool draw_dropdown(const char* id, const Rect& rect, const std::vector<std::stri
     if (!state.open) {
       state.open = true;
       just_opened = true;
+      state.opening.arm();
       state.active = n > 0 ? std::clamp(selected == nullptr ? 0 : *selected, 0, n - 1) : 0;
       state.scroll_first = 0;
     } else {
@@ -657,6 +650,8 @@ bool draw_dropdown(const char* id, const Rect& rect, const std::vector<std::stri
     }
   }
   if (!state.open || n == 0) return false;
+  mark_popup_open();
+  state.opening.update();
 
   float max_content = 0.0f;
   for (const auto& opt : options) max_content = std::max(max_content, text_width(fonts.mono_bold, sz_micro, upper(opt)));
@@ -694,37 +689,43 @@ bool draw_dropdown(const char* id, const Rect& rect, const std::vector<std::stri
   if (state.open) {
     const ImGuiID owner = ImGui::GetID(id);
     for (const ImGuiKey key : {ImGuiKey_UpArrow, ImGuiKey_DownArrow, ImGuiKey_Home, ImGuiKey_End, ImGuiKey_Escape,
-                               ImGuiKey_Enter, ImGuiKey_Space})
+                               ImGuiKey_Enter, ImGuiKey_Space, ImGuiKey_Tab})
       ImGui::SetKeyOwner(key, owner);
     const ImVec2 mouse = ImGui::GetIO().MousePos;
+    ImGui::SetKeyOwner(ImGuiKey_MouseWheelY, owner);
+    if (just_opened) {
+      state.wheel_rest = 0.0f;
+      ensure_scroll_visible(state, state.active, shown_rows, n);
+    }
     if (point_in(popup, mouse) && ImGui::GetIO().MouseWheel != 0.0f) {
-      const float wheel = ImGui::GetIO().MouseWheel;
-      state.scroll_first -= wheel > 0.0f ? 1 : -1;
-      state.scroll_first = std::clamp(state.scroll_first, 0, max_scroll);
+      state.wheel_rest -= ImGui::GetIO().MouseWheel * kWheelLinePixels / row_h;
+      const int rows = int(state.wheel_rest);
+      state.wheel_rest -= float(rows);
+      state.scroll_first = std::clamp(state.scroll_first + rows, 0, max_scroll);
     }
     if (!just_opened) {
-      if (ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
+      if (state.opening.pressed(ImGuiKey_UpArrow)) {
 
         state.active = std::max(0, state.active - 1);
         ensure_scroll_visible(state, state.active, shown_rows, n);
       }
-      if (ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
+      if (state.opening.pressed(ImGuiKey_DownArrow)) {
         state.active = std::min(n - 1, state.active + 1);
         ensure_scroll_visible(state, state.active, shown_rows, n);
       }
-      if (ImGui::IsKeyPressed(ImGuiKey_Home)) {
+      if (state.opening.pressed(ImGuiKey_Home)) {
         state.active = 0;
         ensure_scroll_visible(state, state.active, shown_rows, n);
       }
-      if (ImGui::IsKeyPressed(ImGuiKey_End)) {
+      if (state.opening.pressed(ImGuiKey_End)) {
         state.active = n - 1;
         ensure_scroll_visible(state, state.active, shown_rows, n);
       }
-      if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+      if (state.opening.pressed(ImGuiKey_Escape)) {
         state.open = false;
         return false;
       }
-      if (ImGui::IsKeyPressed(ImGuiKey_Enter) && state.active >= 0 && state.active < n) {
+      if (state.opening.enter() && state.active >= 0 && state.active < n) {
         state.activated = true;
         if (selected != nullptr && *selected != state.active) {
           *selected = state.active;
@@ -736,7 +737,9 @@ bool draw_dropdown(const char* id, const Rect& rect, const std::vector<std::stri
     }
   }
 
-  draw_shadow(dl, popup, theme, true);
+  const PopupLayer layer((base + "/popup").c_str(), popup, PopupKeys::StayWithOpener);
+  dl = layer.draw_list();
+  draw_shadow(dl, popup, kTokens.shadow.popover_flat, theme);
   fill_rect(dl, popup.x0, popup.y0, popup.x1, popup.y1, c.panel);
   fill_border(dl, popup, c.border, border);
   const int first = state.scroll_first;
@@ -777,17 +780,10 @@ bool draw_dropdown(const char* id, const Rect& rect, const std::vector<std::stri
   }
   if (has_scrollbar) {
     const Rect sb{popup.x1 - border - scroll_w, popup.y0 + border, popup.x1 - border, popup.y1 - border};
-    pmo::gui::name_rect((base + "/scrollbar").c_str(), sb);
-    fill_rect(dl, sb.x0, sb.y0, sb.x1, sb.y1, c.bg);
-    const float track_h = std::max(1.0f, sb.h());
-    const float thumb_h = std::min(track_h, std::max(16.0f * s, track_h * float(shown_rows) / float(n)));
-    const float max_scroll_f = float(std::max(1, n - shown_rows));
-    const float progress = float(state.scroll_first) / max_scroll_f;
-    const float ty0 = sb.y0 + progress * (track_h - thumb_h);
-    const Rect thumb{sb.x0, ty0, sb.x1, ty0 + thumb_h};
-    pmo::gui::name_rect((base + "/scrollbar/thumb").c_str(), thumb);
-    fill_rect(dl, thumb.x0, thumb.y0, thumb.x1, thumb.y1, c.border_subtle);
-    fill_border(dl, thumb, c.border, border);
+    float first_row = float(state.scroll_first);
+    if (draw_scrollbar((base + "/scrollbar").c_str(), sb, sb.h(), sb.h() * float(n) / float(shown_rows),
+                       float(max_scroll), first_row, state.scrollbar, theme))
+      state.scroll_first = std::clamp(int(std::lround(first_row)), 0, max_scroll);
   }
   if (option_clicked) {
     state.activated = true;
@@ -800,7 +796,7 @@ bool draw_dropdown(const char* id, const Rect& rect, const std::vector<std::stri
     return changed;
   }
   const ImVec2 mouse = ImGui::GetIO().MousePos;
-  if (!just_opened && ImGui::IsMouseClicked(0) && !point_in(popup, mouse) && !point_in(rect, mouse)) {
+  if (!just_opened && state.opening.clicked() && !point_in(popup, mouse) && !point_in(rect, mouse)) {
     state.open = false;
     state.request_focus = true;
   }
@@ -809,6 +805,7 @@ bool draw_dropdown(const char* id, const Rect& rect, const std::vector<std::stri
 
 void open_context_menu(ContextMenuState& state, float x, float y) {
   state.open = true;
+  state.opening.arm();
   state.x = x;
   state.y = y;
   state.active = 0;
@@ -822,6 +819,8 @@ void close_context_menu(ContextMenuState& state) {
 bool draw_context_menu(const char* id, ContextMenuState& state, const std::vector<MenuItem>& items, const Theme& theme,
                        const FontSet& fonts, const Rect& viewport) {
   if (!state.open) return false;
+  mark_popup_open();
+  state.opening.update();
   enable_nav();
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const ColorTokens& c = theme.colors().color;
@@ -837,7 +836,7 @@ bool draw_context_menu(const char* id, ContextMenuState& state, const std::vecto
   for (const auto& it : items) {
     if (it.separator) continue;
     float w = text_width(fonts.mono_bold, sz_label, upper(it.label));
-    if (!it.shortcut.empty()) w += gap_shortcut + text_width(fonts.mono, sz_label, upper(it.shortcut));
+    if (!it.shortcut.empty()) w += gap_shortcut + shortcut_width(fonts.mono, sz_label, upper(it.shortcut));
     max_content = std::max(max_content, w);
   }
   const float width = std::max(215.0f * s, max_content + 2.0f * pad_x + 2.0f * border);
@@ -848,7 +847,7 @@ bool draw_context_menu(const char* id, ContextMenuState& state, const std::vecto
   clamp_box(x, y, width, height, viewport, 8.0f * s);
   const Rect menu{x, y, x + width, y + height};
   pmo::gui::name_rect(id, menu);
-  draw_shadow(dl, menu, theme, true);
+  draw_shadow(dl, menu, kTokens.shadow.popover_flat, theme);
   fill_rect(dl, menu.x0, menu.y0, menu.x1, menu.y1, c.panel);
 
   int active = state.active;
@@ -884,31 +883,33 @@ bool draw_context_menu(const char* id, ContextMenuState& state, const std::vecto
     dl->PopClipRect();
     if (!it.shortcut.empty()) {
       const std::string sc = upper(it.shortcut);
-      const ImVec2 ss = text_size(fonts.mono, sz_label, sc);
-      dl->AddText(fonts.mono, sz_label, ImVec2(ir.x1 - pad_x - ss.x, ir.y0 + (ir.h() - ss.y) * 0.5f),
-                  to_u32(c.ink_muted), sc.c_str());
+      const float w = shortcut_width(fonts.mono, sz_label, sc);
+      const float h = text_size(fonts.mono, sz_label, sc).y;
+      draw_shortcut(dl, fonts.mono, sz_label, ImVec2(ir.x1 - pad_x - w, ir.y0 + (ir.h() - h) * 0.5f),
+                    to_u32(c.ink_muted), sc);
     }
     cy += item_h;
   }
   fill_border(dl, menu, c.border, border);
 
   const ImGuiID menu_owner = ImGui::GetID(id);
-  for (const ImGuiKey key : {ImGuiKey_UpArrow, ImGuiKey_DownArrow, ImGuiKey_Escape, ImGuiKey_Enter, ImGuiKey_Space})
+  for (const ImGuiKey key : {ImGuiKey_UpArrow, ImGuiKey_DownArrow, ImGuiKey_Escape, ImGuiKey_Enter, ImGuiKey_Space,
+                             ImGuiKey_Tab})
     ImGui::SetKeyOwner(key, menu_owner);
-  if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+  if (state.opening.pressed(ImGuiKey_Escape)) {
     close_context_menu(state);
     return false;
   }
-  if (ImGui::IsKeyPressed(ImGuiKey_UpArrow)) active = next_menu_index(items, active, -1);
-  if (ImGui::IsKeyPressed(ImGuiKey_DownArrow)) active = next_menu_index(items, active, +1);
+  if (state.opening.pressed(ImGuiKey_UpArrow)) active = next_menu_index(items, active, -1);
+  if (state.opening.pressed(ImGuiKey_DownArrow)) active = next_menu_index(items, active, +1);
   state.active = active;
-  if (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_Space)) {
+  if (state.opening.enter() || state.opening.pressed(ImGuiKey_Space)) {
     if (active >= 0 && active < int(items.size()) && !items[size_t(active)].separator) {
       activated = true;
       activated_index = active;
     }
   }
-  if (ImGui::IsMouseClicked(0)) {
+  if (state.opening.clicked()) {
     bool hit_item = false;
     for (size_t i = 0; i < items.size(); ++i) {
       if (items[i].separator) continue;
@@ -963,7 +964,7 @@ void draw_tooltip_box(const char* id, const TooltipState& state, const Theme& th
   const TooltipLayout layout = layout_tooltip(state.text, theme, fonts);
   const Rect r = state.rect;
   pmo::gui::name_rect(id, r);
-  draw_shadow(dl, r, theme, false);
+  draw_shadow(dl, r, kTokens.shadow.element_flat, theme);
   fill_rect(dl, r.x0, r.y0, r.x1, r.y1, c.panel);
   fill_border(dl, r, c.border, kTokens.stroke.border * s);
   float y = r.y0 + kTokens.stroke.border * s + pad_y;

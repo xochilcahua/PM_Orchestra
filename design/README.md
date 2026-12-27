@@ -71,7 +71,7 @@ The add-Module menu uses these groups. Each Module's box shows its Inlets, Outle
 | Utilities | **VCA** | Gain; also ring modulation and tremolo. |
 | | **Mixer** | Four stereo channels with level and pan. |
 
-String (ticket #35) is postponed to v2 and parked in `parked/string/`.
+String (ticket #35) is back in the build for v2: `docs/modules/string.md`.
 
 Typical box sizes: a small Module (VCA) has 2 Inlets, 1 Outlet, 1 Parameter; a large one (Modal, Compressor) has 6-10 Inlets, 2-3 Outlets and 10-16 Parameters. Design for both, and for Patches of 5 to 60 Modules.
 

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include <pmo/gui/ui.h>
+#include <tad/opening_input.h>
 #include <tad/font.h>
 #include <tad/icons.h>
+#include <tad/scroll.h>
 #include <tad/theme.h>
 
 #include <functional>
@@ -41,8 +43,11 @@ struct DropdownState {
   bool open = false;
   int active = 0;
   int scroll_first = 0;
+  float wheel_rest = 0.0f;
+  ScrollbarDrag scrollbar;
   bool request_focus = false;
   bool activated = false;
+  OpeningInput opening;
 };
 
 bool draw_dropdown(const char* id, const Rect& rect, const std::vector<std::string>& options, int* selected,
@@ -63,6 +68,7 @@ struct ContextMenuState {
   float x = 0.0f;
   float y = 0.0f;
   int active = 0;
+  OpeningInput opening;
 };
 
 void open_context_menu(ContextMenuState& state, float x, float y);
@@ -82,5 +88,8 @@ void place_tooltip(TooltipState& state, std::string_view text, float x, float y,
 void draw_tooltip_box(const char* id, const TooltipState& state, const Theme& theme, const FontSet& fonts);
 void draw_tooltip(const char* id, TooltipState& state, const Rect& target, std::string_view text, const Theme& theme,
                   const FontSet& fonts, const Rect& viewport);
+
+void mark_popup_open();
+bool any_popup_open();
 
 }

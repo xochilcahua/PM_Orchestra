@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <pmo/patch.h>
 
+#include "engine/bypass.h"
+
 #include <cmath>
 #include <iterator>
 #include <limits>
@@ -204,7 +206,11 @@ struct Reader {
     if (!modules.emplace(m.id, entry).second)
       fail(where + ".id", std::to_string(m.id) + " is already used by another Module; ids must be unique");
     if (const auto v = take(j, "label")) m.label = to_string(*v, where + ".label");
-    if (const auto v = take(j, "bypass")) m.bypass = to_bool(*v, where + ".bypass");
+    if (const auto v = take(j, "bypass")) {
+      m.bypass = to_bool(*v, where + ".bypass");
+      if (*m.bypass && bypass_rule_for(m.type).kind == BypassKind::Forbidden)
+        fail(where + ".bypass", "Module " + name(m.id) + " cannot be bypassed");
+    }
     if (const auto v = take(j, "density")) {
       const std::string text = to_string(*v, where + ".density");
       if (const auto e = match_enum<ModuleDensity>(*v, kModuleDensities)) m.density = *e;

@@ -7,6 +7,7 @@
 #include <patchbay/patchbay.h>
 #include <pmo/gui/golden.h>
 #include <tad/font.h>
+#include <tad/shortcut.h>
 #include <tad/theme.h>
 
 #include <algorithm>
@@ -104,8 +105,15 @@ void build_page(WindowRig& rig, Page page) {
   REQUIRE(rig.h().has("topbar/unsaved_tooltip"));
 }
 
+struct ScopedMacSymbols {
+  bool previous = mac_shortcut_symbols();
+  explicit ScopedMacSymbols(bool enabled) { set_mac_shortcut_symbols(enabled); }
+  ~ScopedMacSymbols() { set_mac_shortcut_symbols(previous); }
+};
+
 void golden_shot(const std::string& name, Page page, int width, int height, float dpi, ThemeMode mode,
                  const char* accent) {
+  const ScopedMacSymbols mac_symbols(true);
   WindowRig rig(width, height, dpi, mode, accent);
   build_page(rig, page);
   const Rect viewport{0.0f, 0.0f, float(width), float(height)};

@@ -19,6 +19,7 @@
 #include <vector>
 
 #include "additive/additive.h"
+#include "knob_steps.h"
 #include "module_checks.h"
 
 using namespace pmot::module_checks;
@@ -146,7 +147,8 @@ double signed_sine_amplitude(const std::vector<float>& x, size_t start, size_t l
 
 std::array<double, 24> spectrum_expected(double centroid, double slope, double bumps, int count) {
   const double raw_slope = slope * (1.0 - 0.6 * bumps);
-  const double slope_p = 0.01 + 1.99 * raw_slope * raw_slope * raw_slope;
+  const double steep = 1.0 - (1.0 - 0.01 - 0.995 / 4.0) * std::exp2(0.8 * (0.5 - raw_slope));
+  const double slope_p = raw_slope > 0.5 ? steep : 0.01 + 0.995 * raw_slope * raw_slope;
   const double bumps_p = 16.0 * bumps * bumps;
   const double n = double(count - 1);
   const double margin = (1.0 / slope_p - 1.0) / (1.0 + bumps_p);
@@ -343,6 +345,54 @@ TEST_CASE("additive: measured harmonic amplitudes match the spectrum function at
       CHECK(std::fabs(db_of(measured) - db_of(want)) <= 0.1);
     }
   }
+}
+
+TEST_CASE("additive: every tenth of Slope thins the spectrum up to a single harmonic") {
+  const auto neighbour_db = [](float slope, float bumps) {
+    float gains[24];
+    pmo::additive::spectrum_targets<float>(0.0f, slope, bumps, 24, gains);
+    float sum = 0.0f;
+    for (int i = 1; i < 24; ++i) sum += gains[i] * gains[i];
+    return 10.0 * std::log10(double(sum) / double(gains[0] * gains[0]) + 1e-12);
+  };
+  double before = neighbour_db(0.0f, 0.0f);
+  for (int step = 1; step <= 10; ++step) {
+    const double now = neighbour_db(float(step) / 10.0f, 0.0f);
+    CAPTURE(step);
+    CHECK(now < before - 0.2);
+    CHECK(now > -66.0);
+    before = now;
+  }
+  CHECK(before < -40.0);
+}
+
+TEST_CASE("additive: the first tenth of Slope is heard with 24 harmonics and with 8 drawbars") {
+  for (int count : {8, 24}) {
+    const auto edge_db = [count](float slope) {
+      float gains[24];
+      pmo::additive::spectrum_targets<float>(0.5f, slope, 0.0f, count, gains);
+      return 20.0 * std::log10(double(gains[0]) / double(gains[count / 2]));
+    };
+    CAPTURE(count);
+    CHECK(edge_db(0.1f) < edge_db(0.0f) - (count == 24 ? 3.0 : 1.5));
+  }
+}
+
+TEST_CASE("additive: no Centroid falls silent at any Slope") {
+  for (int count : {8, 12, 24})
+    for (float bumps : {0.0f, 0.5f})
+      for (float slope = 0.0f; slope <= 1.0f; slope += 0.125f)
+        for (int step = 0; step <= 200; ++step) {
+          float gains[24];
+          pmo::additive::spectrum_targets<float>(float(step) / 200.0f, slope, bumps, count, gains);
+          float sum = 0.0f;
+          for (int i = 0; i < count; ++i) sum += gains[i];
+          CAPTURE(count);
+          CAPTURE(bumps);
+          CAPTURE(slope);
+          CAPTURE(step);
+          CHECK(sum > 0.5f);
+        }
 }
 
 TEST_CASE("additive: nothing above Nyquist and exact fade from 1 kHz to 10 kHz") {

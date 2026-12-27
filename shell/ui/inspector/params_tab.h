@@ -21,16 +21,21 @@ struct InspectorHooks {
   std::function<void(std::string_view)> error;
   std::function<void(std::string_view)> toast;
   std::function<float(uint32_t, float, float, float, const Theme&, const FontSet&)> bypass_row;
+  std::function<float(float, float, float, const gui::Rect&, const Theme&, const FontSet&)> layout_row;
   std::function<float(const gui::Rect&)> draw_patch_tab;
   std::function<float(const gui::Rect&)> draw_settings_tab;
+  std::function<float(const gui::Rect&)> draw_info_tab;
+  std::function<float(const gui::Rect&)> draw_create_tab;
 };
 
-enum class InspectorBay { Patch, Control };
+enum class InspectorBay { Patch, Control, Preset };
 enum class InspectorTab { Parameters, Patch, Settings };
+enum class PresetTab { Info, Create, Settings };
 
 struct InspectorState {
   InspectorBay bay = InspectorBay::Patch;
   InspectorTab tab = InspectorTab::Parameters;
+  PresetTab preset_tab = PresetTab::Info;
   int selected_cable = -1;
   std::set<uint32_t> selected_modules;
   uint32_t open_editor_module = 0;
@@ -49,7 +54,8 @@ struct InlineValueState {
   bool drag_moved = false;
   float drag_start_x = 0.0f;
   float drag_start_y = 0.0f;
-  double drag_start_norm = 0.0;
+  double drag_norm = 0.0;
+  float drag_last_y = 0.0f;
   bool last_click_valid = false;
   double last_click_time = -1.0e9;
   float last_click_x = 0.0f;
@@ -62,6 +68,7 @@ struct ParamsTabState {
   std::map<std::string, InlineValueState> inline_values;
   std::map<std::string, StepperState> steppers;
   std::map<std::string, DropdownState> dropdowns;
+  TooltipState modulation_tooltip;
 };
 
 bool cable_is_feedback(const Patch& patch, size_t index);

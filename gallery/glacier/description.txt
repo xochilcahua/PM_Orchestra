@@ -1,0 +1,1 @@
+A slow evolving pad where every Voice drifts through its own Frames of a harmonic Wavetable. A random LFO in each Voice moves the wave and the place in the stereo picture, so held chords never repeat.

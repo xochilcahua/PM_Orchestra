@@ -23,7 +23,7 @@ inline constexpr float kCanvasZoomMax = 1.85f;
 inline constexpr float kCanvasZoomFitMax = 1.25f;
 inline constexpr float kCanvasFitPadding = 48.0f;
 inline constexpr float kCanvasLodMid = 0.65f;
-inline constexpr float kCanvasLodFar = 0.48f;
+inline constexpr float kCanvasLodFar = 0.36f;
 inline constexpr float kCanvasModuleHeaderHeight = 26.0f;
 inline constexpr float kCanvasPortSize = 9.0f;
 inline constexpr float kCanvasPortRowPitch = 16.0f;
@@ -36,6 +36,8 @@ struct CanvasPoint {
   float x = 0.0f;
   float y = 0.0f;
 };
+
+inline constexpr CanvasPoint kPointerInset{80.0f, 24.0f};
 
 struct CanvasSize {
   float width = 0.0f;

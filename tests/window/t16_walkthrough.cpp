@@ -64,7 +64,7 @@ bool wait_widget(Plugin& plug, void* view, const char* name, int max_ticks = 40)
 }
 
 void click_when_ready(Plugin& plug, void* view, const char* name) {
-  REQUIRE_MESSAGE(wait_widget(plug, view, name), name);
+  REQUIRE_MESSAGE(wait_widget(plug, view, name), std::string(name));
   click_widget(plug, view, name);
 }
 
@@ -107,6 +107,24 @@ void scroll_to_widget(Plugin& plug, void* view, const char* name) {
   FAIL("could not scroll to " << name);
 }
 
+void choose_ui_scale(Plugin& plug, void* view, int option) {
+  const auto name = [](int i) { return "settings/app/ui_scale/option/" + std::to_string(i); };
+  scroll_to_widget(plug, view, "settings/app/ui_scale");
+  click_when_ready(plug, view, "settings/app/ui_scale");
+  for (int turn = 0; turn < 40; ++turn) {
+    ui_settle(plug, view, 1);
+    RectF r;
+    if (rect_of(plug, name(option).c_str(), r)) break;
+    int shown = 0;
+    while (shown < 9 && !rect_of(plug, name(shown).c_str(), r)) ++shown;
+    REQUIRE(shown < 9);
+    plug.probe()->inject_mouse_pos(plug.p, r.cx(), r.cy());
+    plug.probe()->inject_mouse_wheel(plug.p, 0.0f, shown < option ? -1.0f : 1.0f);
+    ui_tick(plug, view);
+  }
+  click_when_ready(plug, view, name(option).c_str());
+}
+
 void type_into_widget(Plugin& plug, void* view, const char* name, const char* text) {
   scroll_to_widget(plug, view, name);
   click_when_ready(plug, view, name);
@@ -130,8 +148,7 @@ TEST_CASE("T16 real window walkthrough: both bays, Inspector, both settings page
     fit_window(plug, host.view);
     const auto* probe = plug.probe();
     REQUIRE(probe->rendered_frames(plug.p) > 0);
-    for (const char* name : {"topbar", "topbar/bay/seg/0", "topbar/bay/seg/1", "topbar/bay/seg/2", "file/path",
-                             "file/open", "file/save", "inspector", "inspector/tabs_switcher/seg/0",
+    for (const char* name : {"topbar", "topbar/bay/seg/0", "topbar/bay/seg/1", "topbar/bay/seg/2", "inspector", "inspector/tabs_switcher/seg/0",
                              "inspector/tabs_switcher/seg/1", "inspector/tabs_switcher/seg/2",
                              "patchbay/box/1", "patchbay/box/2", "patchbay/box/3"})
       CHECK_MESSAGE(probe->widget_rect(plug.p, name, nullptr, nullptr, nullptr, nullptr), name);
@@ -213,8 +230,8 @@ TEST_CASE("T16 real window walkthrough: both bays, Inspector, both settings page
     RectF top100;
     REQUIRE(probe->widget_rect(plug.p, "topbar", nullptr, nullptr, nullptr, nullptr));
     REQUIRE(rect_of(plug, "topbar", top100));
-    for (int scale : {75, 150, 200, 100}) {
-      type_into_widget(plug, host.view, "settings/app/ui_scale/value", std::to_string(scale).c_str());
+    for (const auto& [scale, option] : {std::pair{75, 0}, std::pair{150, 5}, std::pair{200, 7}, std::pair{100, 2}}) {
+      choose_ui_scale(plug, host.view, option);
       ui_settle(plug, host.view, 4);
       RectF top;
       REQUIRE(rect_of(plug, "topbar", top));
@@ -281,6 +298,7 @@ TEST_CASE("T16 host: every edit kind marks state dirty, unused keys change nothi
   REQUIRE(plug.load_state(wave));
   fit_window(plug, host.view);
   click_when_ready(plug, host.view, "patchbay/box/1/header/editor");
+  click_when_ready(plug, host.view, "wavetable/category/generated");
   CHECK(wait_widget(plug, host.view, "wavetable/item/formants"));
   const int dirty_data = dirty();
   const uint64_t rev_data = probe->edit_revision(plug.p);
@@ -306,6 +324,8 @@ TEST_CASE("T16 host: every edit kind marks state dirty, unused keys change nothi
   const std::string valid_path = out_dir + "/t16_dirty_open.json";
   write_text(valid_path, slurp(std::string(kFixtures) + "/controlbay.json"));
   RectF path;
+  click_when_ready(plug, host.view, "topbar/bay/seg/2");
+  ui_settle(plug, host.view, 2);
   REQUIRE(rect_of(plug, "file/path", path));
   inject_click(plug, host.view, path.cx(), path.cy());
   ui_settle(plug, host.view, 1);
@@ -315,6 +335,7 @@ TEST_CASE("T16 host: every edit kind marks state dirty, unused keys change nothi
   click_when_ready(plug, host.view, "file/open");
   ui_settle(plug, host.view, 3);
   CHECK(dirty() > dirty_loaded);
+  click_when_ready(plug, host.view, "topbar/bay/seg/1");
   REQUIRE(wait_widget(plug, host.view, "patchbay/box/1"));
 
   const std::string saved_control = plug.save_state();
@@ -348,7 +369,7 @@ TEST_CASE("T16 host: automation changes a control while the user drags it") {
   probe->inject_mouse_pos(plug.p, knob.cx(), knob.cy() - 18.0f);
   ui_tick(plug, host.view);
   EventList events;
-  events.slot_value(0, 0, 0.75);
+  events.slot_value(0, 0, vca_gain_slot(0.5f));
   std::vector<float> l(kBlock), r(kBlock);
   plug.process(uint32_t(kBlock), events, l.data(), r.data(), 0);
   ui_settle(plug, host.view, 3);
@@ -417,6 +438,8 @@ TEST_CASE("T16 host: 200 automation ticks preserve every user gesture") {
     size_t cables_before = 0;
     size_t cables_after = 0;
     std::string cables;
+    int last_cable_from = 0;
+    std::string last_cable_to;
     double attack_before = 0.0;
     double attack_after = 0.0;
     double typed_cutoff = 0.0;
@@ -523,6 +546,8 @@ TEST_CASE("T16 host: 200 automation ticks preserve every user gesture") {
     const auto after_cables = nlohmann::json::parse(plug.save_state()).at("cables");
     out.cables_after = after_cables.size();
     out.cables = after_cables.dump();
+    out.last_cable_from = after_cables.back().at("from").at("module").get<int>();
+    out.last_cable_to = after_cables.back().at("to").value("param", "");
 
     click_auto("topbar/bay/seg/0");
     double attack_before = 0.0;
@@ -556,13 +581,13 @@ TEST_CASE("T16 host: 200 automation ticks preserve every user gesture") {
     auto_tick();
     auto_tick();
     auto_tick();
-    probe->inject_key(plug.p, int(ImGuiMod_Ctrl), true);
+    probe->inject_key(plug.p, int(ImGuiMod_Super), true);
     auto_tick();
     probe->inject_key(plug.p, int(ImGuiKey_A), true);
     auto_tick();
     probe->inject_key(plug.p, int(ImGuiKey_A), false);
     auto_tick();
-    probe->inject_key(plug.p, int(ImGuiMod_Ctrl), false);
+    probe->inject_key(plug.p, int(ImGuiMod_Super), false);
     auto_tick();
     probe->inject_text(plug.p, "8");
     auto_tick();
@@ -618,8 +643,10 @@ TEST_CASE("T16 host: 200 automation ticks preserve every user gesture") {
   CHECK(automated.pitch_released == doctest::Approx(baseline.pitch_released).epsilon(1e-6));
   CHECK(automated.cutoff_knob != doctest::Approx(automated.cutoff_before));
   CHECK(automated.cutoff_knob == doctest::Approx(baseline.cutoff_knob).epsilon(1e-9));
-  CHECK(baseline.cables_after == baseline.cables_before + 1);
-  CHECK(automated.cables_after == automated.cables_before + 1);
+  CHECK(baseline.cables_after == baseline.cables_before);
+  CHECK(automated.cables_after == automated.cables_before);
+  CHECK(baseline.last_cable_from == 1);
+  CHECK(baseline.last_cable_to == "gain");
   CHECK(automated.cables == baseline.cables);
   CHECK(automated.attack_after != doctest::Approx(automated.attack_before));
   CHECK(automated.attack_after == doctest::Approx(baseline.attack_after).epsilon(1e-9));

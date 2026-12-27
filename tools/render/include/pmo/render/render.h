@@ -23,6 +23,7 @@ struct Request {
   double tempo = 120.0;
   int host_buffer = 512;
   bool random_host_buffer = false;
+  bool clap_beats = false;
   bool dump_schedule = false;
 };
 

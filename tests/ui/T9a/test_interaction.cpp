@@ -142,6 +142,8 @@ TEST_CASE("T9a controls edit real Parameters and select real Control Slots") {
   const double before_tick = rig.ed().patch().modules[0].params.at("resonance");
   const Rect track = rig.rect("controlbay/control/2/track");
   rig.click(track.x0 + track.w() * 0.75f, track.cy());
+  CHECK(rig.ed().patch().modules[0].params.at("resonance") == doctest::Approx(before_tick));
+  rig.drag(track.x0 + 10.0f, track.cy(), track.x0 + 10.0f + track.w() * 0.75f, track.cy());
   rig.settle();
   CHECK(rig.ed().patch().modules[0].params.at("resonance") != doctest::Approx(before_tick));
   CHECK(rig.ed().patch().modules[0].params.at("resonance") > 0.4);
@@ -246,7 +248,7 @@ TEST_CASE("T9a inspector covers no controls at 800x500 and collapsed content sti
   }
   rig.app().set_inspector_open(false);
   rig.settle();
-  CHECK(rig.layout().content.x1 == doctest::Approx(776.0f));
+  CHECK(rig.layout().content.x1 == doctest::Approx(748.0f));
   CHECK(rig.layout().inspector_open == false);
 }
 

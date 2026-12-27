@@ -608,3 +608,26 @@ TEST_CASE("patch_fields: broken new field values fail with a specific message an
     CHECK(pmo::save_patch(p) == before);
   }
 }
+
+TEST_CASE("patch_fields: load_patch refuses forbidden Bypass without changing the Patch") {
+  pmo::ensure_builtin_modules();
+  pmo::Patch p;
+  must_load(full_document(), p);
+  const std::string before = pmo::save_patch(p);
+  for (const char* type : {"audio_in", "audio_out", "note_in", "voice_mix"}) {
+    CAPTURE(type);
+    const std::string bad =
+        std::string(R"({"format":1,"modules":[{"id":1,"type":")") + type + R"(","bypass":true}]})";
+    pmo::LoadResult r;
+    REQUIRE_NOTHROW(r = pmo::load_patch(bad, pmo::Registry::global(), p));
+    CHECK_FALSE(r.ok);
+    CAPTURE(r.error);
+    CHECK(r.error.find("cannot be bypassed") != std::string::npos);
+    CHECK(pmo::save_patch(p) == before);
+    pmo::Patch allowed;
+    const std::string good =
+        std::string(R"({"format":1,"modules":[{"id":1,"type":")") + type + R"(","bypass":false}]})";
+    const pmo::LoadResult ok = pmo::load_patch(good, pmo::Registry::global(), allowed);
+    CHECK_MESSAGE(ok.ok, ok.error);
+  }
+}

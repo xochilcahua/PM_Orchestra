@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <tad/focus.h>
 #include <tad/tables.h>
 
 #include <tad/tokens.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 
@@ -35,25 +37,11 @@ std::string upper(std::string_view s) {
 }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border_solid(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
-}
-
-void draw_focus_ring(ImDrawList* dl, const Rect& r, const Theme& theme) {
-  const float s = theme.scale();
-  const float off = 1.0f * s;
-  const float t = 2.0f * s;
-  const Color c = theme.colors().color.accent;
-  fill_rect(dl, r.x0 - off - t, r.y0 - off - t, r.x1 + off + t, r.y0 - off, c);
-  fill_rect(dl, r.x0 - off - t, r.y1 + off, r.x1 + off + t, r.y1 + off + t, c);
-  fill_rect(dl, r.x0 - off - t, r.y0 - off, r.x0 - off, r.y1 + off, c);
-  fill_rect(dl, r.x1 + off, r.y0 - off, r.x1 + off + t, r.y1 + off, c);
+  fill::outline(dl, r, c, t);
 }
 
 std::string cell_text(const TableData& data, int r, int c) {
@@ -191,9 +179,7 @@ bool draw_table(const char* id, const Rect& rect, TableData& data, const TableEd
         const float pad_y = std::max(0.0f, (input.h() - fr) * 0.5f - border);
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(5.0f * s, pad_y));
         ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-        ImGui::PushStyleColor(ImGuiCol_FrameBg, to_vec4(c.panel));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, to_vec4(c.surface_elevated));
-        ImGui::PushStyleColor(ImGuiCol_FrameBgActive, to_vec4(c.surface_elevated));
+        fill::push_input_frame("##input", input, c.panel, c.surface_elevated);
         ImGui::PushStyleColor(ImGuiCol_Text, to_vec4(state.invalid ? c.status_error : c.ink));
         ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, to_vec4(c.accent));
         ImGui::SetCursorScreenPos(ImVec2(input.x0, input.y0));
@@ -277,7 +263,7 @@ bool draw_table(const char* id, const Rect& rect, TableData& data, const TableEd
       ImGui::PushID(col);
       ImGui::SetCursorScreenPos(ImVec2(cell.x0, cell.y0));
       pressed = ImGui::InvisibleButton("cell", ImVec2(cell.w(), cell.h()), ImGuiButtonFlags_EnableNav);
-      focused = ImGui::IsItemFocused();
+      focused = keyboard_focused();
       ImGui::PopID();
       ImGui::PopID();
       ImGui::PopID();

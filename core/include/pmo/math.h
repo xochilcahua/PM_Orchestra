@@ -18,6 +18,8 @@ inline float select(bool m, float a, float b) { return m ? a : b; }
 inline float min(float a, float b) { return a < b ? a : b; }
 inline float max(float a, float b) { return a > b ? a : b; }
 inline float abs(float a) { return std::fabs(a); }
+inline float sqrt(float a) { return std::sqrt(a); }
+inline f4 sqrt(f4 a) { return f4(simde_mm_sqrt_ps(a.v)); }
 inline float floor(float a) {
 #if defined(__SSE4_1__)
   return simde_mm_cvtss_f32(simde_mm_floor_ss(simde_mm_setzero_ps(), simde_mm_set_ss(a)));
@@ -193,6 +195,27 @@ template <class T> PMO_MATH_HOT T tanh_t(T x) {
   return select(x < T(0.0f), -t, t);
 }
 
+template <class T> PMO_MATH_HOT T atan_t(T x) {
+  const T a = abs(x);
+  const auto r2 = a > T(2.414213562373095f);
+  const auto r1 = a > T(0.414213562373095f);
+  const T z1 = (a - T(1.0f)) / (a + T(1.0f));
+  const T z2 = T(-1.0f) / max(a, T(1.0f));
+  const T z = select(r2, z2, select(r1, z1, a));
+  const T offset = select(r2, T(float(kPi * 0.5)), select(r1, T(float(kPi * 0.25)), T(0.0f)));
+  const T z2_sq = z * z;
+  T p = T(float(-1.0 / 15.0));
+  p = p * z2_sq + T(float(1.0 / 13.0));
+  p = p * z2_sq + T(float(-1.0 / 11.0));
+  p = p * z2_sq + T(float(1.0 / 9.0));
+  p = p * z2_sq + T(float(-1.0 / 7.0));
+  p = p * z2_sq + T(float(1.0 / 5.0));
+  p = p * z2_sq + T(float(-1.0 / 3.0));
+  p = p * z2_sq + T(1.0f);
+  const T res = offset + p * z;
+  return select(x < T(0.0f), -res, res);
+}
+
 }
 
 PMO_MATH_HOT float exp2(float x) { return detail::exp2_t(x); }
@@ -207,6 +230,8 @@ PMO_MATH_HOT float tan_pi(float x) { return detail::tan_pi_t(x); }
 PMO_MATH_HOT f4 tan_pi(f4 x) { return detail::tan_pi_t(x); }
 PMO_MATH_HOT float tanh(float x) { return detail::tanh_t(x); }
 PMO_MATH_HOT f4 tanh(f4 x) { return detail::tanh_t(x); }
+PMO_MATH_HOT float atan(float x) { return detail::atan_t(x); }
+PMO_MATH_HOT f4 atan(f4 x) { return detail::atan_t(x); }
 
 template <class T> inline T note_to_freq(T note) {
   return detail::exp2_t((note - T(69.0f)) * T(float(1.0 / 12.0))) * T(440.0f);

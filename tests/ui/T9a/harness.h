@@ -151,7 +151,7 @@ class Harness {
     io.ConfigInputTextCursorBlink = false;
     ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
     ImGui::SetNextWindowSize(ImVec2(float(w_), float(h_)));
-    ImGui::SetNextWindowFocus();
+    if (ImGui::GetFrameCount() < 4) ImGui::SetNextWindowFocus();
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
     ImGui::Begin("##pmo_t9a_host", nullptr,

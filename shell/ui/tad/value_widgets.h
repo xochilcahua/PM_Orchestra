@@ -4,6 +4,8 @@
 #include <tad/format.h>
 #include <tad/theme.h>
 
+#include <pmo/gui/ui.h>
+
 #include <imgui.h>
 
 #include <functional>
@@ -15,6 +17,9 @@ struct ValueUi {
   const Theme& theme;
   const FontSet& fonts;
 };
+
+inline constexpr double kDragPixels = 200.0;
+inline constexpr double kFineDrag = 0.2;
 
 struct ValueWidgetState {
   bool editing = false;
@@ -28,10 +33,11 @@ struct ValueWidgetState {
   bool drag_before = false;
   float drag_start_x = 0.0f;
   float drag_start_y = 0.0f;
-  double drag_last_norm = 0.0;
+  double drag_norm = 0.0;
+  float drag_last_x = 0.0f;
   float drag_last_y = 0.0f;
   double drag_last_value = 0.0;
-  double drag_start_norm = 0.0;
+  bool drag_sent = false;
   double last_click_time = -1.0e9;
   float last_click_x = 0.0f;
   float last_click_y = 0.0f;
@@ -42,6 +48,7 @@ struct ValueWidgetState {
 
 struct ValueWidgetOptions {
   std::string label;
+  int label_rows = 1;
   float size = 0.0f;
   float height = 0.0f;
   float width = 200.0f;
@@ -49,7 +56,6 @@ struct ValueWidgetOptions {
   float step = 0.0f;
   bool disabled = false;
   bool modulated = false;
-  bool exposed = false;
   bool selected = false;
   bool accent_thumb = false;
   std::string name;
@@ -70,6 +76,7 @@ struct ValueWidgetResult {
   bool hovered = false;
   bool dragging = false;
   double value = 0.0;
+  gui::Rect modulation_mark{};
 };
 
 ValueWidgetResult draw_knob(const ValueUi& ui, const char* id, const ValueSpec& spec, double& value,

@@ -33,7 +33,8 @@ struct AudioIn {
 PMO_MODULE(AudioIn);
 
 struct AudioOut {
-  static constexpr ParamInfo params[] = {{"gain", "Master", -60.0f, 6.0f, 0.0f, Unit::Decibels}};
+  static constexpr ParamInfo params[] = {
+      {"gain", "Master", -60.0f, 6.0f, 0.0f, Unit::Decibels, {}, Curve::middle(-12.0f)}};
   static constexpr ModuleInfo info = {"audio_out", "Audio Out", kStereoInlets, {}, params, "Voices and I/O",
                                       "Host audio out (stereo); holds the Safety Limiter."};
   void prepare(const Setup&) {}
@@ -168,10 +169,26 @@ class Compiler {
       made->info = entry.info;
       made->is_note_in = std::string_view(entry.info->type) == "note_in";
       made->is_voice_mix = std::string_view(entry.info->type) == "voice_mix";
+      made->is_cc_in = std::string_view(entry.info->type) == "cc_in";
       if (module->data && entry.load != nullptr) {
-        std::string error;
-        made->data = load_data(entry, *module->data, setup, error);
-        if (!made->data) fail(name_of(*module) + ": " + error);
+        if (cache_ != nullptr) {
+          const auto at = cache_->find(module->id);
+          if (at != cache_->end()) {
+            const NodeCacheEntry& e = at->second;
+            if (e.type == module->type && e.block == out_->block &&
+                e.internal_rate == out_->internal_rate && e.data != nullptr &&
+                e.data_json != nullptr && *e.data_json == *module->data) {
+              made->data = e.data;
+              made->data_json = e.data_json;
+            }
+          }
+        }
+        if (!made->data) {
+          std::string error;
+          made->data = load_data(entry, *module->data, setup, error);
+          if (!made->data) fail(name_of(*module) + ": " + error);
+          made->data_json = std::make_shared<const Json>(*module->data);
+        }
       }
       const int ramp_frames = std::max(1, int(std::lround(kRampSeconds * out_->internal_rate)));
       for (const ParamInfo& info : entry.info->params) {
@@ -265,6 +282,38 @@ class Compiler {
     return sorted;
   }
 
+  std::vector<bool> driven_without_notes() const {
+    std::vector<bool> driven(count());
+    std::vector<size_t> queue;
+    for (size_t n = 0; n < count(); ++n)
+      if (node(n).info->runs_by_itself) {
+        driven[n] = true;
+        queue.push_back(n);
+      }
+    for (size_t at = 0; at < queue.size(); ++at)
+      for (const Wire& w : wires_)
+        if (w.from == queue[at] && w.inlet >= 0 && !driven[w.to] &&
+            !node(w.to).info->inlets[size_t(w.inlet)].only_scales) {
+          driven[w.to] = true;
+          queue.push_back(w.to);
+        }
+    return driven;
+  }
+
+  void mark_nodes_that_follow_notes(const std::vector<std::vector<size_t>>& outgoing) {
+    const std::vector<bool> driven = driven_without_notes();
+    std::vector<size_t> queue;
+    for (size_t n = 0; n < count(); ++n)
+      if (node(n).is_note_in) queue.push_back(n);
+    for (size_t at = 0; at < queue.size(); ++at)
+      for (size_t dest : outgoing[queue[at]]) {
+        Node& d = node(dest);
+        if (d.follows_notes || driven[dest] || !d.runs_per_voice || d.is_note_in || d.is_voice_mix) continue;
+        d.follows_notes = true;
+        queue.push_back(dest);
+      }
+  }
+
   void infer_roles() {
     bool has_note_in = false;
     for (size_t n = 0; n < count(); ++n)
@@ -300,6 +349,7 @@ class Compiler {
         }
       }
     }
+    mark_nodes_that_follow_notes(outgoing);
     bool changed = true;
     while (changed) {
       changed = false;
@@ -396,6 +446,25 @@ class Compiler {
       const RegistryEntry& entry = *registry_.find(pm.type);
       const int lanes = (m.signal_per_voice && !m.is_note_in) ? out_->polyphony : 1;
       m.groups = m.signal_per_voice ? out_->groups : 1;
+      if (m.is_cc_in) {
+        m.cc_lanes.assign(size_t(lanes), CcInLane{});
+        out_->cc_in_nodes.push_back(&m);
+      }
+      const std::string_view type_name(pm.type);
+      const bool is_tap = type_name == "scope" || type_name == "meter";
+      if (is_tap) {
+        const TapKind kind = type_name == "scope" ? TapKind::Scope : TapKind::Meter;
+        if (cache_ != nullptr) {
+          const auto at = cache_->find(m.id);
+          if (at != cache_->end() && at->second.type == pm.type &&
+              at->second.internal_rate == out_->internal_rate && at->second.tap != nullptr) {
+            m.tap = at->second.tap;
+          }
+        }
+        if (!m.tap && out_->taps.size() < TapHub::kMaxSlots)
+          m.tap = TapHub::make_slot(m.id, kind, out_->internal_rate);
+        if (m.tap) out_->taps.push_back(m.tap);
+      }
       const bool bypassed = pm.bypass.value_or(false);
       const BypassRule rule = bypass_rule_for(pm.type);
       m.bypass = bypassed;
@@ -491,7 +560,10 @@ class Compiler {
                                         out_->host_rate,
                                         m.instance,
                                         std::move(structural),
-                                        m.fade_capable};
+                                        m.fade_capable,
+                                        m.tap,
+                                        m.data_json,
+                                        m.data};
     }
   }
 
@@ -872,9 +944,16 @@ class Compiler {
       out_->ops.push_back({.kind = Op::Kind::Bypass, .node = &module, .io = &out_->ios[n], .node_index = int(n)});
       return;
     }
+    if (module.is_cc_in) {
+      emit_params(n);
+      out_->ops.push_back({.kind = Op::Kind::CcIn, .node = &module, .io = &out_->ios[n], .node_index = int(n)});
+      return;
+    }
     emit_inlets(n);
     emit_params(n);
     out_->ops.push_back({.kind = Op::Kind::Run, .node = &module, .io = &out_->ios[n], .node_index = int(n)});
+    if (module.tap != nullptr)
+      out_->ops.push_back({.kind = Op::Kind::Tap, .node = &module, .io = &out_->ios[n], .node_index = int(n)});
   }
 
   void emit_audio_outs() {
@@ -897,7 +976,7 @@ class Compiler {
         ParamSource& param = module.params[size_t(p)];
         out_->slots[size_t(control.slot)].push_back(&param);
         out_->slot_value[size_t(control.slot)] =
-            slot_from_param(param.info(), param.initial_value());
+            param.initial_slot();
       }
     }
   }

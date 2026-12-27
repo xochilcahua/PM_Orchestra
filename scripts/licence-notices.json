@@ -275,14 +275,31 @@
         "eurorack/rings/dsp/plucker.h"
       ]
     },
-    "modules/wavetable/wavetable.h": {
+    "modules/string/string.h": {
       "notices": [
-        "MIT",
+        "MIT"
+      ],
+      "sources": [
+        "eurorack/rings/dsp/string.h",
+        "eurorack/rings/dsp/string.cc",
+        "eurorack/plaits/dsp/physical_modelling/string.h",
+        "eurorack/plaits/dsp/physical_modelling/string.cc"
+      ]
+    },
+    "modules/wavetable/phase_warp.h": {
+      "notices": [
         "GPL_VITAL"
       ],
       "sources": [
-        "eurorack/plaits/dsp/oscillator/wavetable_oscillator.h",
         "vital/src/synthesis/producers/synth_oscillator.cpp"
+      ]
+    },
+    "modules/wavetable/table_read.h": {
+      "notices": [
+        "MIT"
+      ],
+      "sources": [
+        "eurorack/plaits/dsp/oscillator/wavetable_oscillator.h"
       ]
     },
     "tests/support/wavetable_reference.h": {

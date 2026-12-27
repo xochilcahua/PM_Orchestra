@@ -16,6 +16,7 @@ namespace pmo::ui {
 class CableRouter {
  public:
   void update(const Patch& patch, const std::vector<CanvasBox>& boxes);
+  void settle(const Patch& patch, const std::vector<CanvasBox>& boxes);
   void invalidate();
   const CableRouteResult& result() const { return result_; }
   size_t last_routed_cables() const { return last_routed_; }
@@ -39,7 +40,8 @@ class CableRouter {
   std::vector<Signature> signatures_;
   std::vector<CanvasBox> box_snapshot_;
   bool initialized_ = false;
-  bool fast_ = false;
+  bool provisional_ = false;
+  bool moved_ = false;
   size_t last_routed_ = 0;
   uint64_t update_count_ = 0;
 };
@@ -48,7 +50,8 @@ void draw_cable_layer(const CableRouteResult& routes, const Theme& theme, const 
                       const CanvasView& view, float ui_scale, int selected_cable, const std::set<size_t>& active_cables,
                       const std::set<uint32_t>& selected_modules, bool preview_active,
                       const std::vector<CanvasPoint>& preview_points,
-                      const std::set<size_t>& bypassed_cables = {});
+                      const std::set<size_t>& bypassed_cables = {},
+                      const std::set<size_t>& leaving_cables = {});
 void draw_highlighted_ports(const Theme& theme, const std::vector<CanvasBox>& boxes, const Rect& viewport,
                             const CanvasView& view, float ui_scale, const std::set<CablePortKey>& ports);
 

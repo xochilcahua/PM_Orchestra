@@ -331,6 +331,7 @@ TEST_CASE("wavetable_picker: broken import shows the importer message and keeps 
   Rig g;
   g.load_file("editor.json");
   g.open_picker();
+  g.click("wavetable/category/generated");
   g.click("wavetable/item/formants");
   REQUIRE(data_of(g.ed) == Json{{"factory", "formants"}});
   const std::string before = g.ed.save();
@@ -350,6 +351,7 @@ TEST_CASE("wavetable_picker: imports over 512 Frames are rejected and keep the W
   Rig g;
   g.load_file("editor.json");
   g.open_picker();
+  g.click("wavetable/category/generated");
   g.click("wavetable/item/formants");
   REQUIRE(data_of(g.ed) == Json{{"factory", "formants"}});
   const std::string before = g.ed.save();
@@ -375,6 +377,7 @@ TEST_CASE("wavetable_picker: an oversized import file is rejected before it is r
   Rig g;
   g.load_file("editor.json");
   g.open_picker();
+  g.click("wavetable/category/generated");
   g.click("wavetable/item/formants");
   const std::string before = g.ed.save();
   g.set_field("wavetable/import_path", path);

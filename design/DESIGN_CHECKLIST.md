@@ -476,7 +476,7 @@ Shaker-like random collisions.
 
 #### 15. STRING
 
-A tuned string, struck, plucked or later bowed. Postponed to v2 and parked in `parked/string/`.
+A tuned string, struck, plucked or later bowed. Back in the build for v2: `docs/modules/string.md`.
 
 - **Inlets:** In
 - **Outlets:** Left, Right

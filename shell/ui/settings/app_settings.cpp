@@ -1,10 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <settings/app_settings.h>
 
+#include <chrome/note_keys.h>
+
 #include <file_write.h>
 #include <nlohmann/json.hpp>
+#include <pmo/registry.h>
+#include <tad/popup_layer.h>
 #include <tad/icons.h>
+#include <tad/shadow.h>
 #include <tad/tokens.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 
@@ -108,24 +114,14 @@ std::vector<std::string> wrap_lines(ImFont* font, float size, std::string_view t
 }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
+  fill::outline(dl, r, c, t);
 }
 
 void fill_border_solid(ImDrawList* dl, const Rect& r, Color c, float t) { fill_border(dl, r, c, t); }
-
-void draw_shadow(ImDrawList* dl, const Rect& r, const Theme& theme) {
-  const float s = theme.scale();
-  const float dx = float(kTokens.shadow.element_flat.dx) * s;
-  const float dy = float(kTokens.shadow.element_flat.dy) * s;
-  fill_rect(dl, r.x0 + dx, r.y0 + dy, r.x1 + dx, r.y1 + dy, theme.colors().color.shadow_offset);
-}
 
 void draw_icon(ImDrawList* dl, const char* name, float x, float y, float size, Color c) {
   const float density = ImGui::GetIO().DisplayFramebufferScale.x >= 1.5f ? 2.0f : 1.0f;
@@ -228,6 +224,49 @@ float draw_readonly_row(ImDrawList* dl, const char* id, const char* key, const c
   return row_h;
 }
 
+constexpr int kUiScaleMin = 75;
+constexpr int kUiScaleMax = 200;
+constexpr int kUiScales[] = {75, 90, 100, 110, 125, 150, 175, 200};
+
+std::string percent_text(int percent) { return std::to_string(percent) + " %"; }
+
+void open_custom_scale(AppSettingsPanelState& state, int current) {
+  state.ui_scale_custom = {};
+  state.ui_scale_custom.editing = true;
+  state.ui_scale_custom.focus_edit = true;
+  std::snprintf(state.ui_scale_custom.edit_text, sizeof(state.ui_scale_custom.edit_text), "%d", current);
+}
+
+int draw_ui_scale(const char* id, const Rect& rect, int current, AppSettingsPanelState& state, const Theme& theme,
+                  const FontSet& fonts, const Rect& viewport, bool disabled) {
+  if (state.ui_scale_custom.editing) {
+    ValueSpec spec;
+    spec.min = kUiScaleMin;
+    spec.max = kUiScaleMax;
+    spec.default_value = 100.0;
+    spec.type = "int";
+    double value = current;
+    draw_value_inline_edit(ValueUi{theme, fonts}, id, id, spec, value, {}, state.ui_scale_custom, rect.x0, rect.y0,
+                           rect.w());
+    if (state.ui_scale_custom.invalid) {
+      state.ui_scale_custom = {};
+      state.ui_scale_refused = true;
+    }
+    return int(std::lround(value));
+  }
+  std::vector<int> sizes(std::begin(kUiScales), std::end(kUiScales));
+  if (std::find(sizes.begin(), sizes.end(), current) == sizes.end()) sizes.push_back(current);
+  std::vector<std::string> labels;
+  for (const int size : sizes) labels.push_back(percent_text(size));
+  labels.push_back("CUSTOM...");
+  int selected = int(std::find(sizes.begin(), sizes.end(), current) - sizes.begin());
+  draw_dropdown(id, rect, labels, &selected, state.ui_scale, theme, fonts, viewport, disabled);
+  if (state.ui_scale.open) state.ui_scale_refused = false;
+  if (selected < int(sizes.size())) return sizes[size_t(selected)];
+  open_custom_scale(state, current);
+  return current;
+}
+
 struct ChangeTracker {
   AppSettings& settings;
   Theme& theme;
@@ -262,7 +301,10 @@ void AppSettings::set_accent(std::string_view hex) {
     accent_light = norm;
 }
 
-std::string app_version_string() { return "v1.0.0 (27 MODULES)"; }
+std::string app_version_string() {
+  ensure_builtin_modules();
+  return "v" PMO_VERSION " (" + std::to_string(Registry::global().entries().size()) + " MODULES)";
+}
 
 void apply_app_settings(const AppSettings& settings, Theme& theme) {
   theme.set_mode(settings.theme_mode);
@@ -344,6 +386,18 @@ AppSettingsLoad load_app_settings(const std::filesystem::path& path) {
     if (scale < 75 || scale > 200) return damaged_result("ui_scale must be 75 to 200");
     s.ui_scale = int(scale);
   }
+  if (j.contains("layout_spacing")) {
+    const Json& v = j.at("layout_spacing");
+    if (!v.is_number_integer()) return damaged_result("layout_spacing must be a whole number");
+    const auto spacing = v.get<int64_t>();
+    if (spacing < 0 || spacing > 100) return damaged_result("layout_spacing must be 0 to 100");
+    s.layout_spacing = int(spacing);
+  }
+  if (j.contains("snap_to_grid")) {
+    const Json& v = j.at("snap_to_grid");
+    if (!v.is_boolean()) return damaged_result("snap_to_grid must be true or false");
+    s.snap_to_grid = v.get<bool>();
+  }
   if (!read_string(j, "storage_path", s.storage_path, error)) return damaged_result(error);
   if (trim(s.storage_path).empty()) return damaged_result("storage_path must not be empty");
   out.settings = std::move(s);
@@ -406,8 +460,10 @@ bool save_app_settings(const std::filesystem::path& path, const AppSettings& set
   j["accent_light"] = normalize_accent(settings.accent_light);
   j["accent_dark"] = normalize_accent(settings.accent_dark);
   j["ui_scale"] = std::clamp(settings.ui_scale, 75, 200);
+  j["layout_spacing"] = std::clamp(settings.layout_spacing, 0, 100);
+  j["snap_to_grid"] = settings.snap_to_grid;
   j["storage_path"] = settings.storage_path;
-  const std::string text = j.dump(2) + "\n";
+  const std::string text = j.dump(2, ' ', false, Json::error_handler_t::replace) + "\n";
   std::string write_error;
   if (!write_file_atomic(path, text, write_error)) return fail(write_error);
   if (backup_path != nullptr) *backup_path = std::move(created_backup);
@@ -419,6 +475,28 @@ AppSettingsLoad load_user_settings() { return load_app_settings(user_settings_pa
 
 bool save_user_settings(const AppSettings& settings, std::string* error, std::filesystem::path* backup_path) {
   return save_app_settings(user_settings_path(), settings, error, backup_path);
+}
+
+namespace {
+
+float draw_laptop_keys(ImDrawList* dl, const std::string& prefix, NoteKeys& keys, float x0, float y, float width,
+                       const Theme& theme, const FontSet& fonts, bool disabled) {
+  const ColorTokens& c = theme.colors().color;
+  const float rh = control_height(theme);
+  const float ctrl_x = x0 + label_column_width(theme) + label_gap(theme);
+  pmo::gui::name_rect((prefix + "/row/laptop_keys").c_str(), {x0, y, x0 + width, y + rh});
+  draw_row_label(dl, prefix.c_str(), "laptop_keys", "LAPTOP KEYS:", x0, y, rh, theme, fonts);
+  int on = keys.on() ? 1 : 0;
+  if (draw_switcher((prefix + "/laptop_keys").c_str(), {ctrl_x, y, x0 + width, y + rh}, {"OFF", "PLAY NOTES"}, &on,
+                    theme, fonts, true, disabled))
+    keys.set_on(on == 1);
+  const float gap = 8.0f * theme.scale();
+  return rh + gap +
+         draw_note_box(dl, (prefix + "/laptop_keys_help").c_str(),
+                       keys.on() ? kNoteKeysHelp : "Play notes with the letter keys. Control+K turns this on and off.", x0,
+                       y + rh + gap, width, c.ink_muted, c.border_subtle, theme, fonts);
+}
+
 }
 
 AppSettingsPanelResult draw_app_settings(const char* id, const Rect& rect, const Rect& viewport, HostMode host,
@@ -442,7 +520,7 @@ AppSettingsPanelResult draw_app_settings(const char* id, const Rect& rect, const
   if (folder_blocked) ImGui::BeginDisabled();
   Rect folder_target{};
 
-  float heading_h = draw_heading(dl, base, "host", "RUNTIME HOST", x0, y, width, theme, fonts);
+  const float heading_h = draw_heading(dl, base, "host", "RUNTIME HOST", x0, y, width, theme, fonts);
   y += heading_h + group_gap;
   y += draw_readonly_row(dl, base, "host", "host_mode", "HOST:",
                          host == HostMode::Standalone ? "STANDALONE" : "PLUGIN", x0, y, width, theme, fonts);
@@ -454,14 +532,14 @@ AppSettingsPanelResult draw_app_settings(const char* id, const Rect& rect, const
                        "Running as DAW Plugin — Audio I/O and MIDI routing are managed by the host.", x0, y, width,
                        c.ink_muted, c.border_subtle, theme, fonts);
     y += section_gap;
-  } else if (audio_midi != nullptr) {
-    const std::vector<AudioMidiRow> rows = audio_midi->rows();
-    const std::string host_error = audio_midi->error();
+  } else if (audio_midi != nullptr || callbacks.note_keys != nullptr) {
+    const std::vector<AudioMidiRow> rows = audio_midi != nullptr ? audio_midi->rows() : std::vector<AudioMidiRow>{};
+    const std::string host_error = audio_midi != nullptr ? audio_midi->error() : std::string();
     const std::string shown_error = !host_error.empty() ? host_error : state.audio_midi_error;
     bool has_rows = false;
     for (const AudioMidiRow& row : rows)
       if (!row.options.empty()) has_rows = true;
-    if (has_rows || !shown_error.empty()) {
+    if (has_rows || !shown_error.empty() || callbacks.note_keys != nullptr) {
       const float heading_audio = draw_heading(dl, base, "audio", "AUDIO & MIDI", x0, y, width, theme, fonts);
       y += heading_audio + group_gap;
       const float ctrl_x = x0 + label_column_width(theme) + label_gap(theme);
@@ -500,6 +578,8 @@ AppSettingsPanelResult draw_app_settings(const char* id, const Rect& rect, const
                            c.status_error, theme, fonts);
         y += group_gap;
       }
+      if (callbacks.note_keys != nullptr)
+        y += draw_laptop_keys(dl, prefix, *callbacks.note_keys, x0, y, width, theme, fonts, folder_blocked) + group_gap;
       y += section_gap - group_gap;
     } else {
       state.audio_midi_error.clear();
@@ -545,36 +625,38 @@ AppSettingsPanelResult draw_app_settings(const char* id, const Rect& rect, const
     }
 
     {
-      ValueSpec spec;
-      spec.min = 75.0;
-      spec.max = 200.0;
-      spec.default_value = 100.0;
-      spec.unit = "";
-      spec.display_unit = "%";
-      spec.type = "float";
-      spec.taper = Taper::Linear;
-      ValueWidgetOptions opts;
-      opts.label = "UI SCALE";
-      opts.name = prefix + "/ui_scale";
-      opts.width = ctrl_w / s;
-      opts.step = 5.0f;
-      opts.ticks = 11;
-      opts.disabled = folder_blocked;
-      double value = double(settings.ui_scale);
-      opts.on_before_change = [&] {};
-      opts.on_change = [&](double v) {
-        const int next = std::clamp(int(std::lround(v)), 75, 200);
-        if (next != settings.ui_scale) {
-          settings.ui_scale = next;
-          track.mark(true);
-        }
-      };
-      opts.on_commit = [&](double) { track.request_commit(); };
-      ImGui::SetCursorScreenPos(ImVec2(ctrl_x, y));
-      const ValueUi vui{theme, fonts};
-      draw_tick_slider(vui, (prefix + "/ui_scale").c_str(), spec, value, opts, state.ui_scale);
-      pmo::gui::name_rect((prefix + "/row/ui_scale").c_str(), {x0, y, x0 + width, y + 36.0f * s});
-      y += 36.0f * s + group_gap;
+      const Rect row{x0, y, x0 + width, y + rh};
+      pmo::gui::name_rect((prefix + "/row/ui_scale").c_str(), row);
+      draw_row_label(dl, base, "ui_scale", "UI SCALE:", x0, y, rh, theme, fonts);
+      const Rect ctrl{ctrl_x, y, ctrl_x + ctrl_w, y + rh};
+      const int chosen = draw_ui_scale((prefix + "/ui_scale").c_str(), ctrl, settings.ui_scale, state, theme, fonts,
+                                       viewport, folder_blocked);
+      y += rh + group_gap;
+      if (state.ui_scale_refused)
+        y += draw_note_box(dl, (prefix + "/ui_scale_error").c_str(), "Type a whole number from 75 to 200.", x0, y,
+                           width, c.status_error, c.status_error, theme, fonts) +
+             group_gap;
+      if (chosen != settings.ui_scale) {
+        settings.ui_scale = chosen;
+        track.mark(true);
+        track.request_commit();
+      }
+    }
+
+    {
+      const Rect row{x0, y, x0 + width, y + rh};
+      pmo::gui::name_rect((prefix + "/row/snap_to_grid").c_str(), row);
+      draw_row_label(dl, base, "snap_to_grid", "SNAP TO GRID:", x0, y, rh, theme, fonts);
+      int snap = settings.snap_to_grid ? 1 : 0;
+      const Rect ctrl{ctrl_x, y, ctrl_x + ctrl_w, y + rh};
+      if (draw_switcher((prefix + "/snap_to_grid").c_str(), ctrl, {"OFF", "ON"}, &snap, theme, fonts, true,
+                        folder_blocked) &&
+          (snap == 1) != settings.snap_to_grid) {
+        settings.snap_to_grid = snap == 1;
+        track.mark(false);
+        track.request_commit();
+      }
+      y += rh + group_gap;
     }
     y += section_gap - group_gap;
   }
@@ -610,7 +692,7 @@ AppSettingsPanelResult draw_app_settings(const char* id, const Rect& rect, const
       const float gap = 4.0f * s;
       const Rect path_rect{ctrl_x, y, x0 + width - btn_w - gap, y + ctrl_h};
       pmo::gui::name_rect((prefix + "/path").c_str(), path_rect);
-      draw_shadow(dl, path_rect, theme);
+      draw_shadow(dl, path_rect, kTokens.shadow.element_flat, theme);
       fill_rect(dl, path_rect.x0, path_rect.y0, path_rect.x1, path_rect.y1, c.panel);
       fill_border_solid(dl, path_rect, c.border, border);
       const std::string path_text = settings.storage_path;
@@ -628,7 +710,8 @@ AppSettingsPanelResult draw_app_settings(const char* id, const Rect& rect, const
                       IconCategory::Ui, "folder", true);
       if (folder_pressed && !folder_blocked) {
         close_accent_picker(state.accent);
-        open_folder_dialog(state.folder, settings.storage_path);
+        if (!callbacks.choose_folder || !callbacks.choose_folder())
+          open_folder_dialog(state.folder, settings.storage_path);
       }
       y += ctrl_h + group_gap;
     }
@@ -675,6 +758,7 @@ AppSettingsPanelResult draw_app_settings(const char* id, const Rect& rect, const
   }
   if (state.folder.open) {
     const std::string dialog_id = prefix + "/folder_dialog";
+    const PopupLayer layer(dialog_id.c_str(), viewport, PopupKeys::Take);
     const FolderDialogResult res = draw_folder_dialog(dialog_id.c_str(), state.folder, theme, fonts, viewport);
     if (res.result == DialogResult::Confirm) {
       settings.storage_path = res.path;

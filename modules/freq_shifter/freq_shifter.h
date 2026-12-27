@@ -182,7 +182,7 @@ struct FreqShifterInfo {
   static constexpr PortInfo inlets[] = {{"in", "In"}};
   static constexpr PortInfo outlets[] = {{"up", "Up"}, {"down", "Down"}};
   static constexpr ParamInfo params[] = {
-      {"shift", "Shift", -5000.0f, 5000.0f, 0.0f, Unit::Plain, {}, Taper::Fine},
+      {"shift", "Shift", -5000.0f, 5000.0f, 0.0f, Unit::Plain, {}, Curve::two_sided(60.0f)},
       {"feedback", "Feedback", 0.0f, 0.95f, 0.0f, Unit::Plain},
       {"mix", "Mix", 0.0f, 1.0f, 1.0f, Unit::Plain}};
 };

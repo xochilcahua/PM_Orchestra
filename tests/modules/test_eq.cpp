@@ -13,6 +13,7 @@
 
 #include "module_checks.h"
 #include "eq/eq.h"
+#include "../support/svf_worst_peak.h"
 
 using namespace pmot::module_checks;
 using pmo::testing::LaneSignals;
@@ -26,7 +27,6 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kShelfQ = 0.70710678118654752440;
-constexpr double kPeak24Db = 15.848931924611134;
 
 double note_from_hz(double hz) { return 69.0 + 12.0 * std::log2(hz / 440.0); }
 
@@ -239,15 +239,15 @@ std::vector<LaneSignals> modulated_params(int lanes, int frames, double fs, bool
   std::vector<LaneSignals> p;
   const double r1 = audio_rate ? 997.0 : 3.0, r2 = audio_rate ? 613.0 : 5.0;
   const double r3 = audio_rate ? 331.0 : 7.0, r4 = audio_rate ? 199.0 : 11.0;
-  p.push_back(modulated(lanes, frames, fs, 0.0, 127.0, r1, 0.0));
+  p.push_back(modulated(lanes, frames, fs, 0.0, 135.0, r1, 0.0));
   p.push_back(modulated(lanes, frames, fs, -12.0, 12.0, r2, 0.7));
-  p.push_back(modulated(lanes, frames, fs, 0.0, 127.0, r2, 1.3));
+  p.push_back(modulated(lanes, frames, fs, 0.0, 135.0, r2, 1.3));
   p.push_back(modulated(lanes, frames, fs, -12.0, 12.0, r3, 1.9));
   p.push_back(modulated(lanes, frames, fs, 0.5, 10.0, r4, 2.5));
-  p.push_back(modulated(lanes, frames, fs, 0.0, 127.0, r3, 3.1));
+  p.push_back(modulated(lanes, frames, fs, 0.0, 135.0, r3, 3.1));
   p.push_back(modulated(lanes, frames, fs, -12.0, 12.0, r1, 3.7));
   p.push_back(modulated(lanes, frames, fs, 0.5, 10.0, r2, 4.3));
-  p.push_back(modulated(lanes, frames, fs, 0.0, 127.0, r4, 4.9));
+  p.push_back(modulated(lanes, frames, fs, 0.0, 135.0, r4, 4.9));
   p.push_back(modulated(lanes, frames, fs, -12.0, 12.0, r3, 5.5));
   return p;
 }
@@ -426,9 +426,9 @@ TEST_CASE("eq: ports and Parameters match the ticket") {
   }
   for (int i : {Eq::kLowFreq, Eq::kBell1Freq, Eq::kBell2Freq, Eq::kHighFreq}) {
     CHECK(params[size_t(i)].unit == pmo::Unit::Semitones);
-    CHECK(params[size_t(i)].taper == pmo::Taper::Fine);
+    CHECK(params[size_t(i)].curve == pmo::Curve::linear());
     CHECK(params[size_t(i)].min == 0.0f);
-    CHECK(params[size_t(i)].max == 127.0f);
+    CHECK(params[size_t(i)].max == 135.0f);
   }
   for (int i : {Eq::kLowGain, Eq::kBell1Gain, Eq::kBell2Gain, Eq::kHighGain}) {
     CHECK(params[size_t(i)].unit == pmo::Unit::Decibels);
@@ -636,7 +636,60 @@ TEST_CASE("eq: 60 s stability with every Parameter modulated at audio rate") {
   const LaneSignals right = noise_lanes(1, kFrames, 8080);
   const auto p = modulated_params(1, kFrames, fs, true);
   const RigResult r = run_with_params<Eq>(p, left, &right, fs, 16, 1, kFrames);
-  CAPTURE(require_stable(r, kPeak24Db));
+  const auto at = [&](int parameter, int n) { return double(p[size_t(parameter)][0][size_t(n)]); };
+  const double limit = pmo::testing::svf_worst_peak(5 * 48000, [&](int n) {
+    using pmo::dsp::SvfMode;
+    using pmo::testing::SvfSection;
+    return std::vector<SvfSection>{
+        SvfSection::at(SvfMode::LowShelf, at(Eq::kLowFreq, n), fs, std::sqrt(0.5), at(Eq::kLowGain, n)),
+        SvfSection::at(SvfMode::Bell, at(Eq::kBell1Freq, n), fs, at(Eq::kBell1Q, n), at(Eq::kBell1Gain, n)),
+        SvfSection::at(SvfMode::Bell, at(Eq::kBell2Freq, n), fs, at(Eq::kBell2Q, n), at(Eq::kBell2Gain, n)),
+        SvfSection::at(SvfMode::HighShelf, at(Eq::kHighFreq, n), fs, std::sqrt(0.5), at(Eq::kHighGain, n))};
+  });
+  CHECK(require_stable(r, limit) <= limit);
+}
+
+std::vector<LaneSignals> frequencies_up_to(double top, double rate, int frames, float fs) {
+  auto p = modulated_params(1, frames, fs, true);
+  for (const int frequency : {int(Eq::kLowFreq), int(Eq::kBell1Freq), int(Eq::kBell2Freq), int(Eq::kHighFreq)})
+    p[size_t(frequency)] = modulated(1, frames, fs, 60.0, top, rate, double(frequency));
+  for (const int gain : {int(Eq::kLowGain), int(Eq::kBell1Gain), int(Eq::kBell2Gain), int(Eq::kHighGain)})
+    p[size_t(gain)] = const_lanes(1, frames, 12.0f);
+  for (const int q : {int(Eq::kBell1Q), int(Eq::kBell2Q)}) p[size_t(q)] = const_lanes(1, frames, 10.0f);
+  return p;
+}
+
+TEST_CASE("eq: frequencies up to their top are at most 3.5 dB louder than up to 127 when slow and 6 dB when fast") {
+  for (const float fs : {44100.0f, 48000.0f, 96000.0f}) {
+    const int frames = int(5.0f * fs) / 16 * 16;
+    const LaneSignals left = noise_lanes(1, frames, 9191);
+    for (const double rate : {5.0, 2903.0}) {
+      CAPTURE(fs);
+      CAPTURE(rate);
+      const auto peak_up_to = [&](double top) {
+        return require_stable(run_with_params<Eq>(frequencies_up_to(top, rate, frames, fs), left, nullptr, fs, 16, 1, frames), 1e3);
+      };
+      CHECK(peak_up_to(135.0) <= (rate < 10.0 ? 1.5 : 2.0) * peak_up_to(127.0));
+    }
+  }
+}
+
+TEST_CASE("eq: ringing dies when the input stops while the frequencies keep moving fast up to their top") {
+  for (const float fs : {44100.0f, 48000.0f, 96000.0f}) {
+    const int second = int(fs) / 16 * 16;
+    LaneSignals burst = noise_lanes(1, 2 * second, 9292);
+    std::fill(burst[0].begin() + second, burst[0].end(), 0.0f);
+    for (const double rate : {300.0, 2903.0, 7919.0}) {
+      CAPTURE(fs);
+      CAPTURE(rate);
+      const RigResult r =
+          run_with_params<Eq>(frequencies_up_to(135.0, rate, 2 * second, fs), burst, nullptr, fs, 16, 1, 2 * second);
+      const std::vector<float>& out = r.outlets[size_t(Eq::kLeftOut)][0];
+      double late = 0.0;
+      for (int i = second + second / 2; i < 2 * second; ++i) late = std::max(late, std::abs(double(out[size_t(i)])));
+      CHECK(late < 1e-4);
+    }
+  }
 }
 
 TEST_CASE("eq: block sizes 1, 4, 16 and 64 are bit-identical with modulated Parameters") {
@@ -666,15 +719,15 @@ TEST_CASE("eq: scalar reset clears all sounding state with still and moving Para
     CAPTURE(moving);
     std::vector<LaneSignals> params(Eq::info.params.size());
     if (moving) {
-      params[size_t(Eq::kLowFreq)] = modulated(4, kFrames, 48000.0, 0.0, 127.0, 170.0, 0.0);
+      params[size_t(Eq::kLowFreq)] = modulated(4, kFrames, 48000.0, 0.0, 135.0, 170.0, 0.0);
       params[size_t(Eq::kLowGain)] = modulated(4, kFrames, 48000.0, -12.0, 12.0, 230.0, 0.7);
-      params[size_t(Eq::kBell1Freq)] = modulated(4, kFrames, 48000.0, 0.0, 127.0, 290.0, 1.3);
+      params[size_t(Eq::kBell1Freq)] = modulated(4, kFrames, 48000.0, 0.0, 135.0, 290.0, 1.3);
       params[size_t(Eq::kBell1Gain)] = modulated(4, kFrames, 48000.0, -12.0, 12.0, 350.0, 1.9);
       params[size_t(Eq::kBell1Q)] = modulated(4, kFrames, 48000.0, 0.5, 10.0, 410.0, 2.5);
-      params[size_t(Eq::kBell2Freq)] = modulated(4, kFrames, 48000.0, 0.0, 127.0, 470.0, 3.1);
+      params[size_t(Eq::kBell2Freq)] = modulated(4, kFrames, 48000.0, 0.0, 135.0, 470.0, 3.1);
       params[size_t(Eq::kBell2Gain)] = modulated(4, kFrames, 48000.0, -12.0, 12.0, 530.0, 3.7);
       params[size_t(Eq::kBell2Q)] = modulated(4, kFrames, 48000.0, 0.5, 10.0, 590.0, 4.3);
-      params[size_t(Eq::kHighFreq)] = modulated(4, kFrames, 48000.0, 0.0, 127.0, 650.0, 4.9);
+      params[size_t(Eq::kHighFreq)] = modulated(4, kFrames, 48000.0, 0.0, 135.0, 650.0, 4.9);
       params[size_t(Eq::kHighGain)] = modulated(4, kFrames, 48000.0, -12.0, 12.0, 710.0, 5.5);
     } else {
       params[size_t(Eq::kLowFreq)] = const_per_lane({33.0f, 45.0f, 57.0f, 69.0f}, kFrames);
@@ -720,7 +773,7 @@ TEST_CASE("eq: reconnecting the Right Inlet starts a fresh right chain") {
       const float old = params[size_t(p)][size_t(l)][size_t(kReconnect - kBlock)];
       float next = old;
       if (freq)
-        next = std::min(127.0f, old + 12.0f);
+        next = std::min(135.0f, old + 12.0f);
       else if (gain)
         next = old == 0.0f ? 6.0f : -old;
       else
@@ -856,7 +909,7 @@ TEST_CASE("eq: resetting any Lane or pair leaves other Lanes and a fresh Module 
         params[size_t(Eq::kBell2Freq)] = modulated(4, kFrames, 48000.0, 40.0, 125.0, 470.0, 3.1);
         params[size_t(Eq::kBell2Gain)] = modulated(4, kFrames, 48000.0, -12.0, 12.0, 530.0, 3.7);
         params[size_t(Eq::kBell2Q)] = modulated(4, kFrames, 48000.0, 0.5, 10.0, 590.0, 4.3);
-        params[size_t(Eq::kHighFreq)] = modulated(4, kFrames, 48000.0, 60.0, 127.0, 650.0, 4.9);
+        params[size_t(Eq::kHighFreq)] = modulated(4, kFrames, 48000.0, 60.0, 135.0, 650.0, 4.9);
         params[size_t(Eq::kHighGain)] = modulated(4, kFrames, 48000.0, -12.0, 12.0, 710.0, 5.5);
       } else {
         params[size_t(Eq::kLowFreq)] = const_per_lane({33.0f, 45.0f, 57.0f, 69.0f}, kFrames);

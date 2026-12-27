@@ -107,14 +107,14 @@ void end_scene() {
 }
 
 ValueSpec make_spec(double min, double max, double def, const char* unit = "", const char* display = "-",
-                    Taper taper = Taper::Linear, bool centred = false) {
+                    pmo::Curve curve = {}, bool centred = false) {
   ValueSpec s;
   s.min = min;
   s.max = max;
   s.default_value = def;
   s.unit = unit;
   s.display_unit = display;
-  s.taper = taper;
+  s.curve = curve;
   s.centred = centred;
   return s;
 }
@@ -237,12 +237,12 @@ TEST_CASE("format: Hz and seconds conversion and unit strings match the prototyp
   CHECK(format_sec(30.0) == "30.0 S");
 
   {
-    ValueSpec hz = make_spec(0, 127, 69, "Semitones", "Hz", Taper::Fine);
+    ValueSpec hz = make_spec(0, 127, 69, "Semitones", "Hz");
     CHECK(format_spec_value(69.0, hz) == "440.0 HZ");
     CHECK(format_spec_value(81.0, hz) == "880.0 HZ");
   }
   {
-    ValueSpec sec = make_spec(0, 30, 0, "Seconds", "s / ms", Taper::Fine);
+    ValueSpec sec = make_spec(0, 30, 0, "Seconds", "s / ms", pmo::Curve::middle(0.3f));
     CHECK(format_spec_value(0.0, sec) == "0 MS");
     CHECK(format_spec_value(0.009, sec) == "9.0 MS");
     CHECK(format_spec_value(0.01, sec) == "10 MS");
@@ -251,7 +251,7 @@ TEST_CASE("format: Hz and seconds conversion and unit strings match the prototyp
     CHECK(format_spec_value(12.0, sec) == "12.0 S");
   }
   {
-    ValueSpec db = make_spec(-60, 6, 0, "Decibels", "dB", Taper::Linear, true);
+    ValueSpec db = make_spec(-60, 6, 0, "Decibels", "dB", pmo::Curve::linear(), true);
     CHECK(format_spec_value(-12.0, db) == "-12.0 DB");
     CHECK(format_spec_value(0.0, db) == "0.0 DB");
   }
@@ -322,7 +322,7 @@ TEST_CASE("format: Hz and seconds conversion and unit strings match the prototyp
 
 TEST_CASE("parse: typed values accept units and reject bad text") {
   {
-    ValueSpec hz = make_spec(0, 127, 69, "Semitones", "Hz", Taper::Fine);
+    ValueSpec hz = make_spec(0, 127, 69, "Semitones", "Hz");
     CHECK(parse_user_typed_value("440", hz) == doctest::Approx(69.0));
     CHECK(parse_user_typed_value("440 hz", hz) == doctest::Approx(69.0));
     CHECK(parse_user_typed_value("440hz", hz) == doctest::Approx(69.0));
@@ -361,36 +361,46 @@ TEST_CASE("parse: typed values accept units and reject bad text") {
   }
 }
 
-TEST_CASE("taper and centred mapping match prototype formulas") {
-  CHECK(val_to_norm(-20, -10, 10, Taper::Linear, false) == doctest::Approx(0.0));
-  CHECK(val_to_norm(20, -10, 10, Taper::Linear, false) == doctest::Approx(1.0));
-  CHECK(val_to_norm(0, -10, 10, Taper::Linear, false) == doctest::Approx(0.5));
-  CHECK(val_to_norm(5, 10, 10, Taper::Linear, false) == doctest::Approx(0.0));
-  CHECK(norm_to_val(0.25, -10, 10, Taper::Linear, false) == doctest::Approx(-5.0));
-  CHECK(norm_to_val(-1.0, -10, 10, Taper::Linear, false) == doctest::Approx(-10.0));
-  CHECK(norm_to_val(2.0, -10, 10, Taper::Linear, false) == doctest::Approx(10.0));
+TEST_CASE("a widget puts a value where the shared knob curve puts it") {
+  const ValueSpec even = make_spec(-10, 10, 0);
+  CHECK(val_to_norm(-20, even) == 0.0);
+  CHECK(val_to_norm(20, even) == 1.0);
+  CHECK(val_to_norm(0, even) == doctest::Approx(0.5));
+  CHECK(norm_to_val(0.25, even) == doctest::Approx(-5.0));
+  CHECK(norm_to_val(-1.0, even) == -10.0);
+  CHECK(norm_to_val(2.0, even) == 10.0);
+  CHECK(val_to_norm(5, make_spec(10, 10, 10)) == 0.0);
 
-  CHECK(val_to_norm(10, 1, 100, Taper::Fine, false) == doctest::Approx(0.5));
-  CHECK(val_to_norm(1, 1, 100, Taper::Fine, false) == doctest::Approx(0.0));
-  CHECK(val_to_norm(100, 1, 100, Taper::Fine, false) == doctest::Approx(1.0));
-  CHECK(norm_to_val(0.5, 1, 100, Taper::Fine, false) == doctest::Approx(10.0));
-  for (double v : {1.0, 2.5, 10.0, 33.0, 100.0})
-    CHECK(norm_to_val(val_to_norm(v, 1, 100, Taper::Fine, false), 1, 100, Taper::Fine, false) == doctest::Approx(v));
+  const ValueSpec log = make_spec(1, 100, 10, "", "-", pmo::Curve::logarithmic());
+  const ValueSpec time = make_spec(0, 30, 0, "Seconds", "s / ms", pmo::Curve::middle(0.3f));
+  const ValueSpec shift = make_spec(-5000, 5000, 0, "", "-", pmo::Curve::two_sided(60.0f), true);
+  CHECK(val_to_norm(10, log) == doctest::Approx(0.5));
+  CHECK(val_to_norm(0.3, time) == doctest::Approx(0.5));
+  CHECK(val_to_norm(0, shift) == 0.5);
+  CHECK(val_to_norm(60, shift) == doctest::Approx(0.75));
+  for (const ValueSpec* spec : {&log, &time, &shift})
+    for (int i = 0; i <= 100; ++i) {
+      const double at = double(i) / 100.0;
+      CHECK(val_to_norm(norm_to_val(at, *spec), *spec) == doctest::Approx(at));
+    }
+}
 
-  CHECK(val_to_norm(25, 0, 100, Taper::Fine, false) == doctest::Approx(std::pow(0.25, 0.35)));
-  CHECK(norm_to_val(0.5, 0, 100, Taper::Fine, false) == doctest::Approx(std::pow(0.5, 1.0 / 0.35) * 100.0));
-  for (double v : {0.0, 1.0, 25.0, 75.0, 100.0})
-    CHECK(norm_to_val(val_to_norm(v, 0, 100, Taper::Fine, false), 0, 100, Taper::Fine, false) == doctest::Approx(v));
+TEST_CASE("a dragged value keeps six digits, however small") {
+  CHECK(six_digits(0.000123456789) == doctest::Approx(0.000123457).epsilon(1e-9));
+  CHECK(six_digits(-4999.98765) == doctest::Approx(-4999.99).epsilon(1e-9));
+  CHECK(six_digits(0.0) == 0.0);
+}
 
-  CHECK(val_to_norm(0, -1, 1, Taper::Fine, true) == doctest::Approx(0.5));
-  CHECK(val_to_norm(0.5, -1, 1, Taper::Fine, true) == doctest::Approx(0.5 + 0.5 * std::pow(0.5, 0.45)));
-  CHECK(val_to_norm(-0.5, -1, 1, Taper::Fine, true) == doctest::Approx(0.5 - 0.5 * std::pow(0.5, 0.45)));
-  CHECK(val_to_norm(1, -1, 1, Taper::Fine, true) == doctest::Approx(1.0));
-  CHECK(val_to_norm(-1, -1, 1, Taper::Fine, true) == doctest::Approx(0.0));
-  CHECK(norm_to_val(0.5, -1, 1, Taper::Fine, true) == doctest::Approx(0.0));
-  CHECK(norm_to_val(0.75, -1, 1, Taper::Fine, true) == doctest::Approx(std::pow(0.5, 1.0 / 0.45)));
-  for (double v : {-1.0, -0.4, -0.01, 0.01, 0.4, 1.0})
-    CHECK(norm_to_val(val_to_norm(v, -1, 1, Taper::Fine, true), -1, 1, Taper::Fine, true) == doctest::Approx(v));
+TEST_CASE("small times and small cents show the digits that change") {
+  const ValueSpec length = make_spec(0.0001, 0.1, 0.01, "Seconds", "s / ms", pmo::Curve::middle(0.005f));
+  CHECK(format_spec_value(0.0001, length) == "0.10 MS");
+  CHECK(format_spec_value(0.00035, length) == "0.35 MS");
+  CHECK(format_spec_value(0.0035, length) == "3.5 MS");
+  const ValueSpec cents = make_spec(-100, 100, 0, "", "cents", pmo::Curve::two_sided(20.0f), true);
+  CHECK(format_spec_value(0.0, cents) == "0 CT");
+  CHECK(format_spec_value(3.4, cents) == "3.4 CT");
+  CHECK(format_spec_value(-7.0, cents) == "-7 CT");
+  CHECK(format_spec_value(34.4, cents) == "34 CT");
 }
 
 TEST_CASE("knob: drag, Shift fine, double-click reset and Backspace hover reset") {
@@ -426,7 +436,13 @@ TEST_CASE("knob: drag, Shift fine, double-click reset and Backspace hover reset"
   CHECK(ui.widgets().rect("k/readout").w() >= 44.0f);
   const float cx = svg.cx(), cy = svg.cy();
 
-  ui.drag(cx, cy, cx, cy - 35.0f);
+  ui.click(cx, cy - 20.0f);
+  CHECK(value == 20.0);
+  CHECK(before == 0);
+  ui.mouse_move(cx, cy);
+  for (int i = 0; i < 40; ++i) ui.step();
+
+  ui.drag(cx, cy, cx, cy - 50.0f);
   CHECK(value == doctest::Approx(45.0));
   CHECK(last_change == doctest::Approx(45.0));
   CHECK(before == 1);
@@ -434,7 +450,7 @@ TEST_CASE("knob: drag, Shift fine, double-click reset and Backspace hover reset"
   CHECK(changes >= 1);
 
   press_shift(ui, true);
-  ui.drag(cx, cy, cx, cy - 35.0f);
+  ui.drag(cx, cy, cx, cy - 50.0f);
   press_shift(ui, false);
   CHECK(value == doctest::Approx(50.0));
   CHECK(before == 2);
@@ -445,7 +461,7 @@ TEST_CASE("knob: drag, Shift fine, double-click reset and Backspace hover reset"
   CHECK(value == doctest::Approx(40.0));
   CHECK(commits == 3);
 
-  ui.drag(cx, cy, cx, cy - 14.0f);
+  ui.drag(cx, cy, cx, cy - 20.0f);
   REQUIRE(value == doctest::Approx(50.0));
   const int commits_before_reset = commits;
   ui.mouse_move(cx, cy);
@@ -454,10 +470,70 @@ TEST_CASE("knob: drag, Shift fine, double-click reset and Backspace hover reset"
   CHECK(value == doctest::Approx(40.0));
   CHECK(commits == commits_before_reset + 1);
 
-  ui.drag(cx, cy, cx, cy - 14.0f);
+  ui.drag(cx, cy, cx, cy - 20.0f);
   REQUIRE(value == doctest::Approx(50.0));
   press_key(ui, ImGuiKey_Delete);
   CHECK(value == doctest::Approx(40.0));
+}
+
+TEST_CASE("a double click with a trembling hand resets once and remembers the value from before it") {
+  for (const char* widget : {"knob", "vertical", "tick"}) {
+    CAPTURE(widget);
+    Fx fx;
+    ValueSpec sp = make_spec(0, 100, 40);
+    ValueWidgetOptions opts;
+    opts.label = "GAIN";
+    opts.name = "k";
+    ValueWidgetState st;
+    double value = 20.0;
+    std::vector<double> undo;
+    int open = 0, commits = 0;
+    bool paired = true;
+    opts.on_before_change = [&] {
+      paired = paired && open == 0;
+      ++open;
+      undo.push_back(value);
+    };
+    opts.on_commit = [&](double) {
+      paired = paired && open == 1;
+      --open;
+      ++commits;
+    };
+    UiConfig cfg;
+    cfg.width = 400;
+    cfg.height = 300;
+    Ui ui(cfg);
+    const std::string_view kind = widget;
+    ui.set_scene([&] {
+      begin_scene(fx, 400, 300);
+      ImGui::SetCursorScreenPos(ImVec2(20, 20));
+      const ValueUi value_ui{fx.theme, fx.fonts};
+      if (kind == "knob") draw_knob(value_ui, "k", sp, value, opts, st);
+      if (kind == "vertical") draw_vslider(value_ui, "k", sp, value, opts, st);
+      if (kind == "tick") draw_tick_slider(value_ui, "k", sp, value, opts, st);
+      end_scene();
+    });
+    ui.settle();
+    const Rect box = ui.widgets().rect(kind == "tick" ? "k/track" : "k/svg");
+    ui.mouse_move(box.cx(), box.cy());
+    ui.step();
+    for (int click = 0; click < 2; ++click) {
+      ui.mouse_button(0, true);
+      ui.step();
+      ui.mouse_move(box.cx() + 1.0f, box.cy() - 1.0f);
+      ui.step();
+      ui.mouse_button(0, false);
+      ui.step();
+      ui.mouse_move(box.cx(), box.cy());
+      ui.step();
+    }
+    CHECK(value == doctest::Approx(40.0));
+    CHECK(paired);
+    CHECK(open == 0);
+    CHECK(commits == 1);
+    REQUIRE(undo.size() == 1);
+    CHECK(undo[0] == 20.0);
+  }
 }
 
 TEST_CASE("knob: inline typed entry valid, invalid, Escape and blur") {
@@ -544,7 +620,7 @@ TEST_CASE("knob: inline typed entry valid, invalid, Escape and blur") {
   CHECK(changes >= 2);
 }
 
-TEST_CASE("vslider: click jump, drag, Shift fine, reset and named parts") {
+TEST_CASE("vslider: a click changes nothing, drag, Shift fine, reset and named parts") {
   Fx fx;
   ValueSpec sp = make_spec(0, 100, 25);
   ValueWidgetOptions opts;
@@ -580,20 +656,22 @@ TEST_CASE("vslider: click jump, drag, Shift fine, reset and named parts") {
   const float track_h = 96.0f - pad * 2.0f;
 
   ui.click(cx, svg.y0 + pad + 0.25f * track_h);
-  CHECK(value == doctest::Approx(75.0).epsilon(0.01));
-  CHECK(before == 1);
+  CHECK(value == 0.0);
+  CHECK(before == 0);
   CHECK(commits == 0);
 
-  ui.drag(cx, svg.y0 + pad + 0.25f * track_h, cx, svg.y0 + pad + 0.50f * track_h);
-  CHECK(value == doctest::Approx(50.0).epsilon(0.01));
-  CHECK(before >= 2);
-  CHECK(commits >= 1);
+  ui.drag(cx, svg.y1 - pad, cx, svg.y1 - pad - 60.0f);
+  CHECK(value == doctest::Approx(30.0));
+  ui.drag(cx, svg.y1 - pad, cx, svg.y1 - pad - 40.0f);
+  CHECK(value == doctest::Approx(50.0));
+  CHECK(before == 2);
+  CHECK(commits == 2);
 
   press_shift(ui, true);
   const int commits_before = commits;
-  ui.drag(cx, svg.y0 + pad + 0.50f * track_h, cx, svg.y0 + pad + 0.75f * track_h);
+  ui.drag(cx, svg.y0 + pad + 0.50f * track_h, cx, svg.y0 + pad + 0.50f * track_h + 50.0f);
   press_shift(ui, false);
-  CHECK(value == doctest::Approx(45.0).epsilon(0.05));
+  CHECK(value == doctest::Approx(45.0));
   CHECK(commits == commits_before + 1);
 
   ui.click(cx, svg.cy());
@@ -606,7 +684,7 @@ TEST_CASE("vslider: click jump, drag, Shift fine, reset and named parts") {
   CHECK(value == doctest::Approx(25.0));
 }
 
-TEST_CASE("tick slider: click, drag, step snapping, Shift fine, reset and inline edit") {
+TEST_CASE("tick slider: a click changes nothing, the thumb follows a drag, step snapping, Shift fine, reset and inline edit") {
   Fx fx;
   ValueSpec sp = make_spec(0, 100, 40);
   ValueWidgetOptions opts;
@@ -645,18 +723,20 @@ TEST_CASE("tick slider: click, drag, step snapping, Shift fine, reset and inline
 
   const float ty = track.cy();
   ui.click(track.x0 + 0.25f * track.w(), ty);
-  CHECK(value == doctest::Approx(25.0).epsilon(0.01));
-  CHECK(before == 1);
+  CHECK(value == 0.0);
+  CHECK(before == 0);
   CHECK(commits == 0);
 
-  ui.drag(track.x0 + 0.25f * track.w(), ty, track.x0 + 0.75f * track.w(), ty);
-  CHECK(value == doctest::Approx(75.0).epsilon(0.01));
+  const float grip = ui.widgets().rect("t/thumb").cx();
+  ui.drag(grip, ty, grip + 0.5f * 190.0f, ty);
+  CHECK(value == doctest::Approx(50.0));
+  CHECK(ui.widgets().rect("t/thumb").cx() == doctest::Approx(grip + 0.5f * 190.0f));
   CHECK(commits == 1);
 
   press_shift(ui, true);
-  ui.drag(track.x0 + 0.50f * track.w(), ty, track.x0 + 0.75f * track.w(), ty);
+  ui.drag(track.cx(), ty, track.cx() + 0.5f * 190.0f, ty);
   press_shift(ui, false);
-  CHECK(value == doctest::Approx(80.0).epsilon(0.05));
+  CHECK(value == doctest::Approx(60.0));
   CHECK(commits == 2);
 
   ui.click(track.cx(), ty);
@@ -665,7 +745,7 @@ TEST_CASE("tick slider: click, drag, step snapping, Shift fine, reset and inline
 
   opts.step = 5.0f;
   ui.settle();
-  ui.click(track.x0 + 0.37f * track.w(), ty);
+  ui.drag(track.cx(), ty, track.cx() - 0.037f * 190.0f, ty);
   CHECK(value == doctest::Approx(35.0));
   opts.step = 0.0f;
   ui.settle();
@@ -798,7 +878,7 @@ TEST_CASE("keyboard only: Tab focus, arrows, Shift fine, Home, End, Enter edit, 
   CHECK_FALSE(ui.widgets().has("t/edit"));
 }
 
-TEST_CASE("states: disabled input, modulated, exposed, selected, focus ring and token colours") {
+TEST_CASE("states: disabled input, modulated, selected, focus ring and token colours") {
   Fx fx;
   const ColorTokens& col = fx.theme.colors().color;
   ValueSpec sp = make_spec(0, 100, 40);
@@ -827,9 +907,8 @@ TEST_CASE("states: disabled input, modulated, exposed, selected, focus ring and 
   set.k1.label = "MODULATED";
   set.k1.name = "k1";
   set.k1.modulated = true;
-  set.k2.label = "EXPOSED";
+  set.k2.label = "PLAIN";
   set.k2.name = "k2";
-  set.k2.exposed = true;
   set.k3.label = "SELECTED";
   set.k3.name = "k3";
   set.k3.selected = true;
@@ -850,7 +929,7 @@ TEST_CASE("states: disabled input, modulated, exposed, selected, focus ring and 
   set.t1.name = "t1";
   set.t1.width = 150.0f;
   set.t1.accent_thumb = true;
-  ValueSpec centred = make_spec(-1, 1, 0, "", "-", Taper::Linear, true);
+  ValueSpec centred = make_spec(-1, 1, 0, "", "-", pmo::Curve::linear(), true);
   set.t2.label = "FILL";
   set.t2.name = "t2";
   set.t2.width = 150.0f;
@@ -916,10 +995,7 @@ TEST_CASE("states: disabled input, modulated, exposed, selected, focus ring and 
     const Rect badge = ui.widgets().rect("k1/badge/modulated");
     CHECK(count_near(img, badge, col.accent, 4) > 0);
   }
-  REQUIRE(ui.widgets().has("k2/badge/exposed"));
-  const Rect exposed = ui.widgets().rect("k2/badge/exposed");
-  CHECK(img.at(int(exposed.x0 + 2.0f), int(exposed.y0 + 2.0f)) == to_rgba(col.panel));
-  CHECK(count_near(img, {exposed.x0, exposed.y0, exposed.x1, exposed.y0 + 1.0f}, col.ink, 8) > 0);
+  for (const std::string& name : ui.widgets().names()) CHECK_FALSE(name.ends_with("/badge/exposed"));
 
   const Rect k3label = ui.widgets().rect("k3/label");
   CHECK(count_near(img, k3label, col.accent, 12) > 0);
@@ -934,7 +1010,7 @@ TEST_CASE("states: disabled input, modulated, exposed, selected, focus ring and 
   CHECK(std::abs(int(got_disabled.b) - int(disabled_body.b)) <= 1);
 
   const double before_click = set.v0;
-  ui.drag(k0svg.cx(), k0svg.cy(), k0svg.cx(), k0svg.cy() - 35.0f);
+  ui.drag(k0svg.cx(), k0svg.cy(), k0svg.cx(), k0svg.cy() - 50.0f);
   CHECK(set.v0 == doctest::Approx(before_click + 25.0));
   const Rect k4base = ui.widgets().rect("k4");
   ui.drag(k4svg.cx(), k4svg.cy(), k4svg.cx(), k4svg.cy() - 35.0f);
@@ -995,10 +1071,10 @@ TEST_CASE("gallery: every widget and state is named, laid out without clipping a
       REQUIRE(reg.has(heading));
 
     const char* knobs[] = {"gallery/knob/default", "gallery/knob/centred", "gallery/knob/taper",
-                           "gallery/knob/modulated", "gallery/knob/exposed", "gallery/knob/selected",
+                           "gallery/knob/modulated", "gallery/knob/selected",
                            "gallery/knob/disabled", "gallery/knob/focus"};
     const float s = 1.0f;
-    for (int i = 0; i < 8; ++i) {
+    for (int i = 0; i < 7; ++i) {
       const std::string base = knobs[i];
       REQUIRE(reg.has(base));
       REQUIRE(reg.has(base + "/svg"));
@@ -1048,9 +1124,9 @@ TEST_CASE("gallery: every widget and state is named, laid out without clipping a
       CHECK(b.x1 <= layout.margin + float(i + 1) * layout.fader_pitch + 0.1f);
     }
     const char* ticks[] = {"gallery/tick/linear", "gallery/tick/centred", "gallery/tick/taper",
-                           "gallery/tick/stepped", "gallery/tick/modulated", "gallery/tick/exposed",
+                           "gallery/tick/stepped", "gallery/tick/modulated",
                            "gallery/tick/disabled", "gallery/tick/typed", "gallery/tick/invalid"};
-    for (int i = 0; i < 9; ++i) {
+    for (int i = 0; i < 8; ++i) {
       const std::string base = ticks[i];
       REQUIRE(reg.has(base));
       REQUIRE(reg.has(base + "/head"));
@@ -1095,10 +1171,10 @@ TEST_CASE("gallery: every widget and state is named, laid out without clipping a
     }
     const std::vector<std::string> bases = {
         "gallery/knob/default", "gallery/knob/centred", "gallery/knob/taper", "gallery/knob/modulated",
-        "gallery/knob/exposed", "gallery/knob/selected", "gallery/knob/disabled", "gallery/knob/focus",
+        "gallery/knob/selected", "gallery/knob/disabled", "gallery/knob/focus",
         "gallery/fader/default", "gallery/fader/selected", "gallery/fader/modulated", "gallery/fader/disabled",
         "gallery/tick/linear", "gallery/tick/centred", "gallery/tick/taper", "gallery/tick/stepped",
-        "gallery/tick/modulated", "gallery/tick/exposed", "gallery/tick/disabled", "gallery/tick/typed",
+        "gallery/tick/modulated", "gallery/tick/disabled", "gallery/tick/typed",
         "gallery/tick/invalid"};
     for (size_t i = 0; i < bases.size(); ++i)
       for (size_t j = i + 1; j < bases.size(); ++j) {
@@ -1229,4 +1305,43 @@ TEST_CASE("gallery: 200 value widgets fit on screen and render within the frame 
   }
   std::printf("BENCH t2a_200_widgets median_ms=%.4f budget_ms=%.1f\n", median_ms, budget);
   CHECK(median_ms <= budget);
+}
+
+TEST_CASE("a knob with a zero inside its range lights its dots from zero, wherever the curve puts it") {
+  Fx fx;
+  UiConfig cfg;
+  cfg.width = 160;
+  cfg.height = 140;
+  Ui ui(cfg);
+  const ValueSpec gain = make_spec(-60, 6, 0, "Decibels", "dB", pmo::Curve::middle(-12.0f), true);
+  ValueWidgetOptions options;
+  options.label = "GAIN";
+  options.name = "gain";
+  ValueWidgetState state;
+  double value = 0.0;
+  ui.set_scene([&] {
+    begin_scene(fx, 160, 140);
+    ImGui::SetCursorScreenPos(ImVec2(20, 10));
+    draw_knob(ValueUi{fx.theme, fx.fonts}, "gain", gain, value, options, state);
+    end_scene();
+  });
+  const auto lit = [&](double at) {
+    value = at;
+    ui.settle();
+    const Image image = ui.image();
+    const Rect svg = ui.widgets().rect("gain/svg");
+    const double radius = double(svg.x1 - svg.x0) * 0.5 - 3.0;
+    std::string dots;
+    for (int i = 0; i < 17; ++i) {
+      const double angle = (135.0 + double(i) / 16.0 * 270.0) * 3.14159265358979323846 / 180.0;
+      const auto pixel = image.at(int(double(svg.cx()) + std::cos(angle) * radius),
+                                  int(double(svg.cy()) + std::sin(angle) * radius));
+      dots += pixel == to_rgba(fx.theme.colors().color.knob_dot_active) ? '#' : '.';
+    }
+    return dots;
+  };
+  CHECK(lit(0.0) == "............#....");
+  CHECK(lit(-12.0) == "........#####....");
+  CHECK(lit(6.0) == "............#####");
+  CHECK(lit(-60.0) == "#############....");
 }

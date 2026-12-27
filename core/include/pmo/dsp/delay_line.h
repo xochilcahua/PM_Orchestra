@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Written for PM Orchestra; the idea (power-of-two ring, fractional read between taps) follows
-// stmlib's dsp/delay_line.h (Copyright 2014 Emilie Gillet, MIT), used as a reference only.
+// Own code; stmlib dsp/delay_line.h (Copyright 2014 Emilie Gillet, MIT) was a reference only.
 #pragma once
 #include <pmo/lanes.h>
 #include <pmo/math.h>

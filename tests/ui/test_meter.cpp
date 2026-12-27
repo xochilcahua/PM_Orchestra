@@ -2,7 +2,7 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include <doctest/doctest.h>
 
-#include <meter/meter.h>
+#include <output_meter/output_meter.h>
 #include <pmo/gui/ui.h>
 
 #include <atomic>

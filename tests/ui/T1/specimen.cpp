@@ -259,8 +259,8 @@ void draw_specimen(SpecimenState& state, int width, int height) {
     const float icon_gap = 2.0f * s;
     const float density_hint = io.DisplayFramebufferScale.x * s;
     for (size_t i = 0; i < entries.size(); ++i) {
-      const int col_idx = int(i % 12);
-      const int row_idx = int(i / 12);
+      const int col_idx = int(i % 17);
+      const int row_idx = int(i / 17);
       const float cx = grid_x + float(col_idx) * (icon_cell + icon_gap) + 4.0f * s;
       const float cy = grid_y + float(row_idx) * (icon_cell + icon_gap) + 4.0f * s;
       const auto& e = entries[i];
@@ -348,7 +348,7 @@ void draw_specimen(SpecimenState& state, int width, int height) {
     const std::string line1 = "TAD FOUNDATION - TOKENS / FONTS / ICONS / GLYPHS";
     const std::string line2 = std::string(theme.mode() == pmo::ui::ThemeMode::Light ? "LIGHT" : "DARK") + "  ACCENT " +
                               theme.accent_hex() + "  SCALE " + std::to_string(theme.scale_percent()) + "%";
-    const std::string line3 = "RADIUS 0  STROKE 1.0  SHADOW 2,2";
+    const std::string line3 = "RADIUS 0  STROKE 1.0  SHADOW -2,2";
     float y = content_y + 276.0f * s;
     draw_text(dl, f_mono, sz_micro, right_x, y, col.ink, line1.c_str());
     y += 14.0f * s;

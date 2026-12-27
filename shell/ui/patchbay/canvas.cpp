@@ -4,11 +4,13 @@
 #include <patchbay/module_box.h>
 
 #include <tad/tokens.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 
 #include <algorithm>
 #include <cctype>
+#include <cfloat>
 #include <cmath>
 #include <cstdio>
 
@@ -37,14 +39,11 @@ CanvasPort make_port(PortKind kind, const char* id, const char* label, CanvasPoi
 bool point_in(const Rect& r, float x, float y) { return x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1; }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
+  fill::outline(dl, r, c, t);
 }
 
 size_t parameter_port_count(const ModuleInfo& info) {
@@ -169,25 +168,26 @@ CanvasHit hit_test_canvas(const std::vector<CanvasBox>& boxes, const CanvasView&
   const float r2 = radius * radius;
   for (auto it = boxes.rbegin(); it != boxes.rend(); ++it) {
     const CanvasBox& box = *it;
-    auto check_ports = [&](const std::vector<CanvasPort>& ports, PortKind kind) -> bool {
+    float nearest = std::nextafter(r2, FLT_MAX);
+    auto check_ports = [&](const std::vector<CanvasPort>& ports, PortKind kind) {
       for (const CanvasPort& port : ports) {
         const CanvasPoint p = canvas_to_screen(view, viewport, ui_scale, port.center);
         const float dx = p.x - screen.x;
         const float dy = p.y - screen.y;
-        if (dx * dx + dy * dy <= r2) {
+        if (dx * dx + dy * dy < nearest) {
+          nearest = dx * dx + dy * dy;
           hit.kind = HitKind::Port;
           hit.module = box.module;
           hit.port_kind = kind;
           hit.port = port.id;
           hit.world = canvas_to_world(view, viewport, ui_scale, screen);
-          return true;
         }
       }
-      return false;
     };
-    if (check_ports(box.inlets, PortKind::Inlet)) return hit;
-    if (check_ports(box.outlets, PortKind::Outlet)) return hit;
-    if (check_ports(box.parameters, PortKind::Parameter)) return hit;
+    check_ports(box.inlets, PortKind::Inlet);
+    check_ports(box.outlets, PortKind::Outlet);
+    check_ports(box.parameters, PortKind::Parameter);
+    if (hit.kind == HitKind::Port) return hit;
     const CanvasPoint world = canvas_to_world(view, viewport, ui_scale, screen);
     if (world.x >= box.world.x0 && world.x <= box.world.x1 && world.y >= box.world.y0 &&
         world.y <= box.world.y1) {
@@ -203,13 +203,13 @@ CanvasHit hit_test_canvas(const std::vector<CanvasBox>& boxes, const CanvasView&
 }
 
 const char* canvas_empty_description() {
-  return "Press TAB or right-click to add any of the 27 Modules, or start from one of PM Orchestra's three patch "
+  return "Press TAB or right-click to add any of the 67 Modules, or start from one of PM Orchestra's three patch "
          "architectures:";
 }
 
 const char* canvas_zoom_tooltip() {
   return "2-finger swipe / Middle-drag / Space+drag: Pan\nPinch or Cmd+swipe: Zoom \xC2\xB7 Home: Fit all \xC2\xB7 Tab: "
-         "Add module \xC2\xB7 I/U: Editor \xC2\xB7 N: Inspector";
+         "Add module \xC2\xB7 I/U: Editor \xC2\xB7 P: Inspector";
 }
 
 void draw_canvas_grid(const Theme& theme, const Rect& viewport, const CanvasView& view, float ui_scale) {

@@ -33,7 +33,7 @@ namespace fs = std::filesystem;
 
 bool same_settings(const AppSettings& a, const AppSettings& b) {
   return a.theme_mode == b.theme_mode && a.accent_light == b.accent_light && a.accent_dark == b.accent_dark &&
-         a.ui_scale == b.ui_scale && a.storage_path == b.storage_path;
+         a.ui_scale == b.ui_scale && a.snap_to_grid == b.snap_to_grid && a.layout_spacing == b.layout_spacing && a.storage_path == b.storage_path;
 }
 
 void write_text(const fs::path& path, const std::string& text) {
@@ -85,9 +85,12 @@ void pick_dropdown(AppRig& rig, const char* field, int index) {
   rig.h.click(std::string("settings/app/") + field + "/option/" + std::to_string(index));
 }
 
-void enter_app_number(AppRig& rig, const char* field, const char* text) {
-  rig.h.click(std::string("settings/app/") + field + "/value");
-  REQUIRE(rig.has((std::string(field) + "/edit").c_str()));
+void enter_custom_scale(AppRig& rig, const char* text) {
+  rig.h.click("settings/app/ui_scale");
+  REQUIRE(rig.has("ui_scale/popup"));
+  rig.h.key_tap(ImGuiKey_End);
+  rig.h.key_tap(ImGuiKey_Enter);
+  REQUIRE(rig.has("ui_scale/edit"));
   rig.h.type(text);
   rig.h.key_tap(ImGuiKey_Enter);
 }
@@ -136,8 +139,10 @@ TEST_CASE("app settings: defaults, theme apply, version and per-user path") {
   apply_app_settings(m, theme);
   CHECK(theme.scale_percent() == 75);
 
-  CHECK(app_version_string() == "v1.0.0 (27 MODULES)");
-  CHECK_FALSE(app_version_string().find("29") != std::string::npos);
+  ensure_builtin_modules();
+  const size_t module_count = Registry::global().entries().size();
+  CHECK(module_count > 0);
+  CHECK(app_version_string() == "v" PMO_VERSION " (" + std::to_string(module_count) + " MODULES)");
 
   auto clear_env = [](const char* name) {
 #if defined(_WIN32)
@@ -211,6 +216,8 @@ TEST_CASE("app settings persistence: per-user files round-trip and damaged files
     s.accent_light = "#1E6B63";
     s.accent_dark = "#6C3B8E";
     s.ui_scale = 150;
+    s.snap_to_grid = false;
+    s.layout_spacing = 85;
     s.storage_path = "/Users/Shared/PM Orchestra";
     std::string error;
     CHECK(save_app_settings(path, s, &error));
@@ -225,6 +232,8 @@ TEST_CASE("app settings persistence: per-user files round-trip and damaged files
     CHECK(json.at("format") == 1);
     CHECK(json.at("theme_mode") == "dark");
     CHECK(json.at("ui_scale") == 150);
+    CHECK(json.at("snap_to_grid") == false);
+    CHECK(json.at("layout_spacing") == 85);
     CHECK_FALSE(json.contains("modules"));
     CHECK_FALSE(json.contains("cables"));
     CHECK_FALSE(json.contains("exposed"));
@@ -299,6 +308,28 @@ TEST_CASE("app settings persistence: per-user files round-trip and damaged files
   fs::remove_all(dir);
 }
 
+TEST_CASE("the padding of an older settings file is neither an error nor the Layout Spacing") {
+  const fs::path path = fs::path(PMO_TEST_TMP_DIR) / "old_spacing" / "settings.json";
+  for (const char* old : {"75", "150", "100", "9000", "\"wide\"", "null"}) {
+    CAPTURE(old);
+    write_text(path, std::string("{\"format\":1,\"ui_scale\":125,\"spacing\":") + old + "}");
+    const AppSettingsLoad got = load_app_settings(path);
+    CHECK(got.loaded);
+    CHECK_FALSE(got.damaged);
+    CHECK(got.error.empty());
+    CHECK(got.settings.ui_scale == 125);
+    CHECK(got.settings.layout_spacing == 50);
+    REQUIRE(save_app_settings(path, got.settings, nullptr));
+    std::ifstream in(path, std::ios::binary);
+    CHECK_FALSE(nlohmann::json::parse(in).contains("spacing"));
+  }
+  for (const char* bad : {"-1", "101", "50.5", "\"50\""}) {
+    CAPTURE(bad);
+    write_text(path, std::string("{\"format\":1,\"layout_spacing\":") + bad + "}");
+    CHECK(load_app_settings(path).damaged);
+  }
+}
+
 TEST_CASE("app settings panel: host supplies every Audio & MIDI row, selection and error") {
   AppRig rig;
   REQUIRE(rig.h.has("settings/app"));
@@ -307,12 +338,12 @@ TEST_CASE("app settings panel: host supplies every Audio & MIDI row, selection a
                            "row/fake_buffer", "row/fake_midi", "row/mode", "row/accent", "row/mpe", "row/path",
                            "row/version", "host_mode", "fake_output", "fake_input", "fake_channels", "fake_rate",
                            "fake_buffer", "fake_midi", "mode", "mode/seg/0", "mode/seg/1", "accent",
-                           "accent/swatch", "ui_scale", "ui_scale/track", "mpe", "path", "folder_button",
+                           "accent/swatch", "ui_scale", "snap_to_grid", "mpe", "path", "folder_button",
                            "version"}) {
     INFO(name);
     CHECK(rig.has(name));
   }
-  for (const char* absent : {"row/device", "device", "row/audio_in", "audio_in", "row/audio_out", "audio_out",
+  for (const char* absent : {"spacing", "row/spacing", "row/device", "device", "row/audio_in", "audio_in", "row/audio_out", "audio_out",
                              "row/sample_rate", "sample_rate", "row/buffer_size", "buffer_size", "row/midi_in",
                              "midi_in", "row/midi_out", "midi_out", "mpe/seg/0", "host_mode/seg/0", "host_note",
                              "audio_error"}) {
@@ -516,20 +547,18 @@ TEST_CASE("app settings panel: theme, accent picker, accent overrides and UI sca
   }
   {
     AppRig rig(HostMode::Standalone, AppSettings(), 424.0f);
-    enter_app_number(rig, "ui_scale", "150");
+    enter_custom_scale(rig, "150");
     CHECK(rig.settings.ui_scale == 150);
     CHECK(rig.h.theme().scale_percent() == 150);
-    enter_app_number(rig, "ui_scale", "300");
+    enter_custom_scale(rig, "300");
     CHECK(rig.settings.ui_scale == 150);
     CHECK(rig.h.theme().scale_percent() == 150);
-    rig.h.click("settings/app/ui_scale/value");
-    rig.h.type("75");
-    rig.h.key_tap(ImGuiKey_Enter);
+    CHECK(rig.has("ui_scale_error"));
+    pick_dropdown(rig, "ui_scale", 0);
+    CHECK_FALSE(rig.has("ui_scale_error"));
     CHECK(rig.settings.ui_scale == 75);
     CHECK(rig.h.theme().scale_percent() == 75);
-    rig.h.click("settings/app/ui_scale/value");
-    rig.h.type("200");
-    rig.h.key_tap(ImGuiKey_Enter);
+    enter_custom_scale(rig, "200");
     CHECK(rig.settings.ui_scale == 200);
     CHECK(rig.h.theme().scale_percent() == 200);
     for (const auto& name : rig.h.ui().widgets().names()) {
@@ -539,11 +568,7 @@ TEST_CASE("app settings panel: theme, accent picker, accent overrides and UI sca
       CHECK(r.x1 <= rig.rect.x1 + 0.5f);
       CHECK(r.y1 <= rig.rect.y1 + 0.5f);
     }
-    const Rect track = rig.r("ui_scale/track");
-    rig.h.click(track.cx(), track.cy());
-    CHECK(rig.settings.ui_scale != 100);
-    rig.h.move(track.cx(), track.cy());
-    rig.h.key_tap(ImGuiKey_Backspace);
+    pick_dropdown(rig, "ui_scale", 2);
     CHECK(rig.settings.ui_scale == 100);
     CHECK(rig.h.theme().scale_percent() == 100);
   }

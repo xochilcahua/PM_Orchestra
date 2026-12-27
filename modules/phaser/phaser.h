@@ -148,7 +148,7 @@ struct PhaserInfo {
       {"center", "Center", 0.0f, 127.0f, 69.0f, Unit::Semitones},
       {"feedback", "Feedback", -1.0f, 1.0f, 0.0f, Unit::Plain},
       {"blend", "Blend", -1.0f, 1.0f, 0.0f, Unit::Plain},
-      {"rate", "Rate", 0.0f, 20.0f, 0.5f, Unit::Plain, {}, Taper::Fine},
+      {"rate", "Rate", 0.0f, 20.0f, 0.5f, Unit::Plain, {}, Curve::middle(0.8f)},
       {"sweep", "Sweep", 0.0f, 48.0f, 12.0f, Unit::Semitones},
       {"stereo_phase", "Stereo Phase", 0.0f, 1.0f, 0.0f, Unit::Plain},
       {"mix", "Mix", 0.0f, 1.0f, 0.5f, Unit::Plain}};

@@ -5,10 +5,12 @@
 #include <pocketfft_hdronly.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <complex>
 #include <cstring>
 #include <fstream>
+#include <mutex>
 #include <stdexcept>
 #include <string_view>
 
@@ -118,6 +120,8 @@ void build_mips_frame(WavetableData& data, int f, std::vector<float>& level0) {
   }
 }
 
+}
+
 std::vector<float> generated_frame(int kind, int frame_index, int frame_count) {
   const double t = frame_count > 1 ? double(frame_index) / double(frame_count - 1) : 0.0;
   constexpr int kSize = 2048;
@@ -221,6 +225,8 @@ std::vector<float> generated_frame(int kind, int frame_index, int frame_count) {
   }
   return out;
 }
+
+namespace {
 
 int hex_digit(char c) {
   if (c >= '0' && c <= '9') return c - '0';
@@ -479,6 +485,17 @@ std::vector<std::vector<float>> generated_frames(int kind) {
   return out;
 }
 
+namespace {
+
+const std::vector<std::vector<float>>& kept_generated_frames(int kind) {
+  static std::array<std::once_flag, kGeneratedKindCount> made;
+  static std::array<std::vector<std::vector<float>>, kGeneratedKindCount> frames;
+  std::call_once(made.at(size_t(kind)), [&] { frames[size_t(kind)] = generated_frames(kind); });
+  return frames[size_t(kind)];
+}
+
+}
+
 const char* generated_filename(int kind) {
   switch (kind) {
     case kSineToSaw:
@@ -533,7 +550,7 @@ bool write_wt_file(const std::string& path, const std::vector<std::vector<float>
 namespace {
 
 std::vector<std::vector<float>> factory_frames(const FactoryTable& table) {
-  if (table.generated_kind >= 0) return generated_frames(table.generated_kind);
+  if (table.generated_kind >= 0) return kept_generated_frames(table.generated_kind);
   std::vector<std::vector<float>> frames;
   frames.reserve(size_t(table.frames));
   for (int f = 0; f < table.frames; ++f) {

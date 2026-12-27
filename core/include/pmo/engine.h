@@ -3,6 +3,7 @@
 #include <pmo/module.h>
 #include <pmo/patch.h>
 #include <pmo/registry.h>
+#include <pmo/tap.h>
 
 #include <array>
 #include <atomic>
@@ -44,6 +45,9 @@ struct NodeCacheEntry {
   std::shared_ptr<ModuleInstance> instance;
   std::vector<int> structural;
   bool fade_capable = false;
+  std::shared_ptr<TapSlot> tap;
+  std::shared_ptr<const Json> data_json;
+  std::shared_ptr<const void> data;
 };
 
 struct StructuralRequest {
@@ -100,7 +104,8 @@ struct Event {
     Sustain,
     PitchBend,
     ModWheel,
-    Expression
+    Expression,
+    ControlChange
   } kind = Param;
   int frame = 0;
   uint32_t module = 0;
@@ -114,6 +119,7 @@ struct Event {
   float retune = 0.0f;
   int port = 0;
   float bend_semitones = 0.0f;
+  bool from_reset = false;
 };
 
 struct NoteEnd {
@@ -129,7 +135,8 @@ using NoteEndFn = void (*)(void* context, const NoteEnd& note);
 class Engine {
  public:
   explicit Engine(std::unique_ptr<CompiledSchedule> schedule, std::size_t edit_queue_capacity = 64,
-                  const std::atomic<uint64_t>* host_slots = nullptr);
+                  const std::atomic<uint64_t>* host_slots = nullptr,
+                  std::shared_ptr<TapHub> taps = nullptr);
   ~Engine();
 
   void process(const float* const in[2], float* const out[2], int frames, const Transport& transport,
@@ -152,6 +159,7 @@ class Engine {
   std::size_t live_structural_mailboxes();
   std::uint64_t full_structural_mailbox_posts() const;
   bool param_value(uint32_t module, int index, float* value) const;
+  const std::shared_ptr<TapHub>& taps() const;
 
  private:
   struct Impl;

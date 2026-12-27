@@ -1,0 +1,475 @@
+{
+  "format": 1,
+  "name": "Building Blocks",
+  "author": "PM Orchestra",
+  "tags": [
+    "pluck",
+    "lead",
+    "physical-modeling",
+    "modular"
+  ],
+  "notes": "Overlap notes to glide the Comb string with Slew while Hold samples the Drift LFO for each attack, Range steers Filter Cutoff, and Compare with Math turns high notes into resonant accents.",
+  "settings": {
+    "polyphony": 1,
+    "mono": true,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 19,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        240
+      ]
+    },
+    {
+      "id": 2,
+      "type": "slew",
+      "label": "Glide",
+      "params": {
+        "fall": 0.08,
+        "model": 1,
+        "rise": 0.08
+      },
+      "pos": [
+        368,
+        48
+      ]
+    },
+    {
+      "id": 3,
+      "type": "envelope",
+      "label": "Strike Env",
+      "params": {
+        "attack": 0.002,
+        "attack_curve": 0,
+        "decay": 0.03,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.02,
+        "release_curve": 0,
+        "sustain": 0,
+        "velocity_amount": 1
+      },
+      "pos": [
+        368,
+        296
+      ]
+    },
+    {
+      "id": 4,
+      "type": "noise",
+      "label": "Exciter",
+      "params": {
+        "color": 1,
+        "density": 0,
+        "rate": 0,
+        "seed": 7
+      },
+      "pos": [
+        368,
+        776
+      ]
+    },
+    {
+      "id": 5,
+      "type": "vca",
+      "label": "Burst VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        696,
+        776
+      ]
+    },
+    {
+      "id": 6,
+      "type": "comb",
+      "label": "String Comb",
+      "params": {
+        "feedback": 0.96,
+        "model": 1,
+        "pitch": 0
+      },
+      "pos": [
+        936,
+        48
+      ]
+    },
+    {
+      "id": 7,
+      "type": "lfo",
+      "label": "Drift",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 1.7,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        552
+      ]
+    },
+    {
+      "id": 8,
+      "type": "hold",
+      "label": "Note Sample",
+      "params": {
+        "model": 0
+      },
+      "pos": [
+        696,
+        480
+      ]
+    },
+    {
+      "id": 9,
+      "type": "range",
+      "label": "Cutoff Map",
+      "params": {
+        "in_high": 1,
+        "in_low": -1,
+        "model": 1,
+        "out_high": 100,
+        "out_low": 58
+      },
+      "pos": [
+        936,
+        320
+      ]
+    },
+    {
+      "id": 10,
+      "type": "compare",
+      "label": "High Check",
+      "params": {
+        "model": 0,
+        "value": 0,
+        "width": 0.1
+      },
+      "pos": [
+        936,
+        640
+      ]
+    },
+    {
+      "id": 11,
+      "type": "math",
+      "label": "Accent",
+      "params": {
+        "model": 1,
+        "value": 0.5
+      },
+      "pos": [
+        1260,
+        640
+      ]
+    },
+    {
+      "id": 12,
+      "type": "filter",
+      "label": "Tone",
+      "params": {
+        "cutoff": 0,
+        "gain": 0,
+        "resonance": 0.15,
+        "response": 0,
+        "slope": 0
+      },
+      "pos": [
+        1260,
+        144
+      ]
+    },
+    {
+      "id": 13,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 4
+      },
+      "pos": [
+        1584,
+        144
+      ]
+    },
+    {
+      "id": 14,
+      "type": "audio_out",
+      "params": {
+        "gain": -6
+      },
+      "pos": [
+        1824,
+        144
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 3
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "trigger"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "b"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "param": "cutoff"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "param": "resonance"
+      },
+      "amount": 0.35
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 3.2
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "rise",
+      "label": "Glide",
+      "slot": 0,
+      "group": "Pitch"
+    },
+    {
+      "module": 6,
+      "param": "feedback",
+      "label": "Decay",
+      "slot": 1,
+      "group": "String"
+    },
+    {
+      "module": 7,
+      "param": "rate",
+      "label": "Drift Rate",
+      "slot": 2,
+      "group": "Accent"
+    },
+    {
+      "module": 9,
+      "param": "out_high",
+      "label": "Bright",
+      "slot": 3,
+      "group": "Filter"
+    },
+    {
+      "module": 10,
+      "param": "value",
+      "label": "Threshold",
+      "slot": 4,
+      "group": "Accent"
+    },
+    {
+      "module": 14,
+      "param": "gain",
+      "label": "Master",
+      "slot": 5,
+      "group": "Output"
+    }
+  ]
+}

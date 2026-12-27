@@ -54,6 +54,12 @@ const void* clap_get_factory(const char* factory_id);
 
 namespace {
 
+[[maybe_unused]] double vca_gain_slot(float gain) {
+  const pmo::RegistryEntry* vca = pmo::Registry::global().find("vca");
+  REQUIRE(vca != nullptr);
+  return double(pmo::slot_from_param(vca->info->params[0], gain));
+}
+
 constexpr const char* kEvidence = PMO_WINDOW_OUT_DIR;
 constexpr const char* kFixtures = PMO_WINDOW_FIXTURES;
 constexpr const char* kExpectedEdit = PMO_WINDOW_EXPECTED;
@@ -161,7 +167,11 @@ struct Host {
   int unregisters = 0;
   int restarts = 0;
   int callbacks = 0;
+  int callbacks_served = 0;
   int dirty_marks = 0;
+  int resize_requests = 0;
+  uint32_t requested_w = 0;
+  uint32_t requested_h = 0;
   int next_id = 1;
 };
 
@@ -192,7 +202,12 @@ bool host_unregister_timer(const clap_host_t* h, clap_id id) {
 }
 
 void host_gui_resize_hints_changed(const clap_host_t*) {}
-bool host_gui_request_resize(const clap_host_t*, uint32_t, uint32_t) { return true; }
+bool host_gui_request_resize(const clap_host_t* h, uint32_t width, uint32_t height) {
+  ++host_of(h)->resize_requests;
+  host_of(h)->requested_w = width;
+  host_of(h)->requested_h = height;
+  return true;
+}
 bool host_gui_request_show(const clap_host_t*) { return true; }
 bool host_gui_request_hide(const clap_host_t*) { return true; }
 void host_gui_closed(const clap_host_t*, bool) {}
@@ -314,9 +329,11 @@ struct Plugin {
     active = false;
   }
   void fire_timer() {
-    const auto* t = ext<clap_plugin_timer_support_t>(CLAP_EXT_TIMER_SUPPORT);
-    REQUIRE(host.registered_id != 0);
-    t->on_timer(p, host.registered_id);
+    REQUIRE(host.registers == 0);
+    pmo_test_window_fire_timers();
+    if (host.callbacks == host.callbacks_served) return;
+    host.callbacks_served = host.callbacks;
+    p->on_main_thread(p);
   }
   void process(uint32_t frames, const EventList& events, float* l, float* r, uint64_t steady,
                float input = 0.0f) {

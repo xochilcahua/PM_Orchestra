@@ -3,12 +3,12 @@
   "name": "Morphing Wavetable",
   "author": "PM Orchestra",
   "tags": [
+    "pads",
     "wavetable",
     "digital",
-    "pad",
     "morphing"
   ],
-  "notes": "A factory sine-to-saw Wavetable with a moving frame LFO and warp.",
+  "notes": "A slow LFO walks through the Frames of a Wavetable while Pressure squeezes the wave. Set Frame to choose the middle of the walk and Rate for its speed.",
   "settings": {
     "polyphony": 16,
     "mono": false,
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 41,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -28,13 +28,14 @@
         "bend_to_pitch": 1
       },
       "pos": [
-        56,
-        56
+        48,
+        240
       ]
     },
     {
       "id": 2,
       "type": "envelope",
+      "label": "ADSR",
       "params": {
         "attack": 0.05,
         "attack_curve": 0,
@@ -47,13 +48,14 @@
         "velocity_amount": 0.5
       },
       "pos": [
-        428,
-        56
+        672,
+        48
       ]
     },
     {
       "id": 3,
       "type": "lfo",
+      "label": "Morph",
       "params": {
         "division": 10,
         "phase_offset": 0,
@@ -62,8 +64,8 @@
         "sync": 0
       },
       "pos": [
-        56,
-        292
+        48,
+        480
       ]
     },
     {
@@ -83,8 +85,8 @@
         "factory": "sine_to_saw"
       },
       "pos": [
-        428,
-        460
+        360,
+        336
       ]
     },
     {
@@ -98,8 +100,8 @@
         "slope": 0
       },
       "pos": [
-        808,
-        56
+        672,
+        528
       ]
     },
     {
@@ -109,8 +111,8 @@
         "gain": 0
       },
       "pos": [
-        1180,
-        56
+        984,
+        408
       ]
     },
     {
@@ -120,8 +122,8 @@
         "max_tail": 2
       },
       "pos": [
-        56,
-        912
+        1224,
+        408
       ]
     },
     {
@@ -136,8 +138,8 @@
         "rate": 0.35
       },
       "pos": [
-        344,
-        912
+        1464,
+        360
       ]
     },
     {
@@ -147,28 +149,28 @@
         "buildup": 0.6,
         "damping": 0.35,
         "decay": 2.2,
-        "diffusion": 0.85,
+        "diffusion": 1,
         "mix": 0.22,
         "model": 1,
-        "modulation": 0.4,
+        "modulation": 0.256,
         "predelay": 0.02,
         "size": 0.5,
         "width": 0.9
       },
       "pos": [
-        724,
-        912
+        1776,
+        312
       ]
     },
     {
       "id": 10,
       "type": "audio_out",
       "params": {
-        "gain": -6.142101203823032
+        "gain": -11.3
       },
       "pos": [
-        1104,
-        912
+        2088,
+        408
       ]
     }
   ],
@@ -269,17 +271,6 @@
       "to": {
         "module": 7,
         "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 6,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 7,
-        "inlet": "right"
       },
       "amount": 1
     },

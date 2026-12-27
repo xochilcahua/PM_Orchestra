@@ -190,15 +190,15 @@ struct ModalInfo {
       "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "61", "62", "63", "64"};
   static constexpr ParamInfo params[] = {
       {"modes", "Modes", 0.0f, 63.0f, 31.0f, Unit::Choice, modes_options},
-      {"pitch", "Pitch", 0.0f, 144.0f, 69.0f, Unit::Semitones, {}, Taper::Fine},
-      {"decay", "Decay", 0.001f, 60.0f, 1.0f, Unit::Seconds, {}, Taper::Fine},
-      {"damping", "Damping", 0.0f, 3.0f, 0.0f},
+      {"pitch", "Pitch", 0.0f, 144.0f, 69.0f, Unit::Semitones, {}, Curve::core(0.0f, 120.0f)},
+      {"decay", "Decay", 0.001f, 60.0f, 1.0f, Unit::Seconds, {}, Curve::middle(1.0f)},
+      {"damping", "Damping", 0.0f, 3.0f, 0.0f, Unit::Plain, {}, Curve::middle(0.8f)},
       {"tone", "Tone", -1.0f, 1.0f, 0.0f},
-      {"stretch", "Stretch", -0.5f, 0.5f, 0.0f},
-      {"position", "Position", 0.0f, 1.0f, 0.015f},
-      {"width", "Width", 0.0f, 1.0f, 0.0f},
-      {"b_ratio", "B Ratio", 0.25f, 4.0f, 1.0f, Unit::Plain, {}, Taper::Fine},
-      {"coupling", "Coupling", 0.0f, 10.0f, 0.0f}};
+      {"stretch", "Stretch", -0.5f, 0.5f, 0.0f, Unit::Plain, {}, Curve::two_sided(0.05f)},
+      {"position", "Position", 0.0f, 1.0f, 0.015f, Unit::Plain, {}, Curve::middle(0.2f)},
+      {"width", "Width", 0.0f, 1.0f, 0.0f, Unit::Plain, {}, Curve::middle(0.75f)},
+      {"b_ratio", "B Ratio", 0.25f, 4.0f, 1.0f, Unit::Plain, {}, Curve::logarithmic()},
+      {"coupling", "Coupling", 0.0f, 10.0f, 0.0f, Unit::Plain, {}, Curve::middle(2.0f)}};
 };
 
 inline const modetable::Table& default_table() {

@@ -3,12 +3,12 @@
   "name": "Marimba Mallet",
   "author": "PM Orchestra",
   "tags": [
+    "mallets",
+    "marimba",
     "physical-modeling",
-    "mallet",
-    "modal",
     "tuned-percussion"
   ],
-  "notes": "A marimba bar Modal table struck by a velocity-sensitive mallet.",
+  "notes": "A Strike hits a Modal marimba bar and an ADSR on two VCAs damps it at note-off. Move Position to hit another place on the bar.",
   "settings": {
     "polyphony": 16,
     "mono": false,
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 12,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -28,13 +28,14 @@
         "bend_to_pitch": 1
       },
       "pos": [
-        56,
-        56
+        48,
+        408
       ]
     },
     {
       "id": 2,
       "type": "envelope",
+      "label": "ADSR",
       "params": {
         "attack": 0.002,
         "attack_curve": 0,
@@ -47,8 +48,8 @@
         "velocity_amount": 0.2
       },
       "pos": [
-        344,
-        56
+        648,
+        48
       ]
     },
     {
@@ -62,8 +63,8 @@
         "velocity_to_hardness": 1.5
       },
       "pos": [
-        344,
-        460
+        312,
+        432
       ]
     },
     {
@@ -113,19 +114,20 @@
         "shape": "cos"
       },
       "pos": [
-        724,
-        56
+        648,
+        528
       ]
     },
     {
       "id": 11,
       "type": "vca",
+      "label": "VCA Left",
       "params": {
         "gain": 0
       },
       "pos": [
-        1104,
-        56
+        984,
+        288
       ]
     },
     {
@@ -135,8 +137,8 @@
         "max_tail": 4
       },
       "pos": [
-        56,
-        792
+        1248,
+        336
       ]
     },
     {
@@ -155,30 +157,31 @@
         "low_gain": 1
       },
       "pos": [
-        344,
-        792
+        1512,
+        168
       ]
     },
     {
       "id": 10,
       "type": "audio_out",
       "params": {
-        "gain": -7.21
+        "gain": -12.8
       },
       "pos": [
-        724,
-        792
+        1848,
+        264
       ]
     },
     {
       "id": 12,
       "type": "vca",
+      "label": "VCA Right",
       "params": {
         "gain": 0
       },
       "pos": [
-        1104,
-        252
+        984,
+        456
       ]
     }
   ],
@@ -356,17 +359,6 @@
       "to": {
         "module": 8,
         "inlet": "right"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 2,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 11,
-        "param": "gain"
       },
       "amount": 1
     },

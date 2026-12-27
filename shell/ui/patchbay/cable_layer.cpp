@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <patchbay/cable_layer.h>
 
+#include <patchbay/cable_routing.h>
 #include <pmo/gui/ui.h>
+#include <tad/fill.h>
 #include <tad/tokens.h>
 
 #include <imgui.h>
@@ -40,17 +42,7 @@ bool same_boxes(const std::vector<CanvasBox>& a, const std::vector<CanvasBox>& b
 }
 
 void fill_screen_segment(ImDrawList* dl, ImVec2 a, ImVec2 b, Color c, float thickness, bool square_caps) {
-  const float half = thickness * 0.5f;
-  const float ext = square_caps ? half : 0.0f;
-  if (std::abs(a.y - b.y) <= std::abs(a.x - b.x)) {
-    const float x0 = std::min(a.x, b.x) - ext;
-    const float x1 = std::max(a.x, b.x) + ext;
-    dl->AddRectFilled(ImVec2(x0, a.y - half), ImVec2(x1, a.y + half), to_u32(c));
-  } else {
-    const float y0 = std::min(a.y, b.y) - ext;
-    const float y1 = std::max(a.y, b.y) + ext;
-    dl->AddRectFilled(ImVec2(a.x - half, y0), ImVec2(a.x + half, y1), to_u32(c));
-  }
+  fill::line(dl, a, b, to_u32(c), thickness, square_caps);
 }
 
 void draw_dashed_screen(ImDrawList* dl, ImVec2 a, ImVec2 b, Color c, float thickness, float dash, float gap,
@@ -106,14 +98,15 @@ void CableRouter::update(const Patch& patch, const std::vector<CanvasBox>& boxes
   ++update_count_;
   last_routed_ = 0;
   const size_t n = patch.cables.size();
-  const bool fast = boxes.size() >= 24;
   std::unordered_map<uint32_t, const CanvasBox*> box_map;
   box_map.reserve(boxes.size());
   for (const CanvasBox& b : boxes) box_map[b.module] = &b;
   std::vector<Signature> cur(n);
+  const std::vector<bool> flags = cable_feedback_flags(patch);
   for (size_t i = 0; i < n; ++i) {
     const PatchCable& c = patch.cables[i];
     Signature& s = cur[i];
+    s.feedback = flags[i];
     s.from_module = c.from.module;
     s.from_outlet = c.from.outlet;
     s.to_module = c.to.module;
@@ -138,57 +131,40 @@ void CableRouter::update(const Patch& patch, const std::vector<CanvasBox>& boxes
         break;
       }
   }
-  if (!initialized_ || !topology_same || fast_ != fast) {
-    const std::vector<bool> flags = cable_feedback_flags(patch);
-    for (size_t i = 0; i < n; ++i) cur[i].feedback = i < flags.size() && flags[i];
+  moved_ = false;
+  if (!topology_same) {
     result_ = route_cables(patch, boxes);
     signatures_ = cur;
     box_snapshot_ = boxes;
     initialized_ = true;
-    fast_ = fast;
+    provisional_ = false;
     for (const Signature& s : signatures_)
       if (s.valid) ++last_routed_;
     return;
   }
-  for (size_t i = 0; i < n; ++i) cur[i].feedback = signatures_[i].feedback;
-  if (fast) {
-    for (size_t i = 0; i < n; ++i) {
-      if (same_route_inputs(cur[i], signatures_[i])) continue;
-      CableRoute& route = result_.routes[i];
-      route.index = i;
-      route.feedback = cur[i].feedback;
-      const PatchCable& cable = patch.cables[i];
-      route.source = std::to_string(cable.from.module) + ":" + cable.from.outlet;
-      route.points = cur[i].valid ? route_fast_cable(i, cur[i].p1, cur[i].p2, cur[i].feedback)
-                                  : std::vector<CanvasPoint>{};
-      signatures_[i] = cur[i];
-      ++last_routed_;
-    }
-    result_.junctions.clear();
-    result_.crossings.clear();
-    return;
-  }
-  const bool boxes_changed = !same_boxes(box_snapshot_, boxes);
-  bool inputs_changed = false;
+  if (same_boxes(box_snapshot_, boxes)) return;
+  moved_ = true;
+  provisional_ = true;
+  std::vector<size_t> moved;
   for (size_t i = 0; i < n; ++i)
-    if (!same_route_inputs(cur[i], signatures_[i])) {
-      inputs_changed = true;
-      break;
-    }
-  if (!boxes_changed && !inputs_changed) return;
-  const std::vector<bool> flags = cable_feedback_flags(patch);
-  for (size_t i = 0; i < n; ++i) cur[i].feedback = i < flags.size() && flags[i];
-  result_ = route_cables(patch, boxes);
+    if (!same_route_inputs(cur[i], signatures_[i])) moved.push_back(i);
+  last_routed_ = moved.size();
+  if (!moved.empty()) reroute_cables(patch, boxes, moved, result_);
   signatures_ = cur;
   box_snapshot_ = boxes;
-  for (const Signature& s : signatures_)
-    if (s.valid) ++last_routed_;
+}
+
+void CableRouter::settle(const Patch& patch, const std::vector<CanvasBox>& boxes) {
+  if (!provisional_ || moved_) return;
+  invalidate();
+  update(patch, boxes);
 }
 
 void draw_cable_layer(const CableRouteResult& routes, const Theme& theme, const FontSet& fonts, const Rect& viewport,
                       const CanvasView& view, float ui_scale, int selected_cable, const std::set<size_t>& active_cables,
                       const std::set<uint32_t>& selected_modules, bool preview_active,
-                      const std::vector<CanvasPoint>& preview_points, const std::set<size_t>& bypassed_cables) {
+                      const std::vector<CanvasPoint>& preview_points, const std::set<size_t>& bypassed_cables,
+                      const std::set<size_t>& leaving_cables) {
   (void)fonts;
   if (viewport.w() <= 0.0f || viewport.h() <= 0.0f) return;
   ImDrawList* dl = ImGui::GetWindowDrawList();
@@ -223,6 +199,7 @@ void draw_cable_layer(const CableRouteResult& routes, const Theme& theme, const 
     pmo::gui::name_rect(("patchbay/cable/" + std::to_string(route.index)).c_str(), bounds);
   }
   auto highlighted = [&](const CableRoute& route) {
+    if (leaving_cables.contains(route.index)) return false;
     if (selected_cable >= 0 && route.index == size_t(selected_cable)) return true;
     return active_cables.contains(route.index);
   };
@@ -233,6 +210,7 @@ void draw_cable_layer(const CableRouteResult& routes, const Theme& theme, const 
   auto route_color = [&](const CableRoute& route) {
     if (highlighted(route)) return col.cable_selected;
     const Color base = route.feedback ? col.cable_feedback : col.cable_audio;
+    if (leaving_cables.contains(route.index)) return dim(base, col.bg_canvas, 0.4f);
     if (bypassed_cables.contains(route.index)) return dim(base, col.bg_canvas, 0.25f);
     return base;
   };
@@ -242,7 +220,7 @@ void draw_cable_layer(const CableRouteResult& routes, const Theme& theme, const 
     for (const CableRoute* route : order) {
       const Color c = route_color(*route);
       const float t = route_width(*route);
-      const bool dashed = route->feedback;
+      const bool dashed = route->feedback || leaving_cables.contains(route->index);
       for (size_t i = 1; i < route->points.size(); ++i) {
         const CanvasPoint a = route->points[i - 1];
         const CanvasPoint b = route->points[i];

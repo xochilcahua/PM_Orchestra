@@ -1,0 +1,1 @@
+Hold a key, which sets the pitch and with pressure adds Drive, to hear a drawn sequence built with Sequencer, Segments, Curve and Expression. Clock drives an eight-step Sequencer playing two Analog Osc voices mixed by Expression (`a * x + b * y`), while a looped Segments envelope bends through Curve to sweep an Analog Filter.

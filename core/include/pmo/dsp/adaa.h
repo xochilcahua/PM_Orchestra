@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// First-order antiderivative anti-aliasing (ADAA) for hard clip and tanh (Parker, Zavalishin and
-// Le Bivic, "Reducing the aliasing of nonlinear waveshaping using continuous-time convolution",
-// DAFx 2016). The antiderivative pairs and the near-equal-input fallback follow the reference
-// sst-waveshapers include/sst/waveshapers/ADAA.h (GPL-3.0-or-later, Surge Synth Team).
+// First-order ADAA after Parker, Zavalishin and Le Bivic (DAFx 2016), following sst-waveshapers include/sst/waveshapers/ADAA.h (GPL-3.0-or-later, Surge Synth Team).
 #pragma once
 #include <pmo/lanes.h>
 #include <pmo/math.h>

@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include "click_fade.h"
+
 #include <pmo/engine.h>
 
 #include "notes.h"
@@ -52,18 +54,64 @@ class StructuralMailbox {
   MailboxStats* stats_ = nullptr;
 };
 
+struct NoteRamp {
+  float from = 0.0f;
+  float target = 0.0f;
+  uint64_t start = 0;
+  int length = 0;
+  bool moving(uint64_t sample) const { return length > 0 && sample < start + uint64_t(length); }
+  float at(uint64_t sample) const {
+    if (length <= 0 || sample >= start + uint64_t(length)) return target;
+    if (sample < start) return from;
+    const double t = double(sample - start + 1) / double(length);
+    return float(double(from) + (double(target) - double(from)) * t);
+  }
+  void jump(float value) {
+    from = target = value;
+    start = 0;
+    length = 0;
+  }
+  void set(float value, uint64_t sample, int ramp_frames) {
+    if (!moving(sample) && target == value) return;
+    from = sample == 0 ? target : at(sample - 1);
+    target = value;
+    start = sample;
+    length = ramp_frames;
+  }
+};
+
+struct CcInLane {
+  NoteRamp ramp;
+  int last_cc = -1;
+  int last_channel = -1;
+  int last_res = -1;
+  bool initialized = false;
+};
+
+struct PendingCc {
+  int frame = 0;
+  uint8_t channel = 0;
+  uint8_t cc = 0;
+  uint8_t raw = 0;
+};
+
 struct Node {
   uint32_t id = 0;
   const ModuleInfo* info = nullptr;
   std::shared_ptr<ModuleInstance> instance;
   std::shared_ptr<const void> data;
+  std::shared_ptr<const Json> data_json;
   bool runs_per_voice = false;
+  bool follows_notes = false;
   bool signal_per_voice = false;
   bool is_note_in = false;
   bool is_voice_mix = false;
+  bool is_cc_in = false;
   int note_bend_to_pitch = -1;
   float note_bend_choice = 1.0f;
   int groups = 1;
+  std::shared_ptr<TapSlot> tap;
+  std::vector<CcInLane> cc_lanes;
   std::vector<Signal> outlets;
   std::vector<ParamSource> params;
   std::vector<std::array<Rng, kLanes>> rngs;
@@ -179,31 +227,42 @@ struct MonoQueue {
 };
 
 struct BoundaryState {
-  struct Corr {
-    float p = 0.0f;
-    float r = 0.0f;
-    float q = 0.0f;
-  };
   int polyphony = 0;
   int window_blocks = 0;
   int block = 0;
   uint32_t window = 0;
   float threshold = 3.16227766e-5f;
-  float decay = 0.0f;
-  std::array<Corr, 2> corr{};
+  uint32_t peak_blocks = 1;
+  std::array<ClickFade, 2> fades{};
   std::vector<MonoQueue> minq, maxq;
-  std::vector<uint32_t> seen;
+  std::vector<uint32_t> seen, silence_from;
   std::vector<uint64_t> quiet_run;
   std::vector<uint8_t> bad;
   std::vector<float> block_min, block_max;
-  std::vector<std::array<float, 2>> last1, last2;
+  std::vector<std::array<LastSamples, 2>> lasts;
+  std::vector<std::array<RecentPeak, 2>> peaks;
   void prepare(int p, int block_frames, int blocks_in_window, float sample_rate);
   void reset_lane(int lane);
-  void add_correction(int lane, int side, float d, float slope, float inv_sample_rate, float tau);
+  void restart_silence_check(int lane);
+  bool silence_check_full(int lane) const { return seen[size_t(lane)] - silence_from[size_t(lane)] >= window; }
+  void fade_out_lane(int lane);
 };
 
 struct Op {
-  enum class Kind : uint8_t { Feedback, Broadcast, Params, Sum, Modulate, Boundary, NoteIn, Bypass, Run, Out } kind;
+  enum class Kind : uint8_t {
+    Feedback,
+    Broadcast,
+    Params,
+    Sum,
+    Modulate,
+    Boundary,
+    NoteIn,
+    CcIn,
+    Bypass,
+    Run,
+    Tap,
+    Out
+  } kind;
   Node* node = nullptr;
   NodeIo* io = nullptr;
   int node_index = -1;
@@ -215,32 +274,6 @@ struct Op {
   bool feedback_per_voice = false;
   int feedback_frames = 0;
   std::vector<CableSignal> cables = {};
-};
-
-struct NoteRamp {
-  float from = 0.0f;
-  float target = 0.0f;
-  uint64_t start = 0;
-  int length = 0;
-  bool moving(uint64_t sample) const { return length > 0 && sample < start + uint64_t(length); }
-  float at(uint64_t sample) const {
-    if (length <= 0 || sample >= start + uint64_t(length)) return target;
-    if (sample < start) return from;
-    const double t = double(sample - start + 1) / double(length);
-    return float(double(from) + (double(target) - double(from)) * t);
-  }
-  void jump(float value) {
-    from = target = value;
-    start = 0;
-    length = 0;
-  }
-  void set(float value, uint64_t sample, int ramp_frames) {
-    if (!moving(sample) && target == value) return;
-    from = sample == 0 ? target : at(sample - 1);
-    target = value;
-    start = sample;
-    length = ramp_frames;
-  }
 };
 
 struct PendingExpression {
@@ -378,6 +411,7 @@ struct CompiledSchedule::Impl {
   Notes notes;
   bool detaching = false;
   bool suppress_release = false;
+  bool guard_reconcile = false;
   uint64_t sample_time = 0;
   uint64_t next_voice_serial = 1;
   uint32_t block_index = 0;
@@ -389,6 +423,13 @@ struct CompiledSchedule::Impl {
   bool note_out_has_bend = false;
   std::array<PendingExpression, 1024> pending_expressions{};
   size_t pending_expression_count = 0;
+  std::vector<Node*> cc_in_nodes;
+  std::vector<std::shared_ptr<TapSlot>> taps;
+  Notes::CcState cc_playback_state{};
+  bool cc_snapshot_valid = false;
+  std::array<PendingCc, 256> pending_cc{};
+  size_t pending_cc_count = 0;
+  bool pending_cc_overflow = false;
   std::array<f4, kMaxFrames> zeros{};
   bool note_block_dirty = false;
   bool note_out_dirty = true;
@@ -408,7 +449,8 @@ struct CompiledSchedule::Impl {
   void note_expression(int port, int channel, int key, int noteid, int expression, float value,
                        int frame);
   void controller(int port, int channel, int key, int noteid, int which, float value,
-                  float semitones, int frame);
+                  float semitones, int frame, bool update_cc = true);
+  void control_change(int channel, int cc, float value, int frame);
   void note_choke(int port, int channel, int key, int noteid, int frame);
   void set_slot_value(int slot, float value, int frame, bool at_block_start);
   void set_param_mod(int slot, float amount, int port, int channel, int key, int noteid, int frame,
@@ -435,7 +477,7 @@ struct CompiledSchedule::Impl {
   void voice_controller(Voice* v, int which, const Notes::Note& note);
   void refresh_note_out_extras();
   void end_voice_physical(Voice* v, bool correction);
-  void end_voice_natural(Voice* v, bool correction);
+  void end_voice_natural(Voice* v, bool correction, bool restart_mono = true);
   void detach_vm();
   void reset_lane_state(int lane);
   void clear_node_outputs_lane(int lane);

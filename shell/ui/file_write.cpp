@@ -2,6 +2,7 @@
 #include <file_write.h>
 
 #include <cerrno>
+#include <fstream>
 #include <string>
 #include <system_error>
 
@@ -52,6 +53,55 @@ std::filesystem::path temporary_path(const std::filesystem::path& parent, const 
                    "-" + std::to_string(attempt));
 }
 
+}
+
+ReadStatus read_file_capped(const std::filesystem::path& path, size_t most, std::string& text, std::string& error) {
+  std::error_code ec;
+  const std::filesystem::file_status status = std::filesystem::status(path, ec);
+  if (std::filesystem::exists(status) && !std::filesystem::is_regular_file(status)) {
+    error = "Not a file: " + path.string();
+    return ReadStatus::Failed;
+  }
+  std::ifstream in(path, std::ios::binary);
+  if (!in) {
+    error = "Cannot open " + path.string();
+    return ReadStatus::Failed;
+  }
+  text.clear();
+  std::string part(64 * 1024, '\0');
+  while (text.size() <= most && in.read(part.data(), std::streamsize(part.size())).gcount() > 0)
+    text.append(part, 0, size_t(in.gcount()));
+  if (text.size() > most) return ReadStatus::TooLarge;
+  if (!in.bad()) return ReadStatus::Read;
+  error = "Cannot read " + path.string();
+  return ReadStatus::Failed;
+}
+
+bool file_locked(const std::filesystem::path& path) {
+#if defined(__APPLE__)
+  struct stat info {};
+  if (::stat(path.c_str(), &info) == 0 && (info.st_flags & (UF_IMMUTABLE | SF_IMMUTABLE)) != 0) return true;
+#endif
+  std::error_code ec;
+  const std::filesystem::file_status status = std::filesystem::status(path, ec);
+  if (ec || !std::filesystem::is_regular_file(status)) return false;
+  return (status.permissions() & std::filesystem::perms::owner_write) == std::filesystem::perms::none;
+}
+
+bool lock_file(const std::filesystem::path& path, bool locked, std::string& error) {
+  error.clear();
+#if defined(__APPLE__)
+  struct stat info {};
+  if (!locked && ::stat(path.c_str(), &info) == 0 && (info.st_flags & UF_IMMUTABLE) != 0)
+    ::chflags(path.c_str(), info.st_flags & ~unsigned(UF_IMMUTABLE));
+#endif
+  std::error_code ec;
+  std::filesystem::permissions(path, std::filesystem::perms::owner_write,
+                               locked ? std::filesystem::perm_options::remove : std::filesystem::perm_options::add, ec);
+  if (!ec && file_locked(path) == locked) return true;
+  error = std::string(locked ? "Cannot lock " : "Cannot unlock ") + path.string();
+  if (ec) error += ": " + ec.message();
+  return false;
 }
 
 bool write_file_atomic(const std::filesystem::path& path, std::string_view text, std::string& error) {

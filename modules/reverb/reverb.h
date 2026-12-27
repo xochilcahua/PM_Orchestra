@@ -40,6 +40,7 @@
 namespace pmo::reverb {
 
 inline constexpr float kDb60 = 0.001f;
+inline constexpr float kSparsestOctaves = 4.321928094887362f;
 inline constexpr float kVastFeedbackCal = 0.125f;
 inline constexpr float kVastWetGain = 0.65f;
 inline constexpr float kSpaceWetGain = 0.65f;
@@ -282,7 +283,8 @@ struct VastCoeffs {
   float attenuate = 0.0f;
   float lowpass = 1.0f;
   float drift = 0.0f;
-  float derez = 1.0f;
+  float period = 2.0f;
+  float cycle_scale = 1.0f;
   float acc_coeff = 1.0f;
   float feedback_gain = 0.0f;
   float m_offset_scale = 127.0f;
@@ -303,11 +305,11 @@ inline VastCoeffs make_vast_coeffs(const FrameParams& fp, float sr, int predelay
     avg_steps += (s / 4.0f) * size_factor;
   }
   for (int i = 0; i < 12; ++i) c.delay_len[i] = math::max(int(bases[i] * size_factor), 1);
-  const float d_param = 0.05f + 0.95f * fp.diffusion;
-  const float steps_ref = math::max(math::floor(1.0f / d_param), 1.0f);
+  const float steps_ref = math::exp2((1.0f - fp.diffusion) * kSparsestOctaves);
   const float period_ref = steps_ref + 1.0f;
-  c.derez = 1.0f / steps_ref;
-  c.acc_coeff = c.derez;
+  c.period = period_ref;
+  c.cycle_scale = 1.0f / (steps_ref + math::min(steps_ref - 1.0f, 1.0f));
+  c.acc_coeff = 2.0f / period_ref;
   const float loop_seconds = avg_steps * period_ref / kSourceRate * 1.11f;
   const float decay_time = math::max(fp.decay, 0.05f);
   const float desired_db = -60.0f * loop_seconds / decay_time;
@@ -316,8 +318,8 @@ inline VastCoeffs make_vast_coeffs(const FrameParams& fp, float sr, int predelay
   c.attenuate = (0.5f + 0.5f * fp.buildup) * 0.6666667f;
   const float b_gal = 1.0f - 0.85f * fp.damping;
   c.lowpass = clamp_float((b_gal + 0.00001f) * (b_gal + 0.00001f), 0.0f, 1.0f);
-  const float mod_c = fp.modulation;
-  c.drift = mod_c * mod_c * mod_c * 0.001f;
+  const float mod = fp.modulation;
+  c.drift = (mod < 0.5f ? 0.25f * mod : mod * mod * mod) * 0.001f;
   c.m_len_scale = 256.0f;
   c.m_offset_scale = 127.0f;
   c.predelay_tap = clamp_int(int(kSourceRate * fp.predelay), 1, predelay_cap - 1);
@@ -649,7 +651,8 @@ struct VastLane {
       bit_set(copy_dst->predelay_owned, pred_write);
     }
     for (int ch = 0; ch < 2; ++ch) {
-      const float value = input[ch] == input[ch] ? (ch == 0 ? in_l0 : in_r0) : input[ch];
+      const float arrived = ch == 0 ? in_l0 : in_r0;
+      const float value = arrived == arrived ? arrived : 0.0f;
       predelay[ch][size_t(pred_write)] = value;
     }
     if (is_dest) bit_set(predelay_owned, pred_write);
@@ -682,13 +685,18 @@ struct VastLane {
       iir_a[ch] = iir_a[ch] * (1.0f - c.lowpass) + input[ch] * c.lowpass;
       input[ch] = flush_denormal(iir_a[ch]);
     }
-    bez_cycle += c.derez;
+    bez_cycle += 1.0f;
+    const bool tick = bez_cycle >= c.period;
+    const float past = tick ? math::min(bez_cycle - c.period, 1.0f) : 0.0f;
+    float carried[2] = {};
     for (int ch = 0; ch < 2; ++ch) {
-      bez_samp[ch] += (input[ch] + bez_in[ch]) * c.acc_coeff;
+      const float part = (input[ch] + bez_in[ch]) * c.acc_coeff;
+      carried[ch] = part * past;
+      bez_samp[ch] += part * (1.0f - past);
       bez_in[ch] = input[ch];
     }
-    if (bez_cycle > 1.0f) {
-      bez_cycle = 0.0f;
+    if (tick) {
+      bez_cycle = past;
       float stage_out[3][4][2] = {};
       for (int gi = 0; gi < 3; ++gi) {
         for (int i = 0; i < 4; ++i) {
@@ -755,13 +763,13 @@ struct VastLane {
             bez_hist[2][ch] = bez_hist[1][ch];
             bez_hist[1][ch] = bez_hist[0][ch];
             bez_hist[0][ch] = out_sample;
-            bez_samp[ch] = 0.0f;
+            bez_samp[ch] = carried[ch];
           }
         }
       }
     }
     float wet[2] = {0.0f, 0.0f};
-    const float cyc = bez_cycle;
+    const float cyc = math::min(bez_cycle * c.cycle_scale, 1.0f);
     for (int ch = 0; ch < 2; ++ch) {
       const float cl = bez_hist[2][ch];
       const float bl = bez_hist[1][ch];
@@ -1100,12 +1108,12 @@ struct ReverbInfo {
   static constexpr ParamInfo params[] = {
       {"model", "Model", 0.0f, 1.0f, 0.0f, Unit::Choice, model_options},
       {"size", "Size", 0.0f, 1.0f, 0.5f, Unit::Plain},
-      {"decay", "Decay", 0.1f, 60.0f, 2.0f, Unit::Seconds, {}, Taper::Fine},
+      {"decay", "Decay", 0.1f, 60.0f, 2.0f, Unit::Seconds, {}, Curve::logarithmic()},
       {"diffusion", "Diffusion", 0.0f, 1.0f, 1.0f, Unit::Plain},
       {"buildup", "Buildup", 0.0f, 1.0f, 1.0f, Unit::Plain},
       {"damping", "Damping", 0.0f, 1.0f, 0.2f, Unit::Plain},
       {"modulation", "Modulation", 0.0f, 1.0f, 0.5f, Unit::Plain},
-      {"predelay", "Pre-delay", 0.0f, 2.0f, 0.0f, Unit::Seconds, {}, Taper::Fine},
+      {"predelay", "Pre-delay", 0.0f, 2.0f, 0.0f, Unit::Seconds, {}, Curve::middle(0.05f)},
       {"width", "Width", 0.0f, 1.0f, 1.0f, Unit::Plain},
       {"mix", "Mix", 0.0f, 1.0f, 0.5f, Unit::Plain}};
 };

@@ -65,12 +65,12 @@ TEST_CASE("T6b Add-Module modal: Tab, search, groups, keyboard pick, click pick,
   CHECK(rig.h().has("patchbay/add_modal/search"));
   CHECK(rig.h().has("patchbay/add_modal/list"));
   CHECK(rig.h().has("patchbay/add_modal/item/note_in"));
-  CHECK(rig.h().has("patchbay/add_modal/item/analog_osc"));
+  CHECK(rig.h().has("patchbay/add_modal/item/audio_in"));
   CHECK(inside(rig.h().rect("patchbay/add_modal"), rig.h().viewport()));
 
   rig.h().type("vca");
   REQUIRE(rig.h().has("patchbay/add_modal/item/vca"));
-  CHECK_FALSE(rig.h().has("patchbay/add_modal/item/analog_osc"));
+  CHECK_FALSE(rig.h().has("patchbay/add_modal/item/audio_in"));
   CHECK(rig.h().has("patchbay/add_modal/group/0"));
   const size_t modules = rig.ed().patch().modules.size();
   rig.h().tap(ImGuiKey_Enter);
@@ -102,8 +102,18 @@ TEST_CASE("T6b Add-Module modal: Tab, search, groups, keyboard pick, click pick,
   rig.h().tap(ImGuiKey_Tab);
   REQUIRE(rig.bay().add_module_modal_open());
   rig.h().type("string");
+  REQUIRE(rig.h().has("patchbay/add_modal/item/string"));
+  rig.h().click("patchbay/add_modal/item/string");
+  rig.h().settle();
+  CHECK_FALSE(rig.bay().add_module_modal_open());
+  CHECK(rig.ed().patch().modules.size() == modules + 1);
+  rig.h().chord(ImGuiMod_Ctrl, ImGuiKey_Z);
+
+  rig.h().tap(ImGuiKey_Tab);
+  REQUIRE(rig.bay().add_module_modal_open());
+  rig.h().type("no_such_module");
   CHECK(rig.h().has("patchbay/add_modal/empty"));
-  CHECK_FALSE(rig.h().has("patchbay/add_modal/item/string"));
+  CHECK_FALSE(rig.h().has("patchbay/add_modal/item/no_such_module"));
   rig.h().type("midi_out");
   CHECK(rig.h().has("patchbay/add_modal/empty"));
   rig.h().tap(ImGuiKey_Escape);

@@ -1,0 +1,549 @@
+{
+  "format": 1,
+  "name": "Glacier",
+  "author": "PM Orchestra",
+  "tags": [
+    "pads",
+    "evolving",
+    "wavetable",
+    "ambient"
+  ],
+  "notes": "Hold a chord for a while: each Voice has its own random Drift, so no two notes move together. Pressure opens the filter, and Phaser Mix brings the ice.",
+  "settings": {
+    "polyphony": 12,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 31,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        408
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 1.2,
+        "attack_curve": 0,
+        "decay": 1.5,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 2.8,
+        "release_curve": 0,
+        "sustain": 0.85,
+        "velocity_amount": 0.4
+      },
+      "pos": [
+        384,
+        144
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "label": "Drift",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 0.16,
+        "shape": 5,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        624
+      ]
+    },
+    {
+      "id": 4,
+      "type": "lfo",
+      "label": "Wander",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 0.11,
+        "shape": 5,
+        "sync": 0
+      },
+      "pos": [
+        1728,
+        48
+      ]
+    },
+    {
+      "id": 5,
+      "type": "wavetable",
+      "label": "Wave",
+      "params": {
+        "coarse": 0,
+        "detune": 7,
+        "fine": 0,
+        "frame": 24,
+        "quality": 0,
+        "unison": 2,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "data": {
+        "factory": "harmonic_ladder"
+      },
+      "pos": [
+        720,
+        504
+      ]
+    },
+    {
+      "id": 6,
+      "type": "operator",
+      "label": "Sub",
+      "params": {
+        "feedback": 0,
+        "fine": 0,
+        "level": 0.45,
+        "quality": 0,
+        "ratio": 0.5,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        384,
+        600
+      ]
+    },
+    {
+      "id": 7,
+      "type": "mixer",
+      "label": "Wave + Sub",
+      "params": {
+        "level1": 0,
+        "level2": -3,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1056,
+        624
+      ]
+    },
+    {
+      "id": 8,
+      "type": "mixer",
+      "label": "Cutoff Mod",
+      "params": {
+        "level1": 0,
+        "level2": -2,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1056,
+        144
+      ]
+    },
+    {
+      "id": 9,
+      "type": "filter",
+      "label": "Filter",
+      "params": {
+        "cutoff": 62,
+        "gain": 0,
+        "resonance": 0.12,
+        "response": 0,
+        "slope": 1
+      },
+      "pos": [
+        1392,
+        408
+      ]
+    },
+    {
+      "id": 10,
+      "type": "vca",
+      "label": "VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1728,
+        408
+      ]
+    },
+    {
+      "id": 11,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 5
+      },
+      "pos": [
+        864,
+        1224
+      ]
+    },
+    {
+      "id": 12,
+      "type": "phaser",
+      "label": "Phaser",
+      "params": {
+        "blend": 0,
+        "center": 74,
+        "feedback": 0.35,
+        "mix": 0.35,
+        "rate": 0.07,
+        "stereo_phase": 0.25,
+        "sweep": 20
+      },
+      "pos": [
+        1128,
+        1200
+      ]
+    },
+    {
+      "id": 13,
+      "type": "reverb",
+      "label": "Reverb",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.3,
+        "decay": 7.5,
+        "diffusion": 1,
+        "mix": 0.4,
+        "model": 1,
+        "modulation": 0.256,
+        "predelay": 0.02,
+        "size": 0.8,
+        "width": 1
+      },
+      "pos": [
+        1464,
+        1128
+      ]
+    },
+    {
+      "id": 14,
+      "type": "audio_out",
+      "params": {
+        "gain": -8.3
+      },
+      "pos": [
+        1800,
+        1224
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "param": "frame"
+      },
+      "amount": 20
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "param": "cutoff"
+      },
+      "amount": 28
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "pan"
+      },
+      "amount": 0.7
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 5,
+      "param": "frame",
+      "label": "Wave",
+      "slot": 0,
+      "group": "Wave"
+    },
+    {
+      "module": 3,
+      "param": "rate",
+      "label": "Drift Rate",
+      "slot": 1,
+      "group": "Wave"
+    },
+    {
+      "module": 5,
+      "param": "detune",
+      "label": "Detune",
+      "slot": 2,
+      "group": "Wave"
+    },
+    {
+      "module": 9,
+      "param": "cutoff",
+      "label": "Cutoff",
+      "slot": 3,
+      "group": "Tone"
+    },
+    {
+      "module": 2,
+      "param": "attack",
+      "label": "Attack",
+      "slot": 4,
+      "group": "ADSR"
+    },
+    {
+      "module": 2,
+      "param": "release",
+      "label": "Release",
+      "slot": 5,
+      "group": "ADSR"
+    },
+    {
+      "module": 12,
+      "param": "mix",
+      "label": "Phaser Mix",
+      "slot": 6,
+      "group": "Space"
+    },
+    {
+      "module": 13,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 7,
+      "group": "Space"
+    }
+  ]
+}

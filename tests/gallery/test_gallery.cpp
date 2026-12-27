@@ -61,22 +61,34 @@ std::string patch_dir(const std::string& name) {
 }
 
 std::string render_command(const std::string& patch, const std::string& notes, const std::string& input,
-                           const std::string& buffer, const std::string& out, const std::string& err) {
+                           const std::string& buffer, const std::string& out, const std::string& err,
+                           bool clap_beats = false) {
   std::string cmd = quoted(PMO_RENDER_EXE) + " " + quoted(patch) + " " + quoted(notes);
   if (!input.empty()) cmd += " --in " + quoted(input);
   cmd += " --seconds " + std::to_string(kSeconds) + " --rate " + std::to_string(int(kRate)) +
-         " --tempo " + std::to_string(int(kTempo)) + " --host-buffer " + buffer + " --out " + quoted(out) +
+         " --tempo " + std::to_string(int(kTempo)) + " --host-buffer " + buffer + (clap_beats ? " --clap-beats" : "") + " --out " + quoted(out) +
          " > /dev/null 2> " + quoted(err);
   return cmd;
 }
 
 std::string render_once(const std::string& patch, const std::string& notes, const std::string& input,
-                        const std::string& buffer, const std::string& out, const std::string& err) {
-  const int rc = run(render_command(patch, notes, input, buffer, out, err));
+                        const std::string& buffer, const std::string& out, const std::string& err,
+                        bool clap_beats = false) {
+  const int rc = run(render_command(patch, notes, input, buffer, out, err, clap_beats));
   const std::string errors = slurp(err);
   check(rc == 0, "pmo-render failed for " + patch + ": " + errors);
   check(errors.find("voice guard") == std::string::npos, "Voice Guard fired for " + patch + ": " + errors);
   return slurp(out);
+}
+
+bool follows_song(const pmo::Patch& patch) {
+  return std::ranges::any_of(patch.modules, [&](const pmo::PatchModule& m) {
+    const auto sync = m.params.find("sync");
+    if (m.type != "lfo" || sync == m.params.end() || sync->second == 0.0) return false;
+    return std::ranges::none_of(patch.cables, [&](const pmo::PatchCable& c) {
+      return c.to.module == m.id && c.to.inlet == "reset";
+    });
+  });
 }
 
 std::string host_command(const std::string& patch, const std::string& notes, const std::string& input,
@@ -197,6 +209,87 @@ double rendered_peak(const std::string& path) {
   return peak;
 }
 
+std::string loud_notes(const std::vector<int>& keys, double velocity) {
+  std::string text;
+  for (int key : keys) text += "0 note_on " + std::to_string(key) + " " + std::to_string(velocity) + "\n";
+  for (int key : keys) text += "72000 note_off " + std::to_string(key) + " 0.4\n";
+  return text;
+}
+
+double loudest_400ms_lufs(const std::string& path) {
+  pmo::analyze::Audio audio;
+  std::string error;
+  check(pmo::analyze::read_wav(path, audio, &error), "cannot read " + path + ": " + error);
+  check(audio.sample_rate == kRate, "loudness is measured at 48 kHz");
+  std::vector<double> sums(size_t(kFrames) + 1, 0.0);
+  for (const auto& channel : audio.channels) {
+    double x1 = 0, x2 = 0, y1 = 0, y2 = 0, z1 = 0, z2 = 0, total = 0;
+    for (size_t i = 0; i < size_t(kFrames); ++i) {
+      const double x = channel[i];
+      const double y = 1.53512485958697 * x - 2.69169618940638 * x1 + 1.19839281085285 * x2 +
+                       1.69065929318241 * y1 - 0.73248077421585 * y2;
+      const double z = y - 2.0 * y1 + y2 + 1.99004745483398 * z1 - 0.99007225036621 * z2;
+      x2 = x1;
+      x1 = x;
+      y2 = y1;
+      y1 = y;
+      z2 = z1;
+      z1 = z;
+      total += z * z;
+      sums[i + 1] += total;
+    }
+  }
+  const size_t window = size_t(0.4 * kRate), hop = size_t(0.1 * kRate);
+  double loudest = 0.0;
+  for (size_t i = 0; i + window < sums.size(); i += hop)
+    loudest = std::max(loudest, (sums[i + window] - sums[i]) / double(window));
+  return -0.691 + 10.0 * std::log10(std::max(loudest, 1.0e-12));
+}
+
+void check_levels(const std::string& name, const pmo::Patch& patch, const std::string& limited_path,
+                  const std::string& tmp) {
+  pmo::Patch open = patch;
+  open.settings.safety_limiter = false;
+  const std::string open_path = tmp + "/" + name + "_open.json";
+  spit(open_path, pmo::save_patch(open));
+  const std::string notes = tmp + "/" + name + "_level.notes.txt";
+  const std::string out = tmp + "/" + name + "_level.wav";
+  const std::string err = tmp + "/" + name + "_level.err";
+  const auto peak_of = [&](const std::string& path, const std::vector<int>& keys) {
+    spit(notes, loud_notes(keys, 1.0));
+    render_once(path, notes, "", "512", out, err);
+    return rendered_peak(out);
+  };
+  const std::vector<int> one = {60}, four = {48, 55, 60, 64}, eight = {48, 52, 55, 60, 64, 67, 72, 76};
+  std::vector<int> low = eight, high = eight, sixteen;
+  for (int& key : low) key -= 24;
+  for (int& key : high) key += 24;
+  for (int key = 36; key <= 96; key += 4) sixteen.push_back(key);
+  std::string table;
+  const std::vector<std::pair<std::string, std::vector<int>>> chords = {
+      {"1 note", one}, {"4 notes", four}, {"8 notes", eight}, {"8 low notes", low}, {"8 high notes", high}};
+  for (const auto& [what, keys] : chords) {
+    const double peak = peak_of(open_path, keys);
+    table += " " + what + " " + std::to_string(peak);
+    check(peak < 1.0, name + ": " + what + " at full velocity peak at " + std::to_string(peak) +
+                          " before the Safety Limiter");
+  }
+  check(sixteen.size() == 16, "sixteen notes are wanted");
+  const double open_peak = peak_of(open_path, sixteen);
+  check(open_peak < std::pow(10.0, 3.0 / 20.0),
+        name + ": 16 notes at full velocity peak more than 3 dB over full scale before the Safety Limiter: " +
+            std::to_string(open_peak));
+  const double limited_peak = peak_of(limited_path, sixteen);
+  check(limited_peak <= 1.0, name + ": the Safety Limiter let " + std::to_string(limited_peak) + " through");
+  spit(notes, loud_notes(one, 0.8));
+  render_once(open_path, notes, "", "512", out, err);
+  const double loudness = loudest_400ms_lufs(out);
+  const bool drums = patch.tags && !patch.tags->empty() && patch.tags->front() == "drums";
+  std::printf("levels %s:%s 16 notes %.3f loudness %.1f LUFS\n", name.c_str(), table.c_str(), open_peak, loudness);
+  check(loudness > (drums ? -31.0 : -27.5) && loudness < -21.0,
+        name + ": one note is " + std::to_string(loudness) + " LUFS, far from the other presets");
+}
+
 ControllerMotion controller_motion(const std::string& notes_text) {
   ControllerMotion out;
   std::istringstream in(notes_text);
@@ -280,6 +373,12 @@ void check_patch(const std::string& name, const std::string& tmp) {
     check(e.group && !trim(*e.group).empty(),
           name + ": Exposed Control " + e.param + " needs a group");
 
+  std::set<std::string> cabled;
+  for (const pmo::PatchCable& c : patch.cables) {
+    const std::string target = std::to_string(c.to.module) + "." + c.to.inlet + c.to.param;
+    check(cabled.insert(target).second, name + ": two Cables meet at " + target + "; use a Mixer");
+  }
+
   std::map<uint32_t, std::string> types;
   bool has_note_in = false;
   bool has_audio_in = false;
@@ -287,7 +386,6 @@ void check_patch(const std::string& name, const std::string& tmp) {
   uint32_t note_in_id = 0;
   for (const pmo::PatchModule& m : patch.modules) {
     types[m.id] = m.type;
-    check(m.type != "string", name + ": String is parked and not in the build");
     if (m.type == "note_in") {
       has_note_in = true;
       note_in_id = m.id;
@@ -314,7 +412,9 @@ void check_patch(const std::string& name, const std::string& tmp) {
     check(rc == 0, name + ": gallery/make_input.py failed");
     check(slurp(generated) == slurp(input_path), name + ": input.wav differs from gallery/make_input.py");
   }
+  check(patch.settings.safety_limiter, name + ": the Safety Limiter must be on");
   if (has_note_in) {
+    check_levels(name, patch, patch_path, tmp);
     bool velocity = false;
     bool pressure = false;
     bool mod_wheel = false;
@@ -334,7 +434,6 @@ void check_patch(const std::string& name, const std::string& tmp) {
     }
     check(velocity, name + ": Note In Velocity is not cabled");
     check(pressure, name + ": Note In Pressure is not cabled");
-    check(!patch.settings.safety_limiter, name + ": level rule is measured with the Safety Limiter off");
     if (mod_wheel || expression || pitch_bend) {
       check(mod_wheel && expression && pitch_bend,
             name + ": an expressive Patch needs Mod Wheel, Expression and Pitch Bend cabled");
@@ -385,7 +484,10 @@ void check_patch(const std::string& name, const std::string& tmp) {
   const int host_rc = run(host_command(patch_path, notes_path, input, "17", host_out, host_err, host_state));
   const std::string host_errors = slurp(host_err);
   check(host_rc == 0, name + ": pmo-testhost failed: " + host_errors);
-  check(slurp(host_out) == first, name + ": test host output differs from pmo-render");
+  const std::string as_host =
+      render_once(patch_path, notes_path, input, "17", tmp + "/" + name + "_clap.wav", err, true);
+  check(slurp(host_out) == as_host, name + ": test host output differs from pmo-render");
+  check(follows_song(patch) || as_host == first, name + ": test host output depends on the song position");
   check(slurp(host_state) == text, name + ": plugin state does not reload to identical Patch JSON");
 
   pmo::analyze::Audio audio;
@@ -432,9 +534,10 @@ void check_patch(const std::string& name, const std::string& tmp) {
     const std::string c100_out = tmp + "/" + name + "_chord100.wav";
     const std::string c120_out = tmp + "/" + name + "_chord120.wav";
     const std::string s120_out = tmp + "/" + name + "_single120.wav";
-    render_once(patch_path, c100, "", "512", c100_out, err);
-    render_once(patch_path, c120, "", "512", c120_out, err);
-    render_once(patch_path, s120, "", "512", s120_out, err);
+    const std::string open_path = tmp + "/" + name + "_open.json";
+    render_once(open_path, c100, "", "512", c100_out, err);
+    render_once(open_path, c120, "", "512", c120_out, err);
+    render_once(open_path, s120, "", "512", s120_out, err);
     const double chord100 = rendered_peak(c100_out);
     const double chord120 = rendered_peak(c120_out);
     const double single120 = rendered_peak(s120_out);

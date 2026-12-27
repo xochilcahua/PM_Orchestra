@@ -78,7 +78,7 @@ TEST_CASE("Parameter values are shown with units") {
   const ParamInfo* db = &uitest::TestFilter::params[2];
   const ParamInfo* choice = &uitest::TestFilter::params[3];
   const ParamInfo* sec = &uitest::TestAmp::params[1];
-  const ParamInfo rate_hz{"rate", "Rate", 0.01f, 100.0f, 1.0f, Unit::Hertz, {}, Taper::Fine};
+  const ParamInfo rate_hz{"rate", "Rate", 0.01f, 100.0f, 1.0f, Unit::Hertz, {}, Curve::logarithmic()};
   CHECK(ui::format_param(*hz, 69.0) == "440.0 Hz");
   CHECK(ui::format_param(*hz, 57.0) == "220.0 Hz");
   CHECK(ui::format_param(*db, -6.0) == "-6.0 dB");
@@ -261,9 +261,8 @@ TEST_CASE("a Fine Parameter: the slider position is the Control Slot value, type
   const int slot = g.ed.expose(3, "release");
   REQUIRE(slot == 0);
   CHECK(*g.ed.slot_value(slot) == doctest::Approx(slot_from_param(p, 2.5f)));
-  CHECK(*g.ed.slot_value(slot) == doctest::Approx(0.5373f).epsilon(1e-3));
   g.ed.set_slot_value(slot, 0.5f);
-  CHECK(g.ed.patch().modules[2].params.at("release") == doctest::Approx(1.875));
+  CHECK(g.ed.patch().modules[2].params.at("release") == doctest::Approx(0.3));
   g.ui.settle();
   CHECK(g.ui.write_png(std::string(PMO_EVIDENCE_DIR) + "/fine-parameter.png"));
 }

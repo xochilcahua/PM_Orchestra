@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 set(CMAKE_OSX_DEPLOYMENT_TARGET 11.0 CACHE STRING "Minimum macOS version")
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
-project(PMOrchestra VERSION 1.0.0 LANGUAGES C CXX)
+project(PMOrchestra VERSION 1.5.0 LANGUAGES C CXX)
 if(APPLE)
   enable_language(OBJC OBJCXX)
 endif()
@@ -58,6 +58,8 @@ file(APPEND "${_pmo_modetable_cpp}"
 
 add_library(pmo_core STATIC core/src/module_instance.cpp core/src/patch.cpp core/src/registry.cpp
   core/src/engine/compile.cpp core/src/engine/engine.cpp core/src/engine/schedule.cpp
+  core/src/engine/schedule_render.cpp core/src/engine/schedule_boundaries.cpp
+  core/src/engine/schedule_voices.cpp core/src/engine/schedule_notes.cpp
   core/src/engine/live_edit.cpp core/src/engine/bypass_query.cpp core/src/engine/notes.cpp
   core/modetable/modetable.cpp
   "${_pmo_modetable_cpp}")

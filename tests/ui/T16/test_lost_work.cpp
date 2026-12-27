@@ -92,20 +92,24 @@ void drag_control_bay(WindowRig& rig, std::mt19937& rng) {
   rig.h().settle();
 }
 
+void click_file(WindowRig& rig, const char* button) {
+  rig.click_file(button);
+  rig.h().settle();
+  if (rig.has("file/question/confirm")) rig.h().click("file/question/confirm");
+  rig.h().settle();
+}
+
 void save_load(WindowRig& rig, std::mt19937& rng, const std::string& tmp_file, const std::string& other_patch) {
   if (rng() % 2 == 0) {
     rig.app().set_file_path(tmp_file);
-    rig.h().click("file/save");
-    rig.h().settle();
+    click_file(rig, "file/save");
     if (!read_file(tmp_file).empty()) {
       rig.app().set_file_path(tmp_file);
-      rig.h().click("file/open");
-      rig.h().settle();
+      click_file(rig, "file/open");
     }
   } else {
     rig.app().set_file_path(other_patch);
-    rig.h().click("file/open");
-    rig.h().settle();
+    click_file(rig, "file/open");
   }
 }
 

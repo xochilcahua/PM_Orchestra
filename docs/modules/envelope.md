@@ -1,4 +1,6 @@
-# Envelope
+# ADSR
+
+The Module is shown as ADSR. Its type stays `envelope`, so Patches keep working.
 
 Inlets are `gate` (Gate) and `velocity` (Velocity); the Outlet is `out` (Out). A gate above 0.5 is high, with rises and falls found to the sample.
 

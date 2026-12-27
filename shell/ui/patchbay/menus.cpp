@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <patchbay/menus.h>
 
+#include <patchbay/cable_drop.h>
+
+#include <tad/popup_layer.h>
+#include <tad/shortcut.h>
 #include <patchbay/bypass.h>
 #include <patchbay/module_box.h>
 #include <patchbay/param_controls.h>
@@ -18,6 +22,8 @@
 namespace pmo::ui {
 
 namespace {
+
+const char* option_key() { return mac_shortcut_symbols() ? "OPTION" : "ALT"; }
 
 std::string upper_text(std::string_view text) {
   std::string out(text);
@@ -40,12 +46,9 @@ std::string base_label(const ModuleInfo& info) {
 }
 
 const char* editor_title(const ModuleInfo& info) {
-  const std::string_view type = info.type;
-  if (type == "modal") return "MODES";
-  if (type == "wavetable") return "TABLE";
-  if (type == "compressor") return "BANDS";
-  if (type == "eq") return "CURVE";
-  return nullptr;
+  if (info.type == nullptr) return nullptr;
+  const char* title = module_editor_title(info.type);
+  return title[0] != '\0' ? title : nullptr;
 }
 
 ModuleDensity next_density(ModuleDensity density) {
@@ -130,18 +133,27 @@ void PatchMenuController::open_canvas(float x, float y) {
   items_.push_back(MenuItem{"", "", false, true, {}});
   MenuItem undo;
   undo.label = "UNDO";
-  undo.shortcut = "CTRL+Z";
+  const std::string command_key = commands_ != nullptr ? commands_->command_key() : "CTRL";
+  undo.shortcut = command_key + "+Z";
   undo.on_click = [this] {
     if (commands_) commands_->undo();
   };
   items_.push_back(undo);
   MenuItem redo;
   redo.label = "REDO";
-  redo.shortcut = "CTRL+SHIFT+Z";
+  redo.shortcut = "SHIFT+" + command_key + "+Z";
   redo.on_click = [this] {
     if (commands_) commands_->redo();
   };
   items_.push_back(redo);
+  if (commands_ != nullptr && commands_->can_start_new_patch()) {
+    items_.push_back(MenuItem{"", "", false, true, {}});
+    MenuItem fresh;
+    fresh.label = "NEW PATCH";
+    fresh.shortcut = command_key + "+N";
+    fresh.on_click = [this] { commands_->new_patch(); };
+    items_.push_back(fresh);
+  }
   open_context_menu(context_, x, y);
 }
 
@@ -165,7 +177,7 @@ void PatchMenuController::open_module(uint32_t module, float x, float y) {
   if (module_can_bypass(editor_, module)) {
     MenuItem bypass;
     bypass.label = m->bypass.value_or(false) ? "ENABLE MODULE" : "BYPASS MODULE";
-    bypass.shortcut = "D";
+    bypass.shortcut = "B";
     const uint32_t id = module;
     bypass.on_click = [this, id] {
       std::set<uint32_t> selected = bay_.selected_modules();
@@ -190,14 +202,14 @@ void PatchMenuController::open_module(uint32_t module, float x, float y) {
   items_.push_back(MenuItem{"", "", false, true, {}});
   MenuItem dup;
   dup.label = "DUPLICATE";
-  dup.shortcut = "SHIFT+D / ALT+DRAG";
+  dup.shortcut = std::string("SHIFT+D / ") + option_key() + "+DRAG";
   dup.on_click = [this] {
     if (commands_) commands_->duplicate_selected();
   };
   items_.push_back(dup);
   MenuItem del;
   del.label = "DELETE";
-  del.shortcut = "BACKSPACE / X";
+  del.shortcut = "DELETE / X";
   del.danger = true;
   del.on_click = [this] {
     if (commands_) commands_->delete_selected();
@@ -222,7 +234,7 @@ void PatchMenuController::open_cable(size_t index, float x, float y) {
   items_.push_back(MenuItem{"", "", false, true, {}});
   MenuItem disconnect;
   disconnect.label = "DISCONNECT CABLE";
-  disconnect.shortcut = "DEL";
+  disconnect.shortcut = "DELETE / X";
   disconnect.danger = true;
   disconnect.on_click = [this, index] {
     if (index >= editor_.patch().cables.size()) return;
@@ -344,12 +356,14 @@ bool PatchMenuController::connect_new_module(uint32_t id, CableDragAnchor anchor
   } else {
     const std::string inlet = anchor.kind == PortKind::Inlet ? anchor.port : std::string();
     const std::string param = anchor.kind == PortKind::Parameter ? anchor.port : std::string();
-    for (const PortInfo& outlet : info->outlets) {
-      if (editor_.add_cable(id, outlet.id, anchor.module, inlet, param)) {
-        connected = true;
-        return true;
-      }
-    }
+    if (info->outlets.empty()) return false;
+    PatchCable cable;
+    cable.from = {id, info->outlets.front().id};
+    cable.to.module = anchor.module;
+    cable.to.inlet = inlet;
+    cable.to.param = param;
+    connected = editor_.replace_cables(cables_into(editor_.patch(), anchor.module, inlet, param), std::move(cable));
+    return connected;
   }
   return false;
 }
@@ -357,11 +371,12 @@ bool PatchMenuController::connect_new_module(uint32_t id, CableDragAnchor anchor
 void PatchMenuController::execute_pick(std::string_view type) {
   const RegistryEntry* entry = editor_.registry().find(type);
   if (entry == nullptr || entry->info == nullptr) return;
-  const CanvasPoint world = bay_.client_to_world(add_screen_);
-  const double x = std::max(24.0, double(std::round(world.x - 80.0)));
-  const double y = std::max(24.0, double(std::round(world.y - 24.0)));
+  const CanvasPoint wanted = bay_.client_to_world(add_screen_);
+  const CanvasPoint world = bay_.place_in_view({wanted.x - kPointerInset.x, wanted.y - kPointerInset.y}, type);
+  const double x = double(std::round(world.x));
+  const double y = double(std::round(world.y));
   if (!add_connect_) {
-    if (commands_) commands_->add_module(type, x, y);
+    if (commands_ != nullptr) bay_.reveal_module(commands_->add_module(type, x, y));
     return;
   }
   const std::string label = "ADD & CONNECT " + upper_text(base_label(*entry->info));
@@ -376,6 +391,7 @@ void PatchMenuController::execute_pick(std::string_view type) {
     connect_new_module(id, add_anchor_, connected);
   });
   if (!changed || id == 0) return;
+  bay_.reveal_module(id);
   const PatchModule* added = editor_.find_module(id);
   const std::string shown = added != nullptr ? module_label(editor_, id) : std::string(type);
   if (on_status_ && added != nullptr) {
@@ -397,6 +413,7 @@ void PatchMenuController::draw(const Rect& viewport, const Theme& theme, const F
                                       ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar |
                                       ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoFocusOnAppearing;
   if (ImGui::Begin("##pmo_patchbay_overlay", nullptr, kFlags)) {
+    bring_window_to_front();
     if (add_modal_.open && !ImGui::IsWindowFocused()) {
       ImGui::SetWindowFocus();
       add_modal_.request_focus = true;

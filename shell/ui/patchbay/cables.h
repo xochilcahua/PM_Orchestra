@@ -85,7 +85,6 @@ struct CableHighlight {
 
 std::vector<bool> cable_feedback_flags(const Patch& patch);
 CableRouteResult route_cables(const Patch& patch, const std::vector<CanvasBox>& boxes);
-std::vector<CanvasPoint> route_fast_cable(size_t index, CanvasPoint from, CanvasPoint to, bool feedback);
 std::vector<CanvasPoint> route_preview_points(CanvasPoint outlet, CanvasPoint target);
 int hit_test_cables(const CableRouteResult& routes, CanvasPoint world, float radius = 7.0f);
 double polyline_distance(const std::vector<CanvasPoint>& points, CanvasPoint p);

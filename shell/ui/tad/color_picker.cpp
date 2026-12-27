@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <tad/focus.h>
 #include <tad/color_picker.h>
+#include <tad/fill.h>
+#include <tad/popup_layer.h>
+#include <tad/shadow.h>
 
 #include <tad/tokens.h>
 
@@ -30,21 +34,15 @@ float clampf(float v, float lo, float hi) {
 }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border_solid(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
+  fill::outline(dl, r, c, t);
 }
 
 void draw_outline_filled(ImDrawList* dl, const Rect& r, Color c, float off, float t) {
-  fill_rect(dl, r.x0 - off - t, r.y0 - off - t, r.x1 + off + t, r.y0 - off, c);
-  fill_rect(dl, r.x0 - off - t, r.y1 + off, r.x1 + off + t, r.y1 + off + t, c);
-  fill_rect(dl, r.x0 - off - t, r.y0 - off, r.x0 - off, r.y1 + off, c);
-  fill_rect(dl, r.x1 + off, r.y0 - off, r.x1 + off + t, r.y1 + off, c);
+  fill::ring(dl, r, to_u32(c), off, t);
 }
 
 void clamp_box(float& x, float& y, float w, float h, const Rect& viewport, float margin) {
@@ -152,6 +150,8 @@ Rect draw_color_picker(const char* id, float x, float y, ColorPickerState& state
   const Rect outer{x, y, x + width, y + height};
   const std::string base(id);
   pmo::gui::name_rect(id, outer);
+  const PopupLayer layer(id, outer, PopupKeys::Take);
+  dl = layer.draw_list();
   const float cx0 = outer.x0 + border + pad;
   const float cx1 = cx0 + inner_w;
   float cy = outer.y0 + border + pad;
@@ -170,9 +170,7 @@ Rect draw_color_picker(const char* id, float x, float y, ColorPickerState& state
   pmo::gui::name_rect((base + "/hue").c_str(), hue);
   pmo::gui::name_rect((base + "/hex").c_str(), hex_rect);
 
-  const float dx = float(kTokens.shadow.popover_flat.dx) * s;
-  const float dy = float(kTokens.shadow.popover_flat.dy) * s;
-  fill_rect(dl, outer.x0 + dx, outer.y0 + dy, outer.x1 + dx, outer.y1 + dy, c.shadow_offset);
+  draw_shadow(dl, outer, kTokens.shadow.popover_flat, theme);
   fill_rect(dl, outer.x0, outer.y0, outer.x1, outer.y1, c.panel);
 
   bool sv_pressed = false, sv_focused = false;
@@ -253,12 +251,13 @@ Rect draw_color_picker(const char* id, float x, float y, ColorPickerState& state
   {
     const float px = sv.x0 + state.s * sv.w();
     const float py = sv.y0 + (1.0f - state.v) * sv.h();
-    dl->AddRect(ImVec2(px - 4.0f * s, py - 4.0f * s), ImVec2(px + 4.0f * s, py + 4.0f * s), IM_COL32_WHITE, 0.0f, 0,
-                2.0f * s);
-    dl->AddRect(ImVec2(px - 5.0f * s, py - 5.0f * s), ImVec2(px + 5.0f * s, py + 5.0f * s), to_u32(c.ink), 0.0f, 0,
-                1.0f * s);
+    const Rect mark{px - 3.0f * s, py - 3.0f * s, px + 3.0f * s, py + 3.0f * s};
+    fill::outline(dl, {mark.x0 - 2.0f * s, mark.y0 - 2.0f * s, mark.x1 + 2.0f * s, mark.y1 + 2.0f * s}, IM_COL32_WHITE,
+                  2.0f * s);
+    fill::ring(dl, {mark.x0 - 1.0f * s, mark.y0 - 1.0f * s, mark.x1 + 1.0f * s, mark.y1 + 1.0f * s}, to_u32(c.ink),
+               1.0f * s, 1.0f * s);
   }
-  if (sv_focused) draw_outline_filled(dl, sv, c.accent, 1.0f * s, 2.0f * s);
+  if (sv_focused && focus_ring_visible()) draw_focus_ring(dl, sv, theme);
 
   for (int i = 0; i < 6; ++i) {
     const float xa = hue.x0 + hue.w() * (float(i) / 6.0f);
@@ -271,10 +270,9 @@ Rect draw_color_picker(const char* id, float x, float y, ColorPickerState& state
   fill_border_solid(dl, hue, c.border, border);
   {
     const float hx = hue.x0 + (state.h / 360.0f) * hue.w();
-    dl->AddRect(ImVec2(hx - 2.0f * s, hue.y0 + 1.0f * s), ImVec2(hx + 2.0f * s, hue.y1 - 1.0f * s), IM_COL32_WHITE,
-                0.0f, 0, 2.0f * s);
+    fill::outline(dl, {hx - 3.0f * s, hue.y0, hx + 3.0f * s, hue.y1}, IM_COL32_WHITE, 2.0f * s);
   }
-  if (hue_focused) draw_outline_filled(dl, hue, c.accent, 1.0f * s, 2.0f * s);
+  if (hue_focused && focus_ring_visible()) draw_focus_ring(dl, hue, theme);
 
   bool swatch_changed = false;
   for (int i = 0; i < n; ++i) {
@@ -290,15 +288,15 @@ Rect draw_color_picker(const char* id, float x, float y, ColorPickerState& state
     ImGui::PushID(i);
     ImGui::SetCursorScreenPos(ImVec2(sw.x0, sw.y0));
     pressed = ImGui::InvisibleButton("swatch", ImVec2(sw.w(), sw.h()), ImGuiButtonFlags_EnableNav);
-    focused = ImGui::IsItemFocused();
+    focused = keyboard_focused();
     ImGui::PopID();
     ImGui::PopID();
     const Color sc = parse_color(normalize_accent(swatches[size_t(i)]));
-    fill_rect(dl, sw.x0 + 1.0f * s, sw.y0 + 1.0f * s, sw.x1 + 1.0f * s, sw.y1 + 1.0f * s, c.shadow_offset);
+    draw_shadow(dl, sw, kTokens.shadow.pressed_flat, theme);
     fill_rect(dl, sw.x0, sw.y0, sw.x1, sw.y1, sc);
     fill_border_solid(dl, sw, c.border, border);
     if (state.hex == normalize_accent(swatches[size_t(i)])) draw_outline_filled(dl, sw, c.ink, 1.0f * s, 2.0f * s);
-    if (focused) draw_outline_filled(dl, sw, c.accent, 1.0f * s, 2.0f * s);
+    if (focused) draw_focus_ring(dl, sw, theme);
     if (pressed) {
       const std::string norm = normalize_accent(swatches[size_t(i)]);
       if (norm != state.hex) {
@@ -321,9 +319,7 @@ Rect draw_color_picker(const char* id, float x, float y, ColorPickerState& state
   const float pad_y = std::max(0.0f, (hex_h - fh) * 0.5f - border);
   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f * s, pad_y));
   ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
-  ImGui::PushStyleColor(ImGuiCol_FrameBg, to_vec4(c.panel));
-  ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, to_vec4(c.surface_elevated));
-  ImGui::PushStyleColor(ImGuiCol_FrameBgActive, to_vec4(c.surface_elevated));
+  fill::push_input_frame("##hex_input", hex_rect, c.panel, c.surface_elevated);
   ImGui::PushStyleColor(ImGuiCol_Text, to_vec4(c.ink));
   ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, to_vec4(c.accent));
   ImGui::SetCursorScreenPos(ImVec2(hex_rect.x0, hex_rect.y0));

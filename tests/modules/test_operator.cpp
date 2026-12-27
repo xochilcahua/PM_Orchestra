@@ -291,7 +291,7 @@ TEST_CASE("operator: ports and Parameters match the ticket") {
   CHECK(ratio.min == 0.0625f);
   CHECK(ratio.max == 32.0f);
   CHECK(ratio.def == 1.0f);
-  CHECK(ratio.taper == pmo::Taper::Fine);
+  CHECK(ratio.curve == pmo::Curve::logarithmic());
   const auto& fine = Operator::info.params[size_t(Operator::kFine)];
   CHECK(fine.min == -100.0f);
   CHECK(fine.max == 100.0f);

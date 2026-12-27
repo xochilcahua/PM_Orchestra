@@ -134,6 +134,8 @@ struct InspectorShadow {
 };
 
 struct ShadowTokens {
+  FlatShadow direction;
+  FlatShadow pressed_flat;
   FlatShadow element_flat;
   FlatShadow popover_flat;
   HeaderShadow header_bar_flat;

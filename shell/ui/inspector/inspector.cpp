@@ -3,8 +3,11 @@
 
 #include <patchbay/history.h>
 
+#include <tad/focus.h>
+#include <tad/scroll.h>
 #include <tad/popups.h>
 #include <tad/tokens.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 
@@ -94,25 +97,11 @@ Color inspector_blend(Color fg, Color bg, float alpha) {
 }
 
 void inspector_fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void inspector_outline(ImDrawList* dl, const gui::Rect& r, Color c, float t) {
-  inspector_fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  inspector_fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  inspector_fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  inspector_fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
-}
-
-void inspector_focus_ring(ImDrawList* dl, const gui::Rect& r, const Theme& theme) {
-  const float s = theme.scale();
-  const float off = 1.0f * s;
-  const float t = 2.0f * s;
-  const Color c = theme.colors().color.accent;
-  inspector_fill_rect(dl, r.x0 - off - t, r.y0 - off - t, r.x1 + off + t, r.y0 - off, c);
-  inspector_fill_rect(dl, r.x0 - off - t, r.y1 + off, r.x1 + off + t, r.y1 + off + t, c);
-  inspector_fill_rect(dl, r.x0 - off - t, r.y0 - off, r.x0 - off, r.y1 + off, c);
-  inspector_fill_rect(dl, r.x1 + off, r.y0 - off, r.x1 + off + t, r.y1 + off, c);
+  fill::outline(dl, r, c, t);
 }
 
 float inspector_heading_height(const Theme& theme) {
@@ -183,17 +172,17 @@ bool inspector_visible(const gui::Rect& rect, const gui::Rect& clip) {
 float inspector_row_height(const Theme& theme, float control_height) {
   const float s = theme.scale();
   const float key_h = line_h(theme.font_size(FontSize::Micro));
-  return std::max(key_h, control_height) + 10.0f * s + kTokens.stroke.border * s;
+  return std::max(key_h, control_height) + 2.0f * kRowPadY * theme.scale() + kTokens.stroke.border * s;
 }
 
-void inspector_draw_row(const gui::Rect& row, const InspectorRowSpec& spec, const Theme& theme, const FontSet& fonts,
+gui::Rect inspector_draw_row(const gui::Rect& row, const InspectorRowSpec& spec, const Theme& theme, const FontSet& fonts,
                         ImDrawList* dl) {
   const ColorTokens& c = theme.colors().color;
   const float s = theme.scale();
   const float border = kTokens.stroke.border * s;
   const float micro = theme.font_size(FontSize::Micro);
   const float label = theme.font_size(FontSize::Label);
-  const float pad_y = kRowPadY * s;
+  const float pad_y = kRowPadY * theme.scale();
   const float key_w = kKeyWidth * s;
   const float col_gap = kColGap * s;
   const gui::Rect content{row.x0, row.y0 + pad_y, row.x1, row.y1 - border - pad_y};
@@ -213,12 +202,11 @@ void inspector_draw_row(const gui::Rect& row, const InspectorRowSpec& spec, cons
                                         : (spec.selected ? c.accent : c.ink_muted);
   const Color value_color = spec.disabled ? inspector_blend(c.ink, c.panel, 0.42f) : c.ink;
   const Color badge_accent = spec.disabled ? inspector_blend(c.accent, c.panel, 0.42f) : c.accent;
-  const Color badge_ink = spec.disabled ? inspector_blend(c.ink, c.panel, 0.42f) : c.ink;
 
   const std::string label_text = inspector_upper(spec.key);
   const float badge = kBadge * s;
   const float badge_gap = kBadgeGap * s;
-  const float badges_w = (spec.modulated ? badge + badge_gap : 0.0f) + (spec.exposed ? badge + badge_gap : 0.0f);
+  const float badges_w = spec.modulated ? badge + badge_gap : 0.0f;
   ImFont* key_font = spec.selected ? fonts.mono_bold : fonts.mono;
   const std::string shown_key = inspector_ellipsize(key_font, micro, label_text, key.w() - badges_w);
   const float text_w = inspector_text_w(key_font, micro, shown_key);
@@ -227,6 +215,7 @@ void inspector_draw_row(const gui::Rect& row, const InspectorRowSpec& spec, cons
   if (x < key.x0) x = key.x0;
   const float by = key.cy() - badge * 0.5f;
   dl->PushClipRect(ImVec2(key.x0, key.y0), ImVec2(key.x1, key.y1), true);
+  gui::Rect mark{};
   if (spec.modulated) {
     const gui::Rect br{x, by, x + badge, by + badge};
     const ImVec2 center{br.cx(), br.cy()};
@@ -235,14 +224,7 @@ void inspector_draw_row(const gui::Rect& row, const InspectorRowSpec& spec, cons
                            {center.x - rad, center.y}};
     dl->AddConvexPolyFilled(pts, 4, to_u32(badge_accent));
     pmo::gui::name_rect((spec.base + "/badge/modulated").c_str(), br);
-    x += badge + badge_gap;
-  }
-  if (spec.exposed) {
-    const gui::Rect br{x, by, x + badge, by + badge};
-    inspector_fill_rect(dl, br.x0, br.y0, br.x1, br.y1, c.panel);
-    dl->AddRect(ImVec2(br.x0 + 0.5f * s, br.y0 + 0.5f * s), ImVec2(br.x1 - 0.5f * s, br.y1 - 0.5f * s),
-                to_u32(badge_ink), 0.0f, 0, 1.0f * s);
-    pmo::gui::name_rect((spec.base + "/badge/exposed").c_str(), br);
+    mark = br;
     x += badge + badge_gap;
   }
   if (!shown_key.empty()) {
@@ -255,9 +237,9 @@ void inspector_draw_row(const gui::Rect& row, const InspectorRowSpec& spec, cons
     ImGui::PushID((spec.base + "/key").c_str());
     ImGui::SetCursorScreenPos(ImVec2(key.x0, key.y0));
     const bool pressed = ImGui::InvisibleButton("##key", ImVec2(key.w(), key.h()), ImGuiButtonFlags_EnableNav);
-    const bool focused = ImGui::IsItemFocused();
+    const bool focused = keyboard_focused();
     ImGui::PopID();
-    if (focused) inspector_focus_ring(dl, key, theme);
+    if (focused) draw_focus_ring(dl, key, theme);
     if (pressed) spec.on_select();
   }
 
@@ -272,6 +254,7 @@ void inspector_draw_row(const gui::Rect& row, const InspectorRowSpec& spec, cons
     dl->PopClipRect();
   }
   inspector_fill_rect(dl, row.x0, row.y1 - border, row.x1, row.y1, c.border_subtle);
+  return mark;
 }
 
 InspectorPanel::InspectorPanel(PatchEditor& editor) : ed_(editor) {}
@@ -290,10 +273,15 @@ void InspectorPanel::draw_tabs(const gui::Rect& rect, const Theme& theme, const 
   const float s = theme.scale();
   const gui::Rect switcher{rect.x0 + 12.0f * s, rect.y0 + 12.0f * s, rect.x1 - 12.0f * s,
                            rect.y0 + 12.0f * s + compact_height(theme)};
-  const std::vector<std::string> options = {"PARAMETERS", "PATCH", "SETTINGS"};
-  int active = int(state_.tab);
+  const bool preset = state_.bay == InspectorBay::Preset;
+  const std::vector<std::string> options = preset ? std::vector<std::string>{"INFO", "CREATE", "SETTINGS"}
+                                                  : std::vector<std::string>{"PARAMETERS", "PATCH", "SETTINGS"};
+  int active = preset ? int(state_.preset_tab) : int(state_.tab);
   if (draw_switcher("inspector/tabs_switcher", switcher, options, &active, theme, fonts, true, false)) {
-    state_.tab = InspectorTab(active);
+    if (preset)
+      state_.preset_tab = PresetTab(active);
+    else
+      state_.tab = InspectorTab(active);
     scroll_y_ = 0.0f;
     last_content_height_ = 0.0f;
   }
@@ -303,12 +291,11 @@ void InspectorPanel::draw_content(const gui::Rect& rect, const Theme& theme, con
   const float s = theme.scale();
   const gui::Rect inner{rect.x0 + kScrollPad * s, rect.y0 + kScrollPad * s, rect.x1 - kScrollPad * s,
                         rect.y1 - kScrollPad * s};
-  const ColorTokens& c = theme.colors().color;
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float max_scroll = std::max(0.0f, last_content_height_ - inner.h());
   const ImVec2 mouse = ImGui::GetIO().MousePos;
   if (rect.contains(mouse.x, mouse.y) && ImGui::GetIO().MouseWheel != 0.0f && max_scroll > 0.0f)
-    scroll_y_ -= ImGui::GetIO().MouseWheel * 40.0f * s;
+    scroll_y_ -= wheel_pixels();
   scroll_y_ = std::clamp(scroll_y_, 0.0f, max_scroll);
   const gui::Rect body{inner.x0, inner.y0 - scroll_y_, inner.x1, inner.y1 - scroll_y_};
 
@@ -320,7 +307,12 @@ void InspectorPanel::draw_content(const gui::Rect& rect, const Theme& theme, con
   active.open_editor = [this](uint32_t module) { open_editor(module); };
   dl->PushClipRect(ImVec2(rect.x0, rect.y0), ImVec2(rect.x1, rect.y1), true);
   float height = 0.0f;
-  if (state_.tab == InspectorTab::Patch) {
+  if (state_.bay == InspectorBay::Preset) {
+    const auto& draw = state_.preset_tab == PresetTab::Info     ? active.draw_info_tab
+                       : state_.preset_tab == PresetTab::Create ? active.draw_create_tab
+                                                                : active.draw_settings_tab;
+    if (draw) height = draw(body);
+  } else if (state_.tab == InspectorTab::Patch) {
     if (active.draw_patch_tab) height = active.draw_patch_tab(body);
   } else if (state_.tab == InspectorTab::Settings) {
     if (active.draw_settings_tab) height = active.draw_settings_tab(body);
@@ -339,14 +331,7 @@ void InspectorPanel::draw_content(const gui::Rect& rect, const Theme& theme, con
   if (height > inner.h()) {
     const float bar_w = 8.0f * s;
     const gui::Rect track{rect.x1 - bar_w, rect.y0, rect.x1, rect.y1};
-    pmo::gui::name_rect("inspector/scrollbar", track);
-    inspector_fill_rect(dl, track.x0, track.y0, track.x1, track.y1, c.bg);
-    const float thumb_h = std::max(20.0f * s, inner.h() * inner.h() / height);
-    const float thumb_y = rect.y0 + (rect.h() - thumb_h) * (new_max > 0.0f ? scroll_y_ / new_max : 0.0f);
-    const gui::Rect thumb{track.x0, thumb_y, track.x1, thumb_y + thumb_h};
-    pmo::gui::name_rect("inspector/scrollbar/thumb", thumb);
-    inspector_fill_rect(dl, thumb.x0, thumb.y0, thumb.x1, thumb.y1, c.border_subtle);
-    inspector_outline(dl, thumb, c.border, kTokens.stroke.border * s);
+    draw_scrollbar("inspector/scrollbar", track, inner.h(), height, new_max, scroll_y_, scrollbar_, theme);
   }
 }
 

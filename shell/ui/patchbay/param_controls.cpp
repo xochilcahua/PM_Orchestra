@@ -58,6 +58,13 @@ constexpr MainParamSpec kMainParams[] = {
     {"modal", "decay", ParamWidgetKind::Knob, "s / ms", false},
     {"modal", "damping", ParamWidgetKind::Knob, "-", false},
     {"modal", "position", ParamWidgetKind::Knob, "-", false},
+    {"string", "pitch", ParamWidgetKind::Knob, "Hz", false},
+    {"string", "decay", ParamWidgetKind::Knob, "s / ms", false},
+    {"string", "brightness", ParamWidgetKind::Knob, "-", false},
+    {"string", "position", ParamWidgetKind::Knob, "-", false},
+    {"string", "buzz", ParamWidgetKind::Knob, "-", false},
+    {"string", "bow_speed", ParamWidgetKind::Knob, "-", true},
+    {"string", "bow_force", ParamWidgetKind::Knob, "-", false},
     {"blown", "model", ParamWidgetKind::Switcher, "list", false},
     {"blown", "pitch", ParamWidgetKind::Knob, "Hz", false},
     {"blown", "breath", ParamWidgetKind::Knob, "-", false},
@@ -108,6 +115,107 @@ constexpr MainParamSpec kMainParams[] = {
     {"mixer", "level2", ParamWidgetKind::VerticalSlider, "dB", true},
     {"mixer", "level3", ParamWidgetKind::VerticalSlider, "dB", true},
     {"mixer", "level4", ParamWidgetKind::VerticalSlider, "dB", true},
+    {"math", "model", ParamWidgetKind::Dropdown, "list", false},
+    {"math", "value", ParamWidgetKind::Knob, "-", true},
+    {"range", "model", ParamWidgetKind::Dropdown, "list", false},
+    {"range", "in_low", ParamWidgetKind::Knob, "-", true},
+    {"range", "in_high", ParamWidgetKind::Knob, "-", true},
+    {"range", "out_low", ParamWidgetKind::Knob, "-", true},
+    {"range", "out_high", ParamWidgetKind::Knob, "-", true},
+    {"compare", "model", ParamWidgetKind::Switcher, "list", false},
+    {"compare", "value", ParamWidgetKind::Knob, "-", true},
+    {"compare", "width", ParamWidgetKind::Knob, "-", false},
+    {"hold", "model", ParamWidgetKind::Switcher, "list", false},
+    {"slew", "model", ParamWidgetKind::Switcher, "list", false},
+    {"slew", "rise", ParamWidgetKind::Knob, "s / ms", false},
+    {"slew", "fall", ParamWidgetKind::Knob, "s / ms", false},
+    {"comb", "model", ParamWidgetKind::Switcher, "list", false},
+    {"comb", "pitch", ParamWidgetKind::Knob, "Hz", false},
+    {"comb", "feedback", ParamWidgetKind::Knob, "-", true},
+    {"function", "model", ParamWidgetKind::Dropdown, "list", false},
+    {"convert", "model", ParamWidgetKind::Dropdown, "list", false},
+    {"values", "value1", ParamWidgetKind::Knob, "-", true},
+    {"values", "value2", ParamWidgetKind::Knob, "-", true},
+    {"values", "value3", ParamWidgetKind::Knob, "-", true},
+    {"values", "value4", ParamWidgetKind::Knob, "-", true},
+    {"accumulate", "model", ParamWidgetKind::Switcher, "list", false},
+    {"accumulate", "limit", ParamWidgetKind::Switcher, "list", false},
+    {"accumulate", "low", ParamWidgetKind::Knob, "-", true},
+    {"accumulate", "high", ParamWidgetKind::Knob, "-", true},
+    {"statistics", "model", ParamWidgetKind::Switcher, "list", false},
+    {"statistics", "window", ParamWidgetKind::Knob, "s / ms", false},
+    {"logic", "model", ParamWidgetKind::Dropdown, "list", false},
+    {"select", "select", ParamWidgetKind::Knob, "-", false},
+    {"select", "model", ParamWidgetKind::Switcher, "list", false},
+    {"route", "select", ParamWidgetKind::Knob, "-", false},
+    {"route", "model", ParamWidgetKind::Switcher, "list", false},
+    {"edge", "threshold", ParamWidgetKind::Knob, "-", true},
+    {"edge", "amount", ParamWidgetKind::Knob, "-", false},
+    {"chance", "chance", ParamWidgetKind::Knob, "-", false},
+    {"clock", "sync", ParamWidgetKind::Switcher, "list", false},
+    {"clock", "rate", ParamWidgetKind::Knob, "Hz", false},
+    {"clock", "division", ParamWidgetKind::Dropdown, "list", false},
+    {"clock", "swing", ParamWidgetKind::Knob, "-", false},
+    {"divider", "model", ParamWidgetKind::Switcher, "list", false},
+    {"divider", "amount", ParamWidgetKind::Knob, "-", false},
+    {"divider", "offset", ParamWidgetKind::Knob, "-", false},
+    {"counter", "length", ParamWidgetKind::Knob, "-", false},
+    {"counter", "step", ParamWidgetKind::Knob, "-", true},
+    {"counter", "limit", ParamWidgetKind::Switcher, "list", false},
+    {"rhythm", "steps", ParamWidgetKind::Knob, "-", false},
+    {"rhythm", "hits", ParamWidgetKind::Knob, "-", false},
+    {"rhythm", "rotate", ParamWidgetKind::Knob, "-", false},
+    {"gate_length", "model", ParamWidgetKind::Switcher, "list", false},
+    {"gate_length", "length", ParamWidgetKind::Knob, "s / ms", false},
+    {"gate_delay", "time", ParamWidgetKind::Knob, "s / ms", false},
+    {"random", "model", ParamWidgetKind::Dropdown, "list", false},
+    {"random", "rate", ParamWidgetKind::Knob, "Hz", false},
+    {"random", "amount", ParamWidgetKind::Knob, "-", false},
+    {"random", "length", ParamWidgetKind::Knob, "-", false},
+    {"random", "change", ParamWidgetKind::Knob, "-", false},
+    {"quantizer", "scale", ParamWidgetKind::Dropdown, "list", false},
+    {"quantizer", "root", ParamWidgetKind::Dropdown, "list", false},
+    {"quantizer", "transpose", ParamWidgetKind::Knob, "-", true},
+    {"follower", "model", ParamWidgetKind::Switcher, "list", false},
+    {"follower", "attack", ParamWidgetKind::Knob, "s / ms", false},
+    {"follower", "release", ParamWidgetKind::Knob, "s / ms", false},
+    {"follower", "gain", ParamWidgetKind::Knob, "-", false},
+    {"table", "model", ParamWidgetKind::Switcher, "list", false},
+    {"table", "length", ParamWidgetKind::Knob, "s / ms", false},
+    {"table", "position_offset", ParamWidgetKind::Knob, "-", false},
+    {"table", "read", ParamWidgetKind::Switcher, "list", false},
+    {"one_pole", "model", ParamWidgetKind::Switcher, "list", false},
+    {"one_pole", "cutoff", ParamWidgetKind::Knob, "Hz", false},
+    {"crossfade", "mix", ParamWidgetKind::Knob, "-", false},
+    {"crossfade", "model", ParamWidgetKind::Switcher, "list", false},
+    {"pan", "pan", ParamWidgetKind::Knob, "-", true},
+    {"pan", "model", ParamWidgetKind::Switcher, "list", false},
+    {"mid_side", "model", ParamWidgetKind::Switcher, "list", false},
+    {"mid_side", "width", ParamWidgetKind::Knob, "-", false},
+    {"curve", "model", ParamWidgetKind::Switcher, "list", false},
+    {"curve", "outside", ParamWidgetKind::Switcher, "list", false},
+    {"sequencer", "model", ParamWidgetKind::Dropdown, "list", false},
+    {"sequencer", "steps", ParamWidgetKind::Knob, "-", false},
+    {"sequencer", "gate_length", ParamWidgetKind::Knob, "-", false},
+    {"sequencer", "offset", ParamWidgetKind::Knob, "-", true},
+    {"segments", "model", ParamWidgetKind::Switcher, "list", false},
+    {"segments", "rate", ParamWidgetKind::Knob, "-", false},
+    {"segments", "velocity_amount", ParamWidgetKind::Knob, "-", false},
+    {"expression", "x", ParamWidgetKind::Knob, "-", true},
+    {"expression", "y", ParamWidgetKind::Knob, "-", true},
+    {"cc_in", "cc", ParamWidgetKind::Knob, "-", false},
+    {"cc_in", "channel", ParamWidgetKind::Dropdown, "list", false},
+    {"cc_in", "resolution", ParamWidgetKind::Switcher, "list", false},
+    {"cc_in", "smooth", ParamWidgetKind::Knob, "s / ms", false},
+    {"scope", "voice", ParamWidgetKind::Dropdown, "list", false},
+    {"scope", "time", ParamWidgetKind::Knob, "s / ms", false},
+    {"scope", "trigger", ParamWidgetKind::Dropdown, "list", false},
+    {"scope", "level", ParamWidgetKind::Knob, "-", true},
+    {"scope", "scale", ParamWidgetKind::Knob, "-", false},
+    {"scope", "hold", ParamWidgetKind::Switcher, "list", false},
+    {"meter", "voice", ParamWidgetKind::Dropdown, "list", false},
+    {"meter", "scale", ParamWidgetKind::Switcher, "list", false},
+    {"meter", "hold", ParamWidgetKind::Knob, "s / ms", false},
 };
 
 const ParamInfo* find_info_param(const ModuleInfo& info, std::string_view id) {
@@ -161,7 +269,8 @@ bool module_main_param_visible(const PatchModule& module, const ModuleInfo& info
 }
 
 bool module_has_editor(std::string_view type) {
-  return type == "wavetable" || type == "modal" || type == "eq" || type == "compressor";
+  return type == "wavetable" || type == "modal" || type == "eq" || type == "compressor" || type == "curve" ||
+         type == "sequencer" || type == "segments" || type == "expression";
 }
 
 const char* module_editor_title(std::string_view type) {
@@ -169,6 +278,10 @@ const char* module_editor_title(std::string_view type) {
   if (type == "modal") return "MODES";
   if (type == "eq") return "CURVE";
   if (type == "compressor") return "BANDS";
+  if (type == "curve") return "CURVE";
+  if (type == "sequencer") return "STEPS";
+  if (type == "segments") return "SEGMENTS";
+  if (type == "expression") return "FORMULA";
   return "";
 }
 
@@ -292,7 +405,6 @@ ParamControlResult draw_param_control(const ParamControlRequest& request, ParamC
   options.width = request.width;
   options.disabled = request.disabled;
   options.modulated = request.modulated;
-  options.exposed = request.exposed;
   options.selected = request.selected;
   options.on_select = request.on_select;
   options.on_before_change = [&] {
@@ -322,6 +434,7 @@ ParamControlResult draw_param_control(const ParamControlRequest& request, ParamC
   res.editing = wr.editing;
   res.focused = wr.focused;
   res.hovered = wr.hovered;
+  res.modulation_mark = wr.modulation_mark;
   return res;
 }
 

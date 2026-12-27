@@ -9,7 +9,6 @@
 #include <tad/theme.h>
 #include <tad/tokens.h>
 
-#include <array>
 #include <cmath>
 #include <string>
 
@@ -55,20 +54,14 @@ float expected_switcher_height(const Theme& theme) {
 
 }
 
-TEST_CASE("top bar layout, colours, file controls and bay switcher follow the prototype") {
+TEST_CASE("top bar layout, colours and bay switcher follow the prototype") {
   Harness h(800, 140);
   TopbarState ts;
   ts.patch_name = "THREE";
   ts.bay = int(Bay::Patch);
-  ts.preset_enabled = false;
-  std::array<char, 512> path{};
-  std::copy_n("three.json", 11, path.begin());
-  ts.file_path = path.data();
-  ts.file_path_size = int(path.size());
   h.set_scene([&] {
     host_begin(h.width(), h.height());
     fill_bg(h.theme(), h.width(), h.height());
-    ts.file_path = path.data();
     draw_topbar("topbar", {0, 0, 800, 44}, ts, true, h.theme(), h.fonts());
     host_end();
   });
@@ -114,44 +107,21 @@ TEST_CASE("top bar layout, colours, file controls and bay switcher follow the pr
   CHECK(segs[2].x1 == doctest::Approx(sw_exp.x1 - 1.0f).epsilon(0.01));
   check_px(h.ui(), int(segs[0].x0) + 2, int(segs[0].y0) + 2, c.button_secondary_bg);
   check_px(h.ui(), int(segs[1].x0) + 2, int(segs[1].y0) + 2, c.button_primary_bg);
-  check_px(h.ui(), int(segs[2].x0) + 2, int(segs[2].y0) + 2,
-           t3test::blend(c.button_secondary_bg, c.panel, 0.42f));
-
-  REQUIRE(h.has("file/path"));
-  REQUIRE(h.has("file/open"));
-  REQUIRE(h.has("file/save"));
-  const Rect p = h.rect("file/path"), o = h.rect("file/open"), sv = h.rect("file/save");
-  for (const Rect& r : {p, o, sv}) {
-    CHECK(r.y0 >= 0.0f);
-    CHECK(r.y1 <= 44.0f);
-    CHECK(r.h() >= 22.0f);
-    CHECK(r.h() <= 26.0f);
-    CHECK(r.x0 >= 0.0f);
-    CHECK(r.x1 <= 800.0f);
-  }
-  CHECK(p.x1 <= o.x0 + 0.5f);
-  CHECK(o.x1 <= sv.x0 + 0.5f);
-  CHECK(sv.x1 <= sw_exp.x0 - 8.0f);
-  CHECK(o.w() == doctest::Approx(text_w(h.fonts().mono_bold, 10.0f, "OPEN") + 20.0f).epsilon(0.02));
-  CHECK(sv.w() == doctest::Approx(text_w(h.fonts().mono_bold, 10.0f, "SAVE") + 20.0f).epsilon(0.02));
+  check_px(h.ui(), int(segs[2].x0) + 2, int(segs[2].y0) + 2, c.button_secondary_bg);
+  for (const char* gone : {"file/path", "file/open", "file/save", "file/save_as"}) CHECK_FALSE(h.has(gone));
 
   h.click("topbar/bay/seg/0");
   CHECK(ts.bay == int(Bay::Control));
   h.click("topbar/bay/seg/2");
-  CHECK(ts.bay == int(Bay::Control));
+  CHECK(ts.bay == int(Bay::Preset));
   h.click("topbar/bay/seg/1");
   CHECK(ts.bay == int(Bay::Patch));
-
-  h.click("file/path");
-  h.type("saved.json");
-  CHECK(std::string(path.data()) == "saved.json");
 }
 
-TEST_CASE("bay switcher uses natural segment widths, ignores disabled PRESET and supports keyboard") {
+TEST_CASE("bay switcher uses natural segment widths, switches to every bay and supports keyboard") {
   Harness h(360, 120);
   BaySwitcherState st;
   st.active = int(Bay::Patch);
-  st.preset_enabled = false;
   Rect rect{20, 20, 96, 47};
   h.set_scene([&] {
     host_begin(h.width(), h.height());
@@ -173,10 +143,9 @@ TEST_CASE("bay switcher uses natural segment widths, ignores disabled PRESET and
   CHECK(seg2.w() == doctest::Approx(text_w(h.fonts().mono_bold, 11.0f, "PRESET") + 24.0f).epsilon(0.02));
   check_px(h.ui(), int(seg0.x0) + 2, int(seg0.y0) + 2, c.button_secondary_bg);
   check_px(h.ui(), int(seg1.x0) + 2, int(seg1.y0) + 2, c.button_primary_bg);
-  check_px(h.ui(), int(seg2.x0) + 2, int(seg2.y0) + 2,
-           t3test::blend(c.button_secondary_bg, c.panel, 0.42f));
+  check_px(h.ui(), int(seg2.x0) + 2, int(seg2.y0) + 2, c.button_secondary_bg);
   h.click("bay/seg/2");
-  CHECK(st.active == int(Bay::Patch));
+  CHECK(st.active == int(Bay::Preset));
   h.click("bay/seg/0");
   CHECK(st.active == int(Bay::Control));
 
@@ -294,7 +263,7 @@ TEST_CASE("inspector shell places, overlays or reflows, shows shadow and handle,
   CHECK_FALSE(h.has("inspector/body"));
   CHECK_FALSE(h.has("inspector/tabs"));
   check_px(h.ui(), 790, 250, c.panel);
-  check_px(h.ui(), 784, 250, t3test::blend(c.shadow_offset, c.bg, 1.0f));
+  check_px(h.ui(), 786, 250, t3test::blend(c.shadow_offset, c.bg, 1.0f));
   h.click("inspector/handle");
   CHECK(st.open);
 }
@@ -309,7 +278,6 @@ TEST_CASE("app chrome bay switching, inspector keyboard shortcuts, clipping and 
     const ColorTokens& c = rig.theme().colors().color;
     REQUIRE(rig.has("topbar"));
     REQUIRE(rig.has("topbar/bay/seg/0"));
-    REQUIRE(rig.has("file/path"));
     REQUIRE(rig.has("inspector"));
     check_px(rig.ui(), 4, 2, c.panel);
     check_px(rig.ui(), int(rig.rect("inspector").x1) - 2, 300, c.panel);
@@ -324,7 +292,7 @@ TEST_CASE("app chrome bay switching, inspector keyboard shortcuts, clipping and 
     rig.click("topbar/bay/seg/0");
     CHECK(rig.app().bay() == Bay::Control);
     rig.click("topbar/bay/seg/2");
-    CHECK(rig.app().bay() == Bay::Control);
+    CHECK(rig.app().bay() == Bay::Preset);
     rig.click("topbar/bay/seg/1");
     CHECK(rig.app().bay() == Bay::Patch);
 
@@ -364,9 +332,6 @@ TEST_CASE("app chrome bay switching, inspector keyboard shortcuts, clipping and 
   const Rect dot = small.rect("topbar/unsaved");
   const Rect toast = small.rect("topbar/toast");
   const Rect switcher = small.rect("topbar/bay");
-  const Rect open = small.rect("file/open");
-  const Rect save = small.rect("file/save");
-  const Rect path = small.rect("file/path");
   const Rect brand = small.rect("topbar/brand");
   const Rect divider = small.rect("topbar/divider");
   const Rect msg = small.rect("alert/message");
@@ -374,10 +339,7 @@ TEST_CASE("app chrome bay switching, inspector keyboard shortcuts, clipping and 
   CHECK(brand.x1 <= divider.x0 + 0.5f);
   CHECK(divider.x1 <= name.x0 + 0.5f);
   CHECK(name.x1 <= dot.x0 + 0.5f);
-  CHECK(dot.x1 <= path.x0 + 0.5f);
-  CHECK(path.x1 <= open.x0 + 0.5f);
-  CHECK(open.x1 <= save.x0 + 0.5f);
-  CHECK(save.x1 <= toast.x0 + 0.5f);
+  CHECK(dot.x1 <= toast.x0 + 0.5f);
   CHECK(toast.x1 <= switcher.x0 + 0.5f);
   CHECK(switcher.x1 <= float(small.width()) - 16.0f + 0.5f);
   CHECK(name.w() <= 300.0f + 0.5f);
@@ -392,6 +354,8 @@ TEST_CASE("app chrome bay switching, inspector keyboard shortcuts, clipping and 
     CHECK(r.x1 <= float(small.width()) + 0.5f);
     CHECK(r.y1 <= float(small.height()) + 0.5f);
   }
+  small.app().select_bay(Bay::Preset);
+  small.settle();
   small.click("file/path");
   small.key_tap(ImGuiKey_N);
   CHECK(small.app().inspector_open());

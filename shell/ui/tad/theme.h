@@ -32,6 +32,7 @@ ResolvedColors resolve_colors(ThemeMode mode, std::string_view accent);
 double relative_luminance(Color c);
 double contrast_ratio(Color a, Color b);
 Color readable_ink_on(Color background, ThemeMode mode);
+Color strongest_ink_on(Color background);
 ImU32 to_u32(Color c);
 ImVec4 to_vec4(Color c);
 
@@ -46,6 +47,7 @@ class Theme {
   const std::string& accent_hex() const;
 
   int set_scale_percent(int percent);
+  void set_zoomed_scale(float scale);
   int scale_percent() const;
   float scale() const;
 
@@ -60,7 +62,7 @@ class Theme {
  private:
   ThemeMode mode_ = ThemeMode::Light;
   std::string accent_ = "#C93B2B";
-  int scale_percent_ = 100;
+  float scale_ = 1.0f;
   ResolvedColors colors_;
 };
 

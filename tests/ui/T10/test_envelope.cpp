@@ -530,9 +530,9 @@ TEST_CASE("T10 envelope typed readouts, invalid messages, Escape, blur and hover
   rig.clear();
   rig.type_cell(2, "31");
   CHECK(rig.param("decay") == doctest::Approx(1.5));
-  CHECK(rig.state.message == "ENVELOPE TIME MUST BE 0 S TO 30 S");
+  CHECK(rig.state.message == "ADSR TIME MUST BE 0 S TO 30 S");
   REQUIRE(rig.messages.size() == 1);
-  CHECK(rig.messages[0] == "ENVELOPE TIME MUST BE 0 S TO 30 S");
+  CHECK(rig.messages[0] == "ADSR TIME MUST BE 0 S TO 30 S");
   rig.type_cell(4, "abc");
   CHECK(rig.param("release") == doctest::Approx(0.4));
   REQUIRE(rig.messages.size() == 2);
@@ -590,23 +590,23 @@ TEST_CASE("T10 envelope wheel zoom, 4S, FIT and auto span") {
   const EnvelopeGeometry g0 = rig.geom();
   const float cx = g0.canvas.cx(), cy = g0.canvas.cy();
 
-  rig.h.wheel(cx, cy, 10.0f);
+  rig.h.wheel(cx, cy, -0.5f);
   CHECK(rig.state.view_span == doctest::Approx(round3(4.0 * std::exp(0.045))));
-  rig.h.wheel(cx, cy, -10.0f);
+  rig.h.wheel(cx, cy, 0.5f);
   CHECK(rig.state.view_span == doctest::Approx(round3(round3(4.0 * std::exp(0.045)) * std::exp(-0.045))));
   rig.state.view_span = 4.0f;
   rig.h.settle();
-  rig.h.wheel(cx, cy, 100.0f);
+  rig.h.wheel(cx, cy, -5.0f);
   CHECK(rig.state.view_span == doctest::Approx(round3(4.0 * std::exp(40.0 * 0.0045))));
 
   rig.apply(EnvelopeValues{0.0, 0.0, 0.0, 0.5, 0.0, 0.0, 0.0, 0.0});
-  for (int i = 0; i < 20; ++i) rig.h.wheel(cx, cy, -40.0f);
+  for (int i = 0; i < 20; ++i) rig.h.wheel(cx, cy, 2.0f);
   CHECK(rig.state.view_span == doctest::Approx(0.25f));
-  rig.h.wheel(cx, cy, -40.0f);
+  rig.h.wheel(cx, cy, 2.0f);
   CHECK(rig.state.view_span == doctest::Approx(0.25f));
-  for (int i = 0; i < 45; ++i) rig.h.wheel(cx, cy, 40.0f);
+  for (int i = 0; i < 45; ++i) rig.h.wheel(cx, cy, -2.0f);
   CHECK(rig.state.view_span == doctest::Approx(120.0f));
-  rig.h.wheel(cx, cy, 40.0f);
+  rig.h.wheel(cx, cy, -2.0f);
   CHECK(rig.state.view_span == doctest::Approx(120.0f));
 
   rig.state.view_span = 4.0f;

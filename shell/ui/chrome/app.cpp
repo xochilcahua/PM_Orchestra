@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <chrome/app.h>
 
-#include <file_write.h>
-#include <patchbay/history.h>
+#include <tad/popup_layer.h>
 #include <tad/tokens.h>
 
 #include <imgui.h>
@@ -14,23 +13,12 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <utility>
 #include <system_error>
 
 namespace pmo::ui::chrome {
 
 namespace {
-
-std::string upper(std::string_view s) {
-  std::string out(s);
-  for (char& c : out)
-    if (c >= 'a' && c <= 'z') c = char(c - 'a' + 'A');
-  return out;
-}
-
-std::string file_name(std::string_view path) {
-  const size_t at = path.find_last_of("/\\");
-  return std::string(at == std::string_view::npos ? path : path.substr(at + 1));
-}
 
 constexpr ImGuiWindowFlags kOverlayFlags =
     ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoMove |
@@ -41,79 +29,45 @@ constexpr ImGuiWindowFlags kUiFlags = kOverlayFlags & ~ImGuiWindowFlags_NoBringT
 
 }
 
-App::App(PatchEditor& editor) : ed_(editor) {
-  const char* initial = "patch.json";
-  std::copy(initial, initial + std::strlen(initial) + 1, state_.file_path.begin());
-}
+App::App(PatchEditor& editor) : ed_(editor), alive_(std::make_shared<App*>(this)) {}
 
-void App::set_file_path(std::string_view path) {
-  state_.file_path.fill('\0');
-  const size_t n = std::min(path.size(), state_.file_path.size() - 1);
-  std::copy_n(path.data(), n, state_.file_path.begin());
-  state_.file_path[n] = '\0';
-}
-
-std::string App::file_path() const { return std::string(state_.file_path.data()); }
-
-void App::fail(std::string message) {
-  ed_.set_message(message);
-  show_alert(AlertKind::Error, message);
-  show_toast(message, ToastKind::Error);
-}
-
-bool App::open_file() {
-  const std::string path = file_path();
-  std::ifstream in(path, std::ios::binary);
-  if (!in) {
-    fail("Cannot open " + path);
-    return false;
+void App::run_file_command() {
+  if (!command_) return;
+  if (ImGui::GetIO().WantTextInput && !typing_ended_) {
+    typing_ended_ = true;
+    ImGui::ClearActiveID();
+    if (on_redraw_) on_redraw_();
+    return;
   }
-  const std::string text{std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
-  LoadResult loaded;
-  if (history_ != nullptr) {
-    history_->group("OPEN " + upper(file_name(path)), [&] { loaded = ed_.load(text); });
-  } else {
-    loaded = ed_.load(text);
+  typing_ended_ = false;
+  switch (*std::exchange(command_, std::nullopt)) {
+    case FileCommand::New: request_new(); break;
+    case FileCommand::Open: request_open(); break;
+    case FileCommand::Save: request_save(); break;
+    case FileCommand::SaveAs: request_save_as(); break;
   }
-  if (!loaded.ok) {
-    ed_.set_message(loaded.error);
-    show_alert(AlertKind::Error, loaded.error);
-    show_toast(loaded.error, ToastKind::Error);
-    return false;
-  }
-  ++load_generation_;
-  if (on_loaded_) on_loaded_();
-  mark_saved();
-  show_toast("OPENED " + upper(file_name(path)), ToastKind::Info);
-  return true;
-}
-
-bool App::save_file() {
-  const std::string path = file_path();
-  const std::string text = ed_.save();
-  std::string error;
-  if (!write_file_atomic(path, text, error)) {
-    std::error_code ec;
-    const std::filesystem::path target(path);
-    const bool parent_ok = !target.has_parent_path() || std::filesystem::is_directory(target.parent_path(), ec);
-    fail(parent_ok ? error : ("Cannot write " + path));
-    return false;
-  }
-  ed_.clear_message();
-  mark_saved();
-  show_toast("SAVED " + upper(file_name(path)), ToastKind::Info);
-  return true;
 }
 
 bool App::unsaved() const {
   if (!baseline_set_) return false;
-  if (ed_.edit_revision() == saved_revision_) return false;
-  return ed_.save() != saved_text_;
+  return patch_unsaved() || (has_unapplied_draft_ && has_unapplied_draft_());
+}
+
+bool App::patch_unsaved() const {
+  if (!baseline_set_) return false;
+  const uint64_t rev = ed_.edit_revision();
+  if (rev == saved_revision_) return false;
+  if (rev != checked_revision_) {
+    checked_revision_ = rev;
+    checked_unsaved_ = ed_.saved_json() != saved_text_;
+  }
+  return checked_unsaved_;
 }
 
 void App::mark_saved() {
   saved_revision_ = ed_.edit_revision();
-  saved_text_ = ed_.save();
+  saved_text_ = ed_.saved_json();
+  checked_revision_ = UINT64_MAX;
   baseline_set_ = true;
 }
 
@@ -148,7 +102,6 @@ bool App::update(float seconds) {
 }
 
 void App::select_bay(Bay bay) {
-  if (bay == Bay::Preset && !state_.preset_enabled) return;
   state_.bay = int(bay);
 }
 
@@ -168,11 +121,20 @@ void App::draw(const Theme& theme, const FontSet& fonts, float width, float heig
                const std::function<void(const gui::Rect& stage)>& draw_bay) {
   if (!baseline_set_) {
     saved_revision_ = ed_.edit_revision();
-    saved_text_ = ed_.save();
+    saved_text_ = ed_.saved_json();
+    checked_revision_ = UINT64_MAX;
     baseline_set_ = true;
   }
+  if (ed_.host_loads() != seen_host_loads_) {
+    const FileState now = file_state();
+    seen_host_loads_ = ed_.host_loads();
+    if (now.path.empty()) forget_file();
+    saved_text_ = now.saved_text;
+    saved_revision_ = UINT64_MAX;
+    checked_revision_ = UINT64_MAX;
+  }
   const float s = theme.scale();
-  const float top_h = topbar_height(theme, fonts, width);
+  const float top_h = topbar_height(theme, fonts, width, note_keys_ != nullptr && note_keys_->on());
   topbar_h_ = top_h;
   const float alert_h = state_.alert.visible ? alert_banner_height(theme) : 0.0f;
   const gui::Rect workspace = workspace_rect(width, height, theme);
@@ -200,30 +162,32 @@ void App::draw(const Theme& theme, const FontSet& fonts, float width, float heig
   }
 
   ImGuiIO& io = ImGui::GetIO();
-  if (!io.WantTextInput && !io.KeyCtrl && !io.KeyAlt && !io.KeySuper) {
-    if (ImGui::IsKeyPressed(ImGuiKey_N, false) || ImGui::IsKeyPressed(ImGuiKey_RightBracket, false))
-      state_.inspector_open = !state_.inspector_open;
-  }
 
   const InspectorBehavior behavior = bay() == Bay::Preset ? InspectorBehavior::Reflow : InspectorBehavior::Overlay;
-  const gui::Rect handle = inspector_handle_rect(workspace, state_.inspector_open, behavior, s);
-  float inspector_x0 = handle.x0 - 2.0f * s;
-  if (inspector_x0 < 0.0f) inspector_x0 = 0.0f;
-  if (inspector_x0 < width && workspace.y1 > workspace.y0) {
-    ImGui::SetNextWindowPos(ImVec2(inspector_x0, workspace.y0));
-    ImGui::SetNextWindowSize(ImVec2(width - inspector_x0, workspace.h()));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-    if (ImGui::Begin("##pmo_t3_inspector", nullptr, use_root ? kUiFlags : kOverlayFlags)) {
-      InspectorShellState shell_state;
-      shell_state.open = state_.inspector_open;
-      shell_state.behavior = behavior;
-      const InspectorContent content = inspector_content_ ? inspector_content_() : InspectorContent{};
-      const InspectorShellResult ir = draw_inspector_shell("inspector", workspace, shell_state, theme, fonts, content);
-      if (ir.toggled) state_.inspector_open = !state_.inspector_open;
-    }
-    ImGui::End();
-    ImGui::PopStyleVar(2);
+  if (workspace.w() > 0.0f && workspace.h() > 0.0f) {
+    InspectorShellState shell_state;
+    shell_state.open = state_.inspector_open;
+    shell_state.behavior = behavior;
+    shell_state.tooltip = state_.handle_tooltip;
+    const ImGuiWindowFlags flags = use_root ? kUiFlags : kOverlayFlags;
+    auto in_window = [&](const char* name, const gui::Rect& r, const std::function<void()>& body) {
+      ImGui::SetNextWindowPos(ImVec2(r.x0, r.y0));
+      ImGui::SetNextWindowSize(ImVec2(std::max(1.0f, r.w()), std::max(1.0f, r.h())));
+      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+      ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+      ImGui::PushStyleVar(ImGuiStyleVar_WindowMinSize, ImVec2(1.0f, 1.0f));
+      if (ImGui::Begin(name, nullptr, flags)) body();
+      ImGui::End();
+      ImGui::PopStyleVar(3);
+    };
+    const InspectorContent content = inspector_content_ ? inspector_content_() : InspectorContent{};
+    in_window("##pmo_t3_inspector", inspector_panel_window_rect(workspace, shell_state.open, behavior, s),
+              [&] { draw_inspector_panel("inspector", workspace, shell_state, theme, content); });
+    in_window("##pmo_t3_inspector_handle", inspector_handle_window_rect(workspace, shell_state.open, behavior, s), [&] {
+      if (draw_inspector_handle("inspector", workspace, shell_state, theme, fonts).toggled)
+        state_.inspector_open = !state_.inspector_open;
+    });
+    state_.handle_tooltip = shell_state.tooltip;
   }
 
   if (state_.alert.visible) {
@@ -253,23 +217,47 @@ void App::draw(const Theme& theme, const FontSet& fonts, float width, float heig
     ts.toast = state_.toast;
     ts.toast_kind = state_.toast_kind;
     ts.bay = state_.bay;
-    ts.preset_enabled = state_.preset_enabled;
-    ts.file_path = state_.file_path.data();
-    ts.file_path_size = int(state_.file_path.size());
+    if (note_keys_ != nullptr && note_keys_->on()) ts.first_note = note_keys_->first_note();
     const TopbarResult tr = draw_topbar("topbar", {0.0f, 0.0f, width, top_h}, ts, state_.inspector_open, theme, fonts);
     topbar_result = tr;
     state_.bay = ts.bay;
-    state_.file_path[state_.file_path.size() - 1] = '\0';
-    const bool open_clicked = tr.open_clicked;
-    const bool save_clicked = tr.save_clicked;
-    if (open_clicked) open_file();
-    if (save_clicked) save_file();
   }
   ImGui::End();
   ImGui::PopStyleVar(2);
-  if (!io.WantTextInput && !io.KeyAlt && (io.KeyCtrl || io.KeySuper) &&
-      ImGui::IsKeyPressed(ImGuiKey_S, ImGuiInputFlags_None, ImGuiKeyOwner_NoOwner))
-    save_file();
+  const bool blocked = file_busy() || state_.alert.visible || any_popup_open();
+  auto pressed = [](ImGuiKey key) {
+    return ImGui::IsKeyPressed(key, ImGuiInputFlags_None, ImGuiKeyOwner_NoOwner);
+  };
+  auto pressed_and_free = [](ImGuiKey key) {
+    return ImGui::GetKeyOwner(key) == ImGuiKeyOwner_NoOwner && ImGui::IsKeyPressed(key, false);
+  };
+  if (!io.WantTextInput && !io.KeyCtrl && !io.KeyAlt && !io.KeySuper && !blocked) {
+    if (pressed_and_free(ImGuiKey_P) || pressed_and_free(ImGuiKey_N) || pressed_and_free(ImGuiKey_RightBracket))
+      state_.inspector_open = !state_.inspector_open;
+  }
+  if (!blocked && !io.KeyAlt && shortcut_held(held_keys(io), shortcut_keys_)) {
+    if (pressed(ImGuiKey_S)) run(io.KeyShift ? FileCommand::SaveAs : FileCommand::Save);
+    if (!io.KeyShift && pressed(ImGuiKey_O)) run(FileCommand::Open);
+    if (!io.KeyShift && !io.WantTextInput && !ImGui::IsAnyMouseDown() && pressed(ImGuiKey_N)) run(FileCommand::New);
+    if (!io.KeyShift && note_keys_ != nullptr && !io.WantTextInput && pressed(ImGuiKey_K))
+      note_keys_->set_on(!note_keys_->on());
+  }
+  run_file_command();
+  if (draw_editors_) draw_editors_();
+
+  if (question_ != FileQuestion::None) {
+    ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
+    ImGui::SetNextWindowSize(ImVec2(width, height));
+    ImGui::SetNextWindowFocus();
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+    if (ImGui::Begin("##pmo_file_question", nullptr, kUiFlags)) {
+      bring_window_to_front();
+      draw_question(theme, fonts, gui::Rect{0.0f, 0.0f, width, height});
+    }
+    ImGui::End();
+    ImGui::PopStyleVar(2);
+  }
 
   if (topbar_result.unsaved_visible) {
     draw_tooltip("topbar/unsaved_tooltip", state_.unsaved_tooltip, topbar_result.unsaved_rect, "Unsaved changes",
@@ -277,16 +265,11 @@ void App::draw(const Theme& theme, const FontSet& fonts, float width, float heig
   } else {
     hide_tooltip(state_.unsaved_tooltip);
   }
-
-  const ImVec2 mouse = ImGui::GetIO().MousePos;
-  const gui::Rect preset = topbar_result.preset_rect;
-  const bool preset_hover = !state_.preset_enabled && preset.w() > 0.0f && mouse.x >= preset.x0 &&
-                            mouse.x < preset.x1 && mouse.y >= preset.y0 && mouse.y < preset.y1;
-  if (preset_hover || topbar_result.preset_blocked) {
-    draw_tooltip("topbar/preset_tooltip", state_.preset_tooltip, preset, "Preset Bay comes later", theme, fonts,
+  if (topbar_result.keys_visible) {
+    draw_tooltip("topbar/keys_tooltip", state_.keys_tooltip, topbar_result.keys_rect, kNoteKeysHelp, theme, fonts,
                  gui::Rect{0.0f, 0.0f, width, height});
   } else {
-    hide_tooltip(state_.preset_tooltip);
+    hide_tooltip(state_.keys_tooltip);
   }
 }
 

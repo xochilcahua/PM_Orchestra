@@ -308,7 +308,7 @@ TEST_CASE("chorus: ports and Parameters match the ticket") {
   const auto& rate = p[size_t(Chorus::kRate)];
   CHECK(rate.min == 0.0f);
   CHECK(rate.max >= 20.0f);
-  CHECK(rate.taper == pmo::Taper::Fine);
+  CHECK(rate.curve == pmo::Curve::middle(0.8f));
   const auto& amount = p[size_t(Chorus::kAmount)];
   CHECK(amount.min == 0.0f);
   CHECK(amount.max == 1.0f);
@@ -316,7 +316,7 @@ TEST_CASE("chorus: ports and Parameters match the ticket") {
   CHECK(delay.unit == pmo::Unit::Seconds);
   CHECK(delay.min <= 0.0001f * 1.001f);
   CHECK(delay.max >= 0.008f * 0.999f);
-  CHECK(delay.taper == pmo::Taper::Fine);
+  CHECK(delay.curve == pmo::Curve::logarithmic());
   const auto& fb = p[size_t(Chorus::kFeedback)];
   CHECK(fb.min == -1.0f);
   CHECK(fb.max == 1.0f);

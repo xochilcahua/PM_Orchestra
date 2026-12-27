@@ -45,7 +45,15 @@ Json make_patch(const std::string& type, const Json& params) {
     stereo("left", "right", "left", "right");
   } else if (type == "mixer") {
     stereo("in1_l", "in1_r", "left", "right");
-  } else if (type == "modal") {
+  } else if (type == "crossfade") {
+    stereo("left_a", "right_a", "left", "right");
+  } else if (type == "mid_side") {
+    stereo("a", "b", "out_a", "out_b");
+  } else if (type == "pan") {
+    wire("left", 2, "in");
+    out(2, "left", 3, "left");
+    out(2, "right", 3, "right");
+  } else if (type == "modal" || type == "string") {
     wire("left", 2, "in");
     out(2, "left", 3, "left");
     out(2, "right", 3, "right");
@@ -53,14 +61,46 @@ Json make_patch(const std::string& type, const Json& params) {
     wire("left", 2, "in");
     out(2, "up", 3, "left");
     out(2, "down", 3, "right");
-  } else if (type == "analog_filter" || type == "blown" || type == "drive" || type == "filter" ||
+  } else if (type == "accumulate" || type == "analog_filter" || type == "blown" ||
+             type == "chance" || type == "comb" || type == "convert" || type == "curve" ||
+             type == "drive" || type == "filter" || type == "follower" || type == "function" ||
+             type == "gate_delay" || type == "gate_length" || type == "hold" ||
+             type == "meter" || type == "one_pole" || type == "quantizer" || type == "range" ||
+             type == "scope" || type == "slew" || type == "statistics" || type == "table" ||
              type == "vca") {
     wire("left", 2, "in");
     out(2, "out", 3, "left");
+  } else if (type == "divider" || type == "rhythm") {
+    wire("left", 2, "clock");
+    out(2, "out", 3, "left");
+  } else if (type == "sequencer") {
+    wire("left", 2, "clock");
+    out(2, "value", 3, "left");
+  } else if (type == "counter") {
+    wire("left", 2, "up");
+    out(2, "out", 3, "left");
+  } else if (type == "timer") {
+    wire("left", 2, "start");
+    out(2, "out", 3, "left");
+  } else if (type == "clock" || type == "random") {
+    wire("left", 2, "reset");
+    out(2, "out", 3, "left");
+  } else if (type == "edge") {
+    wire("left", 2, "in");
+    out(2, "rise", 3, "left");
+  } else if (type == "expression" || type == "logic") {
+    wire("left", 2, "a");
+    out(2, "out", 3, "left");
+  } else if (type == "select") {
+    wire("left", 2, "in1");
+    out(2, "out", 3, "left");
+  } else if (type == "route") {
+    wire("left", 2, "in");
+    out(2, "out1", 3, "left");
   } else {
     const pmo::RegistryEntry* entry = pmo::Registry::global().find(type);
     REQUIRE(entry != nullptr);
-    if (type == "strike" || type == "envelope") wire("left", 2, "gate");
+    if (type == "strike" || type == "envelope" || type == "segments") wire("left", 2, "gate");
     if (!entry->info->outlets.empty()) out(2, entry->info->outlets[0].id, 3, "left");
   }
   return patch;

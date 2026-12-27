@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <tad/fill.h>
+#include <tad/focus.h>
 #include <tad/value_widgets.h>
 
 #include <tad/tokens.h>
@@ -101,21 +103,104 @@ void reset_value(const ValueSpec& spec, const ValueWidgetOptions& options, doubl
   state.edit_was_active = false;
 }
 
+void line_across(ImDrawList* dl, float x0, float x1, float y, float width, ImU32 color) {
+  fill::rect(dl, x0, y - width * 0.5f, x1, y + width * 0.5f, color);
+}
 
-LabelMetrics measure_label(ImFont* font, float font_size, const std::string& label, bool modulated, bool exposed,
+void line_down(ImDrawList* dl, float x, float y0, float y1, float width, ImU32 color) {
+  fill::rect(dl, x - width * 0.5f, y0, x + width * 0.5f, y1, color);
+}
+
+bool near_last_click(const ValueWidgetState& state, ImVec2 mouse) {
+  const ImGuiIO& io = ImGui::GetIO();
+  const float dx = mouse.x - state.last_click_x, dy = mouse.y - state.last_click_y;
+  return state.last_click_valid && ImGui::GetTime() - state.last_click_time <= io.MouseDoubleClickTime &&
+         dx * dx + dy * dy <= io.MouseDoubleClickMaxDist * io.MouseDoubleClickMaxDist;
+}
+
+void begin_drag(const ValueSpec& spec, const ValueWidgetOptions& options, double value,
+                ValueWidgetState& state, bool second_click) {
+  const ImVec2 mouse = ImGui::GetIO().MousePos;
+  state.pending_reset = second_click;
+  state.dragging = true;
+  state.drag_moved = false;
+  state.drag_before = false;
+  state.drag_sent = false;
+  state.drag_start_x = state.drag_last_x = mouse.x;
+  state.drag_start_y = state.drag_last_y = mouse.y;
+  state.drag_last_value = value;
+  state.drag_norm = val_to_norm(value, spec);
+  if (options.on_select) options.on_select();
+}
+
+void move_to(const ValueSpec& spec, const ValueWidgetOptions& options, double& value,
+             ValueWidgetState& state, ValueWidgetResult& res, double norm) {
+  if (!state.drag_before) {
+    notify_before(options, res);
+    state.drag_before = true;
+  }
+  state.drag_norm = std::clamp(norm, 0.0, 1.0);
+  const double next =
+      clamp_clean(spec, options, norm_to_val(state.drag_norm, spec));
+  if (next == value) return;
+  value = next;
+  state.drag_last_value = value;
+  state.drag_sent = true;
+  notify_change(options, value, res);
+}
+
+void drag_value(const ValueSpec& spec, const ValueWidgetOptions& options, double& value,
+                ValueWidgetState& state, ValueWidgetResult& res, double travel, float scale) {
+  const ImVec2 mouse = ImGui::GetIO().MousePos;
+  if (!ImGui::IsMousePosValid(&mouse)) return;
+  if (value != state.drag_last_value) {
+    if (!state.drag_sent) state.drag_norm = val_to_norm(value, spec);
+    state.drag_last_value = value;
+  }
+  state.drag_sent = false;
+  if (std::fabs(travel) <= 1e-9) return;
+  if (!state.drag_moved) {
+    const float slop = 2.0f * scale;
+    if (std::fabs(mouse.x - state.drag_start_x) <= slop && std::fabs(mouse.y - state.drag_start_y) <= slop) return;
+    state.drag_moved = true;
+  }
+  state.drag_last_x = mouse.x;
+  state.drag_last_y = mouse.y;
+  move_to(spec, options, value, state, res,
+          state.drag_norm + travel * (ImGui::GetIO().KeyShift ? kFineDrag : 1.0));
+}
+
+void end_drag(const ValueSpec& spec, const ValueWidgetOptions& options, double& value, ValueWidgetState& state,
+              ValueWidgetResult& res) {
+  if (!state.drag_moved && state.pending_reset) {
+    reset_value(spec, options, value, state, res);
+  } else {
+    if (state.drag_before) notify_commit(options, value, res);
+    state.pending_reset = false;
+    state.last_click_valid = !state.drag_moved;
+    state.last_click_time = ImGui::GetTime();
+    state.last_click_x = state.drag_start_x;
+    state.last_click_y = state.drag_start_y;
+  }
+  state.dragging = false;
+  state.drag_moved = false;
+  state.drag_before = false;
+}
+
+LabelMetrics measure_label(ImFont* font, float font_size, const std::string& label, bool modulated,
                            float badge_size, float gap) {
   const std::string text = upper(label);
   const float tw = text_size(font, font_size, text.c_str()).x;
   float cw = tw;
   if (modulated) cw += badge_size + gap;
-  if (exposed) cw += badge_size + gap;
   return {tw, cw};
 }
 
-void paint_label(ImDrawList* dl, ImFont* font, float font_size, const std::string& label, bool modulated,
-                 bool exposed, const std::string& base, float x0, float line_top, float line_h, Color text_color,
-                 const ColorTokens& col, float badge_size, float gap, float s, float alpha) {
+gui::Rect paint_label(ImDrawList* dl, ImFont* font, float font_size, const std::string& label, bool modulated,
+                 const std::string& base, float x0, float line_top, float line_h, Color text_color,
+                 const ColorTokens& col, float badge_size, float gap, float alpha) {
   float x = x0;
+  gui::Rect mark{};
   const float by = line_top + (line_h - badge_size) * 0.5f;
   if (modulated) {
     const Rectf br{x, by, x + badge_size, by + badge_size};
@@ -124,20 +209,22 @@ void paint_label(ImDrawList* dl, ImFont* font, float font_size, const std::strin
     const ImVec2 pts[4] = {{c.x, c.y - rad}, {c.x + rad, c.y}, {c.x, c.y + rad}, {c.x - rad, c.y}};
     dl->AddConvexPolyFilled(pts, 4, color32(col.accent, alpha));
     name_rectf(base + "/badge/modulated", br);
-    x += badge_size + gap;
-  }
-  if (exposed) {
-    const Rectf br{x, by, x + badge_size, by + badge_size};
-    dl->AddRectFilled(ImVec2(br.x0, br.y0), ImVec2(br.x1, br.y1), color32(col.panel, alpha));
-    dl->AddRect(ImVec2(br.x0 + 0.5f * s, br.y0 + 0.5f * s), ImVec2(br.x1 - 0.5f * s, br.y1 - 0.5f * s),
-                color32(col.ink, alpha), 0.0f, 0, 1.0f * s);
-    name_rectf(base + "/badge/exposed", br);
+    mark = {br.x0, br.y0, br.x1, br.y1};
     x += badge_size + gap;
   }
   const std::string text = upper(label);
-  const ImVec2 ts = text_size(font, font_size, text.c_str());
-  const float ty = line_top + (line_h - ts.y) * 0.5f;
-  dl->AddText(font, font_size, ImVec2(x, ty), color32(text_color, alpha), text.c_str());
+  const float widest = text_size(font, font_size, text.c_str()).x;
+  float top = line_top;
+  for (size_t from = 0; from <= text.size();) {
+    const size_t to = std::min(text.find('\n', from), text.size());
+    const std::string line = text.substr(from, to - from);
+    const ImVec2 ts = text_size(font, font_size, line.c_str());
+    dl->AddText(font, font_size, ImVec2(x + (widest - ts.x) * 0.5f, top + (line_h - ts.y) * 0.5f),
+                color32(text_color, alpha), line.c_str());
+    top += line_h;
+    from = to + 1;
+  }
+  return mark;
 }
 
 void begin_edit(ValueWidgetState& state, const ValueSpec& spec, double value) {
@@ -171,16 +258,16 @@ void inline_edit(const ValueUi& ui, const std::string& base, const ValueSpec& sp
   ImGui::PushFont(ui.fonts.mono, micro);
   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(3.0f * s, 1.0f * s));
   ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
-  ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, kTokens.stroke.border * s);
-  ImGui::PushStyleColor(ImGuiCol_FrameBg, to_vec4(col.surface_elevated));
-  ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, to_vec4(col.surface_elevated));
-  ImGui::PushStyleColor(ImGuiCol_FrameBgActive, to_vec4(col.surface_elevated));
-  ImGui::PushStyleColor(ImGuiCol_Border, to_vec4(state.invalid ? col.status_error : col.accent));
+  ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+  fill::KeepColor keep(ImGui::GetWindowDrawList());
+  fill::push_input_frame("##edit", {edit_x, edit_y, edit_x + edit_w, edit_y + ImGui::GetFrameHeight()}, col.surface_elevated,
+                         col.surface_elevated);
   ImGui::PushStyleColor(ImGuiCol_Text, to_vec4(state.invalid ? col.status_error : col.ink));
   ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, to_vec4(col.accent));
   if (state.focus_edit) ImGui::SetKeyboardFocusHere();
   const bool enter = ImGui::InputText("##edit", state.edit_text, sizeof(state.edit_text),
                                       ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+  fill::item_outline(state.invalid ? col.status_error : col.accent, kTokens.stroke.border * s);
   const bool active = ImGui::IsItemActive();
   const bool deactivated = ImGui::IsItemDeactivated();
   const ImVec2 emin = ImGui::GetItemRectMin();
@@ -190,7 +277,7 @@ void inline_edit(const ValueUi& ui, const std::string& base, const ValueSpec& sp
   const bool escape = ImGui::IsKeyPressed(ImGuiKey_Escape);
   const bool was_active = state.edit_was_active;
   state.edit_was_active = active;
-  ImGui::PopStyleColor(6);
+  ImGui::PopStyleColor(5);
   ImGui::PopStyleVar(3);
   ImGui::PopFont();
   ImGui::SetCursorScreenPos(save_cursor);
@@ -250,12 +337,6 @@ void inline_edit(const ValueUi& ui, const std::string& base, const ValueSpec& sp
   }
 }
 
-void draw_focus_ring(ImDrawList* dl, const Rectf& base, float s, Color accent, float alpha) {
-  const float off = 1.0f * s;
-  dl->AddRect(ImVec2(base.x0 - off, base.y0 - off), ImVec2(base.x1 + off, base.y1 + off), color32(accent, alpha),
-              0.0f, 0, 2.0f * s);
-}
-
 bool handle_keys(const ValueSpec& spec, const ValueWidgetOptions& options, double& value, ValueWidgetState& state,
                  ValueWidgetResult& res, bool can_edit, bool hovered, bool focused) {
   if (options.disabled || state.editing) return false;
@@ -291,10 +372,11 @@ bool handle_keys(const ValueSpec& spec, const ValueWidgetOptions& options, doubl
     if (spec.type == "int") {
       nv = js_round(value) + (right ? 1.0 : -1.0);
     } else {
-      const double cur = val_to_norm(value, spec.min, spec.max, spec.taper, spec.centred);
+      const double cur = val_to_norm(value, spec);
       const double step = io.KeyShift ? 0.001 : 0.01;
       const double next = std::clamp(cur + (right ? step : -step), 0.0, 1.0);
-      nv = norm_to_val(next, spec.min, spec.max, spec.taper, spec.centred);
+      nv = norm_to_val(next, spec);
+      if (std::fabs(nv - value) < double(options.step)) nv = value + (right ? 1.0 : -1.0) * double(options.step);
     }
   }
   nv = clamp_clean(spec, options, nv);
@@ -334,21 +416,21 @@ ValueWidgetResult draw_knob(const ValueUi& ui, const char* id, const ValueSpec& 
   const std::string base = options.name.empty() ? std::string(id) : options.name;
   const std::string label = upper(options.label);
   const std::string readout = format_spec_value(value, spec);
-  const LabelMetrics lm = measure_label(ui.fonts.mono_bold, micro, label, options.modulated, options.exposed, badge,
-                                        badge_gap);
+  const LabelMetrics lm = measure_label(ui.fonts.mono_bold, micro, label, options.modulated, badge, badge_gap);
   const float ro_text_w = text_size(ui.fonts.mono, micro, readout.c_str()).x;
   const float ro_box_w = show_readout ? std::max(44.0f * s, ro_text_w) : 0.0f;
   const float edit_w = 62.0f * s;
   float wrap_w = std::max(size, lm.content_w);
   if (show_readout) wrap_w = std::max(wrap_w, state.editing ? std::max(ro_box_w, edit_w) : ro_box_w);
-  const float wrap_h = size + gap + lh + (show_readout ? gap + lh : 0.0f);
+  const float label_h = lh * float(std::max(1, options.label_rows));
+  const float wrap_h = size + gap + label_h + (show_readout ? gap + lh : 0.0f);
   const ImVec2 start = ImGui::GetCursorScreenPos();
   const Rectf box{start.x, start.y, start.x + wrap_w, start.y + wrap_h};
   const float cx = box.cx();
   const Rectf svg{cx - size * 0.5f, start.y, cx + size * 0.5f, start.y + size};
   const float label_top = svg.y1 + gap;
-  const Rectf label_box{cx - lm.content_w * 0.5f, label_top, cx + lm.content_w * 0.5f, label_top + lh};
-  const float ro_top = label_top + lh + gap;
+  const Rectf label_box{cx - lm.content_w * 0.5f, label_top, cx + lm.content_w * 0.5f, label_top + label_h};
+  const float ro_top = label_top + label_h + gap;
   const Rectf ro_box{cx - ro_box_w * 0.5f, ro_top, cx + ro_box_w * 0.5f, ro_top + lh};
   const float edit_h = micro + 4.0f * s;
   const float edit_y = ro_top + (lh - edit_h) * 0.5f;
@@ -378,26 +460,12 @@ ValueWidgetResult draw_knob(const ValueUi& ui, const char* id, const ValueSpec& 
     const bool active = ImGui::IsItemActive();
     const bool deactivated = ImGui::IsItemDeactivated();
     const ImVec2 mp = ImGui::GetIO().MousePos;
-    const bool shift = ImGui::GetIO().KeyShift;
     if (!options.disabled) {
       if (clicked) {
-        const bool near_click =
-            state.last_click_valid && (ImGui::GetTime() - state.last_click_time) <= ImGui::GetIO().MouseDoubleClickTime &&
-            (std::pow(mp.x - state.last_click_x, 2.0f) + std::pow(mp.y - state.last_click_y, 2.0f)) <=
-                ImGui::GetIO().MouseDoubleClickMaxDist * ImGui::GetIO().MouseDoubleClickMaxDist;
-        const bool is_dbl = near_click;
+        const bool second_click = near_last_click(state, mp);
         state.last_click_valid = false;
         if (svg.contains(mp)) {
-          state.pending_reset = is_dbl;
-          state.dragging = true;
-          state.drag_moved = false;
-          state.drag_before = false;
-          state.drag_start_x = mp.x;
-          state.drag_start_y = mp.y;
-          state.drag_last_y = mp.y;
-          state.drag_last_value = value;
-          state.drag_start_norm = val_to_norm(value, spec.min, spec.max, spec.taper, spec.centred);
-          if (options.on_select) options.on_select();
+          begin_drag(spec, options, value, state, second_click);
         } else if (show_readout && ro_box.contains(mp)) {
           state.pending_reset = false;
           begin_edit(state, spec, value);
@@ -406,47 +474,9 @@ ValueWidgetResult draw_knob(const ValueUi& ui, const char* id, const ValueSpec& 
         }
       }
       if (state.dragging) {
-        if (active || deactivated) {
-          if (mp.y == state.drag_last_y && value != state.drag_last_value) {
-            state.drag_start_y = mp.y;
-            state.drag_start_norm = val_to_norm(value, spec.min, spec.max, spec.taper, spec.centred);
-          }
-          state.drag_last_y = mp.y;
-          state.drag_last_value = value;
-          const double dy = (double(state.drag_start_y) - double(mp.y)) / double(s);
-          if (std::fabs(dy) > 0.0001) {
-            if (!state.drag_before) {
-              notify_before(options, res);
-              state.drag_before = true;
-            }
-            state.drag_moved = true;
-            const double norm =
-                std::clamp(state.drag_start_norm + dy / (shift ? 700.0 : 140.0), 0.0, 1.0);
-            const double nv = clamp_clean(spec, options, norm_to_val(norm, spec.min, spec.max, spec.taper, spec.centred));
-            if (nv != value) {
-              value = nv;
-              state.drag_last_value = value;
-              notify_change(options, value, res);
-            }
-          }
-        }
-        if (deactivated) {
-          if (state.drag_moved) {
-            notify_commit(options, value, res);
-            state.last_click_valid = false;
-            state.pending_reset = false;
-          } else if (state.pending_reset) {
-            reset_value(spec, options, value, state, res);
-          } else {
-            state.last_click_valid = true;
-            state.last_click_time = ImGui::GetTime();
-            state.last_click_x = mp.x;
-            state.last_click_y = mp.y;
-          }
-          state.dragging = false;
-          state.drag_moved = false;
-          state.drag_before = false;
-        }
+        if (active || deactivated)
+          drag_value(spec, options, value, state, res, (double(state.drag_last_y) - double(mp.y)) / (kDragPixels * double(s)), s);
+        if (deactivated) end_drag(spec, options, value, state, res);
       } else {
         handle_keys(spec, options, value, state, res, show_readout, hovered, focused);
       }
@@ -457,16 +487,16 @@ ValueWidgetResult draw_knob(const ValueUi& ui, const char* id, const ValueSpec& 
   const float dot_r = (logical_size >= 80.0f ? 2.4f : logical_size >= 54.0f ? 2.0f : 1.4f) * s;
   const float r = size * 0.5f - dot_r - 1.0f * s;
   const int dot_count = logical_size >= 75.0f ? 19 : 17;
-  const int center_idx = dot_count / 2;
-  const double norm = val_to_norm(value, spec.min, spec.max, spec.taper, spec.centred);
-  const int active_idx = int(js_round(norm * double(dot_count - 1)));
+  const auto dot_at = [&](double v) { return int(js_round(val_to_norm(v, spec) * double(dot_count - 1))); };
+  const double norm = val_to_norm(value, spec);
+  const int active_idx = dot_at(value);
+  const int first_idx = spec.centred ? dot_at(0.0) : 0;
   const float cx_svg = svg.cx(), cy_svg = svg.cy();
   for (int i = 0; i < dot_count; ++i) {
     const double rad = (135.0 + (double(i) / double(dot_count - 1)) * 270.0) * 3.14159265358979323846 / 180.0;
     const float dx = cx_svg + float(std::cos(rad) * double(r));
     const float dy = cy_svg + float(std::sin(rad) * double(r));
-    const bool lit = spec.centred ? (i >= std::min(center_idx, active_idx) && i <= std::max(center_idx, active_idx))
-                                  : (i <= active_idx);
+    const bool lit = i >= std::min(first_idx, active_idx) && i <= std::max(first_idx, active_idx);
     const Color dc = lit ? (options.modulated ? col.accent : col.knob_dot_active) : col.knob_dot_inactive;
     dl->AddCircleFilled(ImVec2(dx, dy), dot_r, color32(dc, alpha), 16);
   }
@@ -484,15 +514,16 @@ ValueWidgetResult draw_knob(const ValueUi& ui, const char* id, const ValueSpec& 
     dl->AddCircleFilled(ImVec2(cx_svg, svg.y1 - 2.0f * s), 2.2f * s, color32(col.accent, alpha), 16);
   }
   const Color label_color = options.selected ? col.accent : col.ink;
-  paint_label(dl, ui.fonts.mono_bold, micro, label, options.modulated, options.exposed, base, label_box.x0, label_top,
-              lh, label_color, col, badge, badge_gap, s, alpha);
+  res.modulation_mark = paint_label(dl, ui.fonts.mono_bold, micro, label, options.modulated, base, label_box.x0,
+                                    label_top, lh, label_color, col, badge, badge_gap, alpha);
   if (show_readout) {
     const ImVec2 ts = text_size(ui.fonts.mono, micro, readout.c_str());
     const float tx = ro_box.cx() - ts.x * 0.5f;
     const float ty = ro_top + (lh - ts.y) * 0.5f;
     dl->AddText(ui.fonts.mono, micro, ImVec2(tx, ty), color32(col.ink_muted, alpha), readout.c_str());
   }
-  if (focused && !options.disabled) draw_focus_ring(dl, box, s, col.accent, 1.0f);
+  if (focused && focus_ring_visible() && !options.disabled)
+    draw_focus_ring(dl, gui::Rect{box.x0, box.y0, box.x1, box.y1}, ui.theme);
   if (state.editing) {
     inline_edit(ui, base, spec, value, options, state, res, edit_x, edit_y, edit_w);
   }
@@ -523,16 +554,16 @@ ValueWidgetResult draw_vslider(const ValueUi& ui, const char* id, const ValueSpe
   const float alpha = options.disabled ? 0.36f : 1.0f;
   const std::string base = options.name.empty() ? std::string(id) : options.name;
   const std::string label = upper(options.label);
-  const LabelMetrics lm = measure_label(ui.fonts.mono_bold, micro, label, options.modulated, options.exposed, badge,
-                                        badge_gap);
+  const LabelMetrics lm = measure_label(ui.fonts.mono_bold, micro, label, options.modulated, badge, badge_gap);
   const float wrap_w = std::max(width, lm.content_w);
-  const float wrap_h = height + gap + lh;
+  const float label_h = lh * float(std::max(1, options.label_rows));
+  const float wrap_h = height + gap + label_h;
   const ImVec2 start = ImGui::GetCursorScreenPos();
   const Rectf box{start.x, start.y, start.x + wrap_w, start.y + wrap_h};
   const float cx = box.cx();
   const Rectf svg{cx - width * 0.5f, start.y, cx + width * 0.5f, start.y + height};
   const float label_top = svg.y1 + gap;
-  const Rectf label_box{cx - lm.content_w * 0.5f, label_top, cx + lm.content_w * 0.5f, label_top + lh};
+  const Rectf label_box{cx - lm.content_w * 0.5f, label_top, cx + lm.content_w * 0.5f, label_top + label_h};
 
   ImGui::PushID(id);
   name_rectf(base, box);
@@ -555,80 +586,20 @@ ValueWidgetResult draw_vslider(const ValueUi& ui, const char* id, const ValueSpe
     const bool active = ImGui::IsItemActive();
     const bool deactivated = ImGui::IsItemDeactivated();
     const ImVec2 mp = ImGui::GetIO().MousePos;
-    const bool shift = ImGui::GetIO().KeyShift;
-    const float pad_y = 6.0f * s;
-    const float track_h = height - 2.0f * pad_y;
-    auto pointer_norm = [&]() {
-      return std::clamp(1.0 - (double(mp.y) - double(svg.y0 + pad_y)) / double(track_h), 0.0, 1.0);
-    };
     if (!options.disabled) {
       if (clicked) {
-        const bool near_click =
-            state.last_click_valid && (ImGui::GetTime() - state.last_click_time) <= ImGui::GetIO().MouseDoubleClickTime &&
-            (std::pow(mp.x - state.last_click_x, 2.0f) + std::pow(mp.y - state.last_click_y, 2.0f)) <=
-                ImGui::GetIO().MouseDoubleClickMaxDist * ImGui::GetIO().MouseDoubleClickMaxDist;
-        const bool is_dbl = near_click;
+        const bool second_click = near_last_click(state, mp);
         state.last_click_valid = false;
         if (svg.contains(mp)) {
-          state.pending_reset = is_dbl;
-          state.dragging = true;
-          state.drag_moved = false;
-          state.drag_before = false;
-          state.drag_start_x = mp.x;
-          state.drag_start_y = mp.y;
-          state.drag_start_norm = val_to_norm(value, spec.min, spec.max, spec.taper, false);
-          state.drag_last_norm = pointer_norm();
-          if (options.on_select) options.on_select();
-          notify_before(options, res);
-          state.drag_before = true;
-          if (!shift) {
-            const double nv = clamp_clean(spec, options,
-                                          norm_to_val(state.drag_last_norm, spec.min, spec.max, spec.taper, false));
-            if (nv != value) {
-              value = nv;
-              notify_change(options, value, res);
-            }
-          }
+          begin_drag(spec, options, value, state, second_click);
         } else {
           state.pending_reset = false;
         }
       }
       if (state.dragging) {
-        if (active || deactivated) {
-          const double pn = pointer_norm();
-          const double delta = pn - state.drag_last_norm;
-          if (std::fabs(delta) > 1e-9) {
-            state.drag_last_norm = pn;
-            const double cur = val_to_norm(value, spec.min, spec.max, spec.taper, false);
-            const double next = std::clamp(cur + delta * (shift ? 0.2 : 1.0), 0.0, 1.0);
-            const double nv = clamp_clean(spec, options,
-                                          norm_to_val(next, spec.min, spec.max, spec.taper, false));
-            if (nv != value) {
-              value = nv;
-              notify_change(options, value, res);
-            }
-            if (std::fabs(mp.x - state.drag_start_x) > 2.0f * s ||
-                std::fabs(mp.y - state.drag_start_y) > 2.0f * s)
-              state.drag_moved = true;
-          }
-        }
-        if (deactivated) {
-          if (state.drag_moved) {
-            notify_commit(options, value, res);
-            state.last_click_valid = false;
-            state.pending_reset = false;
-          } else if (state.pending_reset) {
-            reset_value(spec, options, value, state, res);
-          } else {
-            state.last_click_valid = true;
-            state.last_click_time = ImGui::GetTime();
-            state.last_click_x = mp.x;
-            state.last_click_y = mp.y;
-          }
-          state.dragging = false;
-          state.drag_moved = false;
-          state.drag_before = false;
-        }
+        if (active || deactivated)
+          drag_value(spec, options, value, state, res, (double(state.drag_last_y) - double(mp.y)) / (kDragPixels * double(s)), s);
+        if (deactivated) end_drag(spec, options, value, state, res);
       } else {
         handle_keys(spec, options, value, state, res, false, hovered, focused);
       }
@@ -642,22 +613,21 @@ ValueWidgetResult draw_vslider(const ValueUi& ui, const char* id, const ValueSpe
   for (int i = 0; i <= 10; ++i) {
     const float ty = svg.y0 + pad_y + (float(i) / 10.0f) * track_h;
     const float w = (i == 0 || i == 5 || i == 10) ? 6.0f * s : 4.0f * s;
-    dl->AddLine(ImVec2(cxs - w - 2.0f * s, ty), ImVec2(cxs - 3.0f * s, ty), color32(col.slider_tick, alpha), 1.0f * s);
-    dl->AddLine(ImVec2(cxs + 3.0f * s, ty), ImVec2(cxs + w + 2.0f * s, ty), color32(col.slider_tick, alpha), 1.0f * s);
+    line_across(dl, cxs - w - 2.0f * s, cxs - 3.0f * s, ty, 1.0f * s, color32(col.slider_tick, alpha));
+    line_across(dl, cxs + 3.0f * s, cxs + w + 2.0f * s, ty, 1.0f * s, color32(col.slider_tick, alpha));
   }
-  dl->AddLine(ImVec2(cxs, svg.y0 + pad_y), ImVec2(cxs, svg.y1 - pad_y), color32(col.slider_track, alpha),
-              kTokens.stroke.cable * s);
-  const double norm = val_to_norm(value, spec.min, spec.max, spec.taper, false);
+  line_down(dl, cxs, svg.y0 + pad_y, svg.y1 - pad_y, kTokens.stroke.cable * s, color32(col.slider_track, alpha));
+  const double norm = val_to_norm(value, spec);
   const float thumb_y = svg.y0 + pad_y + float(1.0 - norm) * track_h - 3.0f * s;
   const Rectf thumb{cxs - 7.0f * s, thumb_y, cxs + 7.0f * s, thumb_y + 6.0f * s};
-  dl->AddRectFilled(ImVec2(thumb.x0, thumb.y0), ImVec2(thumb.x1, thumb.y1), color32(col.slider_thumb, alpha));
-  dl->AddRect(ImVec2(thumb.x0 + 0.5f * s, thumb.y0 + 0.5f * s), ImVec2(thumb.x1 - 0.5f * s, thumb.y1 - 0.5f * s),
-              color32(col.ink, alpha), 0.0f, 0, kTokens.stroke.border * s);
+  fill::rect(dl, thumb.x0, thumb.y0, thumb.x1, thumb.y1, color32(col.slider_thumb, alpha));
+  fill::outline(dl, {thumb.x0, thumb.y0, thumb.x1, thumb.y1}, color32(col.ink, alpha), kTokens.stroke.border * s);
   name_rectf(base + "/thumb", thumb);
   const Color label_color = options.selected ? col.accent : col.ink;
-  paint_label(dl, ui.fonts.mono_bold, micro, label, options.modulated, options.exposed, base, label_box.x0, label_top,
-              lh, label_color, col, badge, badge_gap, s, alpha);
-  if (focused && !options.disabled) draw_focus_ring(dl, box, s, col.accent, 1.0f);
+  res.modulation_mark = paint_label(dl, ui.fonts.mono_bold, micro, label, options.modulated, base, label_box.x0,
+                                    label_top, lh, label_color, col, badge, badge_gap, alpha);
+  if (focused && focus_ring_visible() && !options.disabled)
+    draw_focus_ring(dl, gui::Rect{box.x0, box.y0, box.x1, box.y1}, ui.theme);
   ImGui::PopID();
   ImGui::SetCursorScreenPos(ImVec2(start.x, start.y + wrap_h));
   ImGui::Dummy(ImVec2(0.0f, 0.0f));
@@ -686,8 +656,7 @@ ValueWidgetResult draw_tick_slider(const ValueUi& ui, const char* id, const Valu
   const bool has_label = !options.label.empty();
   const float badge = 5.0f * s;
   const float badge_gap = 4.0f * s;
-  const LabelMetrics lm = measure_label(ui.fonts.mono_bold, micro, label, options.modulated, options.exposed, badge,
-                                        badge_gap);
+  const LabelMetrics lm = measure_label(ui.fonts.mono_bold, micro, label, options.modulated, badge, badge_gap);
   const std::string value_text = format_spec_value(value, spec);
   const float value_text_w = text_size(ui.fonts.mono_bold, micro, value_text.c_str()).x;
   const float edit_w = 62.0f * s;
@@ -734,38 +703,12 @@ ValueWidgetResult draw_tick_slider(const ValueUi& ui, const char* id, const Valu
     const bool active = ImGui::IsItemActive();
     const bool deactivated = ImGui::IsItemDeactivated();
     const ImVec2 mp = ImGui::GetIO().MousePos;
-    const bool shift = ImGui::GetIO().KeyShift;
-    auto pointer_norm = [&]() {
-      return std::clamp((double(mp.x) - double(track.x0)) / double(track.w()), 0.0, 1.0);
-    };
     if (!options.disabled) {
       if (clicked) {
-        const bool near_click =
-            state.last_click_valid && (ImGui::GetTime() - state.last_click_time) <= ImGui::GetIO().MouseDoubleClickTime &&
-            (std::pow(mp.x - state.last_click_x, 2.0f) + std::pow(mp.y - state.last_click_y, 2.0f)) <=
-                ImGui::GetIO().MouseDoubleClickMaxDist * ImGui::GetIO().MouseDoubleClickMaxDist;
-        const bool is_dbl = near_click;
+        const bool second_click = near_last_click(state, mp);
         state.last_click_valid = false;
         if (track.contains(mp)) {
-          state.pending_reset = is_dbl;
-          state.dragging = true;
-          state.drag_moved = false;
-          state.drag_before = false;
-          state.drag_start_x = mp.x;
-          state.drag_start_y = mp.y;
-          state.drag_start_norm = val_to_norm(value, spec.min, spec.max, spec.taper, spec.centred);
-          state.drag_last_norm = pointer_norm();
-          if (options.on_select) options.on_select();
-          notify_before(options, res);
-          state.drag_before = true;
-          if (!shift) {
-            const double nv = clamp_clean(spec, options, norm_to_val(state.drag_last_norm, spec.min, spec.max,
-                                                                     spec.taper, spec.centred));
-            if (nv != value) {
-              value = nv;
-              notify_change(options, value, res);
-            }
-          }
+          begin_drag(spec, options, value, state, second_click);
         } else if (has_label && value_box.contains(mp)) {
           state.pending_reset = false;
           begin_edit(state, spec, value);
@@ -774,41 +717,11 @@ ValueWidgetResult draw_tick_slider(const ValueUi& ui, const char* id, const Valu
         }
       }
       if (state.dragging) {
-        if (active || deactivated) {
-          const double pn = pointer_norm();
-          const double delta = pn - state.drag_last_norm;
-          if (std::fabs(delta) > 1e-9) {
-            state.drag_last_norm = pn;
-            const double cur = val_to_norm(value, spec.min, spec.max, spec.taper, spec.centred);
-            const double next = std::clamp(cur + delta * (shift ? 0.2 : 1.0), 0.0, 1.0);
-            const double nv = clamp_clean(spec, options, norm_to_val(next, spec.min, spec.max, spec.taper,
-                                                                     spec.centred));
-            if (nv != value) {
-              value = nv;
-              notify_change(options, value, res);
-            }
-            if (std::fabs(mp.x - state.drag_start_x) > 2.0f * s ||
-                std::fabs(mp.y - state.drag_start_y) > 2.0f * s)
-              state.drag_moved = true;
-          }
-        }
-        if (deactivated) {
-          if (state.drag_moved) {
-            notify_commit(options, value, res);
-            state.last_click_valid = false;
-            state.pending_reset = false;
-          } else if (state.pending_reset) {
-            reset_value(spec, options, value, state, res);
-          } else {
-            state.last_click_valid = true;
-            state.last_click_time = ImGui::GetTime();
-            state.last_click_x = mp.x;
-            state.last_click_y = mp.y;
-          }
-          state.dragging = false;
-          state.drag_moved = false;
-          state.drag_before = false;
-        }
+        const double travel = track.w() * (190.0f / 200.0f);
+        if (active || deactivated)
+          drag_value(spec, options, value, state, res,
+                     (double(mp.x) - double(state.drag_last_x)) / travel, s);
+        if (deactivated) end_drag(spec, options, value, state, res);
       } else {
         handle_keys(spec, options, value, state, res, has_label, hovered, focused);
       }
@@ -822,42 +735,41 @@ ValueWidgetResult draw_tick_slider(const ValueUi& ui, const char* id, const Valu
   for (int i = 0; i < ticks; ++i) {
     const float tx = track.x0 + pad_x + (float(i) / float(ticks - 1)) * track_w;
     const bool major = i == 0 || i == ticks - 1 || i == ticks / 2;
-    dl->AddLine(ImVec2(tx, track.y0 + (major ? 3.0f : 6.0f) * s), ImVec2(tx, track.y0 + (major ? 15.0f : 12.0f) * s),
-                color32(col.slider_tick, alpha), kTokens.stroke.hairline * s);
+    line_down(dl, tx, track.y0 + (major ? 3.0f : 6.0f) * s, track.y0 + (major ? 15.0f : 12.0f) * s,
+              kTokens.stroke.hairline * s, color32(col.slider_tick, alpha));
   }
-  dl->AddLine(ImVec2(track.x0 + pad_x, track.y0 + 9.0f * s), ImVec2(track.x0 + pad_x + track_w, track.y0 + 9.0f * s),
-              color32(col.slider_track, alpha), kTokens.stroke.cable * s);
-  const double norm = val_to_norm(value, spec.min, spec.max, spec.taper, spec.centred);
+  line_across(dl, track.x0 + pad_x, track.x0 + pad_x + track_w, track.y0 + 9.0f * s, kTokens.stroke.cable * s,
+              color32(col.slider_track, alpha));
+  const double norm = val_to_norm(value, spec);
   const float px = track.x0 + pad_x + float(norm) * track_w;
   float fill_x0 = track.x0 + pad_x;
   float fill_x1 = px;
   if (spec.centred) {
-    const double znorm = val_to_norm(0.0, spec.min, spec.max, spec.taper, spec.centred);
+    const double znorm = val_to_norm(0.0, spec);
     const float zx = track.x0 + pad_x + float(znorm) * track_w;
     fill_x0 = std::min(zx, px);
     fill_x1 = std::max(zx, px);
   }
   const Color fill_color = (options.accent_thumb || options.modulated) ? col.accent : col.ink;
-  dl->AddRectFilled(ImVec2(fill_x0, track.y0 + 7.0f * s), ImVec2(std::max(fill_x0, fill_x1), track.y0 + 11.0f * s),
-                    color32(fill_color, alpha));
-  const float thumb_w = track.w() * (6.0f / 200.0f);
+  fill::rect(dl, fill_x0, track.y0 + 7.0f * s, fill_x1, track.y0 + 11.0f * s, color32(fill_color, alpha));
+  const float thumb_w = std::min(track.w() * (6.0f / 200.0f), 8.0f * s);
   const float thumb_x = px - thumb_w * 0.5f;
   const Rectf thumb{thumb_x, track.y0 + 2.0f * s, thumb_x + thumb_w, track.y0 + 16.0f * s};
   const Color thumb_fill = options.accent_thumb ? col.slider_thumb : col.slider_thumb_neutral;
-  dl->AddRectFilled(ImVec2(thumb.x0, thumb.y0), ImVec2(thumb.x1, thumb.y1), color32(thumb_fill, alpha));
-  dl->AddRect(ImVec2(thumb.x0 + 0.5f * s, thumb.y0 + 0.5f * s), ImVec2(thumb.x1 - 0.5f * s, thumb.y1 - 0.5f * s),
-              color32(col.ink, alpha), 0.0f, 0, kTokens.stroke.border * s);
+  fill::rect(dl, thumb.x0, thumb.y0, thumb.x1, thumb.y1, color32(thumb_fill, alpha));
+  fill::outline(dl, {thumb.x0, thumb.y0, thumb.x1, thumb.y1}, color32(col.ink, alpha), kTokens.stroke.border * s);
   name_rectf(base + "/thumb", thumb);
   if (has_label) {
     const Color label_color = options.selected ? col.accent : col.ink_muted;
-    paint_label(dl, ui.fonts.mono_bold, micro, label, options.modulated, options.exposed, base, label_box.x0, line_top,
-                lh, label_color, col, badge, badge_gap, s, alpha);
+    res.modulation_mark = paint_label(dl, ui.fonts.mono_bold, micro, label, options.modulated, base, label_box.x0,
+                                      line_top, lh, label_color, col, badge, badge_gap, alpha);
     const ImVec2 vts = text_size(ui.fonts.mono_bold, micro, value_text.c_str());
     const float vy = line_top + (lh - vts.y) * 0.5f;
     dl->AddText(ui.fonts.mono_bold, micro, ImVec2(val_x, vy), color32(col.ink, alpha), value_text.c_str());
     name_rectf(base + "/value", value_box);
   }
-  if (focused && !options.disabled) draw_focus_ring(dl, box, s, col.accent, 1.0f);
+  if (focused && focus_ring_visible() && !options.disabled)
+    draw_focus_ring(dl, gui::Rect{box.x0, box.y0, box.x1, box.y1}, ui.theme);
   if (state.editing) {
     inline_edit(ui, base, spec, value, options, state, res, edit_x, edit_y, edit_w);
   }

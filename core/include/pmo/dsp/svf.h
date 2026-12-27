@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Ported from sst-filters include/sst/filters/CytomicSVF.h (commit 67fcbae3, Surge Synth Team),
-// itself an implementation of Andrew Simper's "Solving the continuous SVF equations using
-// trapezoidal integration and equivalent currents" (Cytomic, SvfLinearTrapOptimised2.pdf). That
-// header is available under MIT for copying; the original header follows.
+// Ported from sst-filters include/sst/filters/CytomicSVF.h (commit 67fcbae3, Surge Synth Team, MIT for copying), after Andrew Simper's SvfLinearTrapOptimised2.pdf (Cytomic); the original header follows.
 /*
  * sst-filters - A header-only collection of SIMD filter
  * implementations by the Surge Synth Team

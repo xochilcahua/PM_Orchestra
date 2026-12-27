@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <chrome/app.h>
 #include <filesystem>
 #include <fstream>
@@ -66,6 +67,7 @@ TEST_CASE("T6b history: Patch Bay box controls, density, module drag and Cables 
   reset_view(rig);
   rig.history().clear();
   rig.bay().set_selected_modules({1});
+  rig.bay().set_snap_to_grid(false);
   rig.h().settle();
   const Rect hdr = rig.h().rect("patchbay/box/1/header");
   const double x0 = rig.ed().find_module(1)->pos[0];
@@ -85,7 +87,10 @@ TEST_CASE("T6b history: Patch Bay box controls, density, module drag and Cables 
   const CanvasPoint out = rig.port_point(1, PortKind::Outlet, "out");
   const CanvasPoint gain = rig.port_point(3, PortKind::Parameter, "gain");
   rig.h().drag(out.x, out.y, gain.x, gain.y, 12);
-  CHECK(rig.ed().patch().cables.size() == cables + 1);
+  REQUIRE(rig.ed().patch().cables.size() == cables);
+  CHECK(rig.ed().patch().cables.back().from.module == 1);
+  CHECK(rig.ed().patch().cables.back().to.param == "gain");
+  CHECK(rig.saved() != start);
   CHECK(rig.history().undo_depth() == 1);
   rig.h().chord(ImGuiMod_Ctrl, ImGuiKey_Z);
   CHECK(rig.ed().patch().cables.size() == cables);
@@ -96,8 +101,11 @@ TEST_CASE("T6b history: Patch Bay box controls, density, module drag and Cables 
   const CanvasPoint in3 = rig.port_point(3, PortKind::Inlet, "in");
   const CanvasPoint gain3 = rig.port_point(3, PortKind::Parameter, "gain");
   rig.h().drag(in3.x, in3.y, gain3.x, gain3.y, 12);
-  REQUIRE(rig.ed().patch().cables.size() == cables);
-  CHECK(rig.ed().patch().cables[0].to.param == "gain");
+  REQUIRE(rig.ed().patch().cables.size() == cables - 1);
+  const auto into_module_3 = [&](const pmo::PatchCable& c) { return c.to.module == 3; };
+  const auto& moved = rig.ed().patch().cables;
+  REQUIRE(std::count_if(moved.begin(), moved.end(), into_module_3) == 1);
+  CHECK(std::find_if(moved.begin(), moved.end(), into_module_3)->to.param == "gain");
   CHECK(rig.history().undo_depth() == 1);
   rig.h().chord(ImGuiMod_Ctrl, ImGuiKey_Z);
   CHECK(rig.saved() == start);
@@ -374,7 +382,7 @@ TEST_CASE("T6b history: Patch Settings and Open and Starter edits are undoable a
   CHECK(rig.history().undo_depth() == 1);
   rig.app().set_file_path(reopen);
   rig.h().settle();
-  rig.h().click("file/open");
+  rig.click_file("file/open");
   rig.h().settle();
   CHECK(rig.ed().patch().name.has_value());
   if (rig.ed().patch().name) CHECK(*rig.ed().patch().name == "REOPENED");
@@ -393,7 +401,7 @@ TEST_CASE("T6b history: Patch Settings and Open and Starter edits are undoable a
   const std::string reopened = rig.saved();
   rig.app().set_file_path(invalid);
   rig.h().settle();
-  rig.h().click("file/open");
+  rig.click_file("file/open");
   rig.h().settle();
   CHECK(rig.history().undo_depth() == depth);
   CHECK(rig.saved() == reopened);

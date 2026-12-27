@@ -112,7 +112,7 @@ TEST_CASE("particles: ports and Parameters match the ticket") {
   CHECK(density.max == 40000.0f);
   CHECK(density.def == 1000.0f);
   CHECK(density.unit == pmo::Unit::Plain);
-  CHECK(density.taper == pmo::Taper::Fine);
+  CHECK(density.curve == pmo::Curve::middle(300.0f));
   const auto& decay = Particles::info.params[Particles::kDecay];
   CHECK(std::string(decay.id) == "decay");
   CHECK(std::string(decay.label) == "Decay");
@@ -120,7 +120,7 @@ TEST_CASE("particles: ports and Parameters match the ticket") {
   CHECK(decay.max == 10.0f);
   CHECK(decay.def == 0.2f);
   CHECK(decay.unit == pmo::Unit::Seconds);
-  CHECK(decay.taper == pmo::Taper::Fine);
+  CHECK(decay.curve == pmo::Curve::logarithmic());
   const auto& grain = Particles::info.params[Particles::kGrain];
   CHECK(std::string(grain.id) == "grain");
   CHECK(std::string(grain.label) == "Grain");
@@ -128,7 +128,7 @@ TEST_CASE("particles: ports and Parameters match the ticket") {
   CHECK(grain.max == 1.0f);
   CHECK(grain.def == 0.5f);
   CHECK(grain.unit == pmo::Unit::Plain);
-  CHECK(grain.taper == pmo::Taper::Linear);
+  CHECK(grain.curve == pmo::Curve::linear());
   const auto& grain_decay = Particles::info.params[Particles::kGrainDecay];
   CHECK(std::string(grain_decay.id) == "grain_decay");
   CHECK(std::string(grain_decay.label) == "Grain Decay");
@@ -136,7 +136,7 @@ TEST_CASE("particles: ports and Parameters match the ticket") {
   CHECK(grain_decay.max == 0.05f);
   CHECK(grain_decay.def == 0.005f);
   CHECK(grain_decay.unit == pmo::Unit::Seconds);
-  CHECK(grain_decay.taper == pmo::Taper::Fine);
+  CHECK(grain_decay.curve == pmo::Curve::logarithmic());
   const auto& level = Particles::info.params[Particles::kLevel];
   CHECK(std::string(level.id) == "level");
   CHECK(std::string(level.label) == "Level");

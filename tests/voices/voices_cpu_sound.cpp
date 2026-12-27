@@ -37,7 +37,7 @@ TEST_CASE("voices cpu: the determinism Patch keeps its golden SHA-256") {
                                    fixture("cases/determinism.notes.txt"), 0.5,
                                    "--seed 9 --host-buffer 512");
   MESSAGE("determinism SHA-256 " << h);
-  CHECK(h == "44d02a258f914324c26e18b5cee85c562e1d233cd47c6fd81924a1869176842d");
+  CHECK(h == "e91f3da995dd4fd3765285c052456c90c3bab84359d7a1753fd3976d4f11dc03");
 }
 
 TEST_CASE("voices cpu: the cpu Patch keeps its golden SHA-256") {

@@ -3,7 +3,9 @@
 #include <doctest/doctest.h>
 
 #include <pmo/analyze/wav.h>
+#include <pmo/curve_text.h>
 #include <pmo/engine.h>
+#include <pmo/param_map.h>
 #include <pmo/patch.h>
 #include <pmo/registry.h>
 
@@ -434,14 +436,6 @@ const char* unit_name(pmo::Unit unit) {
   return "";
 }
 
-const char* taper_name(pmo::Taper taper) {
-  switch (taper) {
-    case pmo::Taper::Linear: return "Linear";
-    case pmo::Taper::Fine: return "Fine";
-  }
-  return "";
-}
-
 void check_ports(const Json& ports, std::span<const pmo::PortInfo> want, bool with_copies,
                  const std::string& where) {
   require(ports.is_array(), where + " is not an array");
@@ -470,7 +464,10 @@ void check_params(const Json& params, std::span<const pmo::ParamInfo> want, cons
     require(field_string(param, "id") == expected.id, at + ".id mismatch");
     require(field_string(param, "label") == expected.label, at + ".label mismatch");
     require(field_string(param, "unit") == unit_name(expected.unit), at + ".unit mismatch");
-    require(field_string(param, "taper") == taper_name(expected.taper), at + ".taper mismatch");
+    require(field_string(param, "curve") == pmo::curve_text(expected.curve), at + ".curve mismatch");
+    require(param.contains("knob_middle") && param["knob_middle"].is_number(), at + ".knob_middle is missing");
+    require(param["knob_middle"].get<double>() == double(pmo::param_from_slot(expected, 0.5f)),
+            at + ".knob_middle mismatch");
     for (const char* key : {"min", "max", "default"}) {
       require(param.contains(key) && param[key].is_number(), at + "." + key + " is missing");
     }

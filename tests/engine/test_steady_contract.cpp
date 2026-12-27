@@ -34,7 +34,7 @@ struct ProbeInfo {
   static constexpr pmo::ParamInfo params[] = {{"a", "A", -1.0f, 1.0f, 0.5f},
                                               {"b", "B", 0.0f, 1.0f, 0.0f},
                                               {"jump", "Jump", 0.0f, 100.0f, 7.0f, pmo::Unit::Plain, {},
-                                               pmo::Taper::Linear, false, true}};
+                                               pmo::Curve::linear(), false, true}};
 };
 
 struct LaneMemory {

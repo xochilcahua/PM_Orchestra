@@ -3,12 +3,12 @@
   "name": "Subtractive Pad",
   "author": "PM Orchestra",
   "tags": [
+    "pads",
     "analog",
-    "pad",
-    "filter",
+    "warm",
     "chorus"
   ],
-  "notes": "Two detuned analog oscillators through a resonant low-pass with slow modulation and stereo space.",
+  "notes": "Two oscillators meet in a Mixer and pass one filter that a slow LFO and Pressure open. The ADSR shapes the VCA. Turn Resonance up while the sweep moves.",
   "settings": {
     "polyphony": 16,
     "mono": false,
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 31,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -28,13 +28,14 @@
         "bend_to_pitch": 1
       },
       "pos": [
-        56,
-        56
+        48,
+        360
       ]
     },
     {
       "id": 2,
       "type": "envelope",
+      "label": "ADSR",
       "params": {
         "attack": 0.45,
         "attack_curve": 0,
@@ -47,13 +48,14 @@
         "velocity_amount": 0.5
       },
       "pos": [
-        428,
-        56
+        1320,
+        48
       ]
     },
     {
       "id": 3,
       "type": "lfo",
+      "label": "Sweep",
       "params": {
         "division": 10,
         "phase_offset": 0,
@@ -62,13 +64,14 @@
         "sync": 0
       },
       "pos": [
-        56,
-        292
+        648,
+        96
       ]
     },
     {
       "id": 4,
       "type": "analog_osc",
+      "label": "Saw",
       "params": {
         "coarse": 0,
         "detune": 8,
@@ -79,13 +82,14 @@
         "unison": 2
       },
       "pos": [
-        428,
-        460
+        312,
+        384
       ]
     },
     {
       "id": 5,
       "type": "analog_osc",
+      "label": "Pulse",
       "params": {
         "coarse": 0,
         "detune": 6,
@@ -96,8 +100,8 @@
         "unison": 1
       },
       "pos": [
-        428,
-        832
+        648,
+        456
       ]
     },
     {
@@ -111,8 +115,8 @@
         "slope": 1
       },
       "pos": [
-        808,
-        56
+        1320,
+        528
       ]
     },
     {
@@ -122,8 +126,8 @@
         "gain": 0
       },
       "pos": [
-        1180,
-        56
+        1656,
+        384
       ]
     },
     {
@@ -133,8 +137,8 @@
         "max_tail": 2
       },
       "pos": [
-        56,
-        1244
+        720,
+        1152
       ]
     },
     {
@@ -149,8 +153,8 @@
         "rate": 0.55
       },
       "pos": [
-        344,
-        1244
+        984,
+        1128
       ]
     },
     {
@@ -160,28 +164,68 @@
         "buildup": 0.6,
         "damping": 0.35,
         "decay": 2.5,
-        "diffusion": 0.85,
+        "diffusion": 1,
         "mix": 0.25,
         "model": 1,
-        "modulation": 0.4,
+        "modulation": 0.256,
         "predelay": 0.02,
         "size": 0.55,
         "width": 0.9
       },
       "pos": [
-        724,
-        1244
+        1320,
+        1056
       ]
     },
     {
       "id": 11,
       "type": "audio_out",
       "params": {
-        "gain": -9.708488249238567
+        "gain": -16.4
       },
       "pos": [
-        1104,
-        1244
+        1656,
+        1152
+      ]
+    },
+    {
+      "id": 12,
+      "type": "mixer",
+      "label": "Oscillators",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        984,
+        552
+      ]
+    },
+    {
+      "id": 13,
+      "type": "mixer",
+      "label": "Cutoff Mod",
+      "params": {
+        "level1": 0,
+        "level2": -5.11,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        984,
+        96
       ]
     }
   ],
@@ -205,28 +249,6 @@
       "to": {
         "module": 5,
         "inlet": "pitch"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 4,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 6,
-        "inlet": "in"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 5,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 6,
-        "inlet": "in"
       },
       "amount": 1
     },
@@ -276,14 +298,124 @@
     },
     {
       "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
         "module": 1,
         "outlet": "pressure"
       },
       "to": {
-        "module": 6,
-        "param": "cutoff"
+        "module": 13,
+        "inlet": "in1_l"
       },
-      "amount": 18
+      "amount": 1
     },
     {
       "from": {
@@ -291,98 +423,21 @@
         "outlet": "out"
       },
       "to": {
+        "module": 13,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
         "module": 6,
         "param": "cutoff"
       },
-      "amount": 10
-    },
-    {
-      "from": {
-        "module": 7,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 8,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 7,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 8,
-        "inlet": "right"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 8,
-        "outlet": "left"
-      },
-      "to": {
-        "module": 9,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 8,
-        "outlet": "right"
-      },
-      "to": {
-        "module": 9,
-        "inlet": "right"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 9,
-        "outlet": "left"
-      },
-      "to": {
-        "module": 10,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 9,
-        "outlet": "right"
-      },
-      "to": {
-        "module": 10,
-        "inlet": "right"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 10,
-        "outlet": "left"
-      },
-      "to": {
-        "module": 11,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 10,
-        "outlet": "right"
-      },
-      "to": {
-        "module": 11,
-        "inlet": "right"
-      },
-      "amount": 1
+      "amount": 18
     }
   ],
   "exposed": [

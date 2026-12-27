@@ -1,20 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "plugin_gui.h"
 
+#include "laptop_keys.h"
 #include "pmo_gl_tracker.h"
 #include "pmo_imgui_pugl.h"
+#include "window_size.h"
 
 #include <imgui.h>
 #include <imgui_impl_opengl3.h>
 #include <pmo/controllers.h>
+#include <pmo/tap.h>
 #define PUGL_NO_INCLUDE_GL_H
 #include <pugl/gl.h>
 #include <pugl/pugl.h>
 
 #include <chrome/app.h>
 #include <controlbay/controlbay.h>
+#include <curve_edit/curve_edit_editor.h>
+#include <expression/expression_editor.h>
 #include <file_write.h>
-#include <meter/meter.h>
+#include <output_meter/output_meter.h>
+#include <segments/segments_editor.h>
+#include <sequencer/sequencer_editor.h>
 #include <settings/app_settings.h>
 #include <modetable/mode_table_editor.h>
 #include <tad/font.h>
@@ -29,11 +36,14 @@
 #include <cmath>
 #include <cstring>
 #include <fstream>
+#include <functional>
 #include <iterator>
 #include <string>
 #include <vector>
 
 #if defined(__APPLE__)
+#include "pmo_mac_view.h"
+
 #include <OpenGL/gl3.h>
 #else
 #include <GL/gl.h>
@@ -56,6 +66,14 @@ namespace pmo::gui {
 namespace {
 
 std::atomic<uint32_t> g_imgui_contexts{0};
+[[maybe_unused]] constexpr double kTimerSeconds = 0.016;
+constexpr double kSizeSettleSeconds = 0.4;
+
+#if defined(__APPLE__)
+constexpr bool kMacText = true;
+#else
+constexpr bool kMacText = false;
+#endif
 
 }
 
@@ -65,14 +83,24 @@ struct PluginGui::Impl {
   [[maybe_unused]] LiveControllers* controllers = nullptr;
   bool standalone = false;
   [[maybe_unused]] ui::AudioMidiHost* audio_midi = nullptr;
+  std::shared_ptr<TapHub> taps;
   ui::MeterLevels shown_meter{};
   ImGuiContext* ctx = nullptr;
   PuglWorld* world = nullptr;
   PuglView* view = nullptr;
+#if defined(__APPLE__)
+  MacView* mac = nullptr;
+#endif
+  std::function<void()> on_timer;
+  std::function<bool(const std::function<void()>& draw)> draw_gate;
   std::unique_ptr<ui::Patchbay> patchbay;
   std::unique_ptr<ui::ControlBay> controlbay;
   std::unique_ptr<ui::ModeTableEditor> modetable;
   std::unique_ptr<ui::WavetablePicker> wavetable;
+  std::unique_ptr<ui::CurveEditEditor> curve_edit;
+  std::unique_ptr<ui::SequencerEditor> sequencer;
+  std::unique_ptr<ui::SegmentsEditor> segments;
+  std::unique_ptr<ui::ExpressionEditor> expression;
 #if PMO_UI_V14_CHROME
   std::unique_ptr<ui::chrome::App> chrome;
   std::unique_ptr<ui::ControlBayView> controlbay_view;
@@ -82,8 +110,8 @@ struct PluginGui::Impl {
   WidgetRegistry current;
   WidgetRegistry last;
   std::vector<std::string> names;
-  uint32_t logical_w = 800;
-  uint32_t logical_h = 600;
+  uint32_t logical_w = kDefaultWindow.width;
+  uint32_t logical_h = kDefaultWindow.height;
   uint32_t fb_w = 0;
   uint32_t fb_h = 0;
   float scale = 1.0f;
@@ -102,16 +130,36 @@ struct PluginGui::Impl {
   bool dirty = true;
   int settle_frames = 4;
   bool text_focus = false;
+  ImGuiPuglInput input;
+  std::unique_ptr<LaptopKeys> laptop_keys;
+  bool has_focus = false;
+  WindowSize saved_size;
+  WindowSize chosen_by_us;
+  WindowSize watched_size;
+  WindowSize refused_size;
+  double watched_since = 0.0;
+  [[maybe_unused]] std::string clipboard;
   std::array<char, 512> file_path{};
   ui::Theme tad_theme;
   ui::FontSet tad_fonts;
 
   Impl(ui::PatchEditor& editor, ui::MeterFeed* meter, LiveControllers* live_controllers, bool standalone_host = false,
-       ui::AudioMidiHost* audio_host = nullptr)
+       ui::AudioMidiHost* audio_host = nullptr, LiveNotes* notes = nullptr,
+       std::shared_ptr<TapHub> tap_hub = nullptr)
       : ed_(editor), meter_feed(meter), controllers(live_controllers), standalone(standalone_host),
-        audio_midi(audio_host) {
+        audio_midi(audio_host), taps(std::move(tap_hub)) {
     ctx = ImGui::CreateContext();
     if (ctx == nullptr) return;
+    saved_size = load_window_size(standalone);
+    logical_w = saved_size.width;
+    logical_h = saved_size.height;
+#if defined(__APPLE__)
+    mac_screen_limit(&logical_w, &logical_h);
+    const WindowSize fitted = at_least_minimum({logical_w, logical_h});
+    logical_w = fitted.width;
+    logical_h = fitted.height;
+#endif
+    chosen_by_us = {logical_w, logical_h};
     g_imgui_contexts.fetch_add(1, std::memory_order_relaxed);
     ImGui::SetCurrentContext(ctx);
     ImGuiIO& io = ImGui::GetIO();
@@ -121,7 +169,8 @@ struct PluginGui::Impl {
     io.DisplayFramebufferScale = ImVec2(1.0f, 1.0f);
     io.DeltaTime = 1.0f / 60.0f;
     io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures | ImGuiBackendFlags_RendererHasVtxOffset;
-    io.ConfigMacOSXBehaviors = false;
+    io.ConfigMacOSXBehaviors = kMacText;
+    connect_clipboard();
     ImGui::GetStyle().AntiAliasedLinesUseTex = false;
     io.UserData = &current;
     io.Fonts->AddFontDefault();
@@ -141,7 +190,7 @@ struct PluginGui::Impl {
     puglSetViewHint(view, PUGL_RESIZABLE, PUGL_TRUE);
     puglSetViewHint(view, PUGL_SWAP_INTERVAL, 0);
     puglSetViewHint(view, PUGL_SAMPLES, 0);
-    puglSetSizeHint(view, PUGL_DEFAULT_SIZE, 800, 600);
+    puglSetSizeHint(view, PUGL_DEFAULT_SIZE, logical_w, logical_h);
     puglSetHandle(view, this);
     puglSetEventFunc(view, &Impl::event);
 
@@ -149,14 +198,30 @@ struct PluginGui::Impl {
     patchbay->set_on_open_modetable([this](uint32_t id) { modetable->open(id, 0); });
     patchbay->set_on_open_modetable_b([this](uint32_t id) { modetable->open(id, 1); });
     patchbay->set_on_open_wavetable([this](uint32_t id) { wavetable->open(id); });
+    patchbay->set_on_open_curve([this](uint32_t id) { curve_edit->open(id); });
+    patchbay->set_on_open_sequencer([this](uint32_t id) { sequencer->open(id); });
+    patchbay->set_on_open_segments([this](uint32_t id) { segments->open(id); });
+    patchbay->set_on_open_expression([this](uint32_t id) { expression->open(id); });
     controlbay = std::make_unique<ui::ControlBay>(ed_);
     modetable = std::make_unique<ui::ModeTableEditor>(ed_);
     wavetable = std::make_unique<ui::WavetablePicker>(ed_);
+    curve_edit = std::make_unique<ui::CurveEditEditor>(ed_);
+    sequencer = std::make_unique<ui::SequencerEditor>(ed_);
+    segments = std::make_unique<ui::SegmentsEditor>(ed_);
+    expression = std::make_unique<ui::ExpressionEditor>(ed_);
+    curve_edit->set_look({&tad_theme, &tad_fonts});
+    sequencer->set_look({&tad_theme, &tad_fonts});
+    segments->set_look({&tad_theme, &tad_fonts});
+    expression->set_look({&tad_theme, &tad_fonts});
 #if PMO_UI_V14_CHROME
     chrome = std::make_unique<ui::chrome::App>(ed_);
     chrome->set_on_loaded([this] {
       modetable->close();
       wavetable->close();
+      curve_edit->close();
+      sequencer->close();
+      segments->close();
+      expression->close();
     });
     controlbay_view = std::make_unique<ui::ControlBayView>(ed_, tad_theme, tad_fonts, meter_feed, controllers);
     if (controllers != nullptr)
@@ -166,11 +231,114 @@ struct PluginGui::Impl {
         ed_, tad_theme, tad_fonts, *modetable, *wavetable, *chrome,
         standalone ? ui::HostMode::Standalone : ui::HostMode::Plugin, audio_midi);
     patchbay_v14->set_on_settings_changed([this] { mark_dirty(); });
+    patchbay_v14->bay().set_meter(meter_feed);
+    patchbay_v14->bay().set_taps(taps);
     patchbay_v14->attach_controlbay(*controlbay_view);
+    if (standalone && notes != nullptr) {
+      laptop_keys = std::make_unique<LaptopKeys>(*notes);
+      laptop_keys->set_on_message([this](const std::string& text) { chrome->show_toast(text); });
+      chrome->set_note_keys(laptop_keys.get());
+    }
 #endif
     last_edit_revision = ed_.edit_revision();
     const char* initial = "patch.json";
     std::copy(initial, initial + std::strlen(initial) + 1, file_path.begin());
+  }
+
+  void connect_clipboard() {
+#if defined(__APPLE__)
+    ImGuiPlatformIO& platform = ImGui::GetPlatformIO();
+    platform.Platform_ClipboardUserData = this;
+    platform.Platform_GetClipboardTextFn = [](ImGuiContext* context) -> const char* {
+      Impl* self = static_cast<Impl*>(ImGui::GetPlatformIO().Platform_ClipboardUserData);
+      (void)context;
+      self->clipboard = mac_clipboard_text();
+      return self->clipboard.c_str();
+    };
+    platform.Platform_SetClipboardTextFn = [](ImGuiContext*, const char* text) { mac_set_clipboard_text(text); };
+#endif
+  }
+
+  void release_notes() {
+    if (laptop_keys) laptop_keys->release_all();
+  }
+
+  static bool is_letter(uint32_t character) {
+    return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z');
+  }
+
+  bool plays_notes(const PuglEvent& event, bool repeat) {
+    if (!laptop_keys) return false;
+    constexpr uint32_t kChord = PUGL_MOD_CTRL | PUGL_MOD_ALT | PUGL_MOD_SUPER;
+    const bool plays = laptop_keys->on() && !text_focus;
+    switch (event.type) {
+      case PUGL_FOCUS_OUT:
+        release_notes();
+        return false;
+      case PUGL_KEY_RELEASE:
+        laptop_keys->release(event.key.keycode);
+        return false;
+      case PUGL_KEY_PRESS:
+        if (event.key.key == PUGL_KEY_SUPER_L || event.key.key == PUGL_KEY_SUPER_R) release_notes();
+        if (!plays || (event.key.state & kChord) != 0) return false;
+        return laptop_keys->press(event.key.keycode, repeat) || is_letter(event.key.key);
+      case PUGL_TEXT:
+        return plays && (event.text.state & kChord) == 0 &&
+               (laptop_keys->owns(event.text.keycode) || is_letter(event.text.character));
+      default:
+        return false;
+    }
+  }
+
+  void poll_focus() {
+#if defined(__APPLE__)
+    if (mac_tracks_menu_or_window()) release_notes();
+#endif
+    const bool focused = realized && puglHasFocus(view);
+    if (focused == has_focus) return;
+    has_focus = focused;
+    PuglEvent event{};
+    event.type = focused ? PUGL_FOCUS_IN : PUGL_FOCUS_OUT;
+    if (!focused) release_notes();
+    ImGui::SetCurrentContext(ctx);
+    input.handle(event, ImGui::GetIO(), scale);
+    mark_dirty();
+  }
+
+  WindowSize current_size() const {
+    WindowSize size{logical_w, logical_h};
+#if defined(__APPLE__)
+    if (mac != nullptr) mac_view_get_size(mac, &size.width, &size.height);
+#endif
+    return size;
+  }
+
+  void watch_size() {
+    const WindowSize size = current_size();
+    if (size == watched_size) return;
+    watched_size = size;
+    watched_since = puglGetTime(world);
+    if (!(size == chosen_by_us)) chosen_by_us = {};
+  }
+
+  bool given_by_user(WindowSize size) const {
+#if defined(__APPLE__)
+    if (mac != nullptr && (mac_view_full_screen(mac) || mac_view_exceeds_parent(mac))) return false;
+#endif
+    return size == at_least_minimum(size) && !(size == chosen_by_us);
+  }
+
+  void remember_size() {
+    if (!realized || !visible) return;
+    watch_size();
+    if (watched_size == saved_size || !given_by_user(watched_size)) return;
+    saved_size = watched_size;
+    save_window_size(standalone, saved_size);
+  }
+
+  bool size_settled() {
+    watch_size();
+    return puglGetTime(world) - watched_since >= kSizeSettleSeconds;
   }
 
   void mark_dirty() {
@@ -189,6 +357,10 @@ struct PluginGui::Impl {
     ed_.load(text);
     modetable->close();
     wavetable->close();
+    curve_edit->close();
+    sequencer->close();
+    segments->close();
+    expression->close();
     mark_dirty();
   }
 
@@ -201,19 +373,94 @@ struct PluginGui::Impl {
 
   ~Impl() { shutdown(); }
 
+#if defined(__APPLE__)
+  void sync_mac_surface() {
+    if (!realized || mac == nullptr) return;
+    scale = float(puglGetScaleFactor(view));
+    mac_view_get_size(mac, &logical_w, &logical_h);
+    fb_w = uint32_t(std::max(1.0, std::round(double(logical_w) * scale)));
+    fb_h = uint32_t(std::max(1.0, std::round(double(logical_h) * scale)));
+    ImGui::SetCurrentContext(ctx);
+    ImGui::GetIO().DisplaySize = ImVec2(float(logical_w), float(logical_h));
+    ImGui::GetIO().DisplayFramebufferScale = ImVec2(scale, scale);
+  }
+
+  void pinch(float x, float y, float factor) {
+    ImGui::SetCurrentContext(ctx);
+#if PMO_UI_V14_CHROME
+    if (patchbay_v14) patchbay_v14->pinch(x, y, factor);
+#else
+    (void)x;
+    (void)y;
+    (void)factor;
+#endif
+    mark_dirty();
+  }
+
+  void command(MacCommand wanted) {
+    ImGui::SetCurrentContext(ctx);
+    const auto press = [this](ImGuiKey key, uint32_t more = 0u) {
+      input.press_chord(ImGui::GetIO(), PUGL_MOD_SUPER | more, key);
+    };
+    switch (wanted) {
+#if PMO_UI_V14_CHROME
+      case MacCommand::New: chrome->run(ui::chrome::FileCommand::New); break;
+      case MacCommand::Open: chrome->run(ui::chrome::FileCommand::Open); break;
+      case MacCommand::Save: chrome->run(ui::chrome::FileCommand::Save); break;
+      case MacCommand::SaveAs: chrome->run(ui::chrome::FileCommand::SaveAs); break;
+#else
+      case MacCommand::New: press(ImGuiKey_N); break;
+      case MacCommand::Open: press(ImGuiKey_O); break;
+      case MacCommand::Save: press(ImGuiKey_S); break;
+      case MacCommand::SaveAs: press(ImGuiKey_S, PUGL_MOD_SHIFT); break;
+#endif
+      case MacCommand::Undo: press(ImGuiKey_Z); break;
+      case MacCommand::Redo: press(ImGuiKey_Z, PUGL_MOD_SHIFT); break;
+      case MacCommand::Cut: press(ImGuiKey_X); break;
+      case MacCommand::Copy: press(ImGuiKey_C); break;
+      case MacCommand::Paste: press(ImGuiKey_V); break;
+      case MacCommand::Duplicate: press(ImGuiKey_D); break;
+      case MacCommand::SelectAll: press(ImGuiKey_A); break;
+    }
+    mark_dirty();
+  }
+
+  void screen_changed() {
+    if (!realized || mac == nullptr || float(puglGetScaleFactor(view)) == scale) return;
+    sync_mac_surface();
+    mac_view_refresh_surface(mac);
+    mark_dirty();
+  }
+#endif
+
   void shutdown() {
+    on_timer = nullptr;
+    release_notes();
+    if (ctx != nullptr) remember_size();
+#if defined(__APPLE__)
+    mac_view_stop(mac);
+#endif
 #if PMO_UI_V14_CHROME
     if (controlbay_view) controlbay_view->cancel_drag();
+    if (patchbay_v14) {
+      ImGui::SetCurrentContext(ctx);
+      patchbay_v14->leave();
+    }
     patchbay_v14.reset();
 #endif
     patchbay.reset();
     controlbay.reset();
     modetable.reset();
     wavetable.reset();
+    curve_edit.reset();
+    sequencer.reset();
+    segments.reset();
+    expression.reset();
 #if PMO_UI_V14_CHROME
     controlbay_view.reset();
     chrome.reset();
 #endif
+    laptop_keys.reset();
     if (ctx == nullptr) return;
     ImGui::SetCurrentContext(ctx);
     if (gl_ready && view != nullptr && realized) {
@@ -229,6 +476,9 @@ struct PluginGui::Impl {
     ctx = nullptr;
     g_imgui_contexts.fetch_sub(1, std::memory_order_relaxed);
     if (view != nullptr) {
+#if defined(__APPLE__)
+      mac_stop_notifications(puglGetNativeView(view));
+#endif
       puglFreeView(view);
       view = nullptr;
     }
@@ -236,6 +486,10 @@ struct PluginGui::Impl {
       puglFreeWorld(world);
       world = nullptr;
     }
+#if defined(__APPLE__)
+    mac_view_destroy(mac);
+    mac = nullptr;
+#endif
   }
 
   static PuglStatus event(PuglView* pv, const PuglEvent* event) {
@@ -273,7 +527,8 @@ struct PluginGui::Impl {
         break;
       }
       case PUGL_EXPOSE:
-        render();
+        if (!draw_gate) render();
+        else if (!draw_gate([this] { render(); })) repeat_last_frame();
         break;
       case PUGL_UPDATE:
       case PUGL_BLANK:
@@ -281,16 +536,43 @@ struct PluginGui::Impl {
       case PUGL_FLUSH:
         break;
       case PUGL_CLOSE:
+        release_notes();
 #if PMO_UI_V14_CHROME
         if (controlbay_view) controlbay_view->cancel_drag();
+        if (patchbay_v14) {
+          ImGui::SetCurrentContext(ctx);
+          patchbay_v14->leave();
+        }
 #endif
         visible = false;
         break;
       default:
-        pugl_event_to_imgui(view, event, ImGui::GetIO(), scale);
+        if (event->type == PUGL_BUTTON_PRESS && !puglHasFocus(view)) puglGrabFocus(view);
+        {
+#if defined(__APPLE__)
+          const bool repeat = mac_key_repeats();
+#else
+          const bool repeat = false;
+#endif
+          if (!plays_notes(*event, repeat)) input.handle(*event, ImGui::GetIO(), scale, repeat);
+        }
         mark_dirty();
         break;
     }
+  }
+
+  void paint(ImDrawData* data) {
+    glViewport(0, 0, int(fb_w), int(fb_h));
+    glClearColor(32.0f / 255.0f, 32.0f / 255.0f, 32.0f / 255.0f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    if (data != nullptr) ImGui_ImplOpenGL3_RenderDrawData(data);
+  }
+
+  void repeat_last_frame() {
+    mark_dirty();
+    if (!gl_ready) return;
+    ensure_gl_loader();
+    paint(ImGui::GetDrawData());
   }
 
   void render() {
@@ -311,11 +593,7 @@ struct PluginGui::Impl {
     ImGui::NewFrame();
     draw_scene();
     ImGui::Render();
-    ImDrawData* dd = ImGui::GetDrawData();
-    glViewport(0, 0, int(fb_w), int(fb_h));
-    glClearColor(32.0f / 255.0f, 32.0f / 255.0f, 32.0f / 255.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
-    if (dd != nullptr) ImGui_ImplOpenGL3_RenderDrawData(dd);
+    paint(ImGui::GetDrawData());
     const auto end = std::chrono::steady_clock::now();
     last_render_ns = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(end - start).count());
     last = std::move(current);
@@ -340,8 +618,6 @@ struct PluginGui::Impl {
     chrome->draw(tad_theme, tad_fonts, ds.x, ds.y,
                  [this, viewport](const Rect& stage) { patchbay_v14->draw(stage, viewport); });
     patchbay_v14->handle_shortcuts();
-    modetable->draw("Mode Table");
-    wavetable->draw("Wavetable");
   }
 #endif
 
@@ -396,13 +672,17 @@ struct PluginGui::Impl {
       controlbay->draw(0.0f, 30.0f, ds.x, ds.y - 30.0f);
     modetable->draw("Mode Table");
     wavetable->draw("Wavetable");
+    curve_edit->draw("Curve Edit");
+    sequencer->draw("Sequencer");
+    segments->draw("Segments");
+    expression->draw("Expression");
 #endif
   }
 };
 
 PluginGui::PluginGui(ui::PatchEditor& editor, ui::MeterFeed* meter, LiveControllers* controllers, bool standalone,
-                     ui::AudioMidiHost* audio_midi)
-    : impl_(std::make_unique<Impl>(editor, meter, controllers, standalone, audio_midi)) {}
+                     ui::AudioMidiHost* audio_midi, LiveNotes* notes, std::shared_ptr<TapHub> taps)
+    : impl_(std::make_unique<Impl>(editor, meter, controllers, standalone, audio_midi, notes, std::move(taps))) {}
 PluginGui::~PluginGui() = default;
 
 bool PluginGui::ok() const { return impl_ && impl_->ctx != nullptr && impl_->world != nullptr && impl_->view != nullptr; }
@@ -423,6 +703,33 @@ bool PluginGui::set_parent(const clap_window_t* window) {
   if (std::strcmp(window->api, CLAP_WINDOW_API_X11) != 0) return false;
   const PuglNativeView parent = PuglNativeView(window->x11);
 #endif
+#if defined(__APPLE__)
+  Impl* self = impl_.get();
+  MacViewCallbacks callbacks;
+  callbacks.tick = [self] {
+    if (self->on_timer) self->on_timer();
+  };
+  callbacks.screen_changed = [self] { self->screen_changed(); };
+  callbacks.before_leaving = [self] { self->remember_size(); };
+  callbacks.edits_text = [self] { return self->text_focus; };
+  callbacks.pinch = [self](float x, float y, float factor) { self->pinch(x, y, factor); };
+  callbacks.command = [self](MacCommand wanted) { self->command(wanted); };
+  self->mac = mac_view_create(parent, self->logical_w, self->logical_h, std::move(callbacks));
+  if (self->mac == nullptr) return false;
+  if (puglSetParent(self->view, mac_view_native(self->mac)) != PUGL_SUCCESS ||
+      puglRealize(self->view) != PUGL_SUCCESS) {
+    mac_view_destroy(self->mac);
+    self->mac = nullptr;
+    return false;
+  }
+  self->realized = true;
+  mac_view_embed(self->mac, puglGetNativeView(self->view));
+  self->sync_mac_surface();
+  self->visible = true;
+  self->mark_dirty();
+  if (self->standalone) mac_view_own_window(self->mac, kMinimumWindow.width, kMinimumWindow.height);
+  mac_view_start_timer(self->mac, kTimerSeconds);
+#else
   if (puglSetParent(impl_->view, parent) != PUGL_SUCCESS) return false;
   double s = puglGetWorldScaleFactor(impl_->world, parent, PuglPoint{0, 0});
   if (!(s > 0.0)) s = 1.0;
@@ -438,11 +745,15 @@ bool PluginGui::set_parent(const clap_window_t* window) {
   ImGuiIO& io = ImGui::GetIO();
   io.DisplaySize = ImVec2(float(impl_->logical_w), float(impl_->logical_h));
   io.DisplayFramebufferScale = ImVec2(impl_->scale, impl_->scale);
+#endif
   return true;
 }
 
 bool PluginGui::show() {
   if (!ok() || !impl_->realized) return false;
+#if defined(__APPLE__)
+  mac_view_set_hidden(impl_->mac, false);
+#endif
   if (puglShow(impl_->view, PUGL_SHOW_RAISE) != PUGL_SUCCESS) return false;
   impl_->visible = true;
   impl_->mark_dirty();
@@ -454,13 +765,30 @@ bool PluginGui::hide() {
   if (!ok() || !impl_->realized) return false;
 #if PMO_UI_V14_CHROME
   if (impl_->controlbay_view) impl_->controlbay_view->cancel_drag();
+  if (impl_->patchbay_v14) {
+    ImGui::SetCurrentContext(impl_->ctx);
+    impl_->patchbay_v14->leave();
+  }
 #endif
+  impl_->release_notes();
+  impl_->remember_size();
   impl_->visible = false;
+#if defined(__APPLE__)
+  mac_view_set_hidden(impl_->mac, true);
+#endif
   return puglHide(impl_->view) == PUGL_SUCCESS;
 }
 
 bool PluginGui::set_size(uint32_t width, uint32_t height) {
   if (!ok() || width == 0 || height == 0) return false;
+#if defined(__APPLE__)
+  if (impl_->mac != nullptr) {
+    mac_view_set_size(impl_->mac, width, height);
+    impl_->sync_mac_surface();
+    impl_->mark_dirty();
+    return true;
+  }
+#endif
   impl_->logical_w = width;
   impl_->logical_h = height;
   if (impl_->realized) {
@@ -494,15 +822,74 @@ bool PluginGui::set_scale(double scale) {
 
 bool PluginGui::adjust_size(uint32_t* width, uint32_t* height) const {
   if (!ok() || width == nullptr || height == nullptr) return false;
-  *width = std::max(320u, *width);
-  *height = std::max(200u, *height);
+  const WindowSize size = at_least_minimum({*width, *height});
+  *width = size.width;
+  *height = size.height;
   return true;
+}
+
+bool PluginGui::take_minimum_request(uint32_t* width, uint32_t* height) {
+  if (!ok() || !impl_->visible || !impl_->size_settled()) return false;
+  const WindowSize size = impl_->current_size();
+  const WindowSize wanted = at_least_minimum(size);
+  if (wanted == size) impl_->refused_size = {};
+  if (wanted == size || size == impl_->refused_size) return false;
+  impl_->refused_size = size;
+  impl_->chosen_by_us = wanted;
+  *width = wanted.width;
+  *height = wanted.height;
+  return true;
+}
+
+bool PluginGui::pointer_held() const {
+  if (!ok()) return false;
+  ImGui::SetCurrentContext(impl_->ctx);
+  return ImGui::IsAnyMouseDown();
+}
+
+ui::FileState PluginGui::file_state() const {
+#if PMO_UI_V14_CHROME
+  if (ok() && impl_->chrome) return impl_->chrome->file_state();
+#endif
+  return {};
+}
+
+void PluginGui::restore_file_state([[maybe_unused]] const ui::FileState& state) {
+#if PMO_UI_V14_CHROME
+  if (!ok() || !impl_->chrome) return;
+  impl_->chrome->restore_file_state(state);
+  impl_->mark_dirty();
+#endif
+}
+
+bool PluginGui::runs_own_timer() const {
+#if defined(__APPLE__)
+  return true;
+#else
+  return false;
+#endif
+}
+
+void PluginGui::set_on_timer(std::function<void()> callback) {
+  if (impl_) impl_->on_timer = std::move(callback);
+}
+
+void PluginGui::set_draw_gate(std::function<bool(const std::function<void()>& draw)> gate) {
+  if (impl_) impl_->draw_gate = std::move(gate);
 }
 
 void PluginGui::tick() {
   if (!ok()) return;
+#if defined(__APPLE__)
+  impl_->screen_changed();
+#endif
   puglUpdate(impl_->world, 0.0);
+#if PMO_UI_V14_CHROME
+  if (impl_->patchbay_v14) impl_->patchbay_v14->take_file_answers();
+#endif
   if (!impl_->visible || impl_->view == nullptr) return;
+  impl_->poll_focus();
+  if (impl_->size_settled()) impl_->remember_size();
 #if PMO_UI_V14_CHROME
   if (impl_->chrome) {
     const double now = puglGetTime(impl_->world);
@@ -528,6 +915,9 @@ void PluginGui::tick() {
       controller_changed = controller_changed ||
                            impl_->controllers->position(static_cast<pmo::Controller>(i)) !=
                                impl_->shown_controllers[size_t(i)];
+#endif
+#if PMO_UI_V14_CHROME
+  if (impl_->patchbay_v14 && impl_->patchbay_v14->bay().take_graphics_pending()) impl_->dirty = true;
 #endif
   const bool changed = impl_->dirty || impl_->settle_frames > 0 || impl_->text_focus || meter_changed ||
                        controller_changed || impl_->ed_.edit_revision() != impl_->last_edit_revision;

@@ -15,13 +15,10 @@ const char* bay_label(Bay bay);
 
 struct BaySwitcherState {
   int active = int(Bay::Patch);
-  bool preset_enabled = false;
 };
 
 struct BaySwitcherResult {
   bool changed = false;
-  bool blocked = false;
-  Rect preset_rect{};
 };
 
 float bay_switcher_height(const Theme& theme);

@@ -69,7 +69,13 @@ std::vector<bool> feedback_flags(const Patch& patch) {
 }
 
 CanvasSize real_size(const PatchModule& m, const ModuleInfo& info) {
-  return module_box_size(m, info, m.density.value_or(ModuleDensity::Expanded));
+  CanvasSize size{};
+  for (const ModuleDensity density : {ModuleDensity::Expanded, ModuleDensity::Compact, ModuleDensity::Minimal}) {
+    const CanvasSize at = module_box_size(m, info, density);
+    size.width = std::max(size.width, at.width);
+    size.height = std::max(size.height, at.height);
+  }
+  return size;
 }
 
 double layout_tier(const Patch& patch, const std::vector<uint32_t>& tier, const std::vector<bool>& feedback,
@@ -240,21 +246,50 @@ TEST_CASE("T6a add: real Registry defaults, placement, selection, history and st
   const size_t toast_count = rig.sent_toasts().size();
   const size_t undo_depth = rig.history().undo_depth();
   CHECK(rig.commands().add_module("not_a_module", 10.0, 10.0) == 0);
-  CHECK(rig.commands().add_module("string", 10.0, 10.0) == 0);
+  CHECK(rig.commands().add_module("no_such_module", 10.0, 10.0) == 0);
   CHECK(rig.commands().add_module("midi_out", 10.0, 10.0) == 0);
   CHECK(rig.saved() == added_state);
   CHECK(rig.history().undo_depth() == undo_depth);
   CHECK(rig.sent_toasts().size() == toast_count);
 
-  const uint32_t clamped = rig.commands().add_module("noise", -20.0, -5.0);
-  REQUIRE(clamped != 0);
-  const PatchModule* noise = rig.ed().find_module(clamped);
+  const uint32_t negative = rig.commands().add_module("noise", -20.0, -5.0);
+  REQUIRE(negative != 0);
+  const PatchModule* noise = rig.ed().find_module(negative);
   REQUIRE(noise != nullptr);
-  CHECK(noise->pos[0] == doctest::Approx(24.0));
-  CHECK(noise->pos[1] == doctest::Approx(24.0));
+  CHECK(noise->pos[0] == doctest::Approx(-20.0));
+  CHECK(noise->pos[1] == doctest::Approx(-5.0));
   CHECK_FALSE(noise->label.has_value());
   CHECK(rig.commands().message() == "ADDED NOISE");
-  CHECK(rig.bay().selected_modules() == std::set<uint32_t>{clamped});
+  CHECK(rig.bay().selected_modules() == std::set<uint32_t>{negative});
+
+  const uint32_t string_id = rig.commands().add_module("string", 40.0, 20.0);
+  REQUIRE(string_id != 0);
+  const PatchModule* string_mod = rig.ed().find_module(string_id);
+  REQUIRE(string_mod != nullptr);
+  CHECK(string_mod->type == "string");
+  CHECK(rig.bay().selected_modules() == std::set<uint32_t>{string_id});
+}
+
+namespace {
+
+void check_copy_beside(const Patch& before, const std::vector<uint32_t>& originals, const Patch& after,
+                       const std::vector<uint32_t>& clones) {
+  REQUIRE(originals.size() == clones.size());
+  const PatchModule* first = module_by_id(before, originals[0]);
+  const PatchModule* first_clone = module_by_id(after, clones[0]);
+  for (size_t i = 1; i < originals.size(); ++i) {
+    const PatchModule* orig = module_by_id(before, originals[i]);
+    const PatchModule* clone = module_by_id(after, clones[i]);
+    CHECK(clone->pos[0] - first_clone->pos[0] == doctest::Approx(orig->pos[0] - first->pos[0]));
+    CHECK(clone->pos[1] - first_clone->pos[1] == doctest::Approx(orig->pos[1] - first->pos[1]));
+  }
+  const std::set<uint32_t> copies(clones.begin(), clones.end());
+  const std::vector<CanvasBox> boxes = layout_canvas_boxes(after, pmo::Registry::global());
+  for (const CanvasBox& copy : boxes)
+    for (const CanvasBox& other : boxes)
+      if (copies.contains(copy.module) && !copies.contains(other.module)) CHECK_FALSE(overlaps(copy.world, other.world));
+}
+
 }
 
 TEST_CASE("T6a duplicate: selected group keeps real Parameters, data, density, bypass and internal Cables") {
@@ -287,8 +322,6 @@ TEST_CASE("T6a duplicate: selected group keeps real Parameters, data, density, b
     CHECK(clone->bypass == orig->bypass);
     CHECK(clone->unknown == orig->unknown);
     CHECK(clone->unknown_params == orig->unknown_params);
-    CHECK(clone->pos[0] == doctest::Approx(orig->pos[0] + 32.0));
-    CHECK(clone->pos[1] == doctest::Approx(orig->pos[1] + 32.0));
     const ModuleInfo* info = rig.ed().info_of(orig->id);
     REQUIRE(info != nullptr);
     CHECK(clone->label.has_value());
@@ -306,6 +339,7 @@ TEST_CASE("T6a duplicate: selected group keeps real Parameters, data, density, b
   CHECK(c2.to.param == "gain");
   CHECK(c2.amount == doctest::Approx(0.5));
   CHECK(cable_count_between(after, 3, 5) == 1);
+  check_copy_beside(before, result.originals, after, result.clones);
   const std::string duplicated = rig.saved();
   REQUIRE(rig.commands().undo());
   CHECK(rig.saved() == start);
@@ -421,8 +455,6 @@ TEST_CASE("T6a copy and paste: internal Cables get remapped ids, external Cables
     REQUIRE(orig != nullptr);
     REQUIRE(clone != nullptr);
     CHECK(clone->params == orig->params);
-    CHECK(clone->pos[0] == doctest::Approx(orig->pos[0] + 32.0));
-    CHECK(clone->pos[1] == doctest::Approx(orig->pos[1] + 32.0));
     const std::string info_label = rig.ed().info_of(orig->id)->label;
     CHECK(*clone->label == info_label + " 2");
   }
@@ -436,6 +468,7 @@ TEST_CASE("T6a copy and paste: internal Cables get remapped ids, external Cables
   CHECK(pc2.to.param == "gain");
   CHECK(pc2.amount == doctest::Approx(0.5));
   CHECK(cable_count_between(after_first, 3, 5) == 1);
+  check_copy_beside(original, {1, 2, 3}, after_first, first.clones);
   const std::string pasted_once = rig.saved();
 
   const CloneResult second = rig.commands().paste();
@@ -449,8 +482,6 @@ TEST_CASE("T6a copy and paste: internal Cables get remapped ids, external Cables
     const PatchModule* orig = module_by_id(original, uint32_t(i + 1));
     const PatchModule* clone = module_by_id(after_second, second.clones[i]);
     REQUIRE(clone != nullptr);
-    CHECK(clone->pos[0] == doctest::Approx(orig->pos[0] + 64.0));
-    CHECK(clone->pos[1] == doctest::Approx(orig->pos[1] + 64.0));
     CHECK(*clone->label == std::string(rig.ed().info_of(orig->id)->label) + " 3");
   }
   const PatchCable& sc1 = after_second.cables[original.cables.size() + 2];
@@ -459,6 +490,7 @@ TEST_CASE("T6a copy and paste: internal Cables get remapped ids, external Cables
   CHECK(sc1.to.module == second.clones[2]);
   CHECK(sc2.from.module == second.clones[1]);
   CHECK(sc2.to.module == second.clones[2]);
+  check_copy_beside(original, {1, 2, 3}, after_second, second.clones);
   const std::string pasted_twice = rig.saved();
 
   REQUIRE(rig.commands().undo());
@@ -537,6 +569,7 @@ TEST_CASE("T6a delete: selected Modules remove their Cables and Exposed Controls
 TEST_CASE("T6a auto-arrange: follows the prototype tier layout over real Module boxes, subset and undo") {
   CommandRig rig(800, 500);
   REQUIRE(rig.load_fixture("commands.json"));
+  rig.bay().set_snap_to_grid(false);
   const Patch original = rig.ed().patch();
   const std::string start = rig.saved();
   const Positions expected = expected_arrange_all(original);
@@ -577,17 +610,27 @@ TEST_CASE("T6a auto-arrange: follows the prototype tier layout over real Module 
 
   CommandRig subset_rig(800, 500);
   REQUIRE(subset_rig.load_fixture("commands.json"));
+  subset_rig.bay().set_snap_to_grid(false);
   const Patch subset_original = subset_rig.ed().patch();
   const std::string subset_start = subset_rig.saved();
   subset_rig.bay().set_selected_modules({1, 2});
   subset_rig.h().settle();
   const Positions subset_expected = expected_arrange_subset(subset_original, {1, 2});
   CHECK(subset_rig.commands().auto_arrange_selected());
+  const double clear_of_others =
+      module_by_id(subset_rig.ed().patch(), 1)->pos[1] - subset_expected.at(1).y;
+  CHECK(clear_of_others >= 0.0);
   for (const PatchModule& m : subset_rig.ed().patch().modules) {
     INFO("subset module " << m.id);
+    const bool chosen = m.id == 1 || m.id == 2;
     CHECK(m.pos[0] == doctest::Approx(subset_expected.at(m.id).x));
-    CHECK(m.pos[1] == doctest::Approx(subset_expected.at(m.id).y));
+    CHECK(m.pos[1] == doctest::Approx(subset_expected.at(m.id).y + (chosen ? clear_of_others : 0.0)));
   }
+  const std::vector<CanvasBox> subset_boxes =
+      layout_canvas_boxes(subset_rig.ed().patch(), pmo::Registry::global());
+  for (size_t i = 0; i < 2; ++i)
+    for (size_t j = 2; j < subset_boxes.size(); ++j)
+      CHECK_FALSE(overlaps(subset_boxes[i].world, subset_boxes[j].world));
   CHECK(module_by_id(subset_rig.ed().patch(), 2)->pos[1] >
         module_by_id(subset_rig.ed().patch(), 1)->pos[1]);
   CHECK(module_by_id(subset_rig.ed().patch(), 3)->pos[0] ==
@@ -609,9 +652,13 @@ TEST_CASE("T6a auto-arrange: follows the prototype tier layout over real Module 
 TEST_CASE("T6a grab: G grab moves the selection, Enter commits, Escape cancels, one undo step") {
   CommandRig rig(800, 500);
   REQUIRE(rig.load_fixture("commands.json"));
+  for (const uint32_t in_the_way : {4u, 6u, 7u})
+    rig.ed().move_module(in_the_way, rig.ed().find_module(in_the_way)->pos[0] + 200.0,
+                         rig.ed().find_module(in_the_way)->pos[1]);
   const Patch start_patch = rig.ed().patch();
   const std::string start = rig.saved();
   rig.bay().set_selected_modules({1, 3});
+  rig.bay().set_snap_to_grid(false);
   rig.h().settle();
   const Rect box1 = rig.box_rect(1);
   const float start_x = box1.x0 + 40.0f;
@@ -674,7 +721,6 @@ TEST_CASE("T6a starter load: starter buttons load real built Patches with undo a
   CHECK(loaded.modules.size() == 6);
   for (const PatchModule& m : loaded.modules) {
     CHECK(pmo::Registry::global().find(m.type) != nullptr);
-    CHECK(m.type != "string");
     CHECK(m.type != "midi_out");
   }
   CHECK(rig.commands().message() == "LOADED NEW SYNTHESIZER");

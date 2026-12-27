@@ -2,6 +2,7 @@
 #include <patchbay/commands.h>
 
 #include <patchbay/module_box.h>
+#include <patchbay/placement.h>
 #include <pmo/patch.h>
 #include <pmo/registry.h>
 
@@ -42,6 +43,18 @@ uint32_t next_module_id(const pmo::Patch& patch) {
   return id + 1;
 }
 
+using BoxSizes = std::map<uint32_t, CanvasSize>;
+
+std::vector<ModulePlace> whole_places(const pmo::Patch& patch, const std::set<uint32_t>& only = {}) {
+  std::vector<ModulePlace> places = module_places(patch);
+  if (!only.empty()) std::erase_if(places, [&](const ModulePlace& place) { return !only.contains(place.module); });
+  for (ModulePlace& place : places) {
+    place.x = std::round(place.x);
+    place.y = std::round(place.y);
+  }
+  return places;
+}
+
 double js_round(double value) { return std::floor(value + 0.5); }
 
 std::vector<bool> feedback_flags(const pmo::Patch& patch) {
@@ -80,7 +93,7 @@ pmo::PatchModule* module_of(pmo::Patch& patch, uint32_t id) {
 }
 
 double layout_tier(pmo::Patch& work, const std::vector<uint32_t>& tier, const std::vector<bool>& feedback,
-                   double spacing, double start_x, double start_y, const pmo::Registry& registry) {
+                   double spacing, double start_x, double start_y, const BoxSizes& sizes, double step) {
   if (tier.empty()) return start_y;
   std::map<uint32_t, size_t> index_of;
   for (size_t i = 0; i < tier.size(); ++i) index_of[tier[i]] = i;
@@ -106,6 +119,7 @@ double layout_tier(pmo::Patch& work, const std::vector<uint32_t>& tier, const st
   for (size_t i = 0; i < tier.size(); ++i) cols[size_t(layer[i])].push_back(i);
   const double col_gap = js_round((28.0 + spacing / 100.0 * 168.0) / 4.0) * 4.0;
   const double row_gap = js_round((16.0 + spacing / 100.0 * 72.0) / 4.0) * 4.0;
+  const auto up = [step](double v) { return std::ceil(v / step) * step; };
   double cur_x = start_x;
   double max_bottom = start_y;
   for (const std::vector<size_t>& col : cols) {
@@ -114,23 +128,24 @@ double layout_tier(pmo::Patch& work, const std::vector<uint32_t>& tier, const st
     for (size_t index : col) {
       pmo::PatchModule* m = module_of(work, tier[index]);
       if (m == nullptr) continue;
-      const pmo::RegistryEntry* entry = registry.find(m->type);
-      if (entry == nullptr || entry->info == nullptr) continue;
-      const CanvasSize size =
-          module_box_size(*m, *entry->info, m->density.value_or(pmo::ModuleDensity::Expanded));
+      const auto found = sizes.find(m->id);
+      if (found == sizes.end()) continue;
+      const CanvasSize size = found->second;
       col_w = std::max(col_w, double(size.width));
       const double px = js_round(cur_x);
       const double py = js_round(cur_y);
       m->pos = {px, py};
-      cur_y += std::ceil((double(size.height) + row_gap) / 4.0) * 4.0;
+      cur_y += up(double(size.height) + row_gap);
       max_bottom = std::max(max_bottom, py + double(size.height));
     }
-    cur_x += std::ceil((col_w + col_gap) / 4.0) * 4.0;
+    cur_x += up(col_w + col_gap);
   }
   return max_bottom;
 }
 
-void arrange_all(pmo::Patch& work, double spacing, const pmo::Registry& registry) {
+void arrange_all(pmo::Patch& work, double spacing, const BoxSizes& sizes, bool snap) {
+  const double step = snap ? double(kCanvasGridMinor) : 4.0;
+  const double origin = snap ? 2.0 * step : 56.0;
   const std::vector<bool> feedback = feedback_flags(work);
   std::set<uint32_t> tier2;
   uint32_t vmix = 0;
@@ -163,16 +178,18 @@ void arrange_all(pmo::Patch& work, double spacing, const pmo::Registry& registry
     if (tier2.contains(m.id)) second.push_back(m.id);
     else tier1.push_back(m.id);
   }
-  const double bottom1 = layout_tier(work, tier1, feedback, spacing, 56.0, 56.0, registry);
+  const double bottom1 = layout_tier(work, tier1, feedback, spacing, origin, origin, sizes, step);
   if (!second.empty()) {
     const double tier_gap = js_round((28.0 + spacing / 100.0 * 124.0) / 4.0) * 4.0;
-    const double y = std::ceil((bottom1 + tier_gap) / 4.0) * 4.0;
-    layout_tier(work, second, feedback, spacing, 56.0, y, registry);
+    const double y = std::ceil((bottom1 + tier_gap) / step) * step;
+    layout_tier(work, second, feedback, spacing, origin, y, sizes, step);
   }
 }
 
 void arrange_subset(pmo::Patch& work, const std::vector<uint32_t>& subset, double spacing,
-                    const pmo::Registry& registry) {
+                    const BoxSizes& sizes, const pmo::Registry& registry, bool snap) {
+  const double step = snap ? double(kCanvasGridMinor) : 4.0;
+  const auto near = [&](double v) { return snap ? js_round(v / step) * step : js_round(v); };
   std::vector<uint32_t> ordered;
   std::set<uint32_t> wanted(subset.begin(), subset.end());
   double ox = 1.0e30;
@@ -185,7 +202,8 @@ void arrange_subset(pmo::Patch& work, const std::vector<uint32_t>& subset, doubl
     }
   if (ordered.size() < 2) return;
   const std::vector<bool> feedback = feedback_flags(work);
-  layout_tier(work, ordered, feedback, spacing, js_round(ox), js_round(oy), registry);
+  layout_tier(work, ordered, feedback, spacing, near(ox), near(oy), sizes, step);
+  move_clear_of_others(work, wanted, registry, float(step));
 }
 
 }
@@ -210,6 +228,8 @@ void PatchCommands::set_on_toast(std::function<void(std::string_view)> handler) 
   on_toast_ = std::move(handler);
 }
 
+bool PatchCommands::snap_to_grid() const { return bay_ == nullptr || bay_->snap_to_grid(); }
+
 void PatchCommands::emit(std::string text) {
   message_ = upper_text(text);
   if (on_toast_) on_toast_(message_);
@@ -227,8 +247,8 @@ uint32_t PatchCommands::add_module(std::string_view type, double x, double y) {
   const pmo::ModuleInfo& info = *entry->info;
   const std::string base = module_base_label(info);
   const int existing = count_type(editor_.patch(), type);
-  const double px = std::max(24.0, std::round(x));
-  const double py = std::max(24.0, std::round(y));
+  const double px = std::round(x);
+  const double py = std::round(y);
   uint32_t id = 0;
   const bool changed = history_.group("ADD " + upper_text(base), [&] {
     id = editor_.add_module(type, px, py);
@@ -236,7 +256,7 @@ uint32_t PatchCommands::add_module(std::string_view type, double x, double y) {
     pmo::Patch patch = editor_.patch();
     for (pmo::PatchModule& m : patch.modules)
       if (m.id == id) m.label = base + " " + std::to_string(existing + 1);
-    editor_.replace_patch_silently(patch);
+    editor_.replace_patch_silently(patch, PatchOrigin::Editing);
     if (editor_.on_edit) editor_.on_edit(Edit{Edit::PatchOnly, id, {}, 0.0});
   });
   if (!changed || id == 0) return 0;
@@ -262,7 +282,7 @@ PatchCommands::Clip PatchCommands::extract(const std::vector<uint32_t>& ids) con
   return clip;
 }
 
-CloneResult PatchCommands::append_clone(const Clip& source, double dx, double dy) {
+CloneResult PatchCommands::append_clone(const Clip& source, double dx, double dy, bool beside) {
   CloneResult result;
   if (source.modules.empty()) return result;
   pmo::Patch patch = editor_.patch();
@@ -292,7 +312,11 @@ CloneResult PatchCommands::append_clone(const Clip& source, double dx, double dy
     patch.cables.push_back(std::move(clone));
   }
   if (!result.clones.empty()) {
-    editor_.replace_patch_silently(patch);
+    if (beside)
+      place_group_free(patch, {result.clones.begin(), result.clones.end()}, editor_.registry(),
+                       bay_ != nullptr ? bay_->visible_world() : Rect{},
+                       snap_to_grid() ? kCanvasGridMinor : 1.0f);
+    editor_.replace_patch_silently(patch, PatchOrigin::Editing);
     if (editor_.on_edit)
       editor_.on_edit(Edit{Edit::Structure, result.clones.front(), {}, 0.0});
   }
@@ -303,10 +327,11 @@ CloneResult PatchCommands::duplicate(const std::vector<uint32_t>& ids, double dx
   const Clip source = extract(ids);
   if (source.modules.empty()) return {};
   CloneResult result;
-  const bool changed = history_.group("DUPLICATE", [&] { result = append_clone(source, dx, dy); });
+  const bool changed = history_.group("DUPLICATE", [&] { result = append_clone(source, dx, dy, true); });
   if (!changed || result.clones.empty()) return {};
   if (bay_ != nullptr)
     bay_->set_selected_modules(std::set<uint32_t>(result.clones.begin(), result.clones.end()));
+  if (bay_ != nullptr) bay_->reveal_module(result.clones.front());
   std::string message = "DUPLICATED ";
   if (result.clones.size() == 1) {
     const pmo::PatchModule* m = editor_.find_module(result.clones.front());
@@ -325,7 +350,7 @@ CloneResult PatchCommands::alt_clone(const std::vector<uint32_t>& ids) {
   const Clip source = extract(ids);
   if (source.modules.empty()) return {};
   CloneResult result;
-  const bool changed = history_.group("ALT-DRAG CLONE", [&] { result = append_clone(source, 0.0, 0.0); });
+  const bool changed = history_.group("ALT-DRAG CLONE", [&] { result = append_clone(source, 0.0, 0.0, false); });
   if (!changed || result.clones.empty()) return {};
   if (bay_ != nullptr)
     bay_->set_selected_modules(std::set<uint32_t>(result.clones.begin(), result.clones.end()));
@@ -348,11 +373,12 @@ bool PatchCommands::copy_selected() { return copy(bay_selection()); }
 CloneResult PatchCommands::paste() {
   if (clipboard_.modules.empty()) return {};
   CloneResult result;
-  const bool changed = history_.group("PASTE", [&] { result = append_clone(clipboard_, 32.0, 32.0); });
+  const bool changed = history_.group("PASTE", [&] { result = append_clone(clipboard_, 32.0, 32.0, true); });
   if (!changed || result.clones.empty()) return {};
   clipboard_ = extract(result.clones);
   if (bay_ != nullptr)
     bay_->set_selected_modules(std::set<uint32_t>(result.clones.begin(), result.clones.end()));
+  if (bay_ != nullptr) bay_->reveal_module(result.clones.front());
   emit("PASTED " + std::to_string(result.clones.size()) + " MODULE(S)");
   return result;
 }
@@ -379,44 +405,60 @@ bool PatchCommands::delete_modules(const std::vector<uint32_t>& ids) {
 
 bool PatchCommands::delete_selected() { return delete_modules(bay_selection()); }
 
-bool PatchCommands::auto_arrange_all(double spacing) {
-  const pmo::Patch original = editor_.patch();
-  if (original.modules.empty()) return false;
-  pmo::Patch work = original;
-  arrange_all(work, spacing, editor_.registry());
-  history_.group("AUTO-ARRANGE ALL", [&] {
-    for (const pmo::PatchModule& m : work.modules) {
-      const pmo::PatchModule* before = editor_.find_module(m.id);
-      if (before != nullptr && (before->pos[0] != m.pos[0] || before->pos[1] != m.pos[1]))
-        editor_.move_module(m.id, m.pos[0], m.pos[1]);
+std::map<uint32_t, CanvasSize> PatchCommands::box_sizes() const {
+  BoxSizes sizes;
+  for (const pmo::PatchModule& m : editor_.patch().modules) sizes[m.id] = module_reserved_size(m, editor_.registry());
+  const auto collect = [&](const std::vector<CanvasBox>& boxes) {
+    for (const CanvasBox& box : boxes) {
+      CanvasSize& size = sizes[box.module];
+      size.width = std::max(size.width, box.world.w());
+      size.height = std::max(size.height, box.world.h());
     }
-  });
+  };
+  if (bay_ != nullptr)
+    collect(bay_->current_boxes());
+  else
+    collect(layout_canvas_boxes(editor_.patch(), editor_.registry()));
+  return sizes;
+}
+
+std::vector<ModulePlace> PatchCommands::arranged() const {
+  pmo::Patch work = editor_.patch();
+  arrange_all(work, layout_spacing_, box_sizes(), snap_to_grid());
+  return whole_places(work);
+}
+
+bool PatchCommands::auto_arrange_all() {
+  if (editor_.patch().modules.empty()) return false;
+  const std::vector<ModulePlace> places = arranged();
+  history_.group("AUTO-ARRANGE ALL", [&] { editor_.move_modules(places); });
   emit("ARRANGED ALL (SHIFT+A)");
   return true;
 }
 
-bool PatchCommands::auto_arrange(const std::vector<uint32_t>& ids, double spacing) {
-  const pmo::Patch original = editor_.patch();
+bool PatchCommands::respace(bool new_step) {
+  const std::vector<ModulePlace> places = arranged();
+  if (places == module_places(editor_.patch())) return false;
+  if (new_step) history_.begin("LAYOUT SPACING");
+  return editor_.move_modules(places);
+}
+
+bool PatchCommands::auto_arrange(const std::vector<uint32_t>& ids) {
+  pmo::Patch work = editor_.patch();
   const std::set<uint32_t> wanted(ids.begin(), ids.end());
-  size_t present = 0;
-  for (const pmo::PatchModule& m : original.modules)
-    if (wanted.contains(m.id)) ++present;
+  const auto present = std::ranges::count_if(work.modules, [&](const pmo::PatchModule& m) { return wanted.contains(m.id); });
   if (present < 2) return false;
-  pmo::Patch work = original;
-  arrange_subset(work, ids, spacing, editor_.registry());
-  history_.group("ARRANGE SELECTED", [&] {
-    for (const pmo::PatchModule& m : work.modules) {
-      if (!wanted.contains(m.id)) continue;
-      const pmo::PatchModule* before = editor_.find_module(m.id);
-      if (before != nullptr && (before->pos[0] != m.pos[0] || before->pos[1] != m.pos[1]))
-        editor_.move_module(m.id, m.pos[0], m.pos[1]);
-    }
-  });
+  arrange_subset(work, ids, layout_spacing_, box_sizes(), editor_.registry(), snap_to_grid());
+  history_.group("ARRANGE SELECTED", [&] { editor_.move_modules(whole_places(work, wanted)); });
   emit("ARRANGED SELECTED (A)");
   return true;
 }
 
-bool PatchCommands::auto_arrange_selected(double spacing) { return auto_arrange(bay_selection(), spacing); }
+bool PatchCommands::auto_arrange_selected() { return auto_arrange(bay_selection()); }
+
+void PatchCommands::new_patch() {
+  if (on_new_patch_) on_new_patch_();
+}
 
 bool PatchCommands::grab_selected(CanvasPoint screen) {
   if (bay_ == nullptr || bay_->selected_modules().empty()) return false;
@@ -430,10 +472,13 @@ void PatchCommands::load_starter(StarterPatch kind) {
   const char* action = kind == StarterPatch::Synthesizer   ? "SYNTH"
                        : kind == StarterPatch::AudioEffect ? "EFFECT"
                                                            : "MIDI";
-  history_.record(std::string("LOAD STARTER ") + action);
   suppress_bay_toast_ = true;
   bay_->set_on_load_starter({});
-  bay_->load_starter(kind);
+  history_.load(std::string("LOAD STARTER ") + action, [this, kind] {
+    bay_->load_starter(kind);
+    if (on_starter_loaded_) on_starter_loaded_();
+    return true;
+  });
   bay_->set_on_load_starter([this](StarterPatch next) { load_starter(next); });
   suppress_bay_toast_ = false;
   const std::string name = editor_.patch().name.value_or("PATCH");

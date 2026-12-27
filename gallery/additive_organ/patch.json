@@ -3,12 +3,12 @@
   "name": "Additive Organ",
   "author": "PM Orchestra",
   "tags": [
-    "additive",
+    "keys",
     "organ",
-    "drawbar",
-    "vibrato"
+    "additive",
+    "drawbar"
   ],
-  "notes": "Additive Organ drawbars with a smooth envelope, vibrato and stereo chorus.",
+  "notes": "Drawbars from the Additive Organ Model, shaped by an ADSR on a VCA, with vibrato and stereo chorus. Turn Slope up for the high drawbars and Bumps for a hollow, reedy tone.",
   "settings": {
     "polyphony": 16,
     "mono": false,
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 61,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -28,13 +28,14 @@
         "bend_to_pitch": 1
       },
       "pos": [
-        56,
-        56
+        48,
+        336
       ]
     },
     {
       "id": 2,
       "type": "envelope",
+      "label": "ADSR",
       "params": {
         "attack": 0.02,
         "attack_curve": 0,
@@ -47,13 +48,14 @@
         "velocity_amount": 0.3
       },
       "pos": [
-        428,
-        56
+        384,
+        48
       ]
     },
     {
       "id": 3,
       "type": "lfo",
+      "label": "Vibrato",
       "params": {
         "division": 10,
         "phase_offset": 0,
@@ -62,8 +64,8 @@
         "sync": 0
       },
       "pos": [
-        56,
-        292
+        48,
+        576
       ]
     },
     {
@@ -76,11 +78,11 @@
         "fine": 0,
         "harmonics": 24,
         "model": 1,
-        "slope": 0.3
+        "slope": 0.2253
       },
       "pos": [
-        428,
-        460
+        384,
+        528
       ]
     },
     {
@@ -90,8 +92,8 @@
         "gain": 0
       },
       "pos": [
-        808,
-        56
+        720,
+        360
       ]
     },
     {
@@ -101,8 +103,8 @@
         "max_tail": 1
       },
       "pos": [
-        56,
-        824
+        984,
+        288
       ]
     },
     {
@@ -117,8 +119,8 @@
         "rate": 0.7
       },
       "pos": [
-        344,
-        824
+        1248,
+        216
       ]
     },
     {
@@ -128,28 +130,28 @@
         "buildup": 0.6,
         "damping": 0.4,
         "decay": 1.6,
-        "diffusion": 0.85,
+        "diffusion": 1,
         "mix": 0.18,
         "model": 1,
-        "modulation": 0.35,
+        "modulation": 0.1715,
         "predelay": 0.015,
         "size": 0.5,
         "width": 0.9
       },
       "pos": [
-        724,
-        824
+        1584,
+        120
       ]
     },
     {
       "id": 9,
       "type": "audio_out",
       "params": {
-        "gain": -6.562600038652988
+        "gain": -10.9
       },
       "pos": [
-        1104,
-        824
+        1920,
+        192
       ]
     }
   ],
@@ -250,17 +252,6 @@
       "to": {
         "module": 6,
         "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 5,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 6,
-        "inlet": "right"
       },
       "amount": 1
     },

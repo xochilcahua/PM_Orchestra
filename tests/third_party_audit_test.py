@@ -103,7 +103,7 @@ def main() -> int:
 
         def damage_notice(work: Path) -> None:
             edit(
-                work / "modules" / "wavetable" / "wavetable.h",
+                work / "modules" / "wavetable" / "table_read.h",
                 "LIABILITY, WHETHER IN AN ACTION OF CONTRACT",
                 "LIABILITY",
             )

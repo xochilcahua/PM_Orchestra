@@ -188,15 +188,15 @@ TEST_CASE("T10 LFO rate knob binding, Shift fine, reset, typed value and edits")
   const Rect svg = rig.h.rect("lfo/rate/svg");
   const float cx = svg.cx(), cy = svg.cy();
 
-  rig.h.drag(cx, cy, cx, cy - 35.0f);
+  rig.h.drag(cx, cy, cx, cy - 50.0f);
   CHECK(rig.param("rate") == doctest::Approx(10.0));
   CHECK(rig.edited("rate"));
   rig.apply(0.0, 1.0, 0.0, 10.0);
   rig.clear();
   rig.h.shift_down();
-  rig.h.drag(cx, cy, cx, cy - 35.0f);
+  rig.h.drag(cx, cy, cx, cy - 50.0f);
   rig.h.shift_up();
-  CHECK(rig.param("rate") == doctest::Approx(1.585));
+  CHECK(rig.param("rate") == doctest::Approx(1.58489));
   CHECK(rig.edited("rate"));
 
   rig.apply(0.0, 1.0, 0.0, 10.0);
@@ -204,7 +204,7 @@ TEST_CASE("T10 LFO rate knob binding, Shift fine, reset, typed value and edits")
   rig.h.click(cx, cy);
   CHECK(rig.param("rate") == doctest::Approx(1.0));
 
-  rig.h.drag(cx, cy, cx, cy - 35.0f);
+  rig.h.drag(cx, cy, cx, cy - 50.0f);
   REQUIRE(rig.param("rate") == doctest::Approx(10.0));
   rig.h.move(cx, cy);
   rig.h.key_tap(ImGuiKey_Backspace);

@@ -3,6 +3,7 @@
 #include <doctest/doctest.h>
 
 #include <patchbay/patchbay.h>
+#include <patchbay/port_help.h>
 #include <pmo/engine.h>
 #include <pmo/registry.h>
 
@@ -27,4 +28,29 @@ TEST_CASE("palette: every registered Module has a named group and every palette 
     CHECK(registry.find(entry.type) != nullptr);
     CHECK(groups.contains(entry.group));
   }
+}
+
+TEST_CASE("every Port and Parameter of every Module says in a few words what goes in or out") {
+  const auto check = [](const pmo::ModuleInfo& info, pmo::ui::PortKind kind, const char* id, const char* label) {
+    const std::string help = pmo::ui::port_help(info, kind, id);
+    CAPTURE(std::string(info.type));
+    CAPTURE(std::string(id));
+    CHECK(help.starts_with(std::string(label) + ": "));
+    CHECK(help.size() < 90);
+  };
+  for (const auto& entry : pmo::Registry::global().entries()) {
+    const pmo::ModuleInfo& info = *entry.info;
+    for (const auto& port : info.inlets) check(info, pmo::ui::PortKind::Inlet, port.id, port.label);
+    for (const auto& port : info.outlets) check(info, pmo::ui::PortKind::Outlet, port.id, port.label);
+    for (const auto& param : info.params) check(info, pmo::ui::PortKind::Parameter, param.id, param.label);
+  }
+}
+
+TEST_CASE("the envelope Module keeps its type and is shown as ADSR") {
+  const pmo::RegistryEntry* entry = pmo::Registry::global().find("envelope");
+  REQUIRE(entry != nullptr);
+  CHECK(std::string(entry->info->label) == "ADSR");
+  CHECK(pmo::ui::port_help(*entry->info, pmo::ui::PortKind::Inlet, "gate") == "Gate: opens while a key is held");
+  CHECK(pmo::ui::port_help(*entry->info, pmo::ui::PortKind::Outlet, "out") ==
+        "Out: shape from 0 to 1, for a VCA's Gain");
 }

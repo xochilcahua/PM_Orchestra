@@ -3,7 +3,10 @@
 
 #include <patchbay/history.h>
 #include <tad/popups.h>
+#include <tad/shadow.h>
 #include <tad/tokens.h>
+#include <tad/fill.h>
+#include <pmo/dsp/safety_limiter.h>
 
 #include <imgui.h>
 
@@ -18,6 +21,8 @@ namespace pmo::ui {
 namespace {
 
 constexpr float kStackW = 120.0f;
+constexpr float kWidestStack = 280.0f;
+constexpr float kWidestSlider = 520.0f;
 constexpr float kControlGap = 16.0f;
 constexpr float kDeckGap = 20.0f;
 constexpr float kHeadH = 13.5f;
@@ -44,14 +49,11 @@ constexpr float kSliderMax = 196.0f;
 constexpr float kMasterH = 36.0f;
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
+  fill::outline(dl, r, c, t);
 }
 
 float text_width(ImFont* font, float size, const std::string& text) {
@@ -91,6 +93,19 @@ void fill_centered_segments(float x, float y, float s, std::array<Rect, kSegCoun
 
 float clip_threshold() { return float(std::pow(10.0, 0.5 / 20.0)); }
 
+void draw_lamp(ImDrawList* dl, const Rect& r, bool lit, const Theme& theme) {
+  const ColorTokens& c = theme.colors().color;
+  const float s = theme.scale();
+  const ImVec2 centre(r.cx(), r.cy());
+  const float radius = 0.5f * r.w();
+  if (lit) {
+    const Color halo{c.status_warning.r, c.status_warning.g, c.status_warning.b, 90};
+    dl->AddCircleFilled(centre, radius + 3.0f * s, to_u32(halo), 24);
+  }
+  dl->AddCircleFilled(centre, radius, to_u32(c.ink_muted), 24);
+  dl->AddCircleFilled(centre, radius - 1.0f * s, to_u32(lit ? c.status_warning : c.border_subtle), 24);
+}
+
 int lit_segments(float peak) {
   if (!(peak > 0.0f)) return 0;
   const double db = 20.0 * std::log10(std::max(double(peak), 1e-9));
@@ -118,6 +133,7 @@ double module_param_value(const PatchEditor& editor, uint32_t module, const char
 
 struct DeckFrame {
   float s = 1.0f;
+  float gap = 0.0f;
   float top_inset = 0.0f;
   float bottom_inset = 0.0f;
   float content_x0 = 0.0f;
@@ -130,8 +146,10 @@ struct DeckFrame {
   float content_h = 0.0f;
 };
 
-DeckFrame place_deck(const Rect& rect, bool boxed, float s) {
+DeckFrame place_deck(const Rect& rect, bool boxed, const Theme& theme) {
+  const float s = theme.scale();
   DeckFrame f;
+  f.gap = kDeckGap * theme.scale();
   f.s = s;
   if (boxed) {
     f.content_x0 = rect.x0 + 1.0f * s + 18.0f * s;
@@ -146,15 +164,21 @@ DeckFrame place_deck(const Rect& rect, bool boxed, float s) {
   }
   const float content_x1 = boxed ? rect.x1 - 1.0f * s - 18.0f * s : rect.x1 - 8.0f * s;
   f.content_w = std::max(1.0f, content_x1 - f.content_x0);
-  const float controls_w = std::min(f.content_w, 3.0f * kStackW * s + 2.0f * kControlGap * s);
+  float controls_w = std::min(f.content_w, 3.0f * kStackW * s + 2.0f * kControlGap * s);
   const float meters_w = kMetersW * s;
   const float limiter_w = kLimiterW * s;
-  const float gap = kDeckGap * s;
+  const float gap = f.gap;
   const float slider_max = kSliderMax * s;
   const float slider_min = kSliderMin * s;
+  float group_gap = gap;
   const float group_max = slider_max + gap + limiter_w;
   if (controls_w + gap + meters_w + gap + group_max <= f.content_w + 0.01f) {
-    f.slider_w = slider_max;
+    const float spare = f.content_w - (controls_w + gap + meters_w + gap + group_max);
+    const float to_controls = std::min(spare * 0.5f, 3.0f * (kWidestStack - kStackW) * s);
+    const float to_slider = std::min(spare * 0.35f, (kWidestSlider - kSliderMax) * s);
+    controls_w += to_controls;
+    f.slider_w = slider_max + to_slider;
+    group_gap = gap + std::max(0.0f, spare - to_controls - to_slider) * 0.5f;
   } else if (meters_w + gap + group_max <= f.content_w + 0.01f) {
     f.slider_w = slider_max;
   } else {
@@ -162,7 +186,7 @@ DeckFrame place_deck(const Rect& rect, bool boxed, float s) {
     f.slider_w = std::clamp(fit, slider_min, slider_max);
   }
   const float master_w = f.slider_w + gap + limiter_w;
-  const float widths[3] = {controls_w, meters_w, master_w};
+  float widths[3] = {controls_w, meters_w, master_w};
   const float heights[3] = {kControlsH * s, kMetersH * s, kMasterH * s};
   std::vector<std::vector<int>> rows;
   rows.emplace_back();
@@ -173,7 +197,20 @@ DeckFrame place_deck(const Rect& rect, bool boxed, float s) {
       x = f.content_x0;
     }
     rows.back().push_back(i);
-    x += widths[i] + gap;
+    x += widths[i] + group_gap;
+  }
+  for (const std::vector<int>& row : rows) {
+    if (rows.size() == 1) break;
+    float spare = f.content_w - gap * float(row.size() - 1);
+    for (int i : row) spare -= widths[i];
+    if (spare <= 0.0f) continue;
+    if (std::find(row.begin(), row.end(), 2) != row.end()) {
+      const float more = std::min(spare, kWidestSlider * s - f.slider_w);
+      f.slider_w += more;
+      widths[2] += more;
+      spare -= more;
+    }
+    if (row.front() == 0) widths[0] += std::min(spare, 3.0f * (kWidestStack - kStackW) * s);
   }
   float y = f.content_y0;
   for (size_t r = 0; r < rows.size(); ++r) {
@@ -186,7 +223,7 @@ DeckFrame place_deck(const Rect& rect, bool boxed, float s) {
       if (i == 0) f.controls = rr;
       if (i == 1) f.meters = rr;
       if (i == 2) f.master_group = rr;
-      cx += widths[i] + gap;
+      cx += widths[i] + group_gap;
     }
     f.content_h += row_h + (r + 1 < rows.size() ? gap : 0.0f);
     y += row_h + gap;
@@ -238,7 +275,7 @@ void geometry_from_frame(const Rect& rect, bool boxed, const DeckFrame& f, Perfo
             g.meter_l.y1};
 
   g.master = {g.master_group.x0, g.master_group.y0, g.master_group.x0 + f.slider_w, g.master_group.y1};
-  g.limiter_group = {g.master.x1 + kDeckGap * s, g.master_group.y0, g.master_group.x1, g.master_group.y1};
+  g.limiter_group = {g.master.x1 + f.gap, g.master_group.y0, g.master_group.x1, g.master_group.y1};
   g.limiter_led = {g.limiter_group.x0, g.limiter_group.cy() - 0.5f * kLimiterLed * s,
                    g.limiter_group.x0 + kLimiterLed * s, g.limiter_group.cy() + 0.5f * kLimiterLed * s};
   g.limiter_check = {g.limiter_led.x1 + kLimiterGap * s, g.limiter_group.cy() - 8.0f * s, g.limiter_group.x1,
@@ -273,15 +310,19 @@ void begin_drag(bool& dragging, pmo::Controller controller, const Rect& bar, flo
 
 float performance_deck_height(bool boxed, float width, const Theme& theme) {
   const Rect dummy{0.0f, 0.0f, width, 0.0f};
-  const DeckFrame f = place_deck(dummy, boxed, theme.scale());
+  const DeckFrame f = place_deck(dummy, boxed, theme);
   return f.top_inset + f.content_h + f.bottom_inset;
 }
 
 PerformanceDeckGeometry compute_performance_deck_geometry(const Rect& rect, bool boxed, const Theme& theme) {
   PerformanceDeckGeometry g;
-  const DeckFrame f = place_deck(rect, boxed, theme.scale());
+  const DeckFrame f = place_deck(rect, boxed, theme);
   geometry_from_frame(rect, boxed, f, g);
   return g;
+}
+
+bool limiter_holds(const MeterLevels& levels) {
+  return std::max(levels.peak[0], levels.peak[1]) > pmo::dsp::soft_limit(1.0f);
 }
 
 void cancel_performance_deck_drag(PerformanceDeckState& state, LiveControllers& controllers) {
@@ -333,9 +374,7 @@ void draw_performance_deck(const char* id, const PerformanceDeckGeometry& g, Pat
 
   gui::name_rect(base.c_str(), g.box);
   if (g.boxed) {
-    const float dx = float(kTokens.shadow.element_flat.dx) * s;
-    const float dy = float(kTokens.shadow.element_flat.dy) * s;
-    fill_rect(dl, g.box.x0 + dx, g.box.y0 + dy, g.box.x1 + dx, g.box.y1 + dy, c.shadow_offset);
+    draw_shadow(dl, g.box, kTokens.shadow.element_flat, theme);
     fill_rect(dl, g.box.x0, g.box.y0, g.box.x1, g.box.y1, c.panel);
     fill_border(dl, g.box, c.border, 1.0f * s);
     fill_rect(dl, g.header.x0, g.header.y0, g.header.x1, g.header.y1, c.module_header_bg);
@@ -362,6 +401,9 @@ void draw_performance_deck(const char* id, const PerformanceDeckGeometry& g, Pat
   const float expr_value =
       state.dragging_expression ? state.sent_expression : controllers.position(pmo::Controller::Expression);
 
+  const float label_room = g.pitch_head.w() - text_width(fonts.mono_bold, micro, "+100 %") - 4.0f * s;
+  const bool short_labels = text_width(fonts.mono_bold, micro, "PITCH BEND") > label_room;
+
   auto draw_control = [&](const char* name, const char* label_text, const Rect& stack, const Rect& head,
                           const Rect& value_rect, const Rect& bar, float value, bool pitch) {
     const std::string b = base + "/" + name;
@@ -369,9 +411,14 @@ void draw_performance_deck(const char* id, const PerformanceDeckGeometry& g, Pat
     gui::name_rect((b + "/head").c_str(), head);
     gui::name_rect((b + "/value").c_str(), value_rect);
     gui::name_rect((b + "/bar").c_str(), bar);
+    gui::name_rect((b + "/label").c_str(),
+                   {head.x0, head.y0, head.x0 + text_width(fonts.mono_bold, micro, label_text), head.y1});
     dl->PushClipRect(ImVec2(head.x0, head.y0), ImVec2(head.x1, head.y1), true);
     draw_text_center_y(dl, fonts.mono_bold, micro, head.x0, head, c.ink_muted, label_text);
-    draw_text_right(dl, fonts.mono_bold, micro, value_rect, c.ink, percent_text(value, pitch));
+    const std::string shown = percent_text(value, pitch);
+    gui::name_rect((b + "/value/text").c_str(), {value_rect.x1 - text_width(fonts.mono_bold, micro, shown),
+                                                 value_rect.y0, value_rect.x1, value_rect.y1});
+    draw_text_right(dl, fonts.mono_bold, micro, value_rect, c.ink, shown);
     dl->PopClipRect();
     fill_rect(dl, bar.x0, bar.y0, bar.x1, bar.y1, c.bg);
     fill_border(dl, bar, c.border, 1.0f * s);
@@ -388,9 +435,9 @@ void draw_performance_deck(const char* id, const PerformanceDeckGeometry& g, Pat
     gui::name_rect((b + "/fill").c_str(), fill);
     fill_rect(dl, fill.x0, fill.y0, fill.x1, fill.y1, c.ink);
   };
-  draw_control("pitch_bend", "PITCH BEND", g.pitch_bend, g.pitch_head, g.pitch_value, g.pitch_bar, pitch_value, true);
-  draw_control("mod_wheel", "MOD WHEEL", g.mod_wheel, g.mod_head, g.mod_value, g.mod_bar, mod_value, false);
-  draw_control("expression", "EXPRESSION", g.expression, g.expression_head, g.expression_value, g.expression_bar,
+  draw_control("pitch_bend", short_labels ? "PITCH" : "PITCH BEND", g.pitch_bend, g.pitch_head, g.pitch_value, g.pitch_bar, pitch_value, true);
+  draw_control("mod_wheel", short_labels ? "MOD" : "MOD WHEEL", g.mod_wheel, g.mod_head, g.mod_value, g.mod_bar, mod_value, false);
+  draw_control("expression", short_labels ? "EXPR" : "EXPRESSION", g.expression, g.expression_head, g.expression_value, g.expression_bar,
                expr_value, false);
 
   gui::name_rect((base + "/meters").c_str(), g.meters);
@@ -439,7 +486,7 @@ void draw_performance_deck(const char* id, const PerformanceDeckGeometry& g, Pat
   spec.unit = "Decibels";
   spec.display_unit = "dB";
   spec.type = "float";
-  spec.taper = Taper::Linear;
+  if (const ParamInfo* p = editor.param_info(out_id, "gain")) spec.curve = p->curve;
   spec.centred = true;
   ValueWidgetOptions opts;
   const float slider_logical = g.master.w() / s;
@@ -454,7 +501,7 @@ void draw_performance_deck(const char* id, const PerformanceDeckGeometry& g, Pat
   };
   opts.on_change = [&, out_id](double v) {
     if (out_id == 0) return;
-    editor.set_param(out_id, "gain", std::round(v * 10000.0) / 10000.0);
+    editor.set_param(out_id, "gain", six_digits(v));
   };
   const bool keyboard_nav = ImGui::GetIO().NavVisible;
   ImGui::PushItemFlag(keyboard_nav ? ImGuiItemFlags_NoNavDefaultFocus : ImGuiItemFlags_NoNav, true);
@@ -462,11 +509,17 @@ void draw_performance_deck(const char* id, const PerformanceDeckGeometry& g, Pat
   draw_tick_slider(ValueUi{theme, fonts}, (base + "/master").c_str(), spec, gain, opts, state.master_slider);
 
   gui::name_rect((base + "/limiter_group").c_str(), g.limiter_group);
-  const bool led_on = limiter_on && above;
+  const bool led_on = limiter_on && limiter_holds(levels);
   gui::name_rect((base + "/limiter_led").c_str(), g.limiter_led);
-  fill_rect(dl, g.limiter_led.x0, g.limiter_led.y0, g.limiter_led.x1, g.limiter_led.y1,
-            led_on ? c.status_warning : c.bg);
-  fill_border(dl, g.limiter_led, led_on ? c.status_warning : c.border, 1.0f * s);
+  draw_lamp(dl, g.limiter_led, led_on, theme);
+  const Rect lamp_target{g.limiter_led.x0 - 5.0f * s, g.limiter_led.y0 - 5.0f * s,
+                         g.limiter_led.x1 + 0.5f * kLimiterGap * s, g.limiter_led.y1 + 5.0f * s};
+  const Rect screen{0.0f, 0.0f, io.DisplaySize.x, io.DisplaySize.y};
+  if (input_blocked)
+    hide_tooltip(state.limiter_tooltip);
+  else
+    draw_tooltip((base + "/limiter_tooltip").c_str(), state.limiter_tooltip, lamp_target,
+                 "Lights up while the Safety Limiter holds the level down", theme, fonts, screen);
   bool limiter_value = limiter_on;
   ImGui::SetCursorScreenPos(ImVec2(g.limiter_check.x0, g.limiter_check.y0));
   if (draw_checkbox((base + "/limiter").c_str(), g.limiter_check, "LIMITER", &limiter_value, theme, fonts,

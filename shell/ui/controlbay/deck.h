@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
-#include <meter/meter.h>
+#include <output_meter/output_meter.h>
 #include <patchbay/patch_editor.h>
 #include <pmo/controllers.h>
 #include <pmo/gui/ui.h>
 #include <tad/font.h>
+#include <tad/popups.h>
 #include <tad/theme.h>
 #include <tad/value_widgets.h>
 
@@ -63,10 +64,12 @@ struct PerformanceDeckState {
   float sent_mod = 0.0f;
   float sent_expression = 1.0f;
   ValueWidgetState master_slider;
+  TooltipState limiter_tooltip;
 };
 
 float performance_deck_height(bool boxed, float width, const Theme& theme);
 PerformanceDeckGeometry compute_performance_deck_geometry(const Rect& rect, bool boxed, const Theme& theme);
+bool limiter_holds(const MeterLevels& levels);
 void draw_performance_deck(const char* id, const PerformanceDeckGeometry& geometry, PatchEditor& editor,
                            LiveControllers& controllers, const MeterFeed* meter, PerformanceDeckState& state,
                            const Theme& theme, const FontSet& fonts, PatchHistory* history = nullptr,

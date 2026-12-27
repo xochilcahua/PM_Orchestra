@@ -24,7 +24,7 @@ TEST_CASE("audio out: Master is a Decibels Parameter from -60 to +6 dB with defa
   CHECK(master.min == -60.0f);
   CHECK(master.max == 6.0f);
   CHECK(master.def == 0.0f);
-  CHECK(master.taper == pmo::Taper::Linear);
+  CHECK(master.curve == pmo::Curve::middle(-12.0f));
 }
 
 TEST_CASE("audio out: Master scales the summed input in decibels on both channels") {

@@ -100,7 +100,7 @@ TEST_CASE("T7 Control Inspector: real Control fields, source/range/default, slot
   CHECK(control_heading_text(ctrl) == "CONTROL: CUTOFF");
   CHECK(control_source_text(rig.ed(), ctrl) == "ANALOG FILTER.CUTOFF");
   CHECK(control_range_text(rig.ed(), ctrl) ==
-        format_param_value(cutoff, 0.0) + " \xE2\x80\x93 " + format_param_value(cutoff, 127.0));
+        format_param_value(cutoff, 0.0) + " \xE2\x80\x93 " + format_param_value(cutoff, 135.0));
   CHECK(control_default_text(rig.ed(), ctrl) == format_param_value(cutoff, 69.0));
   const ExposedDefaults defaults = exposed_defaults(rig.ed(), ctrl);
   CHECK(defaults.group == "TIMBRE");

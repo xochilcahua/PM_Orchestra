@@ -16,7 +16,6 @@ namespace {
 PatchShortcutInput base_input() {
   PatchShortcutInput in;
   in.patch_bay_active = true;
-  in.preset_enabled = false;
   in.current_bay = 1;
   in.can_undo = true;
   in.can_redo = true;
@@ -46,7 +45,7 @@ TEST_CASE("T6b shortcuts: match table maps every listed shortcut and ignores tex
     CHECK(r.action == PatchShortcutAction::None);
   }
   PatchShortcutInput text_ctrl = text;
-  text_ctrl.ctrl = true;
+  text_ctrl.control = true;
   CHECK_FALSE(match_patch_shortcut(int(ImGuiKey_Z), text_ctrl).handled);
   CHECK_FALSE(match_patch_shortcut(int(ImGuiKey_C), text_ctrl).handled);
   CHECK_FALSE(match_patch_shortcut(int(ImGuiKey_V), text_ctrl).handled);
@@ -60,15 +59,17 @@ TEST_CASE("T6b shortcuts: match table maps every listed shortcut and ignores tex
   CHECK(is_action(ImGuiKey_Tab, in, PatchShortcutAction::AddModule));
 
   PatchShortcutInput undo = in;
-  undo.ctrl = true;
+  undo.control = true;
   CHECK(is_action(ImGuiKey_Z, undo, PatchShortcutAction::Undo));
   PatchShortcutInput redo = undo;
   redo.shift = true;
   CHECK(is_action(ImGuiKey_Z, redo, PatchShortcutAction::Redo));
   CHECK(is_action(ImGuiKey_Y, undo, PatchShortcutAction::Redo));
   PatchShortcutInput super_undo = undo;
-  super_undo.ctrl = false;
-  super_undo.super = true;
+  super_undo.control = false;
+  super_undo.command = true;
+  CHECK_FALSE(match_patch_shortcut(int(ImGuiKey_Z), super_undo).handled);
+  super_undo.keys = ShortcutKeys::ControlOrCommand;
   CHECK(is_action(ImGuiKey_Z, super_undo, PatchShortcutAction::Undo));
 
   PatchShortcutInput no_undo = undo;
@@ -79,7 +80,7 @@ TEST_CASE("T6b shortcuts: match table maps every listed shortcut and ignores tex
   CHECK_FALSE(match_patch_shortcut(int(ImGuiKey_Z), no_redo).handled);
 
   PatchShortcutInput copy = in;
-  copy.ctrl = true;
+  copy.control = true;
   copy.has_selection = true;
   copy.selected_count = 2;
   CHECK(is_action(ImGuiKey_C, copy, PatchShortcutAction::Copy));
@@ -92,6 +93,12 @@ TEST_CASE("T6b shortcuts: match table maps every listed shortcut and ignores tex
   PatchShortcutInput no_paste = paste;
   no_paste.has_clipboard = false;
   CHECK_FALSE(match_patch_shortcut(int(ImGuiKey_V), no_paste).handled);
+
+  CHECK(is_action(ImGuiKey_X, copy, PatchShortcutAction::Cut));
+  CHECK_FALSE(match_patch_shortcut(int(ImGuiKey_X), no_copy).handled);
+  CHECK(is_action(ImGuiKey_D, copy, PatchShortcutAction::Duplicate));
+  CHECK_FALSE(match_patch_shortcut(int(ImGuiKey_D), no_copy).handled);
+  CHECK(is_action(ImGuiKey_A, copy, PatchShortcutAction::SelectAll));
 
   PatchShortcutInput editor = in;
   editor.has_selection = true;
@@ -140,16 +147,13 @@ TEST_CASE("T6b shortcuts: match table maps every listed shortcut and ignores tex
   PatchShortcutInput bays = in;
   CHECK(is_action(ImGuiKey_1, bays, PatchShortcutAction::BayControl));
   CHECK(is_action(ImGuiKey_2, bays, PatchShortcutAction::BayPatch));
-  bays.ctrl = true;
-  CHECK(is_action(ImGuiKey_1, bays, PatchShortcutAction::BayControl));
-  CHECK(is_action(ImGuiKey_2, bays, PatchShortcutAction::BayPatch));
-  bays.ctrl = false;
-  bays.preset_enabled = true;
+  bays.control = true;
+  for (const ImGuiKey digit : {ImGuiKey_1, ImGuiKey_2, ImGuiKey_3})
+    CHECK_FALSE(match_patch_shortcut(int(digit), bays).handled);
+  bays.control = false;
   CHECK(is_action(ImGuiKey_3, bays, PatchShortcutAction::BayPreset));
   CHECK(is_action(ImGuiKey_Period, bays, PatchShortcutAction::CycleNextBay));
   CHECK(is_action(ImGuiKey_Comma, bays, PatchShortcutAction::CyclePrevBay));
-  bays.preset_enabled = false;
-  CHECK_FALSE(match_patch_shortcut(int(ImGuiKey_3), bays).handled);
 
   PatchShortcutInput modal = in;
   modal.modal_open = true;
@@ -244,14 +248,12 @@ TEST_CASE("T6b shortcuts: bay keys, arrange, select all, grab, Home fit and Spac
   rig.tap(ImGuiKey_2);
   CHECK(rig.app().bay() == pmo::ui::chrome::Bay::Patch);
   rig.tap(ImGuiKey_3);
-  CHECK(rig.app().bay() == pmo::ui::chrome::Bay::Patch);
+  CHECK(rig.app().bay() == pmo::ui::chrome::Bay::Preset);
   rig.tap(ImGuiKey_Period);
   CHECK(rig.app().bay() == pmo::ui::chrome::Bay::Control);
   rig.tap(ImGuiKey_Comma);
-  CHECK(rig.app().bay() == pmo::ui::chrome::Bay::Patch);
-  rig.h().chord(ImGuiMod_Ctrl, ImGuiKey_1);
-  CHECK(rig.app().bay() == pmo::ui::chrome::Bay::Control);
-  rig.h().chord(ImGuiMod_Ctrl, ImGuiKey_2);
+  CHECK(rig.app().bay() == pmo::ui::chrome::Bay::Preset);
+  rig.tap(ImGuiKey_2);
   CHECK(rig.app().bay() == pmo::ui::chrome::Bay::Patch);
 
   rig.bay().set_selected_modules({1, 2});
@@ -338,6 +340,8 @@ TEST_CASE("T6b shortcuts: text fields guard every shortcut and unused keys retur
   const size_t modules_before = rig.ed().patch().modules.size();
   rig.select_module(1);
   const size_t undo_before = rig.history().undo_depth();
+  rig.app().select_bay(pmo::ui::chrome::Bay::Preset);
+  rig.h().settle();
   REQUIRE(rig.h().has("file/path"));
   rig.h().click("file/path");
   rig.h().type("abc");

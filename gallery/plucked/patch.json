@@ -3,12 +3,12 @@
   "name": "Plucked Strings",
   "author": "PM Orchestra",
   "tags": [
-    "physical-modeling",
-    "string",
+    "strings",
     "pluck",
+    "physical-modeling",
     "modal"
   ],
-  "notes": "Strike excites a Modal string table; velocity and pressure shape the pluck.",
+  "notes": "A Strike plucks a Modal string that rings by itself, so no ADSR is needed. Move Position towards 0 for a bridge pluck and Damping up for nylon.",
   "settings": {
     "polyphony": 16,
     "mono": false,
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 11,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -28,13 +28,14 @@
         "bend_to_pitch": 1
       },
       "pos": [
-        56,
-        56
+        48,
+        48
       ]
     },
     {
       "id": 2,
       "type": "lfo",
+      "label": "Vibrato",
       "params": {
         "division": 10,
         "phase_offset": 0,
@@ -43,8 +44,8 @@
         "sync": 0
       },
       "pos": [
-        56,
-        292
+        48,
+        288
       ]
     },
     {
@@ -58,8 +59,8 @@
         "velocity_to_hardness": 1.2
       },
       "pos": [
-        428,
-        56
+        384,
+        72
       ]
     },
     {
@@ -205,8 +206,8 @@
         "shape": "sin"
       },
       "pos": [
-        800,
-        56
+        1056,
+        96
       ]
     },
     {
@@ -216,8 +217,8 @@
         "max_tail": 4
       },
       "pos": [
-        56,
-        636
+        1392,
+        216
       ]
     },
     {
@@ -236,19 +237,39 @@
         "low_gain": 1.5
       },
       "pos": [
-        344,
-        636
+        1656,
+        120
       ]
     },
     {
       "id": 10,
       "type": "audio_out",
       "params": {
-        "gain": -6.57
+        "gain": -12.8
       },
       "pos": [
-        724,
-        636
+        1992,
+        264
+      ]
+    },
+    {
+      "id": 11,
+      "type": "mixer",
+      "label": "Pitch + Vibrato",
+      "params": {
+        "level1": 0,
+        "level2": -33.98,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        720,
+        96
       ]
     }
   ],
@@ -289,17 +310,6 @@
     {
       "from": {
         "module": 1,
-        "outlet": "pitch"
-      },
-      "to": {
-        "module": 4,
-        "param": "pitch"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 1,
         "outlet": "pressure"
       },
       "to": {
@@ -310,78 +320,100 @@
     },
     {
       "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
         "module": 2,
         "outlet": "out"
       },
       "to": {
+        "module": 11,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "left"
+      },
+      "to": {
         "module": 4,
         "param": "pitch"
-      },
-      "amount": 0.02
-    },
-    {
-      "from": {
-        "module": 8,
-        "outlet": "left"
-      },
-      "to": {
-        "module": 9,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 8,
-        "outlet": "right"
-      },
-      "to": {
-        "module": 9,
-        "inlet": "right"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 9,
-        "outlet": "left"
-      },
-      "to": {
-        "module": 10,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 9,
-        "outlet": "right"
-      },
-      "to": {
-        "module": 10,
-        "inlet": "right"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 4,
-        "outlet": "left"
-      },
-      "to": {
-        "module": 8,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 4,
-        "outlet": "right"
-      },
-      "to": {
-        "module": 8,
-        "inlet": "right"
       },
       "amount": 1
     }
@@ -423,11 +455,11 @@
       "group": "Exciter"
     },
     {
-      "module": 2,
-      "param": "rate",
-      "label": "Rate",
+      "module": 11,
+      "param": "level2",
+      "label": "Vibrato",
       "slot": 5,
-      "group": "Modulation"
+      "group": "String"
     },
     {
       "module": 9,

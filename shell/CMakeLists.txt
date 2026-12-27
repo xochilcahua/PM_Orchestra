@@ -33,7 +33,18 @@ endforeach()
 
 add_subdirectory(gui)
 
-add_library(pmo_shell_impl STATIC plugin.cpp standalone_audio_midi_host.cpp)
+add_library(pmo_shell_impl STATIC
+  plugin.cpp
+  plugin_audio_ports_process.cpp
+  plugin_extensions.cpp
+  plugin_live_mcp.cpp
+  plugin_notes_midi.cpp
+  plugin_params.cpp
+  plugin_state.cpp
+  plugin_window.cpp
+  standalone_audio_midi_host.cpp
+)
+target_compile_definitions(pmo_shell_impl PRIVATE PMO_VERSION="${PROJECT_VERSION}")
 target_include_directories(pmo_shell_impl PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/gui)
 target_link_libraries(pmo_shell_impl PUBLIC clap clap-wrapper-extensions pmo_core pmo_plugin_gui PRIVATE pmo_build_flags pmo_mcp pmo_notes)
 target_compile_options(pmo_shell_impl PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
@@ -67,6 +78,45 @@ make_clapfirst_plugins(
   AUV2_INSTRUMENT_TYPE "${PMO_AU_TYPE}"
   STANDALONE_CONFIGURATIONS ${_pmo_standalone}
 )
+
+if(TARGET pm_orchestra_auv2)
+  set(_pmo_au_source "${clap_wrapper_SOURCE_DIR}/src/wrapasauv2.cpp")
+  set(_pmo_au_patched "${CMAKE_CURRENT_BINARY_DIR}/clap-wrapper-patched/wrapasauv2.cpp")
+  set(_pmo_closes_editor "if (this->_uiIsOpened && !auv2shared_mm_is_main_thread())")
+  set(_pmo_opens_editor "_plugin->_ext._gui->create(_plugin->_plugin, CLAP_WINDOW_API_COCOA, false)")
+  set(_pmo_tells_dirty "    // reads it gets the same answer as before.\n    PropertyChanged(kAudioUnitProperty_PresentPreset, kAudioUnitScope_Global, 0);")
+  set(_pmo_tells_values "    for (auto id : ids)\n    {\n      AudioUnitEvent myEvent;\n      myEvent.mEventType = kAudioUnitEvent_ParameterValueChange;")
+  set(_pmo_loads_state "  NewCustomPresetSet(AUPreset{-1, hasName")
+  set(_pmo_shares_mutex "  SetMutex(_mainThreadMutex.get());")
+  set(_pmo_first_include "#include \"generated_entrypoints.hxx\"")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_pmo_au_source}")
+  file(READ "${_pmo_au_source}" _pmo_au_code)
+  get_target_property(_pmo_au_sources pm_orchestra_auv2 SOURCES)
+  foreach(_pmo_line "${_pmo_closes_editor}" "${_pmo_opens_editor}" "${_pmo_tells_dirty}"
+          "${_pmo_tells_values}" "${_pmo_loads_state}" "${_pmo_shares_mutex}" "${_pmo_first_include}")
+    string(FIND "${_pmo_au_code}" "${_pmo_line}" _pmo_first)
+    string(FIND "${_pmo_au_code}" "${_pmo_line}" _pmo_last REVERSE)
+    if(_pmo_first EQUAL -1 OR NOT _pmo_first EQUAL _pmo_last OR NOT _pmo_au_source IN_LIST _pmo_au_sources)
+      message(FATAL_ERROR "clap-wrapper changed '${_pmo_line}'; review the editor patch in shell/CMakeLists.txt")
+    endif()
+  endforeach()
+  string(REPLACE "${_pmo_closes_editor}" "if (this->_uiIsOpened)" _pmo_au_code "${_pmo_au_code}")
+  string(REPLACE "${_pmo_opens_editor}" "pmo_share_host_lock(_plugin->_plugin, *_mainThreadMutex);\n          ${_pmo_opens_editor}"
+    _pmo_au_code "${_pmo_au_code}")
+  string(REPLACE "${_pmo_tells_dirty}" "${_pmo_tells_dirty}\n    pmo_add_host_undo_point(GetComponentInstance());"
+    _pmo_au_code "${_pmo_au_code}")
+  string(REPLACE "${_pmo_tells_values}" "    if (pmo_host_knows_the_values()) ids.clear();\n${_pmo_tells_values}"
+    _pmo_au_code "${_pmo_au_code}")
+  string(REPLACE "${_pmo_loads_state}" "  const PmoHostLoadsState pmoHostLoadsState;\n${_pmo_loads_state}"
+    _pmo_au_code "${_pmo_au_code}")
+  string(REPLACE "${_pmo_shares_mutex}" "  _mainThreadMutex = std::make_shared<PmoInstanceMutex>(_plugin->_plugin);\n${_pmo_shares_mutex}"
+    _pmo_au_code "${_pmo_au_code}")
+  string(REPLACE "${_pmo_first_include}" "#include \"au_host_undo.h\"\n#include \"au_unlocked_latency.h\"\n${_pmo_first_include}" _pmo_au_code "${_pmo_au_code}")
+  target_include_directories(pm_orchestra_auv2 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  file(CONFIGURE OUTPUT "${_pmo_au_patched}" CONTENT "${_pmo_au_code}" @ONLY)
+  list(REMOVE_ITEM _pmo_au_sources "${_pmo_au_source}")
+  set_target_properties(pm_orchestra_auv2 PROPERTIES SOURCES "${_pmo_au_sources};${_pmo_au_patched};${CMAKE_CURRENT_SOURCE_DIR}/au_host_undo.mm")
+endif()
 
 foreach(_pmo_target pm_orchestra_clap pm_orchestra_vst3 pm_orchestra_auv2 pm_orchestra_standalone)
   if(TARGET ${_pmo_target})

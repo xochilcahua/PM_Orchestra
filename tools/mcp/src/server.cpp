@@ -3,6 +3,8 @@
 
 #include <pmo/analyze/report.h>
 #include <pmo/analyze/wav.h>
+#include <pmo/curve_text.h>
+#include <pmo/param_map.h>
 #include <pmo/patch.h>
 #include <pmo/registry.h>
 #include <pmo/render/render.h>
@@ -207,14 +209,6 @@ std::string unit_name(Unit unit) {
   return "Plain";
 }
 
-std::string taper_name(Taper taper) {
-  switch (taper) {
-    case Taper::Linear: return "Linear";
-    case Taper::Fine: return "Fine";
-  }
-  return "Linear";
-}
-
 Json list_modules_payload() {
   Json modules = Json::array();
   for (const RegistryEntry& entry : Registry::global().entries()) {
@@ -237,7 +231,8 @@ Json list_modules_payload() {
                             {"min", double(param.min)},
                             {"max", double(param.max)},
                             {"default", double(param.def)},
-                            {"taper", taper_name(param.taper)},
+                            {"curve", curve_text(param.curve)},
+                            {"knob_middle", double(param_from_slot(param, 0.5f))},
                             {"options", std::move(options)}});
     }
     modules.push_back({{"type", info.type},

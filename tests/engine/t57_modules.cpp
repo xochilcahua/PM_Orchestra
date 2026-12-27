@@ -16,7 +16,7 @@ struct Probe {
   static constexpr PortInfo outlets[] = {{"out", "Out"}, {"state", "Prepared"}};
   static constexpr const char* mode_options[] = {"First", "Second", "Third"};
   static constexpr ParamInfo params[] = {
-      {"mode", "Mode", 0.0f, 2.0f, 0.0f, Unit::Choice, mode_options, Taper::Linear, true},
+      {"mode", "Mode", 0.0f, 2.0f, 0.0f, Unit::Choice, mode_options, Curve::linear(), true},
       {"gain", "Gain", 0.0f, 2.0f, 1.0f}};
   static constexpr ModuleInfo info = {"t57_probe", "Structural Probe", inlets, outlets, params};
 
@@ -67,7 +67,7 @@ struct SimdProbe {
   static constexpr PortInfo outlets[] = {{"out", "Out"}, {"state", "Prepared"}};
   static constexpr const char* mode_options[] = {"First", "Second", "Third"};
   static constexpr ParamInfo params[] = {
-      {"mode", "Mode", 0.0f, 2.0f, 0.0f, Unit::Choice, mode_options, Taper::Linear, true}};
+      {"mode", "Mode", 0.0f, 2.0f, 0.0f, Unit::Choice, mode_options, Curve::linear(), true}};
   static constexpr ModuleInfo info = {"t57_simd_probe", "SIMD Structural Probe", inlets, outlets, params};
 
   SimdProbe() { live.fetch_add(1, std::memory_order_relaxed); }
@@ -159,7 +159,7 @@ struct TransportProbe {
   static constexpr PortInfo outlets[] = {{"out", "Out"}};
   static constexpr const char* mode_options[] = {"Old", "New"};
   static constexpr ParamInfo params[] = {
-      {"mode", "Mode", 0.0f, 1.0f, 0.0f, Unit::Choice, mode_options, Taper::Linear, true}};
+      {"mode", "Mode", 0.0f, 1.0f, 0.0f, Unit::Choice, mode_options, Curve::linear(), true}};
   static constexpr ModuleInfo info = {"t57_transport", "Transport Probe", {}, outlets, params};
   void prepare(const Setup& setup) {
     prepared_ = size_t(kMode) < setup.structural.size() ? setup.structural[kMode] : 0;
@@ -183,7 +183,7 @@ struct RngProbe {
   static constexpr PortInfo outlets[] = {{"out", "Out"}};
   static constexpr const char* mode_options[] = {"Old", "New"};
   static constexpr ParamInfo params[] = {
-      {"mode", "Mode", 0.0f, 1.0f, 1.0f, Unit::Choice, mode_options, Taper::Linear, true}};
+      {"mode", "Mode", 0.0f, 1.0f, 1.0f, Unit::Choice, mode_options, Curve::linear(), true}};
   static constexpr ModuleInfo info = {"t57_rng", "RNG Probe", {}, outlets, params};
   RngProbe() { live.fetch_add(1, std::memory_order_relaxed); }
   RngProbe(const RngProbe& other) : prepared_(other.prepared_) {

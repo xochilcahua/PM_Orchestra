@@ -68,7 +68,7 @@ TEST_CASE("T16 Inspector at 200% in 800x500 closes, reopens and every Settings a
   REQUIRE(rig.has("settings/app"));
   check_reachable(rig, {"settings/app/host_mode", "settings/app/host_note", "settings/app/mode/seg/0",
                         "settings/app/mode/seg/1", "settings/app/accent", "settings/app/ui_scale",
-                        "settings/app/ui_scale/value", "settings/app/ui_scale/track", "settings/app/mpe",
+                        "settings/app/snap_to_grid", "settings/app/mpe",
                         "settings/app/path", "settings/app/folder_button", "settings/app/version"});
   scroll_to(rig, "settings/app/mode/seg/1");
   rig.h().click("settings/app/mode/seg/1");

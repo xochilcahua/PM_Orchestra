@@ -1,0 +1,1 @@
+Gongs made without any gong: a VCA multiplies two sines, which is ring modulation, and leaves only their sum and their difference. A Modal bell underneath gives them a body.

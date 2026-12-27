@@ -15,10 +15,11 @@ pmo_add_test(lanes test_lanes.cpp)
 pmo_add_test(lanes_filter test_lanes_filter.cpp)
 pmo_add_test(rng test_rng.cpp)
 pmo_add_test(denormals test_denormals.cpp)
+pmo_add_test(bow_solver core/test_bow_solver.cpp)
 pmo_add_test(param_map test_param_map.cpp)
 pmo_add_test(midi_mpe test_midi_mpe.cpp)
 
-foreach(_dsp math delay svf filters adaa halfband lanes golden lane_reset blep)
+foreach(_dsp math delay svf filters adaa halfband lanes golden lane_reset blep rounding u4)
   pmo_add_test(dsp_kit_${_dsp} test_dsp_kit_${_dsp}.cpp)
   set_tests_properties(dsp_kit_${_dsp} PROPERTIES TIMEOUT 900)
 endforeach()
@@ -73,6 +74,7 @@ find_package(Threads REQUIRED)
 add_executable(test_plugin test_plugin.cpp)
 target_link_libraries(test_plugin PRIVATE pmo_shell_impl pmo_core pmo_analyze nlohmann_json::nlohmann_json doctest::doctest t57_modules Threads::Threads ${CMAKE_DL_LIBS})
 target_include_directories(test_plugin PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(test_plugin PRIVATE PMO_VERSION="${PROJECT_VERSION}")
 pmo_link_modules(test_plugin)
 add_test(NAME plugin COMMAND test_plugin)
 set_tests_properties(plugin PROPERTIES TIMEOUT 600)
@@ -82,6 +84,20 @@ target_include_directories(test_plugin_edits PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
 pmo_link_modules(test_plugin_edits)
 add_test(NAME plugin_edits COMMAND test_plugin_edits)
 set_tests_properties(plugin_edits PROPERTIES TIMEOUT 600)
+add_executable(test_plugin_random_changes
+  plugin_random_changes/main.cpp
+  plugin_random_changes/patch_compare.cpp
+  plugin_random_changes/patch_generator.cpp
+  plugin_random_changes/audio_runner.cpp
+  plugin_random_changes/runner.cpp)
+target_link_libraries(test_plugin_random_changes PRIVATE pmo_shell_impl pmo_core nlohmann_json::nlohmann_json Threads::Threads ${CMAKE_DL_LIBS})
+target_include_directories(test_plugin_random_changes PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/shell/gui)
+target_compile_definitions(test_plugin_random_changes PRIVATE
+  PMO_GALLERY_DIR="${CMAKE_SOURCE_DIR}/gallery"
+  PMO_RANDOM_CHANGES_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/plugin_random_changes")
+pmo_link_modules(test_plugin_random_changes)
+add_test(NAME plugin_random_changes COMMAND test_plugin_random_changes)
+set_tests_properties(plugin_random_changes PROPERTIES TIMEOUT 600)
 add_executable(test_plugin_alloc test_plugin_alloc.cpp)
 target_link_libraries(test_plugin_alloc PRIVATE pmo_shell_impl doctest::doctest t57_modules ${CMAKE_DL_LIBS})
 target_include_directories(test_plugin_alloc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -95,6 +111,8 @@ if(APPLE)
     window/window_host.mm
     window/window_test_modules.cpp
     window/t16_window_cases.cpp
+    window/window_input_cases.cpp
+    window/patch_identity_cases.cpp
     window/t16_walkthrough.cpp)
   target_link_libraries(test_plugin_window PRIVATE
     pmo_shell_impl pmo_core pmo_patchbay pmo_controlbay pmo_analyze
@@ -129,7 +147,7 @@ target_compile_definitions(testhost PRIVATE
   PMO_TESTHOST_EXE="$<TARGET_FILE:pmo-testhost>"
   PMO_CLAP_ASSET="${CMAKE_BINARY_DIR}/pm_orchestra_assets/PM Orchestra.clap"
   PMO_TESTHOST_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/testhost/fixtures"
-  PMO_EVIDENCE_DIR="${CMAKE_SOURCE_DIR}/evidence/48")
+  PMO_EVIDENCE_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/48")
 add_test(NAME testhost COMMAND testhost)
 set_tests_properties(testhost PROPERTIES TIMEOUT 600)
 if(TARGET pm_orchestra_clap)
@@ -164,6 +182,7 @@ target_compile_definitions(test_modetable PRIVATE PMO_MODETABLE_DIR="${CMAKE_SOU
 pmo_add_t9_test(patch_json patch/test_patch_json.cpp)
 pmo_add_t9_test(patch_json_edge patch/test_patch_edge.cpp)
 pmo_add_t9_test(patch_fields patch/test_patch_fields.cpp)
+pmo_link_modules(test_patch_fields)
 target_compile_definitions(test_patch_json PRIVATE
   PMO_PATCH_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/patch/fixtures")
 target_compile_definitions(test_patch_fields PRIVATE
@@ -200,7 +219,36 @@ target_compile_definitions(test_module_modal PRIVATE PMO_MODETABLE_DIR="${CMAKE_
 target_link_libraries(test_module_modal PRIVATE pmo_modules_modal pmo_modules_note_in pmo_modules_strike pmo_modules_voice_mix)
 target_compile_definitions(t15_evidence_modal PRIVATE PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables")
 target_link_libraries(test_module_wavetable PRIVATE pmo_modules_wavetable)
+foreach(_m curve sequencer segments expression)
+  target_link_libraries(test_module_${_m} PRIVATE pmo_modules_${_m})
+  target_link_libraries(t15_evidence_${_m} PRIVATE pmo_modules_${_m})
+endforeach()
 target_link_libraries(t15_evidence_wavetable PRIVATE pmo_modules_wavetable)
+target_link_libraries(test_module_string PRIVATE pmo_modules_string Threads::Threads)
+target_link_libraries(t15_evidence_string PRIVATE pmo_modules_string Threads::Threads)
+target_sources(test_module_string PRIVATE modules/test_string_extended.cpp
+  modules/test_string_audit.cpp modules/test_string_energy.cpp modules/test_string_quality.cpp
+  modules/test_string_ticks.cpp modules/test_string_edges.cpp
+  modules/test_string_buzz.cpp modules/test_string_bow.cpp)
+add_executable(test_module_string_tuning modules/test_string_tuning.cpp)
+target_link_libraries(test_module_string_tuning PRIVATE pmo_core pmo_analyze pmo_modules_string pmo_testing nlohmann_json::nlohmann_json doctest::doctest Threads::Threads)
+target_include_directories(test_module_string_tuning PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_test(NAME module.string_tuning COMMAND test_module_string_tuning)
+set_tests_properties(module.string_tuning PROPERTIES TIMEOUT 300 RUN_SERIAL TRUE)
+add_executable(test_string_changes modules/test_string_changes.cpp)
+target_link_libraries(test_string_changes PRIVATE pmo_core pmo_analyze pmo_modules_string pmo_testing nlohmann_json::nlohmann_json doctest::doctest Threads::Threads)
+target_include_directories(test_string_changes PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_test(NAME module.string_changes COMMAND test_string_changes)
+set_tests_properties(module.string_changes PROPERTIES TIMEOUT 120 RUN_SERIAL TRUE)
+add_executable(t35_search_string modules/search_string.cpp)
+target_link_libraries(t35_search_string PRIVATE pmo_core pmo_testing nlohmann_json::nlohmann_json Threads::Threads)
+target_include_directories(t35_search_string PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_executable(t15_evidence_string_part4 modules/evidence_string_part4.cpp)
+target_link_libraries(t15_evidence_string_part4 PRIVATE pmo_core pmo_analyze pmo_testing nlohmann_json::nlohmann_json)
+target_include_directories(t15_evidence_string_part4 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
+add_executable(t15_evidence_string_bow modules/evidence_string_bow.cpp)
+target_link_libraries(t15_evidence_string_bow PRIVATE pmo_core pmo_analyze pmo_modules_string pmo_testing nlohmann_json::nlohmann_json Threads::Threads)
+target_include_directories(t15_evidence_string_bow PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/../modules)
 target_compile_definitions(test_module_wavetable PRIVATE PMO_MAKE_WAVETABLES_EXE="$<TARGET_FILE:pmo-make-wavetables>")
 add_dependencies(test_module_wavetable pmo-make-wavetables)
 add_library(pmo_wavetable_reference STATIC support/wavetable_reference.cpp)
@@ -258,6 +306,17 @@ target_link_libraries(test_palette_groups PRIVATE pmo_patchbay doctest::doctest)
 pmo_link_modules(test_palette_groups)
 add_test(NAME palette_groups COMMAND test_palette_groups)
 set_tests_properties(palette_groups PROPERTIES TIMEOUT 120)
+
+add_executable(test_knob_curves ui/test_knob_curves.cpp)
+target_link_libraries(test_knob_curves PRIVATE pmo_patchbay pmo_controlbay doctest::doctest)
+pmo_link_modules(test_knob_curves)
+add_test(NAME knob_curves COMMAND test_knob_curves)
+set_tests_properties(knob_curves PROPERTIES TIMEOUT 120)
+
+add_executable(test_live_pictures ui/test_live_pictures.cpp)
+target_link_libraries(test_live_pictures PRIVATE pmo_meter doctest::doctest)
+add_test(NAME live_pictures COMMAND test_live_pictures)
+set_tests_properties(live_pictures PROPERTIES TIMEOUT 120)
 add_executable(pmo_make_ui_fixtures ui/make_fixtures.cpp ui/ui_test_modules.cpp)
 target_link_libraries(pmo_make_ui_fixtures PRIVATE pmo_patchbay)
 add_executable(test_meter ui/test_meter.cpp)
@@ -309,6 +368,42 @@ target_compile_definitions(test_wavetable_picker PRIVATE
   PMO_WAVETABLE_OUT_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/43")
 add_test(NAME wavetable_picker COMMAND test_wavetable_picker)
 set_tests_properties(wavetable_picker PROPERTIES TIMEOUT 600)
+
+add_executable(test_curve_edit ui/editors/test_curve_edit.cpp)
+target_link_libraries(test_curve_edit PRIVATE pmo_curve_edit pmo_patchbay doctest::doctest)
+pmo_link_modules(test_curve_edit)
+target_include_directories(test_curve_edit PRIVATE ${CMAKE_SOURCE_DIR}/modules)
+add_test(NAME curve_edit COMMAND test_curve_edit)
+set_tests_properties(curve_edit PROPERTIES TIMEOUT 300)
+
+add_executable(test_segments_editor ui/editors/test_segments_editor.cpp)
+target_link_libraries(test_segments_editor PRIVATE pmo_segments_editor pmo_patchbay doctest::doctest)
+pmo_link_modules(test_segments_editor)
+target_include_directories(test_segments_editor PRIVATE ${CMAKE_SOURCE_DIR}/modules)
+add_test(NAME segments_editor COMMAND test_segments_editor)
+set_tests_properties(segments_editor PROPERTIES TIMEOUT 300)
+
+add_executable(test_sequencer_editor
+  ui/editors/test_sequencer_editor.cpp
+  ${CMAKE_SOURCE_DIR}/shell/ui/sequencer/sequencer_editor.cpp)
+target_link_libraries(test_sequencer_editor PRIVATE pmo_patchbay doctest::doctest)
+pmo_link_modules(test_sequencer_editor)
+target_include_directories(test_sequencer_editor PRIVATE
+  ${CMAKE_SOURCE_DIR}/shell/ui
+  ${CMAKE_SOURCE_DIR}/modules)
+add_test(NAME sequencer_editor COMMAND test_sequencer_editor)
+set_tests_properties(sequencer_editor PROPERTIES TIMEOUT 300)
+
+add_executable(test_expression_editor
+  ui/editors/test_expression_editor.cpp
+  ${CMAKE_SOURCE_DIR}/shell/ui/expression/expression_editor.cpp)
+target_link_libraries(test_expression_editor PRIVATE pmo_patchbay doctest::doctest)
+pmo_link_modules(test_expression_editor)
+target_include_directories(test_expression_editor PRIVATE
+  ${CMAKE_SOURCE_DIR}/shell/ui
+  ${CMAKE_SOURCE_DIR}/modules)
+add_test(NAME expression_editor COMMAND test_expression_editor)
+set_tests_properties(expression_editor PROPERTIES TIMEOUT 300)
 
 add_executable(test_module_conformance modules/test_conformance.cpp)
 target_link_libraries(test_module_conformance PRIVATE pmo_core pmo_analyze pmo_modules pmo_testing nlohmann_json::nlohmann_json doctest::doctest)
@@ -362,8 +457,12 @@ set_tests_properties(third_party_audit PROPERTIES WORKING_DIRECTORY ${CMAKE_SOUR
 add_test(NAME third_party_audit_test COMMAND ${Python3_EXECUTABLE}
   ${CMAKE_CURRENT_SOURCE_DIR}/third_party_audit_test.py ${CMAKE_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
 set_tests_properties(third_party_audit_test PROPERTIES TIMEOUT 120)
+add_test(NAME module_icons_check COMMAND ${Python3_EXECUTABLE}
+  ${CMAKE_SOURCE_DIR}/scripts/generate_module_icons.py --check)
+set_tests_properties(module_icons_check PROPERTIES WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 
 add_subdirectory(mcp)
+add_subdirectory(window_real)
 
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 add_executable(test_gallery gallery/test_gallery.cpp)
@@ -408,7 +507,7 @@ add_test(NAME tad_theme COMMAND test_tad_theme)
 set_tests_properties(tad_theme PROPERTIES TIMEOUT 600)
 
 get_property(_pmo_ui_targets GLOBAL PROPERTY PMO_UI_TARGETS)
-foreach(_ticket IN ITEMS T2a T2b T3 T4a T4b T5 T6a T6b T7 T8 T9a T10 T9b T11 T12 T13 T14a T14b T15 T16 T17)
+foreach(_ticket IN ITEMS T2a T2b T3 T4a T4b T5 T6a T6b T7 T8 T9a T10 T9b T11 T12 T13 T14a T14b T15 T16 T17 T18 V11canvas)
   file(GLOB _ticket_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ui/${_ticket}/*.cpp")
   if(_ticket_sources)
     add_executable(test_ui_${_ticket} ${_ticket_sources})
@@ -423,6 +522,7 @@ foreach(_ticket IN ITEMS T2a T2b T3 T4a T4b T5 T6a T6b T7 T8 T9a T10 T9b T11 T12
       PMO_EVIDENCE_DIR="${CMAKE_CURRENT_BINARY_DIR}/evidence/${_ticket}"
       PMO_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/ui/${_ticket}/fixtures"
       PMO_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+      PMO_VERSION="${PROJECT_VERSION}"
       PMO_MODETABLE_DIR="${CMAKE_SOURCE_DIR}/core/modetable/tables"
       PMO_ANALYZE_EXE="$<TARGET_FILE:pmo-analyze>"
       PMO_RENDER_EXE="$<TARGET_FILE:pmo-render>"
@@ -432,21 +532,63 @@ foreach(_ticket IN ITEMS T2a T2b T3 T4a T4b T5 T6a T6b T7 T8 T9a T10 T9b T11 T12
   endif()
 endforeach()
 
-foreach(_ticket T4a T4b T5 T6a T6b T7 T9a T9b T10 T16 T17)
+foreach(_ticket T4a T4b T5 T6a T6b T7 T8 T9a T9b T10 T11 T12 T13 T14a T14b T15 T16 T17 T18 V11canvas)
   if(TARGET test_ui_${_ticket})
     pmo_link_modules(test_ui_${_ticket})
     target_include_directories(test_ui_${_ticket} PRIVATE ${CMAKE_SOURCE_DIR}/modules)
   endif()
 endforeach()
 
+foreach(_ticket T11 T12)
+  if(TARGET test_ui_${_ticket})
+    target_compile_definitions(test_ui_${_ticket} PRIVATE PMO_GALLERY_DIR="${CMAKE_SOURCE_DIR}/gallery")
+  endif()
+endforeach()
+
 if(TARGET test_ui_T17)
   target_sources(test_ui_T17 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui/v14_patchbay.cpp)
   target_include_directories(test_ui_T17 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui)
+  target_link_libraries(test_ui_T17 PRIVATE pmo_library pmo_file_panel)
+endif()
+
+if(TARGET test_ui_T15)
+  target_sources(test_ui_T15 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui/v14_patchbay.cpp
+    ${CMAKE_SOURCE_DIR}/shell/gui/laptop_keys.cpp)
+  target_include_directories(test_ui_T15 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui ${CMAKE_CURRENT_SOURCE_DIR}/ui/T17
+                             ${CMAKE_CURRENT_SOURCE_DIR}/ui/T18)
+  target_link_libraries(test_ui_T15 PRIVATE pmo_library pmo_file_panel)
+endif()
+
+if(TARGET test_ui_T18)
+  target_sources(test_ui_T18 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui/v14_patchbay.cpp)
+  target_include_directories(test_ui_T18 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui ${CMAKE_CURRENT_SOURCE_DIR}/ui/T17)
+  target_link_libraries(test_ui_T18 PRIVATE pmo_library pmo_file_panel)
+  target_compile_definitions(test_ui_T18 PRIVATE PMO_T17_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/ui/T17/fixtures"
+                             PMO_GALLERY_DIR="${CMAKE_SOURCE_DIR}/gallery")
+endif()
+
+foreach(_ticket T13 T14a T14b)
+  if(TARGET test_ui_${_ticket})
+    target_sources(test_ui_${_ticket} PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui/v14_patchbay.cpp)
+    target_include_directories(test_ui_${_ticket} PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui
+      ${CMAKE_CURRENT_SOURCE_DIR}/ui/T17 ${CMAKE_CURRENT_SOURCE_DIR}/ui/T18 ${CMAKE_CURRENT_SOURCE_DIR}/ui/T13)
+    target_link_libraries(test_ui_${_ticket} PRIVATE pmo_library pmo_file_panel)
+  endif()
+endforeach()
+
+if(TARGET test_ui_V11canvas)
+  target_sources(test_ui_V11canvas PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui/v14_patchbay.cpp)
+  target_include_directories(test_ui_V11canvas PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui
+                             ${CMAKE_CURRENT_SOURCE_DIR}/ui/T17 ${CMAKE_CURRENT_SOURCE_DIR}/ui/T18)
+  target_link_libraries(test_ui_V11canvas PRIVATE pmo_library pmo_file_panel)
+  target_compile_definitions(test_ui_V11canvas PRIVATE PMO_GALLERY_DIR="${CMAKE_SOURCE_DIR}/gallery"
+    PMO_T5_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/ui/T5/fixtures")
 endif()
 
 if(TARGET test_ui_T16)
   target_sources(test_ui_T16 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui/v14_patchbay.cpp)
   target_include_directories(test_ui_T16 PRIVATE ${CMAKE_SOURCE_DIR}/shell/gui)
+  target_link_libraries(test_ui_T16 PRIVATE pmo_library pmo_file_panel)
 endif()
 
 function(pmo_isolate_settings target)
@@ -457,9 +599,15 @@ function(pmo_isolate_settings target)
 endfunction()
 
 foreach(_target test_plugin test_plugin_edits test_plugin_alloc test_standalone_audio_midi_host test_shell_entry
-                 test_plugin_window testhost test_live_mcp)
+                 test_plugin_window testhost test_live_mcp test_cc_in_engine)
   pmo_isolate_settings(${_target})
 endforeach()
-foreach(_ticket T2a T2b T3 T4a T4b T5 T6a T6b T7 T8 T9a T10 T9b T11 T12 T13 T14a T14b T15 T16 T17)
+foreach(_ticket T2a T2b T3 T4a T4b T5 T6a T6b T7 T8 T9a T10 T9b T11 T12 T13 T14a T14b T15 T16 T17 T18 V11canvas)
   pmo_isolate_settings(test_ui_${_ticket})
 endforeach()
+
+if(APPLE AND TARGET pm_orchestra_all)
+  add_test(NAME bundle_versions COMMAND ${CMAKE_COMMAND}
+    -DSOURCE_DIR=${CMAKE_SOURCE_DIR} -DASSETS_DIR=${CMAKE_BINARY_DIR}/pm_orchestra_assets
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/check_versions.cmake)
+endif()

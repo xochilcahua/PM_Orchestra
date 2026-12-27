@@ -32,7 +32,7 @@ std::function<float(uint32_t, float, float, float, const Theme&, const FontSet&)
     spec.draw_value = [&editor, history, toast, module, allowed, bypassed, &theme,
                        &fonts](const gui::Rect& value) {
       bool checked = bypassed;
-      if (draw_checkbox("inspector/bypass/check", value, "BYPASS (D)", &checked, theme, fonts, !allowed)) {
+      if (draw_checkbox("inspector/bypass/check", value, "BYPASS (B)", &checked, theme, fonts, !allowed)) {
         const BypassToggle result = toggle_bypass(editor, history, {module});
         if (result.changed && toast) toast(result.message);
       }

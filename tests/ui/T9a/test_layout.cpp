@@ -89,7 +89,7 @@ void check_layout_invariants(Rig& rig, const ControlBayLayout& l, int expected_c
   CHECK(l.stage.y0 == doctest::Approx(rig.app().stage_rect(float(rig.width()), float(rig.height()), rig.theme()).y0));
   CHECK(l.stage.x1 == doctest::Approx(rig.app().stage_rect(float(rig.width()), float(rig.height()), rig.theme()).x1));
   CHECK(l.stage.y1 == doctest::Approx(rig.app().stage_rect(float(rig.width()), float(rig.height()), rig.theme()).y1));
-  const float right_inset = l.inspector_open ? 300.0f : 24.0f;
+  const float right_inset = l.inspector_open ? 320.0f : 52.0f;
   const float bottom = float(rig.height()) - 19.0f;
   CHECK(l.deck_boxed == (expected != ControlBayLayoutKind::Empty && expected != ControlBayLayoutKind::Minimal));
   CHECK(l.deck_height > 0.0f);
@@ -276,7 +276,7 @@ TEST_CASE("T9a long names never overflow or overlap in every layout at both size
 
 TEST_CASE("T9a layout geometry matches the prototype CSS rectangles") {
   {
-    Rig rig(1344, 756);
+    Rig rig(1364, 756);
     reset_rig(rig);
     build_four(rig.ed());
     rig.reload();
@@ -303,14 +303,14 @@ TEST_CASE("T9a layout geometry matches the prototype CSS rectangles") {
     REQUIRE(m0->items.size() == 1);
     const ControlBayItemLayout& first = l.items[size_t(m0->items[0])];
     CHECK(first.slot_text == "00");
-    CHECK(first.cell.w() == doctest::Approx(55.0f).epsilon(0.02));
-    CHECK(first.cell.h() == doctest::Approx(88.0f).epsilon(0.02));
+    CHECK(first.cell.w() == doctest::Approx(132.0f).epsilon(0.02));
+    CHECK(first.cell.h() == doctest::Approx(165.0f).epsilon(0.02));
     CHECK(first.cell.cx() == doctest::Approx(m0->body.cx()).epsilon(0.01));
     CHECK(first.cell.cy() == doctest::Approx(m0->body.cy()).epsilon(0.01));
     CHECK(l.items[size_t(m3->items[0])].slot_text == "63");
   }
   {
-    Rig rig(800, 500);
+    Rig rig(820, 500);
     reset_rig(rig);
     build_four(rig.ed());
     rig.reload();
@@ -328,7 +328,7 @@ TEST_CASE("T9a layout geometry matches the prototype CSS rectangles") {
     CHECK(l.scrollable);
   }
   {
-    Rig rig(1344, 756);
+    Rig rig(1364, 756);
     reset_rig(rig);
     build_five(rig.ed());
     rig.reload();
@@ -336,15 +336,15 @@ TEST_CASE("T9a layout geometry matches the prototype CSS rectangles") {
     REQUIRE(l.kind == ControlBayLayoutKind::Grid);
     check_near(l.content, {24.0f, 63.0f, 1044.0f, 625.0f});
     REQUIRE(l.boxes.size() == 5);
-    check_near(l.boxes[0].rect, {24.0f, 63.0f, 264.0f, 334.0f});
-    check_near(l.boxes[1].rect, {284.0f, 63.0f, 524.0f, 334.0f});
-    check_near(l.boxes[2].rect, {544.0f, 63.0f, 784.0f, 334.0f});
-    check_near(l.boxes[3].rect, {804.0f, 63.0f, 1044.0f, 334.0f});
-    check_near(l.boxes[4].rect, {24.0f, 354.0f, 264.0f, 625.0f});
+    check_near(l.boxes[0].rect, {24.0f, 63.0f, 350.7f, 334.0f});
+    check_near(l.boxes[1].rect, {370.7f, 63.0f, 697.3f, 334.0f});
+    check_near(l.boxes[2].rect, {717.3f, 63.0f, 1044.0f, 334.0f});
+    check_near(l.boxes[3].rect, {24.0f, 354.0f, 524.0f, 625.0f});
+    check_near(l.boxes[4].rect, {544.0f, 354.0f, 1044.0f, 625.0f});
     CHECK_FALSE(l.scrollable);
   }
   {
-    Rig rig(800, 500);
+    Rig rig(820, 500);
     reset_rig(rig);
     build_five(rig.ed());
     rig.reload();
@@ -356,12 +356,12 @@ TEST_CASE("T9a layout geometry matches the prototype CSS rectangles") {
     check_near(l.boxes[1].rect, {272.0f, 63.0f, 500.0f, 239.0f});
     check_near(l.boxes[2].rect, {24.0f, 259.0f, 252.0f, 435.0f});
     check_near(l.boxes[3].rect, {272.0f, 259.0f, 500.0f, 435.0f});
-    check_near(l.boxes[4].rect, {24.0f, 455.0f, 252.0f, 631.0f});
+    check_near(l.boxes[4].rect, {24.0f, 455.0f, 500.0f, 631.0f});
     CHECK(l.scrollable);
     CHECK(l.content_height == doctest::Approx(568.0f).epsilon(0.01));
   }
   {
-    Rig rig(1344, 756);
+    Rig rig(1364, 756);
     reset_rig(rig);
     build_one(rig.ed());
     rig.reload();
@@ -370,17 +370,17 @@ TEST_CASE("T9a layout geometry matches the prototype CSS rectangles") {
     check_near(l.content, {24.0f, 63.0f, 1044.0f, 666.0f});
     REQUIRE(l.minimal_columns.size() == 1);
     const ControlBayMinimalColumn& col = l.minimal_columns[0];
-    check_near({col.rect.x0, 0.0f, col.rect.x1, 0.0f}, {36.0f, 0.0f, 304.92f, 0.0f}, 2.0f);
+    check_near({col.rect.x0, 0.0f, col.rect.x1, 0.0f}, {36.0f, 0.0f, 524.0f, 0.0f}, 2.0f);
     CHECK(col.rect.cy() == doctest::Approx(l.content.cy()).epsilon(0.01));
     REQUIRE(col.items.size() == 1);
     const ControlBayItemLayout& item = l.items[size_t(col.items[0])];
     CHECK(item.cell.h() == doctest::Approx(113.0f).epsilon(0.02));
     CHECK(item.cell.cx() == doctest::Approx(col.rect.cx()).epsilon(0.01));
-    check_near({l.glyph.cell.x0, 0.0f, l.glyph.cell.x1, 0.0f}, {324.92f, 0.0f, 743.08f, 0.0f}, 2.0f);
-    CHECK(l.glyph.cell.cx() == doctest::Approx(l.content.cx()).epsilon(0.01));
+    check_near({l.glyph.cell.x0, 0.0f, l.glyph.cell.x1, 0.0f}, {544.0f, 0.0f, 1032.0f, 0.0f}, 2.0f);
+    CHECK(l.glyph.cell.w() == doctest::Approx(col.rect.w()));
   }
   {
-    Rig rig(800, 500);
+    Rig rig(820, 500);
     reset_rig(rig);
     build_one(rig.ed());
     rig.reload();
@@ -389,15 +389,15 @@ TEST_CASE("T9a layout geometry matches the prototype CSS rectangles") {
     check_near(l.content, {24.0f, 63.0f, 500.0f, 359.5f});
     REQUIRE(l.minimal_columns.size() == 1);
     const ControlBayMinimalColumn& col = l.minimal_columns[0];
-    check_near({col.rect.x0, 0.0f, col.rect.x1, 0.0f}, {30.0f, 0.0f, 190.0f, 0.0f}, 1.0f);
-    check_near({l.glyph.cell.x0, 0.0f, l.glyph.cell.x1, 0.0f}, {202.0f, 0.0f, 322.0f, 0.0f}, 1.0f);
+    check_near({col.rect.x0, 0.0f, col.rect.x1, 0.0f}, {30.0f, 0.0f, 256.0f, 0.0f}, 1.0f);
+    check_near({l.glyph.cell.x0, 0.0f, l.glyph.cell.x1, 0.0f}, {268.0f, 0.0f, 494.0f, 0.0f}, 1.0f);
     REQUIRE(col.items.size() == 1);
     const ControlBayItemLayout& item = l.items[size_t(col.items[0])];
     CHECK(item.cell.w() == doctest::Approx(66.0f).epsilon(0.02));
     CHECK(item.cell.h() == doctest::Approx(99.0f).epsilon(0.02));
   }
   {
-    Rig rig(1344, 756);
+    Rig rig(1364, 756);
     reset_rig(rig);
     build_sixtyfour(rig.ed());
     rig.reload();
@@ -413,7 +413,7 @@ TEST_CASE("T9a layout geometry matches the prototype CSS rectangles") {
     CHECK(l.scrollable);
   }
   {
-    Rig rig(800, 500);
+    Rig rig(820, 500);
     reset_rig(rig);
     build_sixtyfour(rig.ed());
     rig.reload();

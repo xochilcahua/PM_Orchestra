@@ -73,15 +73,15 @@ struct StrikeInfo {
   enum Model { kMallet, kPluck, kBurst };
   enum Param { kModel, kHardness, kVelocityToHardness, kLength, kLevel };
   enum Out { kOut };
-  static constexpr PortInfo inlets[] = {{"gate", "Gate"}, {"velocity", "Velocity"}};
+  static constexpr PortInfo inlets[] = {{"gate", "Gate"}, {"velocity", "Velocity", -1, true}};
   static constexpr PortInfo outlets[] = {{"out", "Out"}};
   static constexpr const char* model_options[] = {"Mallet", "Pluck", "Burst"};
   static constexpr ParamInfo params[] = {
       {"model", "Model", 0.0f, 2.0f, 0.0f, Unit::Choice, model_options},
-      {"hardness", "Hardness", kHardnessMin, kHardnessMax, 69.0f, Unit::Semitones, {}, Taper::Fine},
+      {"hardness", "Hardness", kHardnessMin, kHardnessMax, 69.0f, Unit::Semitones, {}},
       {"velocity_to_hardness", "Velocity to Hardness", 0.0f, 4.0f, 0.0f, Unit::Plain},
-      {"length", "Length", kLengthMin, kLengthMax, 0.01f, Unit::Seconds, {}, Taper::Fine},
-      {"level", "Level", 0.0f, 2.0f, 1.0f, Unit::Plain}};
+      {"length", "Length", kLengthMin, kLengthMax, 0.01f, Unit::Seconds, {}, Curve::middle(0.005f)},
+      {"level", "Level", 0.0f, 2.0f, 1.0f, Unit::Plain, {}, Curve::middle(0.5f)}};
 };
 
 struct StrikeState {

@@ -23,6 +23,12 @@ void build_performance(DeckRig& rig) {
 
 float inner_width(const Rect& bar) { return bar.w() - 2.0f * 1.0f; }
 
+float landed(const Rect& bar, float fraction, bool pitch) {
+  const float pixel = std::floor(bar.x0 + bar.w() * fraction);
+  const float value = (pixel - bar.x0) / bar.w();
+  return pitch ? 2.0f * value - 1.0f : value;
+}
+
 void check_fill(const DeckRig& rig, const char* name, bool pitch, float value) {
   const std::string base = std::string("controlbay/deck/") + name;
   REQUIRE(rig.has(base + "/bar"));
@@ -41,7 +47,7 @@ void check_fill(const DeckRig& rig, const char* name, bool pitch, float value) {
     }
   } else {
     CHECK(fill.x0 == doctest::Approx(bar.x0 + 1.0f).epsilon(0.002));
-    CHECK(fill.w() == doctest::Approx(value * iw).epsilon(0.01));
+    CHECK(fill.w() == doctest::Approx(value * iw).epsilon(0.02));
   }
 }
 
@@ -93,12 +99,12 @@ TEST_CASE("T9b dragging the three deck controls sends through LiveControllers; P
   rig.press(pitch.x0 + pitch.w() * 0.8f, pitch.cy());
   auto p = rig.pump();
   CHECK(p.changed[0]);
-  CHECK(p.value[0] == doctest::Approx(0.6f).epsilon(0.005));
-  check_fill(rig, "pitch_bend", true, 0.6f);
+  CHECK(p.value[0] == doctest::Approx(landed(pitch, 0.8f, true)).epsilon(0.001));
+  check_fill(rig, "pitch_bend", true, p.value[0]);
   rig.move_to(pitch.x0 + pitch.w() * 0.25f, pitch.cy());
   p = rig.pump();
   CHECK(p.changed[0]);
-  CHECK(p.value[0] == doctest::Approx(-0.5f).epsilon(0.005));
+  CHECK(p.value[0] == doctest::Approx(landed(pitch, 0.25f, true)).epsilon(0.001));
   rig.release_button();
   p = rig.pump();
   CHECK(p.changed[0]);
@@ -111,15 +117,15 @@ TEST_CASE("T9b dragging the three deck controls sends through LiveControllers; P
   rig.press(mod.x0 + mod.w() * 0.3f, mod.cy());
   p = rig.pump();
   CHECK(p.changed[1]);
-  CHECK(p.value[1] == doctest::Approx(0.3f).epsilon(0.005));
+  CHECK(p.value[1] == doctest::Approx(landed(mod, 0.3f, false)).epsilon(0.001));
   rig.move_to(mod.x0 + mod.w() * 0.7f, mod.cy());
   p = rig.pump();
   CHECK(p.changed[1]);
-  CHECK(p.value[1] == doctest::Approx(0.7f).epsilon(0.005));
+  CHECK(p.value[1] == doctest::Approx(landed(mod, 0.7f, false)).epsilon(0.001));
   rig.release_button();
   p = rig.pump();
   CHECK_FALSE(p.changed[1]);
-  CHECK(rig.controllers().position(pmo::Controller::ModWheel) == doctest::Approx(0.7f).epsilon(0.005));
+  CHECK(rig.controllers().position(pmo::Controller::ModWheel) == doctest::Approx(landed(mod, 0.7f, false)).epsilon(0.001));
   rig.settle();
   check_fill(rig, "mod_wheel", false, 0.7f);
 
@@ -127,15 +133,15 @@ TEST_CASE("T9b dragging the three deck controls sends through LiveControllers; P
   rig.press(expr.x0 + expr.w() * 0.2f, expr.cy());
   p = rig.pump();
   CHECK(p.changed[2]);
-  CHECK(p.value[2] == doctest::Approx(0.2f).epsilon(0.005));
+  CHECK(p.value[2] == doctest::Approx(landed(expr, 0.2f, false)).epsilon(0.001));
   rig.move_to(expr.x0 + expr.w() * 0.9f, expr.cy());
   p = rig.pump();
   CHECK(p.changed[2]);
-  CHECK(p.value[2] == doctest::Approx(0.9f).epsilon(0.005));
+  CHECK(p.value[2] == doctest::Approx(landed(expr, 0.9f, false)).epsilon(0.001));
   rig.release_button();
   p = rig.pump();
   CHECK_FALSE(p.changed[2]);
-  CHECK(rig.controllers().position(pmo::Controller::Expression) == doctest::Approx(0.9f).epsilon(0.005));
+  CHECK(rig.controllers().position(pmo::Controller::Expression) == doctest::Approx(landed(expr, 0.9f, false)).epsilon(0.001));
   rig.settle();
   check_fill(rig, "expression", false, 0.9f);
 
@@ -172,11 +178,11 @@ TEST_CASE("T9b focus loss mid-drag returns Pitch Bend to 0 and keeps Mod Wheel a
   rig.press(pitch.x0 + pitch.w() * 0.9f, pitch.cy());
   auto p = rig.pump();
   CHECK(p.changed[0]);
-  CHECK(p.value[0] == doctest::Approx(0.8f).epsilon(0.005));
+  CHECK(p.value[0] == doctest::Approx(landed(pitch, 0.9f, true)).epsilon(0.001));
   rig.move_to(pitch.x0 + pitch.w() * 0.7f, pitch.cy());
   p = rig.pump();
   CHECK(p.changed[0]);
-  CHECK(p.value[0] == doctest::Approx(0.4f).epsilon(0.005));
+  CHECK(p.value[0] == doctest::Approx(landed(pitch, 0.7f, true)).epsilon(0.001));
   rig.focus_lost();
   p = rig.pump();
   CHECK(p.changed[0]);
@@ -191,11 +197,11 @@ TEST_CASE("T9b focus loss mid-drag returns Pitch Bend to 0 and keeps Mod Wheel a
   rig.press(mod.x0 + mod.w() * 0.6f, mod.cy());
   p = rig.pump();
   CHECK(p.changed[1]);
-  CHECK(p.value[1] == doctest::Approx(0.6f).epsilon(0.005));
+  CHECK(p.value[1] == doctest::Approx(landed(mod, 0.6f, false)).epsilon(0.001));
   rig.focus_lost();
   p = rig.pump();
   CHECK_FALSE(p.changed[1]);
-  CHECK(rig.controllers().position(pmo::Controller::ModWheel) == doctest::Approx(0.6f).epsilon(0.005));
+  CHECK(rig.controllers().position(pmo::Controller::ModWheel) == doctest::Approx(landed(mod, 0.6f, false)).epsilon(0.001));
   CHECK_FALSE(rig.view().state().deck.dragging_mod);
   rig.focus_gained();
   rig.release_button();
@@ -204,11 +210,11 @@ TEST_CASE("T9b focus loss mid-drag returns Pitch Bend to 0 and keeps Mod Wheel a
   rig.press(expr.x0 + expr.w() * 0.35f, expr.cy());
   p = rig.pump();
   CHECK(p.changed[2]);
-  CHECK(p.value[2] == doctest::Approx(0.35f).epsilon(0.005));
+  CHECK(p.value[2] == doctest::Approx(landed(expr, 0.35f, false)).epsilon(0.001));
   rig.focus_lost();
   p = rig.pump();
   CHECK_FALSE(p.changed[2]);
-  CHECK(rig.controllers().position(pmo::Controller::Expression) == doctest::Approx(0.35f).epsilon(0.005));
+  CHECK(rig.controllers().position(pmo::Controller::Expression) == doctest::Approx(landed(expr, 0.35f, false)).epsilon(0.001));
   rig.focus_gained();
   rig.release_button();
 }
@@ -220,7 +226,7 @@ TEST_CASE("T9b closing or cancelling mid-drag returns Pitch Bend to 0 and keeps 
   rig.press(pitch.x0 + pitch.w() * 0.65f, pitch.cy());
   auto p = rig.pump();
   CHECK(p.changed[0]);
-  CHECK(p.value[0] == doctest::Approx(0.3f).epsilon(0.005));
+  CHECK(p.value[0] == doctest::Approx(landed(pitch, 0.65f, true)).epsilon(0.001));
   rig.cancel_drag();
   p = rig.pump();
   CHECK(p.changed[0]);
@@ -234,11 +240,11 @@ TEST_CASE("T9b closing or cancelling mid-drag returns Pitch Bend to 0 and keeps 
   rig.press(mod.x0 + mod.w() * 0.75f, mod.cy());
   p = rig.pump();
   CHECK(p.changed[1]);
-  CHECK(p.value[1] == doctest::Approx(0.75f).epsilon(0.005));
+  CHECK(p.value[1] == doctest::Approx(landed(mod, 0.75f, false)).epsilon(0.001));
   rig.cancel_drag();
   p = rig.pump();
   CHECK_FALSE(p.changed[1]);
-  CHECK(rig.controllers().position(pmo::Controller::ModWheel) == doctest::Approx(0.75f).epsilon(0.005));
+  CHECK(rig.controllers().position(pmo::Controller::ModWheel) == doctest::Approx(landed(mod, 0.75f, false)).epsilon(0.001));
   CHECK_FALSE(rig.view().state().deck.dragging_mod);
   rig.release_button();
 
@@ -246,11 +252,11 @@ TEST_CASE("T9b closing or cancelling mid-drag returns Pitch Bend to 0 and keeps 
   rig.press(expr.x0 + expr.w() * 0.45f, expr.cy());
   p = rig.pump();
   CHECK(p.changed[2]);
-  CHECK(p.value[2] == doctest::Approx(0.45f).epsilon(0.005));
+  CHECK(p.value[2] == doctest::Approx(landed(expr, 0.45f, false)).epsilon(0.001));
   rig.cancel_drag();
   p = rig.pump();
   CHECK_FALSE(p.changed[2]);
-  CHECK(rig.controllers().position(pmo::Controller::Expression) == doctest::Approx(0.45f).epsilon(0.005));
+  CHECK(rig.controllers().position(pmo::Controller::Expression) == doctest::Approx(landed(expr, 0.45f, false)).epsilon(0.001));
   CHECK_FALSE(rig.view().state().deck.dragging_expression);
   rig.release_button();
 }

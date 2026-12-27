@@ -1,0 +1,1 @@
+Hold a note to start a self-running Euclidean melody built with Clock, Rhythm, Divider, Random, Quantizer, Gate Length and Pan. A swung Clock drives a 5-of-16 Rhythm while Divider resets an eight-step Random pattern locked to C minor pentatonic, Gate Length shapes each pluck, and Random pans notes across the stereo field.

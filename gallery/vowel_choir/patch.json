@@ -1,0 +1,701 @@
+{
+  "format": 1,
+  "name": "Vowel Choir",
+  "author": "PM Orchestra",
+  "tags": [
+    "pads",
+    "choir",
+    "vowel",
+    "physical-modeling"
+  ],
+  "notes": "The Mouth LFO opens VCA A while it closes VCA O. Open the Mode Tables of the two mouths to give the choir other vowels, and turn Breath up for a whisper.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 32,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        408
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 0.35,
+        "attack_curve": 0,
+        "decay": 0.4,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.9,
+        "release_curve": 0,
+        "sustain": 0.9,
+        "velocity_amount": 0.45
+      },
+      "pos": [
+        48,
+        1056
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "label": "Mouth",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 0.45,
+        "shape": 5,
+        "sync": 0
+      },
+      "pos": [
+        1056,
+        648
+      ]
+    },
+    {
+      "id": 4,
+      "type": "lfo",
+      "label": "Vibrato",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 5.1,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 5,
+      "type": "analog_osc",
+      "label": "Vocal Cords",
+      "params": {
+        "coarse": 0,
+        "detune": 9,
+        "fine": 0,
+        "fm_amount": 1,
+        "pulse_width": 0.5,
+        "shape": 0,
+        "unison": 3
+      },
+      "pos": [
+        384,
+        96
+      ]
+    },
+    {
+      "id": 6,
+      "type": "noise",
+      "label": "Air",
+      "params": {
+        "color": 1,
+        "density": 0,
+        "rate": 0,
+        "seed": 0
+      },
+      "pos": [
+        384,
+        552
+      ]
+    },
+    {
+      "id": 7,
+      "type": "mixer",
+      "label": "Cords + Air",
+      "params": {
+        "level1": 6,
+        "level2": -22,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        720,
+        288
+      ]
+    },
+    {
+      "id": 8,
+      "type": "modal",
+      "label": "Mouth A",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0,
+        "decay": 1,
+        "modes": 4,
+        "pitch": 60,
+        "position": 0.014999999664723873,
+        "stretch": 0,
+        "tone": 0,
+        "width": 0.35
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 1.0,
+            "hz": 600,
+            "t60": 0.03666666666666667
+          },
+          {
+            "gain": 0.44668359215096315,
+            "hz": 1040,
+            "t60": 0.03142857142857143
+          },
+          {
+            "gain": 0.35481338923357547,
+            "hz": 2250,
+            "t60": 0.02
+          },
+          {
+            "gain": 0.35481338923357547,
+            "hz": 2450,
+            "t60": 0.018333333333333333
+          },
+          {
+            "gain": 0.1,
+            "hz": 2750,
+            "t60": 0.016923076923076923
+          }
+        ],
+        "name": "Vowel a, bass",
+        "shape": "none",
+        "source": "Faust formantValues; Csound manual"
+      },
+      "pos": [
+        1056,
+        264
+      ]
+    },
+    {
+      "id": 9,
+      "type": "modal",
+      "label": "Mouth O",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0,
+        "decay": 1,
+        "modes": 4,
+        "pitch": 60,
+        "position": 0.014999999664723873,
+        "stretch": 0,
+        "tone": 0,
+        "width": 0.35
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 1.0,
+            "hz": 400,
+            "t60": 0.055
+          },
+          {
+            "gain": 0.28183829312644537,
+            "hz": 750,
+            "t60": 0.0275
+          },
+          {
+            "gain": 0.08912509381337455,
+            "hz": 2400,
+            "t60": 0.022
+          },
+          {
+            "gain": 0.1,
+            "hz": 2600,
+            "t60": 0.018333333333333333
+          },
+          {
+            "gain": 0.01,
+            "hz": 2900,
+            "t60": 0.018333333333333333
+          }
+        ],
+        "name": "Vowel o, bass",
+        "shape": "none",
+        "source": "Faust formantValues; Csound manual"
+      },
+      "pos": [
+        1392,
+        480
+      ]
+    },
+    {
+      "id": 10,
+      "type": "vca",
+      "label": "VCA A",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        1728,
+        504
+      ]
+    },
+    {
+      "id": 11,
+      "type": "vca",
+      "label": "VCA O",
+      "params": {
+        "gain": 0.5
+      },
+      "pos": [
+        1728,
+        696
+      ]
+    },
+    {
+      "id": 12,
+      "type": "mixer",
+      "label": "A + O",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        384,
+        1056
+      ]
+    },
+    {
+      "id": 13,
+      "type": "vca",
+      "label": "VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        720,
+        1200
+      ]
+    },
+    {
+      "id": 14,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 3
+      },
+      "pos": [
+        984,
+        1176
+      ]
+    },
+    {
+      "id": 15,
+      "type": "chorus",
+      "label": "Chorus",
+      "params": {
+        "amount": 0.5,
+        "delay": 0.004,
+        "feedback": 0,
+        "mix": 0.45,
+        "model": 1,
+        "rate": 0.4
+      },
+      "pos": [
+        1248,
+        1128
+      ]
+    },
+    {
+      "id": 16,
+      "type": "reverb",
+      "label": "Reverb",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.35,
+        "decay": 3.2,
+        "diffusion": 1,
+        "mix": 0.3,
+        "model": 1,
+        "modulation": 0.256,
+        "predelay": 0.02,
+        "size": 0.6,
+        "width": 1
+      },
+      "pos": [
+        1584,
+        1080
+      ]
+    },
+    {
+      "id": 17,
+      "type": "audio_out",
+      "params": {
+        "gain": 2.6
+      },
+      "pos": [
+        1920,
+        1152
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "param": "fine"
+      },
+      "amount": 7
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "param": "gain"
+      },
+      "amount": 0.5
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "param": "gain"
+      },
+      "amount": -0.5
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 7,
+        "param": "level2"
+      },
+      "amount": 12
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 7,
+        "param": "level1"
+      },
+      "amount": -0.2
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 3,
+      "param": "rate",
+      "label": "Mouth Rate",
+      "slot": 0,
+      "group": "Voice"
+    },
+    {
+      "module": 7,
+      "param": "level2",
+      "label": "Breath",
+      "slot": 1,
+      "group": "Voice"
+    },
+    {
+      "module": 5,
+      "param": "detune",
+      "label": "Ensemble",
+      "slot": 2,
+      "group": "Voice"
+    },
+    {
+      "module": 4,
+      "param": "rate",
+      "label": "Vibrato Rate",
+      "slot": 3,
+      "group": "Voice"
+    },
+    {
+      "module": 2,
+      "param": "attack",
+      "label": "Attack",
+      "slot": 4,
+      "group": "ADSR"
+    },
+    {
+      "module": 2,
+      "param": "release",
+      "label": "Release",
+      "slot": 5,
+      "group": "ADSR"
+    },
+    {
+      "module": 15,
+      "param": "mix",
+      "label": "Chorus Mix",
+      "slot": 6,
+      "group": "Space"
+    },
+    {
+      "module": 16,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 7,
+      "group": "Space"
+    }
+  ]
+}

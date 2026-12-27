@@ -135,7 +135,7 @@ class Player {
     editor_ = std::make_unique<pmo::PatchEditor>(patch_for(subject, value), registry_, 48000.0);
     pmo::CompileResult built = editor_->build();
     REQUIRE_MESSAGE(built.schedule != nullptr, built.error);
-    REQUIRE(g_recording.lanes == (subject.per_voice ? kVoices : 1));
+    REQUIRE_MESSAGE(g_recording.lanes == (subject.per_voice ? kVoices : 1), subject.name());
     engine_ = std::make_unique<pmo::Engine>(std::move(built.schedule));
   }
 
@@ -220,6 +220,7 @@ void check_step(const Subject& s, Route route, float from, float to, int offset)
   int changed = 0, wrong = 0;
   for (int l = 0; l < lanes_of(s); ++l) {
     const std::vector<float>& got = g_recording.values[size_t(l)];
+    REQUIRE_MESSAGE(!got.empty(), s.name());
     const bool changes = got.back() != from;
     changed += changes;
     for (int i = 0; i < int(got.size()); ++i) wrong += got[size_t(i)] != (changes && i >= switch_frame ? to : from);
@@ -262,13 +263,17 @@ template <class Visit>
 int for_each_subject(bool (*wanted)(const pmo::ParamInfo&), Visit visit) {
   int visited = 0;
   for (const pmo::RegistryEntry& entry : pmo::Registry::global().entries()) {
-    if (std::string(entry.info->type) == "note_in") continue;
+    const std::string type = entry.info->type;
+    const bool rendered_by_the_engine = type == "note_in" || type == "cc_in";
+    if (rendered_by_the_engine || entry.info->outlets.empty()) continue;
     for (int p = 0; p < int(entry.info->params.size()); ++p) {
       const pmo::ParamInfo& info = entry.info->params[size_t(p)];
       if (!wanted(info) || info.structural) continue;
       ++visited;
+      const bool mixes_voices = std::string(entry.info->type) == "voice_mix";
       for (const bool per_voice : {false, true})
-        for (const int block : {1, 16, 64}) visit(Subject{&entry, p, per_voice, block});
+        for (const int block : {1, 16, 64})
+          if (!per_voice || !mixes_voices) visit(Subject{&entry, p, per_voice, block});
     }
   }
   return visited;
@@ -276,6 +281,54 @@ int for_each_subject(bool (*wanted)(const pmo::ParamInfo&), Visit visit) {
 
 bool is_choice(const pmo::ParamInfo& p) { return p.unit == pmo::Unit::Choice; }
 bool is_jump(const pmo::ParamInfo& p) { return p.jump; }
+bool is_smooth(const pmo::ParamInfo& p) { return p.unit != pmo::Unit::Choice && !p.jump; }
+
+void check_resting_slot(const Subject& s) {
+  if (s.info().curve.kind == pmo::Curve::Kind::Linear) return;
+  for (const float share : {0.013f, 0.25f, 0.61f, 0.97f}) {
+    const float stored = s.info().min + share * (s.info().max - s.info().min);
+    Player player(s, stored);
+    player.play_notes();
+    player.run(4, {});
+    int wrong = 0;
+    for (int l = 0; l < lanes_of(s); ++l)
+      for (const float v : g_recording.values[size_t(l)]) wrong += v != stored;
+    CHECK_MESSAGE(wrong == 0, s.name());
+  }
+}
+
+void check_slot_sweep(const Subject& s) {
+  constexpr int kSteps = 400;
+  Player player(s, s.info().min);
+  player.play_notes();
+  std::vector<pmo::Event> events;
+  for (int i = 0; i <= 2 * kSteps; ++i) {
+    pmo::Event e;
+    e.kind = pmo::Event::Slot;
+    e.frame = i * 16;
+    e.value = float(i <= kSteps ? i : 2 * kSteps - i) / float(kSteps);
+    events.push_back(e);
+  }
+  player.run((2 * kSteps * 16 + 512) / s.block, events);
+  const float range = s.info().max - s.info().min;
+  for (int l = 0; l < lanes_of(s); ++l) {
+    const std::vector<float>& got = g_recording.values[size_t(l)];
+    float low = s.info().max, high = s.info().min, jump = 0.0f;
+    bool finite = true;
+    for (size_t i = 0; i < got.size(); ++i) {
+      finite = finite && std::isfinite(got[i]);
+      low = std::min(low, got[i]);
+      high = std::max(high, got[i]);
+      if (i > 0) jump = std::max(jump, std::fabs(got[i] - got[i - 1]));
+    }
+    CHECK_MESSAGE(finite, s.name());
+    CHECK_MESSAGE(low == s.info().min, s.name());
+    CHECK_MESSAGE(high <= s.info().max, s.name());
+    CHECK_MESSAGE(high > s.info().max - 0.35f * range, s.name());
+    CHECK_MESSAGE(jump <= range / 240.0f, s.name());
+    CHECK_MESSAGE(got.back() == s.info().min, s.name());
+  }
+}
 
 void check_every_route(const Subject& s) {
   for (const auto& [from, to] : {std::pair{s.info().min, s.info().max}, std::pair{s.info().max, s.info().min}})
@@ -305,6 +358,14 @@ TEST_CASE("delivered values: a jump Parameter jumps at its own frame, whichever 
 TEST_CASE("delivered values: a Choice is whole and constant within a block under random changes") {
   uint64_t seed = 1;
   for_each_subject(is_choice, [&](const Subject& s) { check_random_changes(s, ++seed); });
+}
+
+TEST_CASE("delivered values: a Voice plays the stored value while its Control Slot rests") {
+  CHECK(for_each_subject(is_smooth, check_resting_slot) > 100);
+}
+
+TEST_CASE("delivered values: a Control Slot swept over its whole travel never makes a Parameter jump") {
+  CHECK(for_each_subject(is_smooth, check_slot_sweep) > 100);
 }
 
 TEST_CASE("delivered values: a new Voice does not take a Choice that was waiting for the Voice before it") {

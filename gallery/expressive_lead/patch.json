@@ -3,12 +3,12 @@
   "name": "Expressive Lead",
   "author": "PM Orchestra",
   "tags": [
+    "leads",
     "analog",
-    "lead",
     "expressive",
     "controllers"
   ],
-  "notes": "An expressive analog lead where Mod Wheel adds vibrato and brightness, Expression swells level, and Pitch Bend bends pitch and opens the filter.",
+  "notes": "Mod Wheel brings vibrato and opens the filter, Expression swells the level, and Pitch Bend bends the pitch and the filter together. All three meet in the Cutoff Mod Mixer.",
   "settings": {
     "polyphony": 16,
     "mono": false,
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 91,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -28,13 +28,14 @@
         "bend_to_pitch": 1
       },
       "pos": [
-        56,
-        56
+        48,
+        408
       ]
     },
     {
       "id": 2,
       "type": "envelope",
+      "label": "ADSR",
       "params": {
         "attack": 0.01,
         "attack_curve": 0,
@@ -47,13 +48,14 @@
         "velocity_amount": 0.5
       },
       "pos": [
-        428,
-        56
+        984,
+        48
       ]
     },
     {
       "id": 3,
       "type": "lfo",
+      "label": "Vibrato",
       "params": {
         "division": 10,
         "phase_offset": 0,
@@ -62,8 +64,8 @@
         "sync": 0
       },
       "pos": [
-        56,
-        292
+        48,
+        48
       ]
     },
     {
@@ -79,8 +81,8 @@
         "unison": 0
       },
       "pos": [
-        808,
-        56
+        648,
+        96
       ]
     },
     {
@@ -94,41 +96,44 @@
         "slope": 1
       },
       "pos": [
-        1188,
-        56
+        984,
+        528
       ]
     },
     {
       "id": 6,
       "type": "vca",
+      "label": "VCA",
       "params": {
         "gain": 0
       },
       "pos": [
-        1560,
-        56
+        1320,
+        360
       ]
     },
     {
       "id": 7,
       "type": "vca",
+      "label": "Expression",
       "params": {
         "gain": 0
       },
       "pos": [
-        1848,
-        56
+        1584,
+        360
       ]
     },
     {
       "id": 8,
       "type": "vca",
+      "label": "Vibrato Depth",
       "params": {
         "gain": 0
       },
       "pos": [
-        428,
-        460
+        384,
+        216
       ]
     },
     {
@@ -138,8 +143,8 @@
         "max_tail": 1.5
       },
       "pos": [
-        56,
-        696
+        648,
+        1128
       ]
     },
     {
@@ -154,8 +159,8 @@
         "rate": 0.5
       },
       "pos": [
-        344,
-        696
+        912,
+        1104
       ]
     },
     {
@@ -165,28 +170,48 @@
         "buildup": 0.6,
         "damping": 0.4,
         "decay": 2,
-        "diffusion": 0.85,
+        "diffusion": 1,
         "mix": 0.2,
         "model": 1,
-        "modulation": 0.4,
+        "modulation": 0.256,
         "predelay": 0.015,
         "size": 0.5,
         "width": 0.9
       },
       "pos": [
-        724,
-        696
+        1248,
+        1032
       ]
     },
     {
       "id": 12,
       "type": "audio_out",
       "params": {
-        "gain": -4.154997828101564
+        "gain": -11.2
       },
       "pos": [
-        1104,
-        696
+        1584,
+        1128
+      ]
+    },
+    {
+      "id": 13,
+      "type": "mixer",
+      "label": "Cutoff Mod",
+      "params": {
+        "level1": 0,
+        "level2": -3.52,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": -1,
+        "pan4": 0
+      },
+      "pos": [
+        648,
+        528
       ]
     }
   ],
@@ -281,17 +306,6 @@
     },
     {
       "from": {
-        "module": 1,
-        "outlet": "pressure"
-      },
-      "to": {
-        "module": 5,
-        "param": "cutoff"
-      },
-      "amount": 12
-    },
-    {
-      "from": {
         "module": 3,
         "outlet": "out"
       },
@@ -314,14 +328,80 @@
     },
     {
       "from": {
-        "module": 1,
-        "outlet": "mod_wheel"
+        "module": 7,
+        "outlet": "out"
       },
       "to": {
-        "module": 5,
-        "param": "cutoff"
+        "module": 9,
+        "inlet": "left"
       },
-      "amount": 8
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "right"
+      },
+      "amount": 1
     },
     {
       "from": {
@@ -330,7 +410,29 @@
       },
       "to": {
         "module": 4,
-        "inlet": "pitch"
+        "param": "fine"
+      },
+      "amount": 100
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "mod_wheel"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in2_l"
       },
       "amount": 1
     },
@@ -340,98 +442,21 @@
         "outlet": "pitch_bend"
       },
       "to": {
+        "module": 13,
+        "inlet": "in3_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
         "module": 5,
         "param": "cutoff"
       },
       "amount": 12
-    },
-    {
-      "from": {
-        "module": 7,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 9,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 7,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 9,
-        "inlet": "right"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 9,
-        "outlet": "left"
-      },
-      "to": {
-        "module": 10,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 9,
-        "outlet": "right"
-      },
-      "to": {
-        "module": 10,
-        "inlet": "right"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 10,
-        "outlet": "left"
-      },
-      "to": {
-        "module": 11,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 10,
-        "outlet": "right"
-      },
-      "to": {
-        "module": 11,
-        "inlet": "right"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 11,
-        "outlet": "left"
-      },
-      "to": {
-        "module": 12,
-        "inlet": "left"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 11,
-        "outlet": "right"
-      },
-      "to": {
-        "module": 12,
-        "inlet": "right"
-      },
-      "amount": 1
     }
   ],
   "exposed": [

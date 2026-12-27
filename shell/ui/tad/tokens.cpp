@@ -149,11 +149,16 @@ Tokens make_tokens() {
   t.stroke.cable_selected = 1.8f;
   t.stroke.selection_bracket = 1.5f;
   t.stroke.glyph_default = 1.5f;
-  t.shadow.element_flat = {2, 2, 0};
-  t.shadow.popover_flat = {3, 3, 0};
-  t.shadow.header_bar_flat = {0, 3, 3, 0};
-  t.shadow.inspector_open_flat = {-4, 0, 4, 0};
-  t.shadow.inspector_collapsed_flat = {-3, 0, 3, 0};
+  t.shadow.direction = {-1, 1, 0};
+  const auto cast = [&t](int distance) {
+    return FlatShadow{t.shadow.direction.dx * distance, t.shadow.direction.dy * distance, 0};
+  };
+  t.shadow.pressed_flat = cast(1);
+  t.shadow.element_flat = cast(2);
+  t.shadow.popover_flat = cast(3);
+  t.shadow.header_bar_flat = {0, cast(3).dy, 3, 0};
+  t.shadow.inspector_open_flat = {cast(4).dx, cast(4).dy, 4, 0};
+  t.shadow.inspector_collapsed_flat = {cast(3).dx, cast(3).dy, 3, 0};
   t.layout.preset_grid_open = {4, 8};
   t.layout.preset_grid_closed = {5, 8};
   t.layout.inspector_behavior = {InspectorBehavior::Overlay, InspectorBehavior::Overlay, InspectorBehavior::Reflow};

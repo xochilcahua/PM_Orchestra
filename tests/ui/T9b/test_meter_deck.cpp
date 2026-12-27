@@ -4,6 +4,8 @@
 #include <controlbay/deck.h>
 #include <nlohmann/json.hpp>
 #include <pmo/controllers.h>
+#include <pmo/dsp/safety_limiter.h>
+#include <pmo/param_map.h>
 
 #include <algorithm>
 #include <cmath>
@@ -114,12 +116,12 @@ TEST_CASE("T9b clip latches with the limiter off, clears on click, and the limit
   REQUIRE(rig.ed().patch().settings.safety_limiter);
   CHECK_FALSE(rig.view().state().deck.clipped);
   const Rect led = rig.rect("controlbay/deck/limiter_led");
-  check_px(rig, int(led.cx()), int(led.cy()), c.bg);
+  check_px(rig, int(led.cx()), int(led.cy()), c.border_subtle);
 
-  rig.feed().publish(0.8f, 0.8f, 0.5f, 0.5f);
+  rig.feed().publish(0.75f, 0.75f, 0.5f, 0.5f);
   rig.settle();
-  check_px(rig, int(led.cx()), int(led.cy()), c.bg);
-  rig.feed().publish(2.0f, 0.5f, 1.0f, 0.2f);
+  check_px(rig, int(led.cx()), int(led.cy()), c.border_subtle);
+  rig.feed().publish(0.85f, 0.5f, 0.6f, 0.2f);
   rig.settle();
   check_px(rig, int(led.cx()), int(led.cy()), c.status_warning);
   CHECK_FALSE(rig.view().state().deck.clipped);
@@ -144,7 +146,7 @@ TEST_CASE("T9b clip latches with the limiter off, clears on click, and the limit
   rig.feed().publish(2.0f, 2.0f, 1.0f, 1.0f);
   rig.settle();
   CHECK(rig.view().state().deck.clipped);
-  check_px(rig, int(led.cx()), int(led.cy()), c.bg);
+  check_px(rig, int(led.cx()), int(led.cy()), c.border_subtle);
   check_segment(rig, "out_l", 13, c.status_error);
   check_segment(rig, "out_r", 13, c.status_error);
   const Rect clip = rig.rect("controlbay/deck/clip");
@@ -212,10 +214,14 @@ TEST_CASE("T9b Master edits only the first Audio Out gain and draws sensibly wit
   rig.ed().on_edit = [&](const Edit& e) { edits.push_back(e); };
   const Rect track = rig.rect("controlbay/deck/master/track");
   rig.click(track.x0 + track.w() * 0.75f, track.cy());
+  CHECK(edits.empty());
+  rig.drag(track.cx(), track.cy(), track.cx() - track.w() * 0.95f * 0.25f, track.cy());
   rig.settle();
   const double gain_a = rig.ed().find_module(out_a)->params.at("gain");
   const double gain_b = rig.ed().find_module(out_b)->params.at("gain");
-  CHECK(gain_a == doctest::Approx(-10.5).epsilon(0.03));
+  const pmo::ParamInfo& gain = pmo::Registry::global().find("audio_out")->info->params[0];
+  const float a_quarter_lower = pmo::slot_from_param(gain, 0.0f) - 0.25f;
+  CHECK(gain_a == doctest::Approx(pmo::param_from_slot(gain, a_quarter_lower)).epsilon(0.03));
   CHECK(gain_b == doctest::Approx(-12.0));
   CHECK(std::any_of(edits.begin(), edits.end(), [&](const Edit& e) {
     return e.kind == Edit::Parameter && e.module == out_a && e.param == "gain";
@@ -271,4 +277,31 @@ TEST_CASE("T9b deck uses light and dark theme tokens") {
     check_px(rig, int(seg.x0) + 3, int(seg.y0) + 5, c.ink);
     CHECK(count_non_panel(rig, rig.rect("controlbay/deck/clip"), c.panel) == 0);
   }
+}
+
+TEST_CASE("T9b the limiter light follows the real Safety Limiter: dark below full scale, lit above it") {
+  for (const float loud : {0.5f, 0.9f, 0.98f, 1.1f, 2.0f, 8.0f}) {
+    pmo::dsp::SafetyLimiter limiter;
+    limiter.prepare(48000.0f);
+    std::vector<float> l(48000), r(48000);
+    for (size_t i = 0; i < l.size(); ++i) l[i] = r[i] = loud * std::sin(float(i) * 0.0601f);
+    limiter.process(l.data(), r.data(), int(l.size()));
+    MeterLevels levels;
+    for (size_t i = l.size() / 2; i < l.size(); ++i) levels.peak[0] = std::max(levels.peak[0], std::fabs(l[i]));
+    CAPTURE(loud);
+    CHECK(limiter_holds(levels) == (loud > 1.0f));
+  }
+}
+
+TEST_CASE("T9b the limiter light is a round lamp that explains itself") {
+  DeckRig rig(1344, 756);
+  build_with_out(rig);
+  const Rect led = rig.rect("controlbay/deck/limiter_led");
+  const ColorTokens& c = rig.theme().colors().color;
+  check_px(rig, int(led.x0), int(led.y0), c.panel);
+  check_px(rig, int(led.x1) - 1, int(led.y1) - 1, c.panel);
+  CHECK_FALSE(rig.has("controlbay/deck/limiter_tooltip"));
+  rig.ui().mouse_move(led.cx(), led.cy());
+  rig.settle();
+  CHECK(rig.has("controlbay/deck/limiter_tooltip"));
 }

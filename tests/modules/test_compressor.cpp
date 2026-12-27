@@ -163,28 +163,28 @@ TEST_CASE("compressor: Parameter ranges and Choices") {
   REQUIRE(bands.options.size() == 2);
   CHECK(std::string(bands.options[0]) == "1");
   CHECK(std::string(bands.options[1]) == "3");
-  struct P { int i; const char* id; const char* label; pmo::Unit unit; float min; float max; float def; pmo::Taper taper; };
+  struct P { int i; const char* id; const char* label; pmo::Unit unit; float min; float max; float def; pmo::Curve curve; };
   const P ps[] = {
-      {Compressor::kLowUpperThreshold, "low_upper_threshold", "Low Upper Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -20.0f, pmo::Taper::Linear},
-      {Compressor::kLowUpperRatio, "low_upper_ratio", "Low Upper Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 4.0f, pmo::Taper::Fine},
-      {Compressor::kLowLowerThreshold, "low_lower_threshold", "Low Lower Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -40.0f, pmo::Taper::Linear},
-      {Compressor::kLowLowerRatio, "low_lower_ratio", "Low Lower Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 1.0f, pmo::Taper::Fine},
-      {Compressor::kLowGain, "low_gain", "Low Gain", pmo::Unit::Decibels, -24.0f, 24.0f, 0.0f, pmo::Taper::Linear},
-      {Compressor::kMidUpperThreshold, "mid_upper_threshold", "Mid Upper Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -20.0f, pmo::Taper::Linear},
-      {Compressor::kMidUpperRatio, "mid_upper_ratio", "Mid Upper Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 4.0f, pmo::Taper::Fine},
-      {Compressor::kMidLowerThreshold, "mid_lower_threshold", "Mid Lower Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -40.0f, pmo::Taper::Linear},
-      {Compressor::kMidLowerRatio, "mid_lower_ratio", "Mid Lower Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 1.0f, pmo::Taper::Fine},
-      {Compressor::kMidGain, "mid_gain", "Mid Gain", pmo::Unit::Decibels, -24.0f, 24.0f, 0.0f, pmo::Taper::Linear},
-      {Compressor::kHighUpperThreshold, "high_upper_threshold", "High Upper Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -20.0f, pmo::Taper::Linear},
-      {Compressor::kHighUpperRatio, "high_upper_ratio", "High Upper Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 4.0f, pmo::Taper::Fine},
-      {Compressor::kHighLowerThreshold, "high_lower_threshold", "High Lower Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -40.0f, pmo::Taper::Linear},
-      {Compressor::kHighLowerRatio, "high_lower_ratio", "High Lower Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 1.0f, pmo::Taper::Fine},
-      {Compressor::kHighGain, "high_gain", "High Gain", pmo::Unit::Decibels, -24.0f, 24.0f, 0.0f, pmo::Taper::Linear},
-      {Compressor::kAttack, "attack", "Attack", pmo::Unit::Seconds, 0.0005f, 2.0f, 0.01f, pmo::Taper::Fine},
-      {Compressor::kRelease, "release", "Release", pmo::Unit::Seconds, 0.001f, 5.0f, 0.1f, pmo::Taper::Fine},
-      {Compressor::kInputGain, "input_gain", "Input Gain", pmo::Unit::Decibels, -24.0f, 24.0f, 0.0f, pmo::Taper::Linear},
-      {Compressor::kOutputGain, "output_gain", "Output Gain", pmo::Unit::Decibels, -24.0f, 24.0f, 0.0f, pmo::Taper::Linear},
-      {Compressor::kMix, "mix", "Mix", pmo::Unit::Plain, 0.0f, 1.0f, 1.0f, pmo::Taper::Linear},
+      {Compressor::kLowUpperThreshold, "low_upper_threshold", "Low Upper Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -20.0f, pmo::Curve::middle(-34.0f)},
+      {Compressor::kLowUpperRatio, "low_upper_ratio", "Low Upper Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 4.0f, pmo::Curve::middle(3.0f)},
+      {Compressor::kLowLowerThreshold, "low_lower_threshold", "Low Lower Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -40.0f, pmo::Curve::linear()},
+      {Compressor::kLowLowerRatio, "low_lower_ratio", "Low Lower Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 1.0f, pmo::Curve::middle(3.0f)},
+      {Compressor::kLowGain, "low_gain", "Low Gain", pmo::Unit::Decibels, -24.0f, 24.0f, 0.0f, pmo::Curve::linear()},
+      {Compressor::kMidUpperThreshold, "mid_upper_threshold", "Mid Upper Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -20.0f, pmo::Curve::middle(-34.0f)},
+      {Compressor::kMidUpperRatio, "mid_upper_ratio", "Mid Upper Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 4.0f, pmo::Curve::middle(3.0f)},
+      {Compressor::kMidLowerThreshold, "mid_lower_threshold", "Mid Lower Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -40.0f, pmo::Curve::linear()},
+      {Compressor::kMidLowerRatio, "mid_lower_ratio", "Mid Lower Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 1.0f, pmo::Curve::middle(3.0f)},
+      {Compressor::kMidGain, "mid_gain", "Mid Gain", pmo::Unit::Decibels, -24.0f, 24.0f, 0.0f, pmo::Curve::linear()},
+      {Compressor::kHighUpperThreshold, "high_upper_threshold", "High Upper Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -20.0f, pmo::Curve::middle(-34.0f)},
+      {Compressor::kHighUpperRatio, "high_upper_ratio", "High Upper Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 4.0f, pmo::Curve::middle(3.0f)},
+      {Compressor::kHighLowerThreshold, "high_lower_threshold", "High Lower Threshold", pmo::Unit::Decibels, -60.0f, 12.0f, -40.0f, pmo::Curve::linear()},
+      {Compressor::kHighLowerRatio, "high_lower_ratio", "High Lower Ratio", pmo::Unit::Plain, 1.0f, 20.0f, 1.0f, pmo::Curve::middle(3.0f)},
+      {Compressor::kHighGain, "high_gain", "High Gain", pmo::Unit::Decibels, -24.0f, 24.0f, 0.0f, pmo::Curve::linear()},
+      {Compressor::kAttack, "attack", "Attack", pmo::Unit::Seconds, 0.0005f, 2.0f, 0.01f, pmo::Curve::logarithmic()},
+      {Compressor::kRelease, "release", "Release", pmo::Unit::Seconds, 0.001f, 5.0f, 0.1f, pmo::Curve::logarithmic()},
+      {Compressor::kInputGain, "input_gain", "Input Gain", pmo::Unit::Decibels, -24.0f, 24.0f, 0.0f, pmo::Curve::linear()},
+      {Compressor::kOutputGain, "output_gain", "Output Gain", pmo::Unit::Decibels, -24.0f, 24.0f, 0.0f, pmo::Curve::linear()},
+      {Compressor::kMix, "mix", "Mix", pmo::Unit::Plain, 0.0f, 1.0f, 1.0f, pmo::Curve::linear()},
   };
   for (const P& p : ps) {
     const auto& pi = Compressor::info.params[size_t(p.i)];
@@ -195,7 +195,7 @@ TEST_CASE("compressor: Parameter ranges and Choices") {
     CHECK(pi.min == p.min);
     CHECK(pi.max == p.max);
     CHECK(pi.def == p.def);
-    CHECK(pi.taper == p.taper);
+    CHECK(pi.curve == p.curve);
     CHECK(pi.options.empty());
   }
   REQUIRE(Compressor::info.inlets.size() == 3);
@@ -241,6 +241,36 @@ TEST_CASE("compressor: static curve within 0.5 dB for upper, lower and both") {
       CHECK(std::fabs(got - want) <= 0.5);
     }
   }
+}
+
+TEST_CASE("compressor: the lower band never lifts a steady sound past -6 dBFS nor into the ceiling") {
+  constexpr int kFrames = 48000;
+  for (int bands : {1, 3})
+    for (float threshold : {-24.0f, -6.0f, 0.0f, 12.0f})
+      for (float ratio : {2.0f, 4.0f, 20.0f}) {
+        double before = -200.0;
+        for (int level_db = -48; level_db <= -3; level_db += 5) {
+          Cfg c;
+          c.frames = kFrames;
+          c.bands = bands;
+          c.mid.upper_threshold = 12.0f;
+          c.mid.upper_ratio = 1.0f;
+          c.mid.lower_threshold = threshold;
+          c.mid.lower_ratio = ratio;
+          c.left = sine_stereo(kFrames, 548.0, std::pow(10.0, double(level_db) / 20.0) * std::sqrt(2.0));
+          const std::vector<float> x = run_comp(c).outlets[Compressor::kLeftOut][0];
+          const double got = measured_rms_db(x, 24000, 48000);
+          CAPTURE(bands);
+          CAPTURE(threshold);
+          CAPTURE(ratio);
+          CAPTURE(level_db);
+          CHECK(got <= std::max(double(level_db), -6.0) + 0.3);
+          CHECK(got >= double(level_db) - 0.3);
+          CHECK(got >= before - 0.05);
+          CHECK(peak_abs({x}) < 3.9);
+          before = got;
+        }
+      }
 }
 
 TEST_CASE("compressor: ratio 1 is transparent and Input Gain, Output Gain and Mix follow their formulas") {
@@ -620,6 +650,45 @@ TEST_CASE("compressor: three-band sidechain burst ducks each band by its static 
     CHECK(std::fabs(pre - in_db) <= 0.5);
     CHECK(std::fabs(during - (in_db + duck_db)) <= 0.5);
     CHECK(std::fabs(post - in_db) <= 0.5);
+  }
+}
+
+TEST_CASE("compressor: upward compression of a steady peaky sound adds no tones of its own") {
+  constexpr int kFrames = 96000;
+  constexpr int kSecond = 48000;
+  constexpr double kPi = 3.141592653589793;
+  for (const int freq : {137, 2003}) {
+    const int partials = freq < 500 ? 23 : 3;
+    std::vector<float> in(size_t(kFrames), 0.0f);
+    for (int i = 0; i < kFrames; ++i)
+      for (int h = 1; h <= partials; ++h)
+        in[size_t(i)] += float(0.09 * std::cos(2.0 * kPi * double(freq) * h * i / 48000.0));
+    for (const float bands : {0.0f, 1.0f}) {
+      ModuleRig rig = ModuleRig::of<Compressor>(RigConfig{});
+      rig.set_inlet(Compressor::kLeft, LaneSignals{in});
+      rig.set_param(Compressor::kBands, const_lanes(1, kFrames, bands));
+      for (const int first : {int(Compressor::kLowUpperThreshold), int(Compressor::kMidUpperThreshold),
+                              int(Compressor::kHighUpperThreshold)}) {
+        rig.set_param(first + 1, const_lanes(1, kFrames, 1.0f));
+        rig.set_param(first + 2, const_lanes(1, kFrames, 0.0f));
+        rig.set_param(first + 3, const_lanes(1, kFrames, 4.0f));
+      }
+      const std::vector<float> x = rig.run(kFrames).outlets[size_t(Compressor::kLeftOut)][0];
+      double total = 0.0, kept = 0.0;
+      for (int i = kSecond; i < kFrames; ++i) total += double(x[size_t(i)]) * double(x[size_t(i)]);
+      for (int h = 1; h * freq < kSecond / 2; ++h) {
+        double re = 0.0, im = 0.0;
+        for (int i = 0; i < kSecond; ++i) {
+          const double phase = 2.0 * kPi * double(freq) * h * i / kSecond;
+          re += double(x[size_t(kSecond + i)]) * std::cos(phase);
+          im += double(x[size_t(kSecond + i)]) * std::sin(phase);
+        }
+        kept += (re * re + im * im) * 2.0 / kSecond;
+      }
+      CAPTURE(freq);
+      CAPTURE(bands);
+      CHECK(10.0 * std::log10(std::fabs(total - kept) / total + 1e-14) < -65.0);
+    }
   }
 }
 

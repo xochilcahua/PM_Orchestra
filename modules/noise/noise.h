@@ -34,6 +34,7 @@
 
 #include "../../third_party/sst-basic-blocks/include/sst/basic-blocks/dsp/PinkNoise.h"
 
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <type_traits>
@@ -44,6 +45,14 @@ inline constexpr float kRateMin = 0.0f;
 inline constexpr float kBrownPole48 = 0.9987f;
 inline constexpr float kBrownGain48 = 0.0265f;
 inline constexpr float kBrownAnchorSr = 48000.0f;
+
+inline constexpr float kNoiseGain = 0.75f;
+inline constexpr float kBedDensity = 6.0f;
+inline constexpr float kGrainSeconds = 0.03f;
+inline constexpr float kGrainAttackSeconds = 0.0001f;
+inline constexpr float kQuietestGrain = 0.5f;
+inline constexpr float kTypicalGrain = 0.736f;
+inline constexpr float kMostGrainGain = 2.5f;
 
 using pmo::dsp::LaneMask;
 template <class T>
@@ -62,6 +71,43 @@ inline f4 pick(m4 m, f4 a, f4 b) { return pmo::select(m, a, b); }
 inline float lane_of(float v, int) { return v; }
 inline float lane_of(f4 v, int lane) { return v[lane]; }
 
+inline float sqrt_t(float x) { return std::sqrt(x); }
+inline f4 sqrt_t(f4 x) { return f4(simde_mm_sqrt_ps(x.v)); }
+
+template <class T>
+inline T round_peak(T x, T loudness) {
+  const T cut = math::min(math::max(x, T(-1.0f)), T(1.0f));
+  const T size = math::abs(x);
+  const T over = math::max(size - T(kNoiseGain), T(0.0f));
+  const T room = T(1.0f - kNoiseGain);
+  const T held = size - over + room * math::tanh(over * T(1.0f / (1.0f - kNoiseGain)));
+  return math::select(loudness > T(kNoiseGain), math::select(x < T(0.0f), -held, held), cut);
+}
+
+template <class T>
+struct GrainConsts {
+  T probability{};
+  T scale{};
+  T decay{};
+  T bed = T(1.0f);
+  T grain{};
+};
+
+template <class T>
+inline GrainConsts<T> make_grain_consts(T density, float sample_rate) {
+  const T probability = density * T(1.0f / sample_rate);
+  const T bed = T(kBedDensity) / (density + T(kBedDensity));
+  const T grain = T(1.0f) - bed;
+  const T root = sqrt_t(math::max(density, T(1e-9f)));
+  const T overlap = root * T(kGrainSeconds);
+  const T mean = T(kTypicalGrain) * overlap / (overlap + T(1.0f));
+  const T power = T(kTypicalGrain * kTypicalGrain) * overlap / (overlap + T(2.0f));
+  const T level = bed * bed + T(2.0f) * bed * grain * mean + grain * grain * power;
+  const T gain = math::min(T(1.0f) / sqrt_t(level), T(kMostGrainGain));
+  return {probability, T(1.0f - kQuietestGrain) / math::max(probability, T(1e-9f)),
+          math::exp2(root * T(-1.4426950408889634f / (kGrainSeconds * sample_rate))), bed * gain, grain * gain};
+}
+
 template <class T>
 struct NoiseState {
   T prev_white{};
@@ -69,6 +115,8 @@ struct NoiseState {
   T phase{};
   T clock_sample{};
   T clock_next{};
+  T envelope{};
+  T swell{};
   T cached_seed{};
   LaneMask<T> clocked_prev{};
   GateOf<T> gate;
@@ -86,6 +134,7 @@ struct NoiseState {
   float sample_rate = 48000.0f;
   float brown_leak = kBrownPole48;
   float brown_gain = kBrownGain48;
+  float grain_attack = 1.0f;
 
   void prepare_state(float sr) {
     sample_rate = sr;
@@ -93,6 +142,7 @@ struct NoiseState {
     const float num = 1.0f - brown_leak * brown_leak;
     const float den = 1.0f - kBrownPole48 * kBrownPole48;
     brown_gain = kBrownGain48 * math::exp2(0.5f * math::log2(num / den));
+    grain_attack = 1.0f - math::exp2(-1.4426950408889634f / (kGrainAttackSeconds * sr));
     cached_seed = T{};
     for (int l = 0; l < 4; ++l) {
       valid[l] = false;
@@ -108,6 +158,8 @@ struct NoiseState {
     phase = pick(lanes, T{}, phase);
     clock_sample = pick(lanes, T{}, clock_sample);
     clock_next = pick(lanes, T{}, clock_next);
+    envelope = pick(lanes, T{}, envelope);
+    swell = pick(lanes, T{}, swell);
     clocked_prev = mask_and(clocked_prev, mask_not(lanes));
     if constexpr (std::is_same_v<T, f4>) {
       gate.reset(lanes);
@@ -216,9 +268,9 @@ struct NoiseInfo {
   static constexpr PortInfo outlets[] = {{"out", "Out"}};
   static constexpr ParamInfo params[] = {
       {"color", "Color", 0.0f, 3.0f, 1.0f, Unit::Plain},
-      {"density", "Density", 0.0f, 10000.0f, 0.0f, Unit::Plain},
+      {"density", "Density", 0.0f, 10000.0f, 0.0f, Unit::Plain, {}, Curve::middle(100.0f)},
       {"rate", "Rate", kRateMin, 127.0f, kRateMin, Unit::Semitones},
-      {"seed", "Seed", 0.0f, 16777215.0f, 0.0f, Unit::Plain, {}, Taper::Linear, false, true}};
+      {"seed", "Seed", 0.0f, 16777215.0f, 0.0f, Unit::Plain, {}, Curve::linear(), false, true}};
 };
 
 template <class Io>
@@ -280,14 +332,11 @@ inline void process_noise(const Io& io, NoiseState<std::remove_pointer_t<decltyp
     hat1_needed = mask_any(hat1 != T(0.0f));
     hat2_needed = mask_any(hat2 != T(0.0f));
   }
-  T probability_block = T(0.0f);
-  T dust_denom_block = T(0.0f);
-  bool density_any_block = false;
-  if (density_steady) {
-    probability_block = io.value(NoiseInfo::kDensity) * inv_sr;
-    dust_denom_block = math::max(probability_block, T(1e-9f));
-    density_any_block = mask_any(probability_block != T(0.0f));
-  }
+  GrainConsts<T> grains;
+  const T density_block = density_steady ? io.value(NoiseInfo::kDensity) : T(0.0f);
+  const LaneMask<T> grain_mask_block = density_steady ? (density_block != T(0.0f)) : none_mask<T>();
+  const bool grainy = !density_steady || mask_any(grain_mask_block);
+  if (density_steady && grainy) grains = make_grain_consts(density_block, state.sample_rate);
   LaneMask<T> rate_mask_block = none_mask<T>();
   T rate_inc_block = T(0.0f);
   if (rate_steady) {
@@ -314,6 +363,8 @@ inline void process_noise(const Io& io, NoiseState<std::remove_pointer_t<decltyp
   T phase_l = state.phase;
   T clock_sample_l = state.clock_sample;
   T clock_next_l = state.clock_next;
+  T envelope_l = state.envelope;
+  T swell_l = state.swell;
   LaneMask<T> clocked_prev_l = state.clocked_prev;
   for (int i = 0; i < io.frames; ++i) {
     if (!seed_steady) {
@@ -380,11 +431,15 @@ inline void process_noise(const Io& io, NoiseState<std::remove_pointer_t<decltyp
       colour = violet * h0 + w * h1 + pink * h2 + brown * h3;
     }
     const T du = draw_dust<T>(state, dust4_l);
-    const T probability = density_steady ? probability_block : density_param[i] * inv_sr;
-    T dust = T(0.0f);
-    if (density_steady ? density_any_block : mask_any(probability != T(0.0f)))
-      dust = pick(du < probability, du / (density_steady ? dust_denom_block : math::max(probability, T(1e-9f))),
-                  T(0.0f));
+    T loudness = T(kNoiseGain);
+    if (grainy) {
+      const LaneMask<T> lane_grainy = density_steady ? grain_mask_block : (density_param[i] != T(0.0f));
+      if (!density_steady) grains = make_grain_consts(density_param[i], state.sample_rate);
+      const T hit = pick(du < grains.probability, T(kQuietestGrain) + du * grains.scale, T(0.0f));
+      envelope_l = pick(lane_grainy, math::max(envelope_l * grains.decay, hit), T(0.0f));
+      swell_l = pick(lane_grainy, swell_l + (envelope_l - swell_l) * T(state.grain_attack), T(0.0f));
+      loudness = T(kNoiseGain) * (grains.bed + grains.grain * swell_l);
+    }
     LaneMask<T> rise = none_mask<T>();
     if (clock_connected) {
       if constexpr (std::is_same_v<T, f4>) {
@@ -397,7 +452,7 @@ inline void process_noise(const Io& io, NoiseState<std::remove_pointer_t<decltyp
     const LaneMask<T> active = mask_or(rate_mask, connected_mask);
     if (!(active_all_block || mask_any(active))) {
       clocked_prev_l = active;
-      out[i] = math::min(math::max(colour * T(0.75f) + dust * T(0.25f), T(-1.0f)), T(1.0f));
+      out[i] = grainy ? round_peak(colour * loudness, loudness) : math::min(math::max(colour * loudness, T(-1.0f)), T(1.0f));
       continue;
     }
     const LaneMask<T> transition = mask_and(active, mask_not(clocked_prev_l));
@@ -439,7 +494,7 @@ inline void process_noise(const Io& io, NoiseState<std::remove_pointer_t<decltyp
     }
     clocked_prev_l = active;
     const T base = active_all_block ? this_clock : pick(active, this_clock, colour);
-    out[i] = math::min(math::max(base * T(0.75f) + dust * T(0.25f), T(-1.0f)), T(1.0f));
+    out[i] = grainy ? round_peak(base * loudness, loudness) : math::min(math::max(base * loudness, T(-1.0f)), T(1.0f));
   }
   state.white_rng4 = white4_l;
   state.dust_rng4 = dust4_l;
@@ -449,11 +504,13 @@ inline void process_noise(const Io& io, NoiseState<std::remove_pointer_t<decltyp
   state.phase = phase_l;
   state.clock_sample = clock_sample_l;
   state.clock_next = clock_next_l;
+  state.envelope = grainy ? envelope_l : T(0.0f);
+  state.swell = grainy ? swell_l : T(0.0f);
   state.clocked_prev = clocked_prev_l;
 }
 
 struct NoiseScalar : NoiseInfo {
-  static constexpr ModuleInfo info = {"noise", "Noise", inlets, outlets, params, "Oscillators", "White, pink, brown, violet, dust, clocked."};
+  static constexpr ModuleInfo info = {"noise", "Noise", inlets, outlets, params, "Oscillators", "White, pink, brown, violet, dust, clocked.", true};
   void prepare(const pmo::Setup& setup) { state_.prepare_state(setup.sample_rate); }
   void reset() { state_.reset_lanes(true); }
   void process(const pmo::LaneIo& io) { process_noise(io, state_); }
@@ -463,7 +520,7 @@ struct NoiseScalar : NoiseInfo {
 };
 
 struct Noise : NoiseInfo {
-  static constexpr ModuleInfo info = {"noise", "Noise", inlets, outlets, params, "Oscillators", "White, pink, brown, violet, dust, clocked."};
+  static constexpr ModuleInfo info = {"noise", "Noise", inlets, outlets, params, "Oscillators", "White, pink, brown, violet, dust, clocked.", true};
   void prepare(const pmo::Setup& setup) { state_.prepare_state(setup.sample_rate); }
   void reset(m4 lanes) { state_.reset_lanes(lanes); }
   void process(const pmo::GroupIo& io) { process_noise(io, state_); }

@@ -2,6 +2,8 @@
 #include <inspector/control_tab.h>
 
 #include <inspector/inspector.h>
+#include <tad/fill.h>
+#include <tad/shadow.h>
 #include <tad/tokens.h>
 
 #include <imgui.h>
@@ -78,20 +80,16 @@ void draw_text_input(const char* id, const gui::Rect& rect, TextFieldState& fiel
     field.escape = false;
     std::snprintf(field.buffer, sizeof(field.buffer), "%s", current.c_str());
   }
-  inspector_fill_rect(dl, rect.x0 + 2.0f * s, rect.y0 + 2.0f * s, rect.x1 + 2.0f * s, rect.y1 + 2.0f * s,
-                      c.shadow_offset);
+  draw_shadow(dl, rect, kTokens.shadow.element_flat, theme);
   const float font_h = fonts.mono->CalcTextSizeA(label, FLT_MAX, 0.0f, "Ag").y;
-  const float pad_y = std::max(0.0f, (rect.h() - font_h) * 0.5f - border);
+  const float pad_y = std::max(0.0f, (rect.h() - font_h) * 0.5f);
   const ImVec2 save = ImGui::GetCursorScreenPos();
   ImGui::PushID(id);
   ImGui::PushFont(fonts.mono, label);
   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(7.0f * s, pad_y));
   ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
-  ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, border);
-  ImGui::PushStyleColor(ImGuiCol_FrameBg, to_vec4(c.panel));
-  ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, to_vec4(c.surface_elevated));
-  ImGui::PushStyleColor(ImGuiCol_FrameBgActive, to_vec4(c.surface_elevated));
-  ImGui::PushStyleColor(ImGuiCol_Border, to_vec4(c.border));
+  ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+  fill::push_input_frame("##input", rect, c.panel, c.surface_elevated);
   ImGui::PushStyleColor(ImGuiCol_Text, to_vec4(c.ink));
   ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, to_vec4(c.accent));
   ImGui::SetCursorScreenPos(ImVec2(rect.x0, rect.y0));
@@ -104,12 +102,12 @@ void draw_text_input(const char* id, const gui::Rect& rect, TextFieldState& fiel
   const bool escape = ImGui::IsKeyPressed(ImGuiKey_Escape) && (active || deactivated || focused);
   pmo::gui::name_rect(id, rect);
   if (active || focused) pmo::gui::name_rect((std::string(id) + "/input").c_str(), rect);
-  ImGui::PopStyleColor(6);
+  ImGui::PopStyleColor(5);
   ImGui::PopStyleVar(3);
   ImGui::PopFont();
   ImGui::PopID();
   ImGui::SetCursorScreenPos(save);
-  if (active || focused) inspector_outline(dl, rect, c.accent, border);
+  inspector_outline(dl, rect, active || focused ? c.accent : c.border, border);
   if (escape) {
     field.active = false;
     field.escape = true;
@@ -157,7 +155,7 @@ float draw_control_tab(const char* id, float x, float y, float width, const gui:
   (void)id;
   const float s = theme.scale();
   const float border = kTokens.stroke.border * s;
-  const float gap = kBlockGap * s;
+  const float gap = kBlockGap * theme.scale();
   const float micro = theme.font_size(FontSize::Micro);
   const float label = theme.font_size(FontSize::Label);
   ImDrawList* dl = ImGui::GetWindowDrawList();

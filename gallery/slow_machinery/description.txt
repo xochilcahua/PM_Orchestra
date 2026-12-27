@@ -1,0 +1,1 @@
+A low drone that folds and turns. A triangle goes through a west-coast folder that a slow LFO opens, and a Frequency Shifter sends one side up and the other side down by a fraction of a Hz.

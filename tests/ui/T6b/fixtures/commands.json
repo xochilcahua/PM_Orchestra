@@ -41,7 +41,7 @@
       "density": "cmp",
       "pos": [
         368,
-        420
+        492
       ],
       "params": {
         "attack": 0.02,
@@ -57,7 +57,7 @@
       "density": "cmp",
       "pos": [
         696,
-        420
+        492
       ],
       "params": {
         "gain": 0.25
@@ -84,7 +84,7 @@
       "density": "min",
       "pos": [
         1024,
-        420
+        492
       ],
       "params": {
         "max_tail": 4.0
@@ -96,7 +96,7 @@
       "density": "exp",
       "pos": [
         40,
-        840
+        984
       ],
       "params": {
         "size": 0.6,
@@ -110,7 +110,7 @@
       "density": "min",
       "pos": [
         368,
-        840
+        984
       ],
       "params": {
         "gain": -1.0
@@ -167,7 +167,7 @@
       "density": "exp",
       "pos": [
         40,
-        420
+        492
       ],
       "params": {
         "frame": 0.25,

@@ -113,11 +113,11 @@ struct ParticlesInfo {
   static constexpr PortInfo inlets[] = {{"shake", "Shake"}};
   static constexpr PortInfo outlets[] = {{"out", "Out"}, {"random", "Random"}};
   static constexpr ParamInfo params[] = {
-      {"density", "Density", 1.0f, 40000.0f, 1000.0f, Unit::Plain, {}, Taper::Fine},
-      {"decay", "Decay", 0.01f, 10.0f, 0.2f, Unit::Seconds, {}, Taper::Fine},
+      {"density", "Density", 1.0f, 40000.0f, 1000.0f, Unit::Plain, {}, Curve::middle(300.0f)},
+      {"decay", "Decay", 0.01f, 10.0f, 0.2f, Unit::Seconds, {}, Curve::logarithmic()},
       {"grain", "Grain", 0.0f, 1.0f, 0.5f, Unit::Plain},
-      {"grain_decay", "Grain Decay", 0.001f, 0.05f, 0.005f, Unit::Seconds, {}, Taper::Fine},
-      {"level", "Level", 0.0f, 2.0f, 1.0f, Unit::Plain}};
+      {"grain_decay", "Grain Decay", 0.001f, 0.05f, 0.005f, Unit::Seconds, {}, Curve::logarithmic()},
+      {"level", "Level", 0.0f, 2.0f, 1.0f, Unit::Plain, {}, Curve::middle(0.5f)}};
 };
 
 struct Particles : ParticlesInfo {

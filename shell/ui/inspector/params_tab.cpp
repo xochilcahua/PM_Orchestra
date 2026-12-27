@@ -2,8 +2,13 @@
 #include <inspector/params_tab.h>
 
 #include <inspector/inspector.h>
+#include <patchbay/param_controls.h>
+#include <patchbay/port_help.h>
+#include <tad/fill.h>
+#include <tad/focus.h>
 #include <tad/icons.h>
 #include <tad/tokens.h>
+#include <tad/value_widgets.h>
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -99,6 +104,13 @@ std::string param_key(const ParamInfo& p) {
   return std::string(label) + ":";
 }
 
+std::string expose_label(const std::string& name, float width, const Theme& theme, const FontSet& fonts) {
+  const float size = theme.font_size(FontSize::Micro);
+  const std::string whole = "EXPOSE " + name + " TO CONTROL";
+  if (inspector_ellipsize(fonts.mono_bold, size, whole, width) == whole) return whole;
+  return inspector_ellipsize(fonts.mono_bold, size, "EXPOSE " + name, width);
+}
+
 std::vector<std::string> choice_labels(const ParamInfo& p) {
   std::vector<std::string> out;
   out.reserve(p.options.size());
@@ -162,11 +174,9 @@ void draw_inline_param(const std::string& id, const gui::Rect& cell, uint32_t mo
     ImGui::PushFont(fonts.mono, micro);
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(3.0f * s, pad_y));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, border);
-    ImGui::PushStyleColor(ImGuiCol_FrameBg, to_vec4(c.surface_elevated));
-    ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, to_vec4(c.surface_elevated));
-    ImGui::PushStyleColor(ImGuiCol_FrameBgActive, to_vec4(c.surface_elevated));
-    ImGui::PushStyleColor(ImGuiCol_Border, to_vec4(state.invalid ? c.status_error : c.accent));
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+    fill::push_input_frame("##edit", {edit.x0, edit.y0, edit.x0 + edit.w(), edit.y0 + ImGui::GetFrameHeight()}, c.surface_elevated,
+                           c.surface_elevated);
     ImGui::PushStyleColor(ImGuiCol_Text, to_vec4(state.invalid ? c.status_error : c.ink));
     ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, to_vec4(c.accent));
     if (state.focus_edit) {
@@ -175,13 +185,14 @@ void draw_inline_param(const std::string& id, const gui::Rect& cell, uint32_t mo
     }
     const bool enter = ImGui::InputText("##edit", state.edit_text, sizeof(state.edit_text),
                                         ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+    fill::item_outline(state.invalid ? c.status_error : c.accent, border);
     const bool active = ImGui::IsItemActive();
     const bool deactivated = ImGui::IsItemDeactivated();
     pmo::gui::name_rect((id + "/edit").c_str(), edit);
     const bool escape = ImGui::IsKeyPressed(ImGuiKey_Escape);
     const bool was_active = state.edit_was_active;
     state.edit_was_active = active;
-    ImGui::PopStyleColor(6);
+    ImGui::PopStyleColor(5);
     ImGui::PopStyleVar(3);
     ImGui::PopFont();
     ImGui::PopID();
@@ -278,7 +289,7 @@ void draw_inline_param(const std::string& id, const gui::Rect& cell, uint32_t mo
                 ImVec2(button.x0 + kInlinePadX * s, button.y0 + (button.h() - ts.y) * 0.5f), to_u32(c.ink),
                 shown.c_str());
   dl->PopClipRect();
-  if (focused) inspector_focus_ring(dl, button, theme);
+  if (focused && focus_ring_visible()) draw_focus_ring(dl, button, theme);
 
   ImGuiIO& io = ImGui::GetIO();
   const ImVec2 mp = io.MousePos;
@@ -300,21 +311,22 @@ void draw_inline_param(const std::string& id, const gui::Rect& cell, uint32_t mo
       state.drag_moved = false;
       state.drag_start_x = mp.x;
       state.drag_start_y = mp.y;
-      state.drag_start_norm = val_to_norm(display, format.spec.min, format.spec.max, format.spec.taper, format.spec.centred);
+      state.drag_last_y = mp.y;
+      state.drag_norm = val_to_norm(display, format.spec);
     }
   }
   if (state.dragging) {
     if (active || deactivated) {
-      const double dy = (double(state.drag_start_y) - double(mp.y)) / double(s);
-      if (std::fabs(dy) > 0.0001) {
+      const double dy = (double(state.drag_last_y) - double(mp.y)) / double(s);
+      if (std::fabs(dy) > (state.drag_moved ? 0.0001 : 2.0)) {
+        state.drag_last_y = mp.y;
         if (!state.drag_moved && before_edit) before_edit(param_label);
         state.drag_moved = true;
-        const double norm =
-            std::clamp(state.drag_start_norm + dy / (shift ? 600.0 : 140.0), 0.0, 1.0);
+        state.drag_norm = std::clamp(state.drag_norm + dy / kDragPixels * (shift ? kFineDrag : 1.0), 0.0, 1.0);
         const double next_display =
-            norm_to_val(norm, format.spec.min, format.spec.max, format.spec.taper, format.spec.centred);
+            norm_to_val(state.drag_norm, format.spec);
         double next_engine = std::clamp(next_display * format.to_engine, double(param.min), double(param.max));
-        next_engine = std::round(next_engine * 1e4) / 1e4;
+        next_engine = six_digits(next_engine);
         if (next_engine != current) {
           editor.set_param(module, param.id, next_engine);
         }
@@ -363,13 +375,13 @@ void draw_inline_param(const std::string& id, const gui::Rect& cell, uint32_t mo
           next_display = format.spec.max;
         } else {
           const double cur =
-              val_to_norm(display, format.spec.min, format.spec.max, format.spec.taper, format.spec.centred);
+              val_to_norm(display, format.spec);
           const double step = shift ? 0.001 : 0.01;
           const double next = std::clamp(cur + (right ? step : -step), 0.0, 1.0);
-          next_display = norm_to_val(next, format.spec.min, format.spec.max, format.spec.taper, format.spec.centred);
+          next_display = norm_to_val(next, format.spec);
         }
         double next_engine = std::clamp(next_display * format.to_engine, double(param.min), double(param.max));
-        next_engine = std::round(next_engine * 1e4) / 1e4;
+        next_engine = six_digits(next_engine);
         if (next_engine != current) {
           if (before_edit) before_edit(param_label);
           editor.set_param(module, param.id, next_engine);
@@ -419,7 +431,6 @@ void draw_cable_amount(const std::string& id, const gui::Rect& cell, size_t inde
   spec.min = -2.0;
   spec.max = 2.0;
   spec.default_value = 1.0;
-  spec.taper = Taper::Linear;
   spec.centred = true;
   ValueWidgetOptions options;
   options.label = "CABLE AMOUNT";
@@ -488,20 +499,17 @@ std::string cable_to_text(const PatchEditor& editor, const PatchCable& cable) {
 
 const char* editor_title_for_module(const ModuleInfo& info) {
   if (info.type == nullptr) return nullptr;
-  const std::string_view type = info.type;
-  if (type == "modal") return "MODES";
-  if (type == "wavetable") return "TABLE";
-  if (type == "compressor") return "BANDS";
-  if (type == "eq") return "CURVE";
-  return nullptr;
+  const char* title = module_editor_title(info.type);
+  return title[0] != '\0' ? title : nullptr;
 }
 
-float draw_params_tab(const char* id, float x, float y, float width, const gui::Rect& clip, PatchEditor& editor,
-                      InspectorState& state, ParamsTabState& tab_state, const InspectorHooks& hooks, const Theme& theme,
-                      const FontSet& fonts, const gui::Rect& viewport) {
-  (void)id;
+namespace {
+
+float draw_selected(float x, float y, float width, const gui::Rect& clip, PatchEditor& editor, InspectorState& state,
+                    ParamsTabState& tab_state, const InspectorHooks& hooks, const Theme& theme, const FontSet& fonts,
+                    const gui::Rect& viewport) {
   const float s = theme.scale();
-  const float gap = kBlockGap * s;
+  const float gap = kBlockGap * theme.scale();
   const float micro = theme.font_size(FontSize::Micro);
   const float label = theme.font_size(FontSize::Label);
   const Patch& patch = editor.patch();
@@ -606,6 +614,9 @@ float draw_params_tab(const char* id, float x, float y, float width, const gui::
     if (active_param.empty() && !info->params.empty() && info->params.front().id != nullptr)
       active_param = info->params.front().id;
 
+    const ImVec2 mouse = ImGui::GetIO().MousePos;
+    gui::Rect hovered_mark{};
+    std::string modulated_by;
     add_block_gap();
     if (info->params.empty()) {
       const char* note = "This Module has no Parameters (ports only).";
@@ -622,7 +633,6 @@ float draw_params_tab(const char* id, float x, float y, float width, const gui::
         }();
         const bool disabled = is_param_disabled(editor, target, p.id);
         const bool modulated = has_modulating_cable(patch, target, p.id);
-        const bool exposed = editor.is_exposed(target, p.id);
         const bool selected = active_param == p.id;
         const float control_h = control_height_for(p, theme);
         const float row_h = inspector_row_height(theme, control_h);
@@ -638,7 +648,6 @@ float draw_params_tab(const char* id, float x, float y, float width, const gui::
           spec.selected = selected;
           spec.disabled = disabled;
           spec.modulated = modulated;
-          spec.exposed = exposed;
           spec.on_select = [&state, &p]() { state.selected_param = p.id; };
           if (p.unit == Unit::Choice) {
             spec.draw_value = [&](const gui::Rect& value_rect) {
@@ -652,11 +661,19 @@ float draw_params_tab(const char* id, float x, float y, float width, const gui::
                                 disabled, spec.on_select, hooks.before_edit);
             };
           }
-          inspector_draw_row(row, spec, theme, fonts, dl);
+          const gui::Rect mark = inspector_draw_row(row, spec, theme, fonts, dl);
+          const gui::Rect target_rect = modulation_target(mark);
+          if (modulated && ImGui::IsWindowHovered() && clip.contains(mouse.x, mouse.y) &&
+              target_rect.contains(mouse.x, mouse.y)) {
+            hovered_mark = target_rect;
+            modulated_by = modulation_help(editor, target, p.id);
+          }
         }
         flow.y += row_h;
       }
     }
+    draw_tooltip("inspector/modulation_tooltip", tab_state.modulation_tooltip, hovered_mark, modulated_by, theme, fonts,
+                 viewport);
 
     if (hooks.bypass_row) {
       const float hook_y = flow.y + gap;
@@ -679,19 +696,22 @@ float draw_params_tab(const char* id, float x, float y, float width, const gui::
         spec.key = "CONTROL:";
         spec.control_height = control_h;
         spec.draw_value = [&](const gui::Rect& value_rect) {
-          if (draw_checkbox("inspector/expose", value_rect, "EXPOSE TO CONTROL", &checked, theme, fonts)) {
+          const ParamInfo* exposed_param = editor.param_info(target, active_param);
+          const std::string name = inspector_upper(exposed_param->label != nullptr ? exposed_param->label : exposed_param->id);
+          const std::string label = expose_label(name, value_rect.w() - 20.0f * theme.scale(), theme, fonts);
+          if (draw_checkbox("inspector/expose", value_rect, label.c_str(), &checked, theme, fonts)) {
             if (checked) {
               if (hooks.before_edit) hooks.before_edit("EXPOSE " + inspector_upper(active_param));
               const ExposeResult result = expose_param(editor, target, active_param);
               if (result.ok) {
-                if (hooks.toast) hooks.toast("EXPOSED TO SLOT " + pad2(result.slot) + " / 63");
+                if (hooks.toast) hooks.toast(name + " EXPOSED TO SLOT " + pad2(result.slot) + " / 63");
               } else {
                 if (hooks.error) hooks.error(result.error);
               }
             } else {
               if (hooks.before_edit) hooks.before_edit("UNEXPOSE " + inspector_upper(active_param));
               unexpose_param(editor, target, active_param);
-              if (hooks.toast) hooks.toast("REMOVED FROM CONTROL BAY");
+              if (hooks.toast) hooks.toast(name + " REMOVED FROM CONTROL BAY");
             }
           }
         };
@@ -720,6 +740,18 @@ float draw_params_tab(const char* id, float x, float y, float width, const gui::
   if (flow.visible(nr)) inspector_draw_note("inspector/empty", nr, note, theme, fonts);
   flow.y += nh;
   return flow.y - flow.start_y;
+}
+
+}
+
+float draw_params_tab(const char* id, float x, float y, float width, const gui::Rect& clip, PatchEditor& editor,
+                      InspectorState& state, ParamsTabState& tab_state, const InspectorHooks& hooks, const Theme& theme,
+                      const FontSet& fonts, const gui::Rect& viewport) {
+  (void)id;
+  const float selected_h = draw_selected(x, y, width, clip, editor, state, tab_state, hooks, theme, fonts, viewport);
+  if (!hooks.layout_row) return selected_h;
+  const float gap = kBlockGap * theme.scale();
+  return selected_h + gap + hooks.layout_row(x, y + selected_h + gap, width, clip, theme, fonts);
 }
 
 }

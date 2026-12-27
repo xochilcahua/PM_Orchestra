@@ -1,3 +1,7 @@
+---
+status: accepted
+---
+
 # Host plumbing: 64 fixed Control Slots, Patch JSON as state, Note In for MPE
 
 - **Parameters:** hosts expect a fixed parameter list, but Patches change shape. We therefore expose a fixed pool of 64 host-visible Control Slots, and each Exposed Control is assigned to one. CLAP per-voice modulation targets these Slots. Rebuilding the host parameter list on every edit was rejected because it breaks automation.

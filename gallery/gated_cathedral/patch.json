@@ -1,0 +1,605 @@
+{
+  "format": 1,
+  "name": "Gated Cathedral",
+  "author": "PM Orchestra",
+  "tags": [
+    "pads",
+    "rhythmic",
+    "tempo-sync",
+    "analog"
+  ],
+  "notes": "The Pattern Wavetable opens the Gate VCA sixteen times a bar. Slow Pattern Length down to two bars for half time, and turn Gate Floor up to let the pad through between the hits.",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 52,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        408
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 0.02,
+        "attack_curve": 0,
+        "decay": 0.4,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.5,
+        "release_curve": 0,
+        "sustain": 0.9,
+        "velocity_amount": 0.4
+      },
+      "pos": [
+        1992,
+        96
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "label": "Bar",
+      "params": {
+        "division": 16,
+        "phase_offset": 0,
+        "rate": 0.5,
+        "shape": 2,
+        "sync": 1
+      },
+      "pos": [
+        312,
+        72
+      ]
+    },
+    {
+      "id": 4,
+      "type": "wavetable",
+      "label": "Pattern",
+      "params": {
+        "coarse": 0,
+        "detune": 0,
+        "fine": 0,
+        "frame": 0,
+        "quality": 1,
+        "unison": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "data": {
+        "frame_count": 1,
+        "frame_length": 2048,
+        "pcm16": "zUwuT2lVIl4AaKZxuXnefv9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9/Dnp7aqpUATziI7IP1QIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMIENxGrImY2sknYWSJkZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmalYS9Vu0MAMLUcjgxEAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWgVeEwAnMz3oUhNlp3AzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3PZbdVfM0wBNksgIA6NAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKQQQD1YemS98QJ1OnleaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWZpZmlmaWXBViUpEOwAqHhn9CvwBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADyBYUVViv/Qx5cTnArff9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9//3//f/9/Dnp7aqpUATziI7IP1QIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMIENxGrImY2sknYWSJkZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmb/Zo1ovGozbZ1voXHrcjNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNzM3MzczNz2W3VXzNMATZLICAOjQIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJED6gwAGswoRTdiQxpLzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTM1MzUzNTA=="
+      },
+      "pos": [
+        984,
+        48
+      ]
+    },
+    {
+      "id": 5,
+      "type": "lfo",
+      "label": "Sweep",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 0.1,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        984,
+        552
+      ]
+    },
+    {
+      "id": 6,
+      "type": "mixer",
+      "label": "Gate Shape",
+      "params": {
+        "level1": -1,
+        "level2": 0,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0.04,
+        "pan1": -1,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1656,
+        96
+      ]
+    },
+    {
+      "id": 7,
+      "type": "analog_osc",
+      "label": "Saws",
+      "params": {
+        "coarse": 0,
+        "detune": 16,
+        "fine": 0,
+        "fm_amount": 1,
+        "pulse_width": 0.5,
+        "shape": 0,
+        "unison": 6
+      },
+      "pos": [
+        312,
+        456
+      ]
+    },
+    {
+      "id": 8,
+      "type": "additive",
+      "label": "Organ",
+      "params": {
+        "bumps": 0.1,
+        "centroid": 0.3,
+        "coarse": 0,
+        "fine": 0,
+        "harmonics": 24,
+        "model": 1,
+        "slope": 0.2839
+      },
+      "pos": [
+        648,
+        360
+      ]
+    },
+    {
+      "id": 9,
+      "type": "mixer",
+      "label": "Saws + Organ",
+      "params": {
+        "level1": 0,
+        "level2": -6,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1320,
+        408
+      ]
+    },
+    {
+      "id": 10,
+      "type": "filter",
+      "label": "Filter",
+      "params": {
+        "cutoff": 84,
+        "gain": 0,
+        "resonance": 0.15,
+        "response": 0,
+        "slope": 1
+      },
+      "pos": [
+        1656,
+        576
+      ]
+    },
+    {
+      "id": 11,
+      "type": "vca",
+      "label": "Gate VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1992,
+        576
+      ]
+    },
+    {
+      "id": 12,
+      "type": "vca",
+      "label": "Key VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        864,
+        1080
+      ]
+    },
+    {
+      "id": 13,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 2
+      },
+      "pos": [
+        1128,
+        1056
+      ]
+    },
+    {
+      "id": 14,
+      "type": "delay",
+      "label": "Echo",
+      "params": {
+        "division": 9,
+        "drive": 0,
+        "feedback": 0.4,
+        "high_cut": 112,
+        "low_cut": 55,
+        "mix": 0.25,
+        "model": 1,
+        "sync": 1,
+        "time": 0.375
+      },
+      "pos": [
+        1392,
+        984
+      ]
+    },
+    {
+      "id": 15,
+      "type": "reverb",
+      "label": "Reverb",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.35,
+        "decay": 5.5,
+        "diffusion": 1,
+        "mix": 0.38,
+        "model": 1,
+        "modulation": 0.256,
+        "predelay": 0.02,
+        "size": 0.9,
+        "width": 1
+      },
+      "pos": [
+        1728,
+        960
+      ]
+    },
+    {
+      "id": 16,
+      "type": "audio_out",
+      "params": {
+        "gain": -10
+      },
+      "pos": [
+        2064,
+        1056
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "phase"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "phase"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "param": "cutoff"
+      },
+      "amount": 12
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 10,
+        "param": "resonance"
+      },
+      "amount": 0.4
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 3,
+      "param": "division",
+      "label": "Pattern Length",
+      "slot": 0,
+      "group": "Gate"
+    },
+    {
+      "module": 6,
+      "param": "offset",
+      "label": "Gate Floor",
+      "slot": 1,
+      "group": "Gate"
+    },
+    {
+      "module": 10,
+      "param": "cutoff",
+      "label": "Cutoff",
+      "slot": 2,
+      "group": "Tone"
+    },
+    {
+      "module": 7,
+      "param": "detune",
+      "label": "Detune",
+      "slot": 3,
+      "group": "Tone"
+    },
+    {
+      "module": 9,
+      "param": "level2",
+      "label": "Organ",
+      "slot": 4,
+      "group": "Tone"
+    },
+    {
+      "module": 2,
+      "param": "release",
+      "label": "Release",
+      "slot": 5,
+      "group": "ADSR"
+    },
+    {
+      "module": 14,
+      "param": "mix",
+      "label": "Echo Mix",
+      "slot": 6,
+      "group": "Space"
+    },
+    {
+      "module": 15,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 7,
+      "group": "Space"
+    }
+  ]
+}

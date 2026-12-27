@@ -378,7 +378,7 @@ TEST_CASE("phaser: ports and Parameters match the ticket") {
   const auto& rate = p[size_t(Phaser::kRate)];
   CHECK(rate.min == 0.0f);
   CHECK(rate.max >= 20.0f);
-  CHECK(rate.taper == pmo::Taper::Fine);
+  CHECK(rate.curve == pmo::Curve::middle(0.8f));
   const auto& sweep = p[size_t(Phaser::kSweep)];
   CHECK(sweep.unit == pmo::Unit::Semitones);
   CHECK(sweep.min == 0.0f);

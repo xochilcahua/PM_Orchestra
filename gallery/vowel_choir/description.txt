@@ -1,0 +1,1 @@
+A choir made of three saws and a little breath that sing through two Modal mouths, one shaped for A and one for O. An LFO moves each Voice from one vowel to the other at its own pace, and an ADSR on a VCA shapes the note.

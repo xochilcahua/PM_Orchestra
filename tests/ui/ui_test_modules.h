@@ -37,7 +37,7 @@ struct TestAmp {
   static constexpr pmo::PortInfo inlets[] = {{"in", "In"}};
   static constexpr pmo::PortInfo outlets[] = {{"out", "Out"}};
   static constexpr pmo::ParamInfo params[] = {{"level", "Level", 0.0f, 2.0f, 1.0f},
-                                              {"release", "Release Time", 0.0f, 30.0f, 0.5f, pmo::Unit::Seconds, {}, pmo::Taper::Fine}};
+                                              {"release", "Release Time", 0.0f, 30.0f, 0.5f, pmo::Unit::Seconds, {}, pmo::Curve::middle(0.3f)}};
   static constexpr pmo::ModuleInfo info = {"t_amp", "Test Amp", inlets, outlets, params};
   void prepare(const pmo::Setup&) {}
   void reset() {}

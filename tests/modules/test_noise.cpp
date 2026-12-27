@@ -13,6 +13,7 @@
 #include <utility>
 #include <vector>
 
+#include "knob_steps.h"
 #include "module_checks.h"
 #include "noise/noise.h"
 
@@ -327,23 +328,113 @@ TEST_CASE("noise: two Lanes or two Seeds are decorrelated over 10 s") {
   CHECK(std::fabs(seed_corr) < 0.01);
 }
 
-TEST_CASE("noise: dust counts follow the Poisson law and Density 0 is the colour alone") {
+TEST_CASE("noise: grain counts follow the Poisson law and Density 0 is the colour alone") {
   const float rate_min = Noise::info.params[size_t(Noise::kRate)].min;
   constexpr int kFrames = 480000;
   const RigResult base = run_noise(1, kFrames, kSr, 1.0f, 0.0f, rate_min, 4242.0f);
   const std::vector<float>& x0 = base.outlets[size_t(Noise::kOut)][0];
   CHECK(peak_abs(base.outlets[size_t(Noise::kOut)]) <= 0.750001);
-  for (float density : {10.0f, 100.0f, 1000.0f}) {
+  for (float density : {1.0f, 5.0f, 20.0f}) {
     CAPTURE(density);
     const RigResult r = run_noise(1, kFrames, kSr, 1.0f, density, rate_min, 4242.0f);
     const std::vector<float>& x = r.outlets[size_t(Noise::kOut)][0];
     long count = 0;
-    for (size_t i = 0; i < x.size(); ++i)
-      if (pmot::bits(x[i]) != pmot::bits(x0[i])) ++count;
+    double gain = 1e9;
+    int since_rise = 1000;
+    for (size_t i = 0; i < x.size(); ++i) {
+      ++since_rise;
+      if (std::fabs(x[i]) > 0.74f || std::fabs(x0[i]) < 1e-3f) continue;
+      const double now = double(x[i]) / double(x0[i]);
+      if (now > gain * 1.02) {
+        if (since_rise > 48) ++count;
+        since_rise = 0;
+      }
+      gain = now;
+    }
     const double expected = 10.0 * double(density);
     CAPTURE(count);
     CAPTURE(expected);
     CHECK(std::fabs(double(count) - expected) <= 4.0 * std::sqrt(expected));
+  }
+}
+
+double grain_depth(const std::vector<float>& x, float sr) {
+  const size_t window = size_t(sr * 0.005f);
+  std::vector<double> power;
+  double mean = 0.0;
+  for (size_t start = 1; start + window <= x.size(); start += window) {
+    double sum = 0.0;
+    for (size_t i = start; i < start + window; ++i) sum += std::pow(double(x[i]) - double(x[i - 1]), 2.0);
+    power.push_back(sum);
+    mean += sum;
+  }
+  mean /= double(power.size());
+  double spread = 0.0;
+  for (const double p : power) spread += (p / mean - 1.0) * (p / mean - 1.0);
+  return std::sqrt(spread / double(power.size()));
+}
+
+TEST_CASE("noise: Density goes from continuous noise through crackle to dense grains at every Color and an even level") {
+  const float rate_min = Noise::info.params[size_t(Noise::kRate)].min;
+  const float densities[] = {5.0f, 16.0f, 39.0f, 90.0f, 200.0f, 440.0f, 965.0f, 2100.0f, 4600.0f, 10000.0f};
+  for (float sr : {44100.0f, 48000.0f, 96000.0f}) {
+    const int frames = int(sr) * 8;
+    for (float color : {0.0f, 0.5f, 1.0f, 2.0f, 3.0f}) {
+      const std::vector<float> smooth =
+          run_noise(1, frames, sr, color, 0.0f, rate_min, 5.0f).outlets[size_t(Noise::kOut)][0];
+      const double level = pmot::knob_steps::level_db(smooth);
+      double before = grain_depth(smooth, sr);
+      std::vector<double> bands = pmot::knob_steps::band_power(smooth, 0, sr);
+      double level_before = level;
+      CHECK(before < 0.45);
+      double deepest = 0.0;
+      for (float density : densities) {
+        const std::vector<float> x =
+            run_noise(1, frames, sr, color, density, rate_min, 5.0f).outlets[size_t(Noise::kOut)][0];
+        const double depth = grain_depth(x, sr);
+        CAPTURE(sr);
+        CAPTURE(color);
+        CAPTURE(density);
+        const double loudness = pmot::knob_steps::level_db(x);
+        const std::vector<double> bands_now = pmot::knob_steps::band_power(x, 0, sr);
+        const double heard = std::fabs(20.0 * std::log10(depth / before)) + std::fabs(loudness - level_before) +
+                             pmot::knob_steps::spectral_change_db(bands_now, bands);
+        CHECK(heard > 0.6);
+        CHECK(std::fabs(loudness - level) < 3.5);
+        before = depth;
+        level_before = loudness;
+        bands = bands_now;
+        deepest = std::max(deepest, depth);
+      }
+      CHECK(deepest > 0.8);
+      CHECK(before < 0.5);
+    }
+  }
+}
+
+TEST_CASE("noise: loud grains are rounded, not cut flat, at every Color") {
+  const float rate_min = Noise::info.params[size_t(Noise::kRate)].min;
+  for (float color : {0.0f, 1.0f, 2.0f, 3.0f})
+    for (float density : {20.0f, 100.0f, 1000.0f, 10000.0f}) {
+      const std::vector<float> x =
+          run_noise(1, 96000, kSr, color, density, rate_min, 5.0f).outlets[size_t(Noise::kOut)][0];
+      int flat = 0;
+      for (size_t i = 1; i < x.size(); ++i) flat += x[i] == x[i - 1];
+      CAPTURE(color);
+      CAPTURE(density);
+      CHECK(flat < 5);
+    }
+}
+
+TEST_CASE("noise: leaving Density 0 is continuous") {
+  const float rate_min = Noise::info.params[size_t(Noise::kRate)].min;
+  for (float color : {0.0f, 1.0f, 2.0f, 3.0f}) {
+    const RigResult off = run_noise(1, 48000, kSr, color, 0.0f, rate_min, 5.0f);
+    const RigResult on = run_noise(1, 48000, kSr, color, 0.001f, rate_min, 5.0f);
+    double worst = 0.0;
+    for (size_t i = 0; i < 48000; ++i)
+      worst = std::max(worst, std::fabs(double(off.outlets[0][0][i]) - double(on.outlets[0][0][i])));
+    CHECK(worst < 0.001);
   }
 }
 
@@ -651,8 +742,8 @@ uint64_t hash_bits(const LaneSignals& x) {
 }
 
 TEST_CASE("noise: Group form hash is bit-identical to the scalar form and to stored values across colours, densities, rates, clock, reset and sample rates") {
-  constexpr uint64_t stored[4] = {6306237536163336525ull, 4854046361139536431ull, 1104080205141366643ull,
-                                  5681718079626277953ull};
+  constexpr uint64_t stored[4] = {14229537364724604712ull, 1962261369642659540ull, 3264790618562965376ull,
+                                  8052712630559106268ull};
   for (float sr : {44100.0f, 96000.0f}) {
     for (bool conn : {false, true}) {
       CAPTURE(sr);
@@ -826,4 +917,27 @@ TEST_CASE("noise: CPU bench at 48 kHz, block 16, 16 Lanes is within 0.1 percent 
 
 TEST_CASE("noise: resetting one Lane mid-run leaves the other Lanes of the Group bit-identical (shared)") {
   check_reset_one_lane_leaves_others_bit_identical<Noise>();
+}
+
+TEST_CASE("noise: a Lane whose Density rests at 0 forgets its grains, whatever the other Lanes of the Group play") {
+  constexpr int kFrames = 9600;
+  const auto density = [&](float others) {
+    LaneSignals d = const_lanes(4, kFrames, others);
+    for (int i = 0; i < kFrames; ++i) d[0][size_t(i)] = i >= 3200 && i < 3280 ? 0.0f : 400.0f;
+    return d;
+  };
+  const auto play = [&](float others) {
+    ModuleRig rig = ModuleRig::of<Noise>(RigConfig{.lanes = 4, .block = kBlock, .sample_rate = kSr, .seed = 17});
+    rig.set_param(Noise::kColor, const_lanes(4, kFrames, 0.0f));
+    rig.set_param(Noise::kDensity, density(others));
+    rig.set_param(Noise::kRate, const_lanes(4, kFrames, Noise::info.params[size_t(Noise::kRate)].min));
+    rig.set_param(Noise::kSeed, const_lanes(4, kFrames, 5.0f));
+    return rig.run(kFrames);
+  };
+  const RigResult alone = play(0.0f);
+  const RigResult beside = play(400.0f);
+  int different = 0;
+  for (size_t i = 0; i < size_t(kFrames); ++i)
+    if (pmot::bits(alone.outlets[0][0][i]) != pmot::bits(beside.outlets[0][0][i])) ++different;
+  CHECK(different == 0);
 }

@@ -8,6 +8,7 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <span>
 
@@ -24,12 +25,28 @@ enum class Unit : uint8_t {
   Choice,
 };
 
-enum class Taper : uint8_t { Linear, Fine };
+struct Curve {
+  enum class Kind : uint8_t { Linear, Logarithmic, Middle, TwoSided, Core };
+
+  Kind kind = Kind::Linear;
+  float a = 0.0f;
+  float b = 0.0f;
+
+  static constexpr Curve linear() { return {}; }
+  static constexpr Curve logarithmic() { return {Kind::Logarithmic}; }
+  static constexpr Curve middle(float value) { return {Kind::Middle, value}; }
+  static constexpr Curve two_sided(float half_way) { return {Kind::TwoSided, half_way}; }
+  static constexpr Curve core(float low, float high) { return {Kind::Core, low, high}; }
+
+  constexpr Curve scaled(double factor) const { return {kind, float(a * factor), float(b * factor)}; }
+  constexpr bool operator==(const Curve&) const = default;
+};
 
 struct PortInfo {
   const char* id;
   const char* label;
   int copies = -1;
+  bool only_scales = false;
 };
 
 struct ParamInfo {
@@ -38,7 +55,7 @@ struct ParamInfo {
   float min, max, def;
   Unit unit = Unit::Plain;
   std::span<const char* const> options = {};
-  Taper taper = Taper::Linear;
+  Curve curve = {};
   bool structural = false;
   bool jump = false;
 };
@@ -50,6 +67,7 @@ struct ModuleInfo {
   std::span<const ParamInfo> params;
   const char* group = "";
   const char* help = "";
+  bool runs_by_itself = false;
 };
 
 struct Setup {
@@ -57,6 +75,8 @@ struct Setup {
   int max_frames;
   std::span<const int> structural = {};
 };
+
+inline constexpr int kEventWaiting = std::numeric_limits<int>::max();
 
 struct Transport {
   double tempo = 120.0;

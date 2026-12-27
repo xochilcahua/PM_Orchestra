@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Module Icons Overview</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+  }
+  .panel { padding: 24px 28px; }
+  .light { background: #f4f2ec; color: #1c1c1e; }
+  .dark { background: #1c1c1e; color: #f4f2ec; }
+  h1 { margin: 0 0 16px; font-size: 18px; font-weight: 600; }
+  h2 {
+    margin: 22px 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.65;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    border: 1px solid currentColor;
+    border-color: color-mix(in srgb, currentColor 16%, transparent);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sizes {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .sizes svg { display: block; flex: 0 0 auto; }
+  .s13 { width: 13px; height: 13px; }
+  .s26 { width: 26px; height: 26px; }
+  .s64 { width: 64px; height: 64px; }
+  .name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    opacity: 0.85;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <section class="panel light">
+    <h1>Light (#f4f2ec) — 39 Module Icons</h1>
+
+    <h2>Clock, Timer, Transport</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="12.5" x2="14.5" y2="12.5"/><line x1="3" y1="3.5" x2="3" y2="12.5"/><line x1="7" y1="3.5" x2="7" y2="12.5"/><line x1="13" y1="3.5" x2="13" y2="12.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="12.5" x2="14.5" y2="12.5"/><line x1="3" y1="3.5" x2="3" y2="12.5"/><line x1="7" y1="3.5" x2="7" y2="12.5"/><line x1="13" y1="3.5" x2="13" y2="12.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="12.5" x2="14.5" y2="12.5"/><line x1="3" y1="3.5" x2="3" y2="12.5"/><line x1="7" y1="3.5" x2="7" y2="12.5"/><line x1="13" y1="3.5" x2="13" y2="12.5"/></svg>
+        </div>
+        <div class="name">clock</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="13.5" y1="3" x2="13.5" y2="13"/><line x1="5" y1="8" x2="11" y2="8" stroke-width="1" stroke-dasharray="2 2"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="13.5" y1="3" x2="13.5" y2="13"/><line x1="5" y1="8" x2="11" y2="8" stroke-width="1" stroke-dasharray="2 2"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="13.5" y1="3" x2="13.5" y2="13"/><line x1="5" y1="8" x2="11" y2="8" stroke-width="1" stroke-dasharray="2 2"/></svg>
+        </div>
+        <div class="name">timer</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="9.5" x2="14.5" y2="9.5"/><path d="M2.5 9.5 L2.5 13 M6 9.5 L6 13 M14 9.5 L14 13"/><line x1="10" y1="6" x2="10" y2="13.5"/><polygon points="7.5,3 12.5,3 10,6"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="9.5" x2="14.5" y2="9.5"/><path d="M2.5 9.5 L2.5 13 M6 9.5 L6 13 M14 9.5 L14 13"/><line x1="10" y1="6" x2="10" y2="13.5"/><polygon points="7.5,3 12.5,3 10,6"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="9.5" x2="14.5" y2="9.5"/><path d="M2.5 9.5 L2.5 13 M6 9.5 L6 13 M14 9.5 L14 13"/><line x1="10" y1="6" x2="10" y2="13.5"/><polygon points="7.5,3 12.5,3 10,6"/></svg>
+        </div>
+        <div class="name">transport</div>
+      </div>
+    </div>
+
+    <h2>Divider, Rhythm, Sequencer, Counter</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="14.5" y2="5.5"/><path d="M2.5 2 L2.5 5.5 M6 2 L6 5.5 M9.5 2 L9.5 5.5 M13 2 L13 5.5"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5"/><path d="M2.5 10 L2.5 13.5 M9.5 10 L9.5 13.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="14.5" y2="5.5"/><path d="M2.5 2 L2.5 5.5 M6 2 L6 5.5 M9.5 2 L9.5 5.5 M13 2 L13 5.5"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5"/><path d="M2.5 10 L2.5 13.5 M9.5 10 L9.5 13.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="14.5" y2="5.5"/><path d="M2.5 2 L2.5 5.5 M6 2 L6 5.5 M9.5 2 L9.5 5.5 M13 2 L13 5.5"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5"/><path d="M2.5 10 L2.5 13.5 M9.5 10 L9.5 13.5"/></svg>
+        </div>
+        <div class="name">divider</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="5.5"/><polygon points="8,2.5 12,12 2.5,8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="5.5"/><polygon points="8,2.5 12,12 2.5,8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="5.5"/><polygon points="8,2.5 12,12 2.5,8"/></svg>
+        </div>
+        <div class="name">rhythm</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="9.5" x2="3.5" y2="9.5"/><line x1="5.5" y1="3.5" x2="7" y2="3.5"/><line x1="9" y1="12.5" x2="10.5" y2="12.5"/><line x1="12.5" y1="6.5" x2="14" y2="6.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="9.5" x2="3.5" y2="9.5"/><line x1="5.5" y1="3.5" x2="7" y2="3.5"/><line x1="9" y1="12.5" x2="10.5" y2="12.5"/><line x1="12.5" y1="6.5" x2="14" y2="6.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="9.5" x2="3.5" y2="9.5"/><line x1="5.5" y1="3.5" x2="7" y2="3.5"/><line x1="9" y1="12.5" x2="10.5" y2="12.5"/><line x1="12.5" y1="6.5" x2="14" y2="6.5"/></svg>
+        </div>
+        <div class="name">sequencer</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="6" y1="3" x2="6" y2="13"/><line x1="9.5" y1="3" x2="9.5" y2="13"/><line x1="13" y1="3" x2="13" y2="13"/><line x1="1.5" y1="11" x2="14.5" y2="5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="6" y1="3" x2="6" y2="13"/><line x1="9.5" y1="3" x2="9.5" y2="13"/><line x1="13" y1="3" x2="13" y2="13"/><line x1="1.5" y1="11" x2="14.5" y2="5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="6" y1="3" x2="6" y2="13"/><line x1="9.5" y1="3" x2="9.5" y2="13"/><line x1="13" y1="3" x2="13" y2="13"/><line x1="1.5" y1="11" x2="14.5" y2="5"/></svg>
+        </div>
+        <div class="name">counter</div>
+      </div>
+    </div>
+
+    <h2>Edge, Gate Length, Gate Delay, Compare, Logic</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2 12.5 L8 12.5 L8 3.5 L14 3.5"/><path d="M5.5 9.5 L8 6.5 L10.5 9.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2 12.5 L8 12.5 L8 3.5 L14 3.5"/><path d="M5.5 9.5 L8 6.5 L10.5 9.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2 12.5 L8 12.5 L8 3.5 L14 3.5"/><path d="M5.5 9.5 L8 6.5 L10.5 9.5"/></svg>
+        </div>
+        <div class="name">edge</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 7.5 L3.5 7.5 L3.5 2.5 L12.5 2.5 L12.5 7.5 L14.5 7.5"/><line x1="4" y1="12" x2="12" y2="12"/><path d="M5.5 10.5 L3.5 12 L5.5 13.5"/><path d="M10.5 10.5 L12.5 12 L10.5 13.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 7.5 L3.5 7.5 L3.5 2.5 L12.5 2.5 L12.5 7.5 L14.5 7.5"/><line x1="4" y1="12" x2="12" y2="12"/><path d="M5.5 10.5 L3.5 12 L5.5 13.5"/><path d="M10.5 10.5 L12.5 12 L10.5 13.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 7.5 L3.5 7.5 L3.5 2.5 L12.5 2.5 L12.5 7.5 L14.5 7.5"/><line x1="4" y1="12" x2="12" y2="12"/><path d="M5.5 10.5 L3.5 12 L5.5 13.5"/><path d="M10.5 10.5 L12.5 12 L10.5 13.5"/></svg>
+        </div>
+        <div class="name">gate_length</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 13.5 L2.5 13.5 L2.5 7.5 L6 7.5 L6 13.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M9.5 13.5 L9.5 7.5 L13.5 7.5 L13.5 13.5 L14.5 13.5"/><line x1="3.5" y1="3.5" x2="11" y2="3.5"/><path d="M9 2 L11.5 3.5 L9 5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 13.5 L2.5 13.5 L2.5 7.5 L6 7.5 L6 13.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M9.5 13.5 L9.5 7.5 L13.5 7.5 L13.5 13.5 L14.5 13.5"/><line x1="3.5" y1="3.5" x2="11" y2="3.5"/><path d="M9 2 L11.5 3.5 L9 5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 13.5 L2.5 13.5 L2.5 7.5 L6 7.5 L6 13.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M9.5 13.5 L9.5 7.5 L13.5 7.5 L13.5 13.5 L14.5 13.5"/><line x1="3.5" y1="3.5" x2="11" y2="3.5"/><path d="M9 2 L11.5 3.5 L9 5"/></svg>
+        </div>
+        <div class="name">gate_delay</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 2.5 L12.5 6 L3.5 9.5"/><line x1="3.5" y1="13" x2="12.5" y2="13"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 2.5 L12.5 6 L3.5 9.5"/><line x1="3.5" y1="13" x2="12.5" y2="13"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 2.5 L12.5 6 L3.5 9.5"/><line x1="3.5" y1="13" x2="12.5" y2="13"/></svg>
+        </div>
+        <div class="name">compare</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="4.5" y2="5.5"/><line x1="1.5" y1="10.5" x2="4.5" y2="10.5"/><path d="M4.5 3.5 L8 3.5 C12 3.5 12 12.5 8 12.5 L4.5 12.5 Z"/><line x1="11" y1="8" x2="14.5" y2="8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="4.5" y2="5.5"/><line x1="1.5" y1="10.5" x2="4.5" y2="10.5"/><path d="M4.5 3.5 L8 3.5 C12 3.5 12 12.5 8 12.5 L4.5 12.5 Z"/><line x1="11" y1="8" x2="14.5" y2="8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="4.5" y2="5.5"/><line x1="1.5" y1="10.5" x2="4.5" y2="10.5"/><path d="M4.5 3.5 L8 3.5 C12 3.5 12 12.5 8 12.5 L4.5 12.5 Z"/><line x1="11" y1="8" x2="14.5" y2="8"/></svg>
+        </div>
+        <div class="name">logic</div>
+      </div>
+    </div>
+
+    <h2>Select, Route, Crossfade, Pan, Mid/Side</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 L3.5 3 L10 7.5"/><line x1="1.5" y1="8" x2="3.5" y2="8"/><line x1="1.5" y1="13" x2="3.5" y2="13"/><circle cx="11" cy="8" r="1.2"/><line x1="12.5" y1="8" x2="14.5" y2="8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 L3.5 3 L10 7.5"/><line x1="1.5" y1="8" x2="3.5" y2="8"/><line x1="1.5" y1="13" x2="3.5" y2="13"/><circle cx="11" cy="8" r="1.2"/><line x1="12.5" y1="8" x2="14.5" y2="8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 L3.5 3 L10 7.5"/><line x1="1.5" y1="8" x2="3.5" y2="8"/><line x1="1.5" y1="13" x2="3.5" y2="13"/><circle cx="11" cy="8" r="1.2"/><line x1="12.5" y1="8" x2="14.5" y2="8"/></svg>
+        </div>
+        <div class="name">select</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="3.5" y2="8"/><circle cx="5" cy="8" r="1.2"/><path d="M6 7.5 L12.5 3 L14.5 3"/><line x1="12.5" y1="8" x2="14.5" y2="8"/><line x1="12.5" y1="13" x2="14.5" y2="13"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="3.5" y2="8"/><circle cx="5" cy="8" r="1.2"/><path d="M6 7.5 L12.5 3 L14.5 3"/><line x1="12.5" y1="8" x2="14.5" y2="8"/><line x1="12.5" y1="13" x2="14.5" y2="13"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="3.5" y2="8"/><circle cx="5" cy="8" r="1.2"/><path d="M6 7.5 L12.5 3 L14.5 3"/><line x1="12.5" y1="8" x2="14.5" y2="8"/><line x1="12.5" y1="13" x2="14.5" y2="13"/></svg>
+        </div>
+        <div class="name">route</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 C8.5 3 12 7 14.5 13"/><path d="M1.5 13 C4 7 7.5 3 14.5 3"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 C8.5 3 12 7 14.5 13"/><path d="M1.5 13 C4 7 7.5 3 14.5 3"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 C8.5 3 12 7 14.5 13"/><path d="M1.5 13 C4 7 7.5 3 14.5 3"/></svg>
+        </div>
+        <div class="name">crossfade</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="5" x2="2" y2="11"/><line x1="14" y1="5" x2="14" y2="11"/><line x1="2" y1="8" x2="7.5" y2="8"/><line x1="11.5" y1="8" x2="14" y2="8"/><circle cx="9.5" cy="8" r="2"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="5" x2="2" y2="11"/><line x1="14" y1="5" x2="14" y2="11"/><line x1="2" y1="8" x2="7.5" y2="8"/><line x1="11.5" y1="8" x2="14" y2="8"/><circle cx="9.5" cy="8" r="2"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="5" x2="2" y2="11"/><line x1="14" y1="5" x2="14" y2="11"/><line x1="2" y1="8" x2="7.5" y2="8"/><line x1="11.5" y1="8" x2="14" y2="8"/><circle cx="9.5" cy="8" r="2"/></svg>
+        </div>
+        <div class="name">pan</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="6" cy="8" r="4.5"/><circle cx="10" cy="8" r="4.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="6" cy="8" r="4.5"/><circle cx="10" cy="8" r="4.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="6" cy="8" r="4.5"/><circle cx="10" cy="8" r="4.5"/></svg>
+        </div>
+        <div class="name">mid_side</div>
+      </div>
+    </div>
+
+    <h2>Slew, Segments, Curve, Follower, Accumulate</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12.5 L4 12.5 L4 3.5 L14.5 3.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12.5 L4 12.5 C6 6 9 3.5 14.5 3.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12.5 L4 12.5 L4 3.5 L14.5 3.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12.5 L4 12.5 C6 6 9 3.5 14.5 3.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12.5 L4 12.5 L4 3.5 L14.5 3.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12.5 L4 12.5 C6 6 9 3.5 14.5 3.5"/></svg>
+        </div>
+        <div class="name">slew</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="2.5" cy="12" r="1"/><circle cx="6" cy="4" r="1"/><circle cx="10" cy="10" r="1"/><circle cx="13.5" cy="4.5" r="1"/><path d="M3 11 L5.5 5 M6.5 5 L9.5 9 M10.5 9 L13 5.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="2.5" cy="12" r="1"/><circle cx="6" cy="4" r="1"/><circle cx="10" cy="10" r="1"/><circle cx="13.5" cy="4.5" r="1"/><path d="M3 11 L5.5 5 M6.5 5 L9.5 9 M10.5 9 L13 5.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="2.5" cy="12" r="1"/><circle cx="6" cy="4" r="1"/><circle cx="10" cy="10" r="1"/><circle cx="13.5" cy="4.5" r="1"/><path d="M3 11 L5.5 5 M6.5 5 L9.5 9 M10.5 9 L13 5.5"/></svg>
+        </div>
+        <div class="name">segments</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="14" x2="14" y2="2" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 14 C2 5.5 5.5 2 14 2"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="14" x2="14" y2="2" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 14 C2 5.5 5.5 2 14 2"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="14" x2="14" y2="2" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 14 C2 5.5 5.5 2 14 2"/></svg>
+        </div>
+        <div class="name">curve</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2.5 8.5 L2.5 11.5 M5.5 6 L5.5 14 M8.5 7.5 L8.5 12.5 M11.5 9 L11.5 11 M14 9.5 L14 10.5" stroke-width="1"/><path d="M1.5 6 C3.5 5 4.5 3 6 3 C8 3 10.5 6.5 14.5 7.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2.5 8.5 L2.5 11.5 M5.5 6 L5.5 14 M8.5 7.5 L8.5 12.5 M11.5 9 L11.5 11 M14 9.5 L14 10.5" stroke-width="1"/><path d="M1.5 6 C3.5 5 4.5 3 6 3 C8 3 10.5 6.5 14.5 7.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2.5 8.5 L2.5 11.5 M5.5 6 L5.5 14 M8.5 7.5 L8.5 12.5 M11.5 9 L11.5 11 M14 9.5 L14 10.5" stroke-width="1"/><path d="M1.5 6 C3.5 5 4.5 3 6 3 C8 3 10.5 6.5 14.5 7.5"/></svg>
+        </div>
+        <div class="name">follower</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="3" x2="14.5" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 13 L8.5 3.5 L8.5 13 L14.5 5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="3" x2="14.5" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 13 L8.5 3.5 L8.5 13 L14.5 5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="3" x2="14.5" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 13 L8.5 3.5 L8.5 13 L14.5 5"/></svg>
+        </div>
+        <div class="name">accumulate</div>
+      </div>
+    </div>
+
+    <h2>Hold, Random, Quantizer, Values, Chance</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 9.5 C3 13.5 4.5 5.5 5.5 5.5"/><circle cx="7" cy="5.5" r="1.2"/><line x1="8.5" y1="5.5" x2="14.5" y2="5.5"/><line x1="7" y1="8" x2="7" y2="14" stroke-width="1" stroke-dasharray="2 2"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 9.5 C3 13.5 4.5 5.5 5.5 5.5"/><circle cx="7" cy="5.5" r="1.2"/><line x1="8.5" y1="5.5" x2="14.5" y2="5.5"/><line x1="7" y1="8" x2="7" y2="14" stroke-width="1" stroke-dasharray="2 2"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 9.5 C3 13.5 4.5 5.5 5.5 5.5"/><circle cx="7" cy="5.5" r="1.2"/><line x1="8.5" y1="5.5" x2="14.5" y2="5.5"/><line x1="7" y1="8" x2="7" y2="14" stroke-width="1" stroke-dasharray="2 2"/></svg>
+        </div>
+        <div class="name">hold</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 10 L4 4.5 L7.5 12 L10.5 5.5 L14.5 9"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 10 L4 4.5 L7.5 12 L10.5 5.5 L14.5 9"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 10 L4 4.5 L7.5 12 L10.5 5.5 L14.5 9"/></svg>
+        </div>
+        <div class="name">random</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="13" x2="14" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 13 L6 13 L6 8 L10 8 L10 3 L14 3"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="13" x2="14" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 13 L6 13 L6 8 L10 8 L10 3 L14 3"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="13" x2="14" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 13 L6 13 L6 8 L10 8 L10 3 L14 3"/></svg>
+        </div>
+        <div class="name">quantizer</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="4" cy="4" r="2.5" stroke-width="1.2"/><circle cx="12" cy="4" r="2.5" stroke-width="1.2"/><circle cx="4" cy="12" r="2.5" stroke-width="1.2"/><circle cx="12" cy="12" r="2.5" stroke-width="1.2"/><path d="M4 4 L2.5 2.5 M12 4 L12 2 M4 12 L5.5 10.5 M12 12 L14 12" stroke-width="1"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="4" cy="4" r="2.5" stroke-width="1.2"/><circle cx="12" cy="4" r="2.5" stroke-width="1.2"/><circle cx="4" cy="12" r="2.5" stroke-width="1.2"/><circle cx="12" cy="12" r="2.5" stroke-width="1.2"/><path d="M4 4 L2.5 2.5 M12 4 L12 2 M4 12 L5.5 10.5 M12 12 L14 12" stroke-width="1"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="4" cy="4" r="2.5" stroke-width="1.2"/><circle cx="12" cy="4" r="2.5" stroke-width="1.2"/><circle cx="4" cy="12" r="2.5" stroke-width="1.2"/><circle cx="12" cy="12" r="2.5" stroke-width="1.2"/><path d="M4 4 L2.5 2.5 M12 4 L12 2 M4 12 L5.5 10.5 M12 12 L14 12" stroke-width="1"/></svg>
+        </div>
+        <div class="name">values</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="6" y2="8"/><path d="M6 8 L10 4 L13.5 4"/><path d="M12 2.5 L14 4 L12 5.5"/><path d="M6 8 L10 12 L13.5 12" stroke-width="1" stroke-dasharray="2 2"/><path d="M12 10.5 L14 12 L12 13.5" stroke-width="1"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="6" y2="8"/><path d="M6 8 L10 4 L13.5 4"/><path d="M12 2.5 L14 4 L12 5.5"/><path d="M6 8 L10 12 L13.5 12" stroke-width="1" stroke-dasharray="2 2"/><path d="M12 10.5 L14 12 L12 13.5" stroke-width="1"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="6" y2="8"/><path d="M6 8 L10 4 L13.5 4"/><path d="M12 2.5 L14 4 L12 5.5"/><path d="M6 8 L10 12 L13.5 12" stroke-width="1" stroke-dasharray="2 2"/><path d="M12 10.5 L14 12 L12 13.5" stroke-width="1"/></svg>
+        </div>
+        <div class="name">chance</div>
+      </div>
+    </div>
+
+    <h2>Scope, Meter</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="1.5" y="2.5" width="13" height="11" stroke-width="1"/><path d="M3.5 8 C5 4.5 6.5 4.5 8 8 C9.5 11.5 11 11.5 12.5 8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="1.5" y="2.5" width="13" height="11" stroke-width="1"/><path d="M3.5 8 C5 4.5 6.5 4.5 8 8 C9.5 11.5 11 11.5 12.5 8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="1.5" y="2.5" width="13" height="11" stroke-width="1"/><path d="M3.5 8 C5 4.5 6.5 4.5 8 8 C9.5 11.5 11 11.5 12.5 8"/></svg>
+        </div>
+        <div class="name">scope</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="2.5" y="2" width="5.5" height="12"/><line x1="2.5" y1="8.5" x2="8" y2="8.5"/><line x1="2.5" y1="5" x2="8" y2="5" stroke-width="1"/><path d="M11 3 L13.5 3 M11 8 L13 8 M11 13 L13.5 13"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="2.5" y="2" width="5.5" height="12"/><line x1="2.5" y1="8.5" x2="8" y2="8.5"/><line x1="2.5" y1="5" x2="8" y2="5" stroke-width="1"/><path d="M11 3 L13.5 3 M11 8 L13 8 M11 13 L13.5 13"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="2.5" y="2" width="5.5" height="12"/><line x1="2.5" y1="8.5" x2="8" y2="8.5"/><line x1="2.5" y1="5" x2="8" y2="5" stroke-width="1"/><path d="M11 3 L13.5 3 M11 8 L13 8 M11 13 L13.5 13"/></svg>
+        </div>
+        <div class="name">meter</div>
+      </div>
+    </div>
+
+    <h2>Rest</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2.5" x2="8" y2="9.5"/><line x1="4" y1="6" x2="12" y2="6"/><line x1="4" y1="12.5" x2="12" y2="12.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2.5" x2="8" y2="9.5"/><line x1="4" y1="6" x2="12" y2="6"/><line x1="4" y1="12.5" x2="12" y2="12.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2.5" x2="8" y2="9.5"/><line x1="4" y1="6" x2="12" y2="6"/><line x1="4" y1="12.5" x2="12" y2="12.5"/></svg>
+        </div>
+        <div class="name">math</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="4" x2="10" y2="4" stroke-width="1" stroke-dasharray="2 2"/><line x1="6" y1="12" x2="14.5" y2="12" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12 L5 12 L11 4 L14.5 4"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="4" x2="10" y2="4" stroke-width="1" stroke-dasharray="2 2"/><line x1="6" y1="12" x2="14.5" y2="12" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12 L5 12 L11 4 L14.5 4"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="4" x2="10" y2="4" stroke-width="1" stroke-dasharray="2 2"/><line x1="6" y1="12" x2="14.5" y2="12" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12 L5 12 L11 4 L14.5 4"/></svg>
+        </div>
+        <div class="name">range</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12 C2 1.5 5 1.5 5.5 12 M6 12 C6.5 1.5 9.5 1.5 10 12 M10.5 12 C11 1.5 14 1.5 14.5 12"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12 C2 1.5 5 1.5 5.5 12 M6 12 C6.5 1.5 9.5 1.5 10 12 M10.5 12 C11 1.5 14 1.5 14.5 12"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12 C2 1.5 5 1.5 5.5 12 M6 12 C6.5 1.5 9.5 1.5 10 12 M10.5 12 C11 1.5 14 1.5 14.5 12"/></svg>
+        </div>
+        <div class="name">comb</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2" x2="8" y2="14" stroke-width="1"/><line x1="2" y1="8" x2="14" y2="8" stroke-width="1"/><path d="M2 12.5 C7.5 12.5 8.5 3.5 14 3.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2" x2="8" y2="14" stroke-width="1"/><line x1="2" y1="8" x2="14" y2="8" stroke-width="1"/><path d="M2 12.5 C7.5 12.5 8.5 3.5 14 3.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2" x2="8" y2="14" stroke-width="1"/><line x1="2" y1="8" x2="14" y2="8" stroke-width="1"/><path d="M2 12.5 C7.5 12.5 8.5 3.5 14 3.5"/></svg>
+        </div>
+        <div class="name">function</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="4.5" x2="12.5" y2="4.5"/><path d="M10 2.5 L13 4.5 L10 6.5"/><line x1="3.5" y1="11.5" x2="13.5" y2="11.5"/><path d="M6 9.5 L3 11.5 L6 13.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="4.5" x2="12.5" y2="4.5"/><path d="M10 2.5 L13 4.5 L10 6.5"/><line x1="3.5" y1="11.5" x2="13.5" y2="11.5"/><path d="M6 9.5 L3 11.5 L6 13.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="4.5" x2="12.5" y2="4.5"/><path d="M10 2.5 L13 4.5 L10 6.5"/><line x1="3.5" y1="11.5" x2="13.5" y2="11.5"/><path d="M6 9.5 L3 11.5 L6 13.5"/></svg>
+        </div>
+        <div class="name">convert</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 L1.5 10.5 M1.5 8 L4.5 8"/><path d="M14.5 5.5 L14.5 10.5 M11.5 8 L14.5 8"/><rect x="4.5" y="3.5" width="7" height="9"/><line x1="8" y1="3.5" x2="8" y2="12.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 L1.5 10.5 M1.5 8 L4.5 8"/><path d="M14.5 5.5 L14.5 10.5 M11.5 8 L14.5 8"/><rect x="4.5" y="3.5" width="7" height="9"/><line x1="8" y1="3.5" x2="8" y2="12.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 L1.5 10.5 M1.5 8 L4.5 8"/><path d="M14.5 5.5 L14.5 10.5 M11.5 8 L14.5 8"/><rect x="4.5" y="3.5" width="7" height="9"/><line x1="8" y1="3.5" x2="8" y2="12.5"/></svg>
+        </div>
+        <div class="name">statistics</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 C3.5 2 5.5 2 7.5 5.5 C9.5 9 12 9 14.5 5.5"/><line x1="10.5" y1="2" x2="10.5" y2="9.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M8.5 14 L10.5 12 L12.5 14"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 C3.5 2 5.5 2 7.5 5.5 C9.5 9 12 9 14.5 5.5"/><line x1="10.5" y1="2" x2="10.5" y2="9.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M8.5 14 L10.5 12 L12.5 14"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 C3.5 2 5.5 2 7.5 5.5 C9.5 9 12 9 14.5 5.5"/><line x1="10.5" y1="2" x2="10.5" y2="9.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M8.5 14 L10.5 12 L12.5 14"/></svg>
+        </div>
+        <div class="name">table</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 4 L5 4 C8.5 4 11 6.5 14.5 12"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5" stroke-width="1"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 4 L5 4 C8.5 4 11 6.5 14.5 12"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5" stroke-width="1"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 4 L5 4 C8.5 4 11 6.5 14.5 12"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5" stroke-width="1"/></svg>
+        </div>
+        <div class="name">one_pole</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4.5 2.5 C1.5 5 1.5 11 4.5 13.5"/><path d="M11.5 2.5 C14.5 5 14.5 11 11.5 13.5"/><path d="M5.5 8 C6.5 2.5 9.5 13.5 10.5 8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4.5 2.5 C1.5 5 1.5 11 4.5 13.5"/><path d="M11.5 2.5 C14.5 5 14.5 11 11.5 13.5"/><path d="M5.5 8 C6.5 2.5 9.5 13.5 10.5 8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4.5 2.5 C1.5 5 1.5 11 4.5 13.5"/><path d="M11.5 2.5 C14.5 5 14.5 11 11.5 13.5"/><path d="M5.5 8 C6.5 2.5 9.5 13.5 10.5 8"/></svg>
+        </div>
+        <div class="name">expression</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="6"/><path d="M4.5 8 L4.6 8 M5.5 10.5 L5.6 10.5 M8 11.5 L8.1 11.5 M10.5 10.5 L10.6 10.5 M11.5 8 L11.6 8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="6"/><path d="M4.5 8 L4.6 8 M5.5 10.5 L5.6 10.5 M8 11.5 L8.1 11.5 M10.5 10.5 L10.6 10.5 M11.5 8 L11.6 8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="6"/><path d="M4.5 8 L4.6 8 M5.5 10.5 L5.6 10.5 M8 11.5 L8.1 11.5 M10.5 10.5 L10.6 10.5 M11.5 8 L11.6 8"/></svg>
+        </div>
+        <div class="name">cc_in</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel dark">
+    <h1>Dark (#1c1c1e) — 39 Module Icons</h1>
+
+    <h2>Clock, Timer, Transport</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="12.5" x2="14.5" y2="12.5"/><line x1="3" y1="3.5" x2="3" y2="12.5"/><line x1="7" y1="3.5" x2="7" y2="12.5"/><line x1="13" y1="3.5" x2="13" y2="12.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="12.5" x2="14.5" y2="12.5"/><line x1="3" y1="3.5" x2="3" y2="12.5"/><line x1="7" y1="3.5" x2="7" y2="12.5"/><line x1="13" y1="3.5" x2="13" y2="12.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="12.5" x2="14.5" y2="12.5"/><line x1="3" y1="3.5" x2="3" y2="12.5"/><line x1="7" y1="3.5" x2="7" y2="12.5"/><line x1="13" y1="3.5" x2="13" y2="12.5"/></svg>
+        </div>
+        <div class="name">clock</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="13.5" y1="3" x2="13.5" y2="13"/><line x1="5" y1="8" x2="11" y2="8" stroke-width="1" stroke-dasharray="2 2"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="13.5" y1="3" x2="13.5" y2="13"/><line x1="5" y1="8" x2="11" y2="8" stroke-width="1" stroke-dasharray="2 2"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="13.5" y1="3" x2="13.5" y2="13"/><line x1="5" y1="8" x2="11" y2="8" stroke-width="1" stroke-dasharray="2 2"/></svg>
+        </div>
+        <div class="name">timer</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="9.5" x2="14.5" y2="9.5"/><path d="M2.5 9.5 L2.5 13 M6 9.5 L6 13 M14 9.5 L14 13"/><line x1="10" y1="6" x2="10" y2="13.5"/><polygon points="7.5,3 12.5,3 10,6"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="9.5" x2="14.5" y2="9.5"/><path d="M2.5 9.5 L2.5 13 M6 9.5 L6 13 M14 9.5 L14 13"/><line x1="10" y1="6" x2="10" y2="13.5"/><polygon points="7.5,3 12.5,3 10,6"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="9.5" x2="14.5" y2="9.5"/><path d="M2.5 9.5 L2.5 13 M6 9.5 L6 13 M14 9.5 L14 13"/><line x1="10" y1="6" x2="10" y2="13.5"/><polygon points="7.5,3 12.5,3 10,6"/></svg>
+        </div>
+        <div class="name">transport</div>
+      </div>
+    </div>
+
+    <h2>Divider, Rhythm, Sequencer, Counter</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="14.5" y2="5.5"/><path d="M2.5 2 L2.5 5.5 M6 2 L6 5.5 M9.5 2 L9.5 5.5 M13 2 L13 5.5"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5"/><path d="M2.5 10 L2.5 13.5 M9.5 10 L9.5 13.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="14.5" y2="5.5"/><path d="M2.5 2 L2.5 5.5 M6 2 L6 5.5 M9.5 2 L9.5 5.5 M13 2 L13 5.5"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5"/><path d="M2.5 10 L2.5 13.5 M9.5 10 L9.5 13.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="14.5" y2="5.5"/><path d="M2.5 2 L2.5 5.5 M6 2 L6 5.5 M9.5 2 L9.5 5.5 M13 2 L13 5.5"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5"/><path d="M2.5 10 L2.5 13.5 M9.5 10 L9.5 13.5"/></svg>
+        </div>
+        <div class="name">divider</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="5.5"/><polygon points="8,2.5 12,12 2.5,8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="5.5"/><polygon points="8,2.5 12,12 2.5,8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="5.5"/><polygon points="8,2.5 12,12 2.5,8"/></svg>
+        </div>
+        <div class="name">rhythm</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="9.5" x2="3.5" y2="9.5"/><line x1="5.5" y1="3.5" x2="7" y2="3.5"/><line x1="9" y1="12.5" x2="10.5" y2="12.5"/><line x1="12.5" y1="6.5" x2="14" y2="6.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="9.5" x2="3.5" y2="9.5"/><line x1="5.5" y1="3.5" x2="7" y2="3.5"/><line x1="9" y1="12.5" x2="10.5" y2="12.5"/><line x1="12.5" y1="6.5" x2="14" y2="6.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="9.5" x2="3.5" y2="9.5"/><line x1="5.5" y1="3.5" x2="7" y2="3.5"/><line x1="9" y1="12.5" x2="10.5" y2="12.5"/><line x1="12.5" y1="6.5" x2="14" y2="6.5"/></svg>
+        </div>
+        <div class="name">sequencer</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="6" y1="3" x2="6" y2="13"/><line x1="9.5" y1="3" x2="9.5" y2="13"/><line x1="13" y1="3" x2="13" y2="13"/><line x1="1.5" y1="11" x2="14.5" y2="5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="6" y1="3" x2="6" y2="13"/><line x1="9.5" y1="3" x2="9.5" y2="13"/><line x1="13" y1="3" x2="13" y2="13"/><line x1="1.5" y1="11" x2="14.5" y2="5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="3" x2="2.5" y2="13"/><line x1="6" y1="3" x2="6" y2="13"/><line x1="9.5" y1="3" x2="9.5" y2="13"/><line x1="13" y1="3" x2="13" y2="13"/><line x1="1.5" y1="11" x2="14.5" y2="5"/></svg>
+        </div>
+        <div class="name">counter</div>
+      </div>
+    </div>
+
+    <h2>Edge, Gate Length, Gate Delay, Compare, Logic</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2 12.5 L8 12.5 L8 3.5 L14 3.5"/><path d="M5.5 9.5 L8 6.5 L10.5 9.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2 12.5 L8 12.5 L8 3.5 L14 3.5"/><path d="M5.5 9.5 L8 6.5 L10.5 9.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2 12.5 L8 12.5 L8 3.5 L14 3.5"/><path d="M5.5 9.5 L8 6.5 L10.5 9.5"/></svg>
+        </div>
+        <div class="name">edge</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 7.5 L3.5 7.5 L3.5 2.5 L12.5 2.5 L12.5 7.5 L14.5 7.5"/><line x1="4" y1="12" x2="12" y2="12"/><path d="M5.5 10.5 L3.5 12 L5.5 13.5"/><path d="M10.5 10.5 L12.5 12 L10.5 13.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 7.5 L3.5 7.5 L3.5 2.5 L12.5 2.5 L12.5 7.5 L14.5 7.5"/><line x1="4" y1="12" x2="12" y2="12"/><path d="M5.5 10.5 L3.5 12 L5.5 13.5"/><path d="M10.5 10.5 L12.5 12 L10.5 13.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 7.5 L3.5 7.5 L3.5 2.5 L12.5 2.5 L12.5 7.5 L14.5 7.5"/><line x1="4" y1="12" x2="12" y2="12"/><path d="M5.5 10.5 L3.5 12 L5.5 13.5"/><path d="M10.5 10.5 L12.5 12 L10.5 13.5"/></svg>
+        </div>
+        <div class="name">gate_length</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 13.5 L2.5 13.5 L2.5 7.5 L6 7.5 L6 13.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M9.5 13.5 L9.5 7.5 L13.5 7.5 L13.5 13.5 L14.5 13.5"/><line x1="3.5" y1="3.5" x2="11" y2="3.5"/><path d="M9 2 L11.5 3.5 L9 5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 13.5 L2.5 13.5 L2.5 7.5 L6 7.5 L6 13.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M9.5 13.5 L9.5 7.5 L13.5 7.5 L13.5 13.5 L14.5 13.5"/><line x1="3.5" y1="3.5" x2="11" y2="3.5"/><path d="M9 2 L11.5 3.5 L9 5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 13.5 L2.5 13.5 L2.5 7.5 L6 7.5 L6 13.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M9.5 13.5 L9.5 7.5 L13.5 7.5 L13.5 13.5 L14.5 13.5"/><line x1="3.5" y1="3.5" x2="11" y2="3.5"/><path d="M9 2 L11.5 3.5 L9 5"/></svg>
+        </div>
+        <div class="name">gate_delay</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 2.5 L12.5 6 L3.5 9.5"/><line x1="3.5" y1="13" x2="12.5" y2="13"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 2.5 L12.5 6 L3.5 9.5"/><line x1="3.5" y1="13" x2="12.5" y2="13"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M3.5 2.5 L12.5 6 L3.5 9.5"/><line x1="3.5" y1="13" x2="12.5" y2="13"/></svg>
+        </div>
+        <div class="name">compare</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="4.5" y2="5.5"/><line x1="1.5" y1="10.5" x2="4.5" y2="10.5"/><path d="M4.5 3.5 L8 3.5 C12 3.5 12 12.5 8 12.5 L4.5 12.5 Z"/><line x1="11" y1="8" x2="14.5" y2="8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="4.5" y2="5.5"/><line x1="1.5" y1="10.5" x2="4.5" y2="10.5"/><path d="M4.5 3.5 L8 3.5 C12 3.5 12 12.5 8 12.5 L4.5 12.5 Z"/><line x1="11" y1="8" x2="14.5" y2="8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="5.5" x2="4.5" y2="5.5"/><line x1="1.5" y1="10.5" x2="4.5" y2="10.5"/><path d="M4.5 3.5 L8 3.5 C12 3.5 12 12.5 8 12.5 L4.5 12.5 Z"/><line x1="11" y1="8" x2="14.5" y2="8"/></svg>
+        </div>
+        <div class="name">logic</div>
+      </div>
+    </div>
+
+    <h2>Select, Route, Crossfade, Pan, Mid/Side</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 L3.5 3 L10 7.5"/><line x1="1.5" y1="8" x2="3.5" y2="8"/><line x1="1.5" y1="13" x2="3.5" y2="13"/><circle cx="11" cy="8" r="1.2"/><line x1="12.5" y1="8" x2="14.5" y2="8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 L3.5 3 L10 7.5"/><line x1="1.5" y1="8" x2="3.5" y2="8"/><line x1="1.5" y1="13" x2="3.5" y2="13"/><circle cx="11" cy="8" r="1.2"/><line x1="12.5" y1="8" x2="14.5" y2="8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 L3.5 3 L10 7.5"/><line x1="1.5" y1="8" x2="3.5" y2="8"/><line x1="1.5" y1="13" x2="3.5" y2="13"/><circle cx="11" cy="8" r="1.2"/><line x1="12.5" y1="8" x2="14.5" y2="8"/></svg>
+        </div>
+        <div class="name">select</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="3.5" y2="8"/><circle cx="5" cy="8" r="1.2"/><path d="M6 7.5 L12.5 3 L14.5 3"/><line x1="12.5" y1="8" x2="14.5" y2="8"/><line x1="12.5" y1="13" x2="14.5" y2="13"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="3.5" y2="8"/><circle cx="5" cy="8" r="1.2"/><path d="M6 7.5 L12.5 3 L14.5 3"/><line x1="12.5" y1="8" x2="14.5" y2="8"/><line x1="12.5" y1="13" x2="14.5" y2="13"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="3.5" y2="8"/><circle cx="5" cy="8" r="1.2"/><path d="M6 7.5 L12.5 3 L14.5 3"/><line x1="12.5" y1="8" x2="14.5" y2="8"/><line x1="12.5" y1="13" x2="14.5" y2="13"/></svg>
+        </div>
+        <div class="name">route</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 C8.5 3 12 7 14.5 13"/><path d="M1.5 13 C4 7 7.5 3 14.5 3"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 C8.5 3 12 7 14.5 13"/><path d="M1.5 13 C4 7 7.5 3 14.5 3"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 3 C8.5 3 12 7 14.5 13"/><path d="M1.5 13 C4 7 7.5 3 14.5 3"/></svg>
+        </div>
+        <div class="name">crossfade</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="5" x2="2" y2="11"/><line x1="14" y1="5" x2="14" y2="11"/><line x1="2" y1="8" x2="7.5" y2="8"/><line x1="11.5" y1="8" x2="14" y2="8"/><circle cx="9.5" cy="8" r="2"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="5" x2="2" y2="11"/><line x1="14" y1="5" x2="14" y2="11"/><line x1="2" y1="8" x2="7.5" y2="8"/><line x1="11.5" y1="8" x2="14" y2="8"/><circle cx="9.5" cy="8" r="2"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="5" x2="2" y2="11"/><line x1="14" y1="5" x2="14" y2="11"/><line x1="2" y1="8" x2="7.5" y2="8"/><line x1="11.5" y1="8" x2="14" y2="8"/><circle cx="9.5" cy="8" r="2"/></svg>
+        </div>
+        <div class="name">pan</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="6" cy="8" r="4.5"/><circle cx="10" cy="8" r="4.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="6" cy="8" r="4.5"/><circle cx="10" cy="8" r="4.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="6" cy="8" r="4.5"/><circle cx="10" cy="8" r="4.5"/></svg>
+        </div>
+        <div class="name">mid_side</div>
+      </div>
+    </div>
+
+    <h2>Slew, Segments, Curve, Follower, Accumulate</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12.5 L4 12.5 L4 3.5 L14.5 3.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12.5 L4 12.5 C6 6 9 3.5 14.5 3.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12.5 L4 12.5 L4 3.5 L14.5 3.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12.5 L4 12.5 C6 6 9 3.5 14.5 3.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12.5 L4 12.5 L4 3.5 L14.5 3.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12.5 L4 12.5 C6 6 9 3.5 14.5 3.5"/></svg>
+        </div>
+        <div class="name">slew</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="2.5" cy="12" r="1"/><circle cx="6" cy="4" r="1"/><circle cx="10" cy="10" r="1"/><circle cx="13.5" cy="4.5" r="1"/><path d="M3 11 L5.5 5 M6.5 5 L9.5 9 M10.5 9 L13 5.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="2.5" cy="12" r="1"/><circle cx="6" cy="4" r="1"/><circle cx="10" cy="10" r="1"/><circle cx="13.5" cy="4.5" r="1"/><path d="M3 11 L5.5 5 M6.5 5 L9.5 9 M10.5 9 L13 5.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="2.5" cy="12" r="1"/><circle cx="6" cy="4" r="1"/><circle cx="10" cy="10" r="1"/><circle cx="13.5" cy="4.5" r="1"/><path d="M3 11 L5.5 5 M6.5 5 L9.5 9 M10.5 9 L13 5.5"/></svg>
+        </div>
+        <div class="name">segments</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="14" x2="14" y2="2" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 14 C2 5.5 5.5 2 14 2"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="14" x2="14" y2="2" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 14 C2 5.5 5.5 2 14 2"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="14" x2="14" y2="2" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 14 C2 5.5 5.5 2 14 2"/></svg>
+        </div>
+        <div class="name">curve</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2.5 8.5 L2.5 11.5 M5.5 6 L5.5 14 M8.5 7.5 L8.5 12.5 M11.5 9 L11.5 11 M14 9.5 L14 10.5" stroke-width="1"/><path d="M1.5 6 C3.5 5 4.5 3 6 3 C8 3 10.5 6.5 14.5 7.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2.5 8.5 L2.5 11.5 M5.5 6 L5.5 14 M8.5 7.5 L8.5 12.5 M11.5 9 L11.5 11 M14 9.5 L14 10.5" stroke-width="1"/><path d="M1.5 6 C3.5 5 4.5 3 6 3 C8 3 10.5 6.5 14.5 7.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M2.5 8.5 L2.5 11.5 M5.5 6 L5.5 14 M8.5 7.5 L8.5 12.5 M11.5 9 L11.5 11 M14 9.5 L14 10.5" stroke-width="1"/><path d="M1.5 6 C3.5 5 4.5 3 6 3 C8 3 10.5 6.5 14.5 7.5"/></svg>
+        </div>
+        <div class="name">follower</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="3" x2="14.5" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 13 L8.5 3.5 L8.5 13 L14.5 5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="3" x2="14.5" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 13 L8.5 3.5 L8.5 13 L14.5 5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="3" x2="14.5" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 13 L8.5 3.5 L8.5 13 L14.5 5"/></svg>
+        </div>
+        <div class="name">accumulate</div>
+      </div>
+    </div>
+
+    <h2>Hold, Random, Quantizer, Values, Chance</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 9.5 C3 13.5 4.5 5.5 5.5 5.5"/><circle cx="7" cy="5.5" r="1.2"/><line x1="8.5" y1="5.5" x2="14.5" y2="5.5"/><line x1="7" y1="8" x2="7" y2="14" stroke-width="1" stroke-dasharray="2 2"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 9.5 C3 13.5 4.5 5.5 5.5 5.5"/><circle cx="7" cy="5.5" r="1.2"/><line x1="8.5" y1="5.5" x2="14.5" y2="5.5"/><line x1="7" y1="8" x2="7" y2="14" stroke-width="1" stroke-dasharray="2 2"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 9.5 C3 13.5 4.5 5.5 5.5 5.5"/><circle cx="7" cy="5.5" r="1.2"/><line x1="8.5" y1="5.5" x2="14.5" y2="5.5"/><line x1="7" y1="8" x2="7" y2="14" stroke-width="1" stroke-dasharray="2 2"/></svg>
+        </div>
+        <div class="name">hold</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 10 L4 4.5 L7.5 12 L10.5 5.5 L14.5 9"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 10 L4 4.5 L7.5 12 L10.5 5.5 L14.5 9"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 10 L4 4.5 L7.5 12 L10.5 5.5 L14.5 9"/></svg>
+        </div>
+        <div class="name">random</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="13" x2="14" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 13 L6 13 L6 8 L10 8 L10 3 L14 3"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="13" x2="14" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 13 L6 13 L6 8 L10 8 L10 3 L14 3"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2" y1="13" x2="14" y2="3" stroke-width="1" stroke-dasharray="2 2"/><path d="M2 13 L6 13 L6 8 L10 8 L10 3 L14 3"/></svg>
+        </div>
+        <div class="name">quantizer</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="4" cy="4" r="2.5" stroke-width="1.2"/><circle cx="12" cy="4" r="2.5" stroke-width="1.2"/><circle cx="4" cy="12" r="2.5" stroke-width="1.2"/><circle cx="12" cy="12" r="2.5" stroke-width="1.2"/><path d="M4 4 L2.5 2.5 M12 4 L12 2 M4 12 L5.5 10.5 M12 12 L14 12" stroke-width="1"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="4" cy="4" r="2.5" stroke-width="1.2"/><circle cx="12" cy="4" r="2.5" stroke-width="1.2"/><circle cx="4" cy="12" r="2.5" stroke-width="1.2"/><circle cx="12" cy="12" r="2.5" stroke-width="1.2"/><path d="M4 4 L2.5 2.5 M12 4 L12 2 M4 12 L5.5 10.5 M12 12 L14 12" stroke-width="1"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="4" cy="4" r="2.5" stroke-width="1.2"/><circle cx="12" cy="4" r="2.5" stroke-width="1.2"/><circle cx="4" cy="12" r="2.5" stroke-width="1.2"/><circle cx="12" cy="12" r="2.5" stroke-width="1.2"/><path d="M4 4 L2.5 2.5 M12 4 L12 2 M4 12 L5.5 10.5 M12 12 L14 12" stroke-width="1"/></svg>
+        </div>
+        <div class="name">values</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="6" y2="8"/><path d="M6 8 L10 4 L13.5 4"/><path d="M12 2.5 L14 4 L12 5.5"/><path d="M6 8 L10 12 L13.5 12" stroke-width="1" stroke-dasharray="2 2"/><path d="M12 10.5 L14 12 L12 13.5" stroke-width="1"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="6" y2="8"/><path d="M6 8 L10 4 L13.5 4"/><path d="M12 2.5 L14 4 L12 5.5"/><path d="M6 8 L10 12 L13.5 12" stroke-width="1" stroke-dasharray="2 2"/><path d="M12 10.5 L14 12 L12 13.5" stroke-width="1"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="8" x2="6" y2="8"/><path d="M6 8 L10 4 L13.5 4"/><path d="M12 2.5 L14 4 L12 5.5"/><path d="M6 8 L10 12 L13.5 12" stroke-width="1" stroke-dasharray="2 2"/><path d="M12 10.5 L14 12 L12 13.5" stroke-width="1"/></svg>
+        </div>
+        <div class="name">chance</div>
+      </div>
+    </div>
+
+    <h2>Scope, Meter</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="1.5" y="2.5" width="13" height="11" stroke-width="1"/><path d="M3.5 8 C5 4.5 6.5 4.5 8 8 C9.5 11.5 11 11.5 12.5 8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="1.5" y="2.5" width="13" height="11" stroke-width="1"/><path d="M3.5 8 C5 4.5 6.5 4.5 8 8 C9.5 11.5 11 11.5 12.5 8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="1.5" y="2.5" width="13" height="11" stroke-width="1"/><path d="M3.5 8 C5 4.5 6.5 4.5 8 8 C9.5 11.5 11 11.5 12.5 8"/></svg>
+        </div>
+        <div class="name">scope</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="2.5" y="2" width="5.5" height="12"/><line x1="2.5" y1="8.5" x2="8" y2="8.5"/><line x1="2.5" y1="5" x2="8" y2="5" stroke-width="1"/><path d="M11 3 L13.5 3 M11 8 L13 8 M11 13 L13.5 13"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="2.5" y="2" width="5.5" height="12"/><line x1="2.5" y1="8.5" x2="8" y2="8.5"/><line x1="2.5" y1="5" x2="8" y2="5" stroke-width="1"/><path d="M11 3 L13.5 3 M11 8 L13 8 M11 13 L13.5 13"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><rect x="2.5" y="2" width="5.5" height="12"/><line x1="2.5" y1="8.5" x2="8" y2="8.5"/><line x1="2.5" y1="5" x2="8" y2="5" stroke-width="1"/><path d="M11 3 L13.5 3 M11 8 L13 8 M11 13 L13.5 13"/></svg>
+        </div>
+        <div class="name">meter</div>
+      </div>
+    </div>
+
+    <h2>Rest</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2.5" x2="8" y2="9.5"/><line x1="4" y1="6" x2="12" y2="6"/><line x1="4" y1="12.5" x2="12" y2="12.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2.5" x2="8" y2="9.5"/><line x1="4" y1="6" x2="12" y2="6"/><line x1="4" y1="12.5" x2="12" y2="12.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2.5" x2="8" y2="9.5"/><line x1="4" y1="6" x2="12" y2="6"/><line x1="4" y1="12.5" x2="12" y2="12.5"/></svg>
+        </div>
+        <div class="name">math</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="4" x2="10" y2="4" stroke-width="1" stroke-dasharray="2 2"/><line x1="6" y1="12" x2="14.5" y2="12" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12 L5 12 L11 4 L14.5 4"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="4" x2="10" y2="4" stroke-width="1" stroke-dasharray="2 2"/><line x1="6" y1="12" x2="14.5" y2="12" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12 L5 12 L11 4 L14.5 4"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="1.5" y1="4" x2="10" y2="4" stroke-width="1" stroke-dasharray="2 2"/><line x1="6" y1="12" x2="14.5" y2="12" stroke-width="1" stroke-dasharray="2 2"/><path d="M1.5 12 L5 12 L11 4 L14.5 4"/></svg>
+        </div>
+        <div class="name">range</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12 C2 1.5 5 1.5 5.5 12 M6 12 C6.5 1.5 9.5 1.5 10 12 M10.5 12 C11 1.5 14 1.5 14.5 12"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12 C2 1.5 5 1.5 5.5 12 M6 12 C6.5 1.5 9.5 1.5 10 12 M10.5 12 C11 1.5 14 1.5 14.5 12"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 12 C2 1.5 5 1.5 5.5 12 M6 12 C6.5 1.5 9.5 1.5 10 12 M10.5 12 C11 1.5 14 1.5 14.5 12"/></svg>
+        </div>
+        <div class="name">comb</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2" x2="8" y2="14" stroke-width="1"/><line x1="2" y1="8" x2="14" y2="8" stroke-width="1"/><path d="M2 12.5 C7.5 12.5 8.5 3.5 14 3.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2" x2="8" y2="14" stroke-width="1"/><line x1="2" y1="8" x2="14" y2="8" stroke-width="1"/><path d="M2 12.5 C7.5 12.5 8.5 3.5 14 3.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="8" y1="2" x2="8" y2="14" stroke-width="1"/><line x1="2" y1="8" x2="14" y2="8" stroke-width="1"/><path d="M2 12.5 C7.5 12.5 8.5 3.5 14 3.5"/></svg>
+        </div>
+        <div class="name">function</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="4.5" x2="12.5" y2="4.5"/><path d="M10 2.5 L13 4.5 L10 6.5"/><line x1="3.5" y1="11.5" x2="13.5" y2="11.5"/><path d="M6 9.5 L3 11.5 L6 13.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="4.5" x2="12.5" y2="4.5"/><path d="M10 2.5 L13 4.5 L10 6.5"/><line x1="3.5" y1="11.5" x2="13.5" y2="11.5"/><path d="M6 9.5 L3 11.5 L6 13.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><line x1="2.5" y1="4.5" x2="12.5" y2="4.5"/><path d="M10 2.5 L13 4.5 L10 6.5"/><line x1="3.5" y1="11.5" x2="13.5" y2="11.5"/><path d="M6 9.5 L3 11.5 L6 13.5"/></svg>
+        </div>
+        <div class="name">convert</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 L1.5 10.5 M1.5 8 L4.5 8"/><path d="M14.5 5.5 L14.5 10.5 M11.5 8 L14.5 8"/><rect x="4.5" y="3.5" width="7" height="9"/><line x1="8" y1="3.5" x2="8" y2="12.5"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 L1.5 10.5 M1.5 8 L4.5 8"/><path d="M14.5 5.5 L14.5 10.5 M11.5 8 L14.5 8"/><rect x="4.5" y="3.5" width="7" height="9"/><line x1="8" y1="3.5" x2="8" y2="12.5"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 L1.5 10.5 M1.5 8 L4.5 8"/><path d="M14.5 5.5 L14.5 10.5 M11.5 8 L14.5 8"/><rect x="4.5" y="3.5" width="7" height="9"/><line x1="8" y1="3.5" x2="8" y2="12.5"/></svg>
+        </div>
+        <div class="name">statistics</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 C3.5 2 5.5 2 7.5 5.5 C9.5 9 12 9 14.5 5.5"/><line x1="10.5" y1="2" x2="10.5" y2="9.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M8.5 14 L10.5 12 L12.5 14"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 C3.5 2 5.5 2 7.5 5.5 C9.5 9 12 9 14.5 5.5"/><line x1="10.5" y1="2" x2="10.5" y2="9.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M8.5 14 L10.5 12 L12.5 14"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 5.5 C3.5 2 5.5 2 7.5 5.5 C9.5 9 12 9 14.5 5.5"/><line x1="10.5" y1="2" x2="10.5" y2="9.5" stroke-width="1" stroke-dasharray="2 2"/><path d="M8.5 14 L10.5 12 L12.5 14"/></svg>
+        </div>
+        <div class="name">table</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 4 L5 4 C8.5 4 11 6.5 14.5 12"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5" stroke-width="1"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 4 L5 4 C8.5 4 11 6.5 14.5 12"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5" stroke-width="1"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M1.5 4 L5 4 C8.5 4 11 6.5 14.5 12"/><line x1="1.5" y1="13.5" x2="14.5" y2="13.5" stroke-width="1"/></svg>
+        </div>
+        <div class="name">one_pole</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4.5 2.5 C1.5 5 1.5 11 4.5 13.5"/><path d="M11.5 2.5 C14.5 5 14.5 11 11.5 13.5"/><path d="M5.5 8 C6.5 2.5 9.5 13.5 10.5 8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4.5 2.5 C1.5 5 1.5 11 4.5 13.5"/><path d="M11.5 2.5 C14.5 5 14.5 11 11.5 13.5"/><path d="M5.5 8 C6.5 2.5 9.5 13.5 10.5 8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M4.5 2.5 C1.5 5 1.5 11 4.5 13.5"/><path d="M11.5 2.5 C14.5 5 14.5 11 11.5 13.5"/><path d="M5.5 8 C6.5 2.5 9.5 13.5 10.5 8"/></svg>
+        </div>
+        <div class="name">expression</div>
+      </div>
+      <div class="card">
+        <div class="sizes">
+          <svg class="s13" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="6"/><path d="M4.5 8 L4.6 8 M5.5 10.5 L5.6 10.5 M8 11.5 L8.1 11.5 M10.5 10.5 L10.6 10.5 M11.5 8 L11.6 8"/></svg>
+          <svg class="s26" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="6"/><path d="M4.5 8 L4.6 8 M5.5 10.5 L5.6 10.5 M8 11.5 L8.1 11.5 M10.5 10.5 L10.6 10.5 M11.5 8 L11.6 8"/></svg>
+          <svg class="s64" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><circle cx="8" cy="8" r="6"/><path d="M4.5 8 L4.6 8 M5.5 10.5 L5.6 10.5 M8 11.5 L8.1 11.5 M10.5 10.5 L10.6 10.5 M11.5 8 L11.6 8"/></svg>
+        </div>
+        <div class="name">cc_in</div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+Size memory and window lifecycle: new tests on the code before the fixes (512cc13).
+
+== clap
+TEST CASE:  the window remembers a size given just before it closes
+tests/window_real/cases.mm:324: ERROR: CHECK( rig.size().w == 1130 ) is NOT correct!
+  values: CHECK( 1280 == 1130 )
+tests/window_real/cases.mm:325: ERROR: CHECK( rig.size().h == 730 ) is NOT correct!
+  values: CHECK( 800 == 730 )
+TEST CASE:  a size below the minimum is not remembered
+tests/window_real/cases.mm:334: ERROR: CHECK( rig.size().w == 1130 ) is NOT correct!
+  values: CHECK( 1280 == 1130 )
+tests/window_real/cases.mm:335: ERROR: CHECK( rig.size().h == 730 ) is NOT correct!
+  values: CHECK( 800 == 730 )
+[doctest] test cases:  4 |  2 passed | 2 failed | 20 skipped
+
+== clap_no_timer
+TEST CASE:  the window remembers a size given just before it closes
+tests/window_real/cases.mm:324: ERROR: CHECK( rig.size().w == 1130 ) is NOT correct!
+  values: CHECK( 1280 == 1130 )
+tests/window_real/cases.mm:325: ERROR: CHECK( rig.size().h == 730 ) is NOT correct!
+  values: CHECK( 800 == 730 )
+TEST CASE:  a size below the minimum is not remembered
+tests/window_real/cases.mm:334: ERROR: CHECK( rig.size().w == 1130 ) is NOT correct!
+  values: CHECK( 1280 == 1130 )
+tests/window_real/cases.mm:335: ERROR: CHECK( rig.size().h == 730 ) is NOT correct!
+  values: CHECK( 800 == 730 )
+[doctest] test cases:  4 |  2 passed | 2 failed | 20 skipped
+
+== standalone
+TEST CASE:  the window remembers a size given just before it closes
+tests/window_real/cases.mm:324: ERROR: CHECK( rig.size().w == 1130 ) is NOT correct!
+  values: CHECK( 1280 == 1130 )
+tests/window_real/cases.mm:325: ERROR: CHECK( rig.size().h == 730 ) is NOT correct!
+  values: CHECK( 800 == 730 )
+TEST CASE:  a size below the minimum is not remembered
+tests/window_real/cases.mm:334: ERROR: CHECK( rig.size().w == 1130 ) is NOT correct!
+  values: CHECK( 1280 == 1130 )
+tests/window_real/cases.mm:335: ERROR: CHECK( rig.size().h == 730 ) is NOT correct!
+  values: CHECK( 800 == 730 )
+[doctest] test cases:  4 |  2 passed | 2 failed | 20 skipped
+
+== vst3
+TEST CASE:  a size below the minimum is not remembered
+tests/window_real/cases.mm:334: ERROR: CHECK( rig.size().w == 1130 ) is NOT correct!
+  values: CHECK( 900 == 1130 )
+tests/window_real/cases.mm:335: ERROR: CHECK( rig.size().h == 730 ) is NOT correct!
+  values: CHECK( 600 == 730 )
+[doctest] test cases:  4 |  3 passed | 1 failed | 20 skipped
+
+== vst3_inactive
+TEST CASE:  a size below the minimum is not remembered
+tests/window_real/cases.mm:334: ERROR: CHECK( rig.size().w == 1130 ) is NOT correct!
+  values: CHECK( 900 == 1130 )
+tests/window_real/cases.mm:335: ERROR: CHECK( rig.size().h == 730 ) is NOT correct!
+  values: CHECK( 600 == 730 )
+[doctest] test cases:  4 |  3 passed | 1 failed | 20 skipped
+
+== auv2
+TEST CASE:  an open window survives stop, start, sample rate and block size changes
+tests/window_real/cases.mm:343: ERROR: CHECK( fills(rig) ) is NOT correct!
+  values: CHECK( false )
+  logged: when := stopped
+tests/window_real/cases.mm:350: ERROR: CHECK( rig.modules() == expected ) is NOT correct!
+  values: CHECK( 2 == 3 )
+  logged: when := stopped
+tests/window_real/cases.mm:351: ERROR: CHECK( changed(before, rig.picture()) > 0.0003 ) is NOT correct!
+  values: CHECK( 0 >  0.0003 )
+  logged: when := stopped
+tests/window_real/cases.mm:343: ERROR: CHECK( fills(rig) ) is NOT correct!
+  values: CHECK( false )
+  logged: when := started again
+tests/window_real/cases.mm:350: ERROR: CHECK( rig.modules() == expected ) is NOT correct!
+  values: CHECK( 2 == 4 )
+  logged: when := started again
+tests/window_real/cases.mm:351: ERROR: CHECK( changed(before, rig.picture()) > 0.0003 ) is NOT correct!
+  values: CHECK( 0 >  0.0003 )
+  logged: when := started again
+tests/window_real/cases.mm:343: ERROR: CHECK( fills(rig) ) is NOT correct!
+  values: CHECK( false )
+  logged: when := 96 kHz, 1024 frames
+tests/window_real/cases.mm:350: ERROR: CHECK( rig.modules() == expected ) is NOT correct!
+  values: CHECK( 2 == 5 )
+  logged: when := 96 kHz, 1024 frames
+tests/window_real/cases.mm:351: ERROR: CHECK( changed(before, rig.picture()) > 0.0003 ) is NOT correct!
+  values: CHECK( 0 >  0.0003 )
+  logged: when := 96 kHz, 1024 frames
+tests/window_real/cases.mm:343: ERROR: CHECK( fills(rig) ) is NOT correct!
+  values: CHECK( false )
+  logged: when := 44.1 kHz, 64 frames
+tests/window_real/cases.mm:350: ERROR: CHECK( rig.modules() == expected ) is NOT correct!
+  values: CHECK( 2 == 6 )
+  logged: when := 44.1 kHz, 64 frames
+tests/window_real/cases.mm:351: ERROR: CHECK( changed(before, rig.picture()) > 0.0003 ) is NOT correct!
+  values: CHECK( 0 >  0.0003 )
+  logged: when := 44.1 kHz, 64 frames
+tests/window_real/cases.mm:343: ERROR: CHECK( fills(rig) ) is NOT correct!
+  values: CHECK( false )
+  logged: when := 20 changes
+tests/window_real/cases.mm:350: ERROR: CHECK( rig.modules() == expected ) is NOT correct!
+  values: CHECK( 2 == 7 )
+  logged: when := 20 changes
+tests/window_real/cases.mm:351: ERROR: CHECK( changed(before, rig.picture()) > 0.0003 ) is NOT correct!
+  values: CHECK( 0 >  0.0003 )
+  logged: when := 20 changes
+TEST CASE:  window and instance end in either order and leave no view behind
+tests/window_real/cases.mm:376: ERROR: CHECK( (drawing != nullptr) ) is NOT correct!
+  values: CHECK( false )
+  logged: instance_first := false
+tests/window_real/cases.mm:377: ERROR: CHECK( rig.mouse->frames() > 0 ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: instance_first := false
+tests/window_real/cases.mm:376: ERROR: CHECK( (drawing != nullptr) ) is NOT correct!
+  values: CHECK( false )
+  logged: instance_first := true
+tests/window_real/cases.mm:377: ERROR: CHECK( rig.mouse->frames() > 0 ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: instance_first := true
+tests/window_real/cases.mm:376: ERROR: CHECK( (drawing != nullptr) ) is NOT correct!
+  values: CHECK( false )
+  logged: instance_first := false
+tests/window_real/cases.mm:377: ERROR: CHECK( rig.mouse->frames() > 0 ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: instance_first := false
+tests/window_real/cases.mm:376: ERROR: CHECK( (drawing != nullptr) ) is NOT correct!
+  values: CHECK( false )
+  logged: instance_first := true
+tests/window_real/cases.mm:377: ERROR: CHECK( rig.mouse->frames() > 0 ) is NOT correct!
+  values: CHECK( 0 >  0 )
+  logged: instance_first := true
+[doctest] test cases:  4 | 2 passed |  2 failed | 20 skipped
+
+== plugin_window
+TEST CASE:  window: a size given just before the app quits is remembered
+tests/window/window_input_cases.cpp:212: ERROR: CHECK( pmo::gui::load_window_size(false) == WindowSize{1110, 730} ) is NOT correct!
+  values: CHECK( {?} == {?} )
+TEST CASE:  window: the minimum we asked an undersized host for does not replace the user's size
+tests/window/window_input_cases.cpp:226: ERROR: CHECK( pmo::gui::load_window_size(false) == WindowSize{1100, 720} ) is NOT correct!
+  values: CHECK( {?} == {?} )
+[doctest] test cases:  5 |  3 passed | 2 failed | 29 skipped

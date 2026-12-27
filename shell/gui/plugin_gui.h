@@ -3,14 +3,18 @@
 #include <clap/ext/gui.h>
 #include <pmo/gui/ui.h>
 
+#include <file_state.h>
 #include <patchbay/patch_editor.h>
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
 namespace pmo {
 class LiveControllers;
+class LiveNotes;
+class TapHub;
 }
 
 namespace pmo::ui {
@@ -24,7 +28,8 @@ class PluginGui {
  public:
   explicit PluginGui(ui::PatchEditor& editor, ui::MeterFeed* meter = nullptr,
                      LiveControllers* controllers = nullptr, bool standalone = false,
-                     ui::AudioMidiHost* audio_midi = nullptr);
+                     ui::AudioMidiHost* audio_midi = nullptr, LiveNotes* notes = nullptr,
+                     std::shared_ptr<TapHub> taps = nullptr);
   ~PluginGui();
   PluginGui(const PluginGui&) = delete;
   PluginGui& operator=(const PluginGui&) = delete;
@@ -38,6 +43,13 @@ class PluginGui {
   bool set_scale(double scale);
   bool adjust_size(uint32_t* width, uint32_t* height) const;
   void tick();
+  bool take_minimum_request(uint32_t* width, uint32_t* height);
+  bool runs_own_timer() const;
+  bool pointer_held() const;
+  ui::FileState file_state() const;
+  void restore_file_state(const ui::FileState& state);
+  void set_on_timer(std::function<void()> callback);
+  void set_draw_gate(std::function<bool(const std::function<void()>& draw)> gate);
 
   uint32_t widget_count() const;
   const char* widget_name(uint32_t index) const;

@@ -47,7 +47,7 @@ TEST_CASE("T17 module menu: Bypass/Enable toggles selected Modules, forbidden ty
   const std::vector<MenuItem> items = rig.bay().context_menu_items();
   const int bypass = menu_index(items, "BYPASS MODULE");
   REQUIRE(bypass >= 0);
-  CHECK(items[size_t(bypass)].shortcut == "D");
+  CHECK(items[size_t(bypass)].shortcut == "B");
   CHECK(menu_index(items, "ENABLE MODULE") < 0);
   CHECK(menu_index(items, "SIMULATE MODULE ERROR") < 0);
   CHECK(menu_index(items, "CLEAR ERROR STATE") < 0);
@@ -207,12 +207,15 @@ TEST_CASE("T17 shortcut D toggles selection, respects text fields and menus and 
   rig.history().clear();
 
   rig.select_module(2);
+  rig.app().select_bay(pmo::ui::chrome::Bay::Preset);
+  rig.settle();
   rig.click("file/path");
   rig.type("d");
   rig.tap(ImGuiKey_D);
   CHECK_FALSE(rig.ed().find_module(2)->bypass.value_or(false));
   CHECK(rig.history().undo_depth() == 0);
   rig.tap(ImGuiKey_Escape);
+  rig.app().select_bay(pmo::ui::chrome::Bay::Patch);
   rig.settle();
 
   rig.select_module(2);

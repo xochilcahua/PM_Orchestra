@@ -1,0 +1,1 @@
+A clavinet that opens its own wah. After all Voices are mixed, a Compressor measures how loud you play, and its Envelope Outlet moves the cutoff of a resonant filter.

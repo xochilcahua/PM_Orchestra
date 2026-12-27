@@ -1,0 +1,561 @@
+{
+  "format": 1,
+  "name": "Wind Harp",
+  "author": "PM Orchestra",
+  "tags": [
+    "drones",
+    "generative",
+    "strings",
+    "physical-modeling"
+  ],
+  "notes": "The Gusts LFO opens the Wind VCA at random, and three strings answer it. Set the Pitch of a string to another interval, or play a second key for a wider chord.",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 44,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        456
+      ]
+    },
+    {
+      "id": 2,
+      "type": "noise",
+      "label": "Air",
+      "params": {
+        "color": 1.3,
+        "density": 0,
+        "rate": 0,
+        "seed": 0
+      },
+      "pos": [
+        48,
+        672
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "label": "Gusts",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 0.5,
+        "shape": 5,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        912
+      ]
+    },
+    {
+      "id": 4,
+      "type": "envelope",
+      "label": "Weather ADSR",
+      "params": {
+        "attack": 0.6,
+        "attack_curve": 0,
+        "decay": 0.5,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 1.2,
+        "release_curve": 0,
+        "sustain": 1,
+        "velocity_amount": 0.5
+      },
+      "pos": [
+        360,
+        360
+      ]
+    },
+    {
+      "id": 5,
+      "type": "vca",
+      "label": "Wind",
+      "params": {
+        "gain": 0.45
+      },
+      "pos": [
+        360,
+        816
+      ]
+    },
+    {
+      "id": 6,
+      "type": "vca",
+      "label": "Field",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        672,
+        576
+      ]
+    },
+    {
+      "id": 7,
+      "type": "modal",
+      "label": "Root String",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.7,
+        "decay": 5,
+        "modes": 13,
+        "pitch": 0,
+        "position": 0.13,
+        "stretch": 0,
+        "tone": 0.5,
+        "width": 0.2
+      },
+      "data": {
+        "format": 1,
+        "formula": {
+          "count": 16,
+          "name": "series"
+        }
+      },
+      "pos": [
+        912,
+        48
+      ]
+    },
+    {
+      "id": 8,
+      "type": "modal",
+      "label": "Fifth String",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.7,
+        "decay": 4,
+        "modes": 11,
+        "pitch": 7.02,
+        "position": 0.21,
+        "stretch": 0,
+        "tone": 0.5,
+        "width": 0.2
+      },
+      "data": {
+        "format": 1,
+        "formula": {
+          "count": 16,
+          "name": "series"
+        }
+      },
+      "pos": [
+        912,
+        432
+      ]
+    },
+    {
+      "id": 9,
+      "type": "modal",
+      "label": "Octave String",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.7,
+        "decay": 3.5,
+        "modes": 9,
+        "pitch": 12,
+        "position": 0.29,
+        "stretch": 0,
+        "tone": 0.5,
+        "width": 0.2
+      },
+      "data": {
+        "format": 1,
+        "formula": {
+          "count": 16,
+          "name": "series"
+        }
+      },
+      "pos": [
+        912,
+        816
+      ]
+    },
+    {
+      "id": 10,
+      "type": "mixer",
+      "label": "Strings",
+      "params": {
+        "level1": 0,
+        "level2": -3,
+        "level3": -5,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -0.2,
+        "pan2": 0.6,
+        "pan3": -0.7,
+        "pan4": 0
+      },
+      "pos": [
+        1224,
+        408
+      ]
+    },
+    {
+      "id": 11,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 8
+      },
+      "pos": [
+        1536,
+        528
+      ]
+    },
+    {
+      "id": 12,
+      "type": "reverb",
+      "label": "Reverb",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.35,
+        "decay": 6,
+        "diffusion": 1,
+        "mix": 0.42,
+        "model": 1,
+        "modulation": 0.256,
+        "predelay": 0.02,
+        "size": 0.8,
+        "width": 1
+      },
+      "pos": [
+        1776,
+        432
+      ]
+    },
+    {
+      "id": 13,
+      "type": "audio_out",
+      "params": {
+        "gain": -12.9
+      },
+      "pos": [
+        2088,
+        528
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "param": "gain"
+      },
+      "amount": 0.45
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 7,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 8,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 9,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 7,
+        "param": "tone"
+      },
+      "amount": -0.5
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in3_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 3,
+      "param": "rate",
+      "label": "Gust Rate",
+      "slot": 0,
+      "group": "Wind"
+    },
+    {
+      "module": 5,
+      "param": "gain",
+      "label": "Wind",
+      "slot": 1,
+      "group": "Wind"
+    },
+    {
+      "module": 2,
+      "param": "color",
+      "label": "Air Colour",
+      "slot": 2,
+      "group": "Wind"
+    },
+    {
+      "module": 7,
+      "param": "decay",
+      "label": "Root Ring",
+      "slot": 3,
+      "group": "Strings"
+    },
+    {
+      "module": 10,
+      "param": "level2",
+      "label": "Fifth",
+      "slot": 4,
+      "group": "Strings"
+    },
+    {
+      "module": 10,
+      "param": "level3",
+      "label": "Octave",
+      "slot": 5,
+      "group": "Strings"
+    },
+    {
+      "module": 4,
+      "param": "release",
+      "label": "Release",
+      "slot": 6,
+      "group": "Wind"
+    },
+    {
+      "module": 12,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 7,
+      "group": "Space"
+    }
+  ]
+}

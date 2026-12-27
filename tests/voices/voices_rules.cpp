@@ -908,7 +908,8 @@ TEST_CASE("rules: note expression reaches a releasing and a pedal-held note") {
   bool saw_pitch = false;
   for (const t58::LaneRecord& lane : obs.lanes)
     if (lane.gate <= 0.5f && std::fabs(lane.pitch - 62.0f) < 1e-3f) saw_pitch = true;
-  INFO(compare_state(rig.model, obs, rig.ends));
+  const std::string error = compare_state(rig.model, obs, rig.ends);
+  CHECK_MESSAGE(error.empty(), error);
   CHECK(saw_pitch);
 
   Rig pedal(Mode::Poly, Priority::Last, 2);

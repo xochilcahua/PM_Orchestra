@@ -51,11 +51,11 @@ bool all_finite_local(const std::vector<float>& x) {
 }
 
 constexpr pmo::ParamInfo kBadStructural[] = {
-    {"level", "Level", 0.0f, 1.0f, 0.5f, pmo::Unit::Plain, {}, pmo::Taper::Linear, true}};
+    {"level", "Level", 0.0f, 1.0f, 0.5f, pmo::Unit::Plain, {}, pmo::Curve::linear(), true}};
 constexpr pmo::ModuleInfo kBadInfo = {"t57_bad_structural", "Bad Structural", {}, {}, kBadStructural};
 const char* const kOptions[] = {"A", "B"};
 constexpr pmo::ParamInfo kGoodStructural[] = {
-    {"mode", "Mode", 0.0f, 1.0f, 0.0f, pmo::Unit::Choice, kOptions, pmo::Taper::Linear, true}};
+    {"mode", "Mode", 0.0f, 1.0f, 0.0f, pmo::Unit::Choice, kOptions, pmo::Curve::linear(), true}};
 constexpr pmo::ModuleInfo kGoodInfo = {"t57_good_structural", "Good Structural", {}, {}, kGoodStructural};
 
 }
@@ -398,4 +398,67 @@ TEST_CASE("engine: structural mailboxes are freed with retired schedules and nev
   }
   CHECK(engine->live_structural_mailboxes() == 1);
   CHECK(engine->full_structural_mailbox_posts() == 0);
+}
+
+TEST_CASE("engine: a failed schedule post leaves the NodeCache unchanged so the retry crossfades") {
+  t57::tap.fill(0.0f);
+  t57::prepares.store(0);
+  t57::live.store(0);
+  t57::last_prepared.store(-1);
+  const pmo::Patch patch = Build(16, false)
+                               .mod(1, "t57_probe", {{"mode", 0}})
+                               .mod(2, "t57_tap")
+                               .mod(3, "audio_out")
+                               .cable(1, "state", 2, "in")
+                               .cable(2, "out", 3, "left")
+                               .cable(2, "out", 3, "right")
+                               .patch();
+  pmo::PatchEditor editor(patch, pmo::Registry::global(), 48000.0);
+  pmo::CompileResult first = editor.build();
+  REQUIRE_MESSAGE(first.schedule != nullptr, first.error);
+  auto engine = std::make_unique<pmo::Engine>(std::move(first.schedule), 128);
+  run(*engine, 64);
+  for (int i = 0; i < 64; ++i) {
+    pmo::CompileResult filler = editor.build();
+    REQUIRE_MESSAGE(filler.schedule != nullptr, filler.error);
+    REQUIRE(engine->post_schedule(std::move(filler.schedule)));
+  }
+  REQUIRE(editor.set_parameter(1, "mode", 2.0));
+  CHECK_FALSE(editor.flush(*engine));
+  run(*engine, 128);
+  while (engine->poll_replaced()) {
+  }
+  t57::tap.fill(0.0f);
+  REQUIRE(editor.flush(*engine));
+  run(*engine, 512);
+  const int total = int(std::llround(0.005 * 48000.0));
+  const double expected_mid = 2.0 * std::sin(fade_t(120, total) * kPi / 2.0);
+  CAPTURE(t57::tap[192 + 120]);
+  CAPTURE(expected_mid);
+  CHECK(std::abs(double(t57::tap[192 + 120]) - expected_mid) < 1e-4);
+}
+
+TEST_CASE("engine: an unrelated live edit reuses unchanged Module data without fading Expression") {
+  pmo::Patch patch = Build(16, false)
+                         .mod(1, "t13_impulse", {{"at", 160.0}, {"level", 1.0}})
+                         .mod(2, "expression")
+                         .data(pmo::Json{{"expr", "a"}})
+                         .mod(3, "t13_const", {{"value", 0.5}})
+                         .mod(4, "t13_gain", {{"gain", 1.0}})
+                         .mod(5, "audio_out")
+                         .cable(1, "out", 2, "a")
+                         .cable(2, "out", 5, "left")
+                         .cable(3, "out", 4, "in")
+                         .cable(4, "out", 5, "right")
+                         .patch();
+  pmo::NodeCache cache;
+  auto engine = engine_from(patch, cache);
+  run(*engine, 128, {.sizes = fixed(16)});
+  for (pmo::PatchModule& m : patch.modules)
+    if (m.id == 4) m.params["gain"] = 0.5;
+  pmo::CompileResult compiled = pmo::compile(patch, pmo::Registry::global(), 48000.0, &cache);
+  REQUIRE_MESSAGE(compiled.schedule != nullptr, compiled.error);
+  REQUIRE(engine->post_schedule(std::move(compiled.schedule)));
+  const Stereo after = run(*engine, 192, {.sizes = fixed(16)});
+  CHECK(after.l[48] == doctest::Approx(1.0f).epsilon(1e-6));
 }

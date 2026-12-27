@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Ported from vital src/synthesis/effects/compressor.h, compressor.cpp,
-// src/synthesis/filters/linkwitz_riley_filter.h and linkwitz_riley_filter.cpp at
-// 636ca0ef517a4db087a6a08a6a8a5e704e21f836, out of the Vital framework with the stereo-packed
-// three-band path unpacked; the original headers follow.
+// Ported from vital src/synthesis/effects/compressor.h and .cpp and src/synthesis/filters/linkwitz_riley_filter.h and .cpp at 636ca0ef517a4db087a6a08a6a8a5e704e21f836; the original headers follow.
 /* Copyright 2013-2019 Matt Tytel
  *
  * vital is free software: you can redistribute it and/or modify
@@ -28,6 +25,9 @@
 namespace pmo::compressor {
 
 inline constexpr float kMaxGain = 4.0f;
+inline constexpr float kLiftedPower = 0.25f;
+inline constexpr float kPeakFallSeconds = 0.05f;
+inline constexpr float kPeakHoldSeconds = 0.02f;
 inline constexpr float kCeiling = 4.0f;
 inline constexpr float kLowCrossover = 120.0f;
 inline constexpr float kHighCrossover = 2500.0f;
@@ -127,23 +127,53 @@ template <class T> struct Detector {
   }
 };
 
+template <class T> struct PeakHold {
+  T power{};
+  T recent{};
+  T earlier{};
+  T age{};
+  void reset_all() { power = T(); recent = T(); earlier = T(); age = T(); }
+  void reset_mask(pmo::dsp::LaneMask<T> m) {
+    power = math::select(m, T(), power);
+    recent = math::select(m, T(), recent);
+    earlier = math::select(m, T(), earlier);
+    age = math::select(m, T(), age);
+  }
+  T step(T left, T right, float fall, float hold) {
+    const T now = math::max(left * left, right * right);
+    age += T(1.0f);
+    const pmo::dsp::LaneMask<T> full = age > T(hold);
+    earlier = math::select(full, recent, earlier);
+    recent = math::select(full, now, math::max(recent, now));
+    age = math::select(full, T(0.0f), age);
+    power = math::max(math::max(recent, earlier), power * T(fall));
+    return power;
+  }
+};
+
 template <class T> struct CompState {
   ChannelFilters<T> ch_left, ch_right, ch_sc;
   Detector<T> det_low, det_mid, det_high, det_full;
+  PeakHold<T> peak_low, peak_mid, peak_high, peak_full;
   T last_bands{};
+  float peak_fall{};
+  float peak_hold{};
   float sample_rate{};
   Coeffs coeffs{};
   void reset_all() {
     ch_left.reset_all(); ch_right.reset_all(); ch_sc.reset_all();
     det_low.reset_all(); det_mid.reset_all(); det_high.reset_all(); det_full.reset_all();
+    peak_low.reset_all(); peak_mid.reset_all(); peak_high.reset_all(); peak_full.reset_all();
   }
   void reset_mask(pmo::dsp::LaneMask<T> m) {
     ch_left.reset_mask(m); ch_right.reset_mask(m); ch_sc.reset_mask(m);
     det_low.reset_mask(m); det_mid.reset_mask(m); det_high.reset_mask(m); det_full.reset_mask(m);
+    peak_low.reset_mask(m); peak_mid.reset_mask(m); peak_high.reset_mask(m); peak_full.reset_mask(m);
   }
   void reset_bands_mask(pmo::dsp::LaneMask<T> m) {
     ch_left.reset_mask(m); ch_right.reset_mask(m); ch_sc.reset_mask(m);
     det_low.reset_mask(m); det_mid.reset_mask(m); det_high.reset_mask(m); det_full.reset_mask(m);
+    peak_low.reset_mask(m); peak_mid.reset_mask(m); peak_high.reset_mask(m); peak_full.reset_mask(m);
   }
 };
 
@@ -190,11 +220,14 @@ template <class T> inline DetConsts<T> make_det_consts(T attack, T release, floa
   return {r1, ra, rr};
 }
 
-template <class T> inline T band_gain(const BandConsts<T>& bc, T e2) {
+template <class T> inline T band_gain(const BandConsts<T>& bc, T e2, T peak2 = T(0.0f)) {
   const T hi = math::max(e2, bc.tu2);
   const T lo = math::min(e2, bc.tl2);
   const T upper = math::exp2(math::log2(bc.tu2 / hi) * bc.eu);
-  const T lower = math::exp2(math::log2(bc.tl2 / math::max(lo, T(1e-30f))) * bc.el);
+  const T lift = math::log2(bc.tl2 / math::max(lo, T(1e-30f))) * bc.el;
+  const T loudest = math::max(math::max(e2, peak2 * T(kLiftedPower)), T(1e-30f));
+  const T room = math::max(math::log2(T(kLiftedPower) / loudest) * T(0.5f), T(0.0f));
+  const T lower = math::exp2(math::min(lift, room));
   return clamp_t(upper * lower, T(0.0f), T(kMaxGain));
 }
 
@@ -213,23 +246,23 @@ struct CompressorInfo {
   static constexpr const char* bands_options[] = {"1", "3"};
   static constexpr ParamInfo params[] = {
       {"bands", "Bands", 0.0f, 1.0f, 0.0f, Unit::Choice, bands_options},
-      {"low_upper_threshold", "Low Upper Threshold", -60.0f, 12.0f, -20.0f, Unit::Decibels},
-      {"low_upper_ratio", "Low Upper Ratio", 1.0f, 20.0f, 4.0f, Unit::Plain, {}, Taper::Fine},
+      {"low_upper_threshold", "Low Upper Threshold", -60.0f, 12.0f, -20.0f, Unit::Decibels, {}, Curve::middle(-34.0f)},
+      {"low_upper_ratio", "Low Upper Ratio", 1.0f, 20.0f, 4.0f, Unit::Plain, {}, Curve::middle(3.0f)},
       {"low_lower_threshold", "Low Lower Threshold", -60.0f, 12.0f, -40.0f, Unit::Decibels},
-      {"low_lower_ratio", "Low Lower Ratio", 1.0f, 20.0f, 1.0f, Unit::Plain, {}, Taper::Fine},
+      {"low_lower_ratio", "Low Lower Ratio", 1.0f, 20.0f, 1.0f, Unit::Plain, {}, Curve::middle(3.0f)},
       {"low_gain", "Low Gain", -24.0f, 24.0f, 0.0f, Unit::Decibels},
-      {"mid_upper_threshold", "Mid Upper Threshold", -60.0f, 12.0f, -20.0f, Unit::Decibels},
-      {"mid_upper_ratio", "Mid Upper Ratio", 1.0f, 20.0f, 4.0f, Unit::Plain, {}, Taper::Fine},
+      {"mid_upper_threshold", "Mid Upper Threshold", -60.0f, 12.0f, -20.0f, Unit::Decibels, {}, Curve::middle(-34.0f)},
+      {"mid_upper_ratio", "Mid Upper Ratio", 1.0f, 20.0f, 4.0f, Unit::Plain, {}, Curve::middle(3.0f)},
       {"mid_lower_threshold", "Mid Lower Threshold", -60.0f, 12.0f, -40.0f, Unit::Decibels},
-      {"mid_lower_ratio", "Mid Lower Ratio", 1.0f, 20.0f, 1.0f, Unit::Plain, {}, Taper::Fine},
+      {"mid_lower_ratio", "Mid Lower Ratio", 1.0f, 20.0f, 1.0f, Unit::Plain, {}, Curve::middle(3.0f)},
       {"mid_gain", "Mid Gain", -24.0f, 24.0f, 0.0f, Unit::Decibels},
-      {"high_upper_threshold", "High Upper Threshold", -60.0f, 12.0f, -20.0f, Unit::Decibels},
-      {"high_upper_ratio", "High Upper Ratio", 1.0f, 20.0f, 4.0f, Unit::Plain, {}, Taper::Fine},
+      {"high_upper_threshold", "High Upper Threshold", -60.0f, 12.0f, -20.0f, Unit::Decibels, {}, Curve::middle(-34.0f)},
+      {"high_upper_ratio", "High Upper Ratio", 1.0f, 20.0f, 4.0f, Unit::Plain, {}, Curve::middle(3.0f)},
       {"high_lower_threshold", "High Lower Threshold", -60.0f, 12.0f, -40.0f, Unit::Decibels},
-      {"high_lower_ratio", "High Lower Ratio", 1.0f, 20.0f, 1.0f, Unit::Plain, {}, Taper::Fine},
+      {"high_lower_ratio", "High Lower Ratio", 1.0f, 20.0f, 1.0f, Unit::Plain, {}, Curve::middle(3.0f)},
       {"high_gain", "High Gain", -24.0f, 24.0f, 0.0f, Unit::Decibels},
-      {"attack", "Attack", 0.0005f, 2.0f, 0.01f, Unit::Seconds, {}, Taper::Fine},
-      {"release", "Release", 0.001f, 5.0f, 0.1f, Unit::Seconds, {}, Taper::Fine},
+      {"attack", "Attack", 0.0005f, 2.0f, 0.01f, Unit::Seconds, {}, Curve::logarithmic()},
+      {"release", "Release", 0.001f, 5.0f, 0.1f, Unit::Seconds, {}, Curve::logarithmic()},
       {"input_gain", "Input Gain", -24.0f, 24.0f, 0.0f, Unit::Decibels},
       {"output_gain", "Output Gain", -24.0f, 24.0f, 0.0f, Unit::Decibels},
       {"mix", "Mix", 0.0f, 1.0f, 1.0f, Unit::Plain}};
@@ -341,15 +374,15 @@ inline void process_comp(const Io& io, CompState<std::remove_pointer_t<decltype(
     const T e_low = st.det_low.step(det_low_src, det.r1, det.ra, det.rr);
     const T e_mid3 = st.det_mid.step(det_mid_src, det.r1, det.ra, det.rr);
     const T e_high = st.det_high.step(det_high_src, det.r1, det.ra, det.rr);
-    const T g_low = band_gain(bc_low, e_low) * bc_low.gain;
-    const T g_mid3 = band_gain(bc_mid, e_mid3) * bc_mid.gain;
-    const T g_high = band_gain(bc_high, e_high) * bc_high.gain;
+    const T g_low = band_gain(bc_low, e_low, st.peak_low.step(low_l, low_r, st.peak_fall, st.peak_hold)) * bc_low.gain;
+    const T g_mid3 = band_gain(bc_mid, e_mid3, st.peak_mid.step(mid_l, mid_r, st.peak_fall, st.peak_hold)) * bc_mid.gain;
+    const T g_high = band_gain(bc_high, e_high, st.peak_high.step(high_l, high_r, st.peak_fall, st.peak_hold)) * bc_high.gain;
     const T wet3_l = low_l * g_low + mid_l * g_mid3 + high_l * g_high;
     const T wet3_r = low_r * g_low + mid_r * g_mid3 + high_r * g_high;
     const T full_src = sc_connected ? sc * sc : (sig_l * sig_l + sig_r * sig_r) * T(0.5f);
     const T e_full = st.det_full.step(full_src, det.r1, det.ra, det.rr);
     const T env3 = sqrt_t(e_full);
-    const T g_mid1 = band_gain(bc_mid, e_full) * bc_mid.gain;
+    const T g_mid1 = band_gain(bc_mid, e_full, st.peak_full.step(sig_l, sig_r, st.peak_fall, st.peak_hold)) * bc_mid.gain;
     const T wet1_l = sig_l * g_mid1;
     const T wet1_r = sig_r * g_mid1;
     const T env1 = env3;
@@ -371,6 +404,8 @@ struct CompressorScalar : CompressorInfo {
   void prepare(const pmo::Setup& setup) {
     st_.sample_rate = setup.sample_rate > 0.0f ? setup.sample_rate : 48000.0f;
     st_.coeffs = make_coeffs(st_.sample_rate);
+    st_.peak_fall = math::exp2(-2.8853900817779268f / (kPeakFallSeconds * st_.sample_rate));
+    st_.peak_hold = kPeakHoldSeconds * st_.sample_rate;
     st_.reset_all();
   }
   void reset() { st_.reset_all(); }
@@ -385,6 +420,8 @@ struct Compressor : CompressorInfo {
   void prepare(const pmo::Setup& setup) {
     st_.sample_rate = setup.sample_rate > 0.0f ? setup.sample_rate : 48000.0f;
     st_.coeffs = make_coeffs(st_.sample_rate);
+    st_.peak_fall = math::exp2(-2.8853900817779268f / (kPeakFallSeconds * st_.sample_rate));
+    st_.peak_hold = kPeakHoldSeconds * st_.sample_rate;
     st_.reset_all();
   }
   void reset(m4 lanes) { st_.reset_mask(lanes); }

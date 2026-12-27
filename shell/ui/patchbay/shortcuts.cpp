@@ -23,6 +23,8 @@ PatchShortcutResult handled(PatchShortcutAction action) {
   return result;
 }
 
+constexpr int kBays = 3;
+
 uint32_t primary_module(const PatchBay* bay) {
   if (bay == nullptr) return 0;
   const std::set<uint32_t>& selected = bay->selected_modules();
@@ -39,29 +41,17 @@ bool primary_has_editor(const PatchBay* bay) {
   return false;
 }
 
-int cycle_bay(int current, bool preset_enabled, int delta) {
-  std::array<int, 3> order{0, 1, 2};
-  const int count = preset_enabled ? 3 : 2;
-  int index = 0;
-  for (int i = 0; i < count; ++i)
-    if (order[size_t(i)] == current) index = i;
-  int next = index;
-  for (int step = 0; step < count; ++step) {
-    next = (next + delta + count) % count;
-    if (order[size_t(next)] != 2 || preset_enabled) break;
-  }
-  return order[size_t(next)];
-}
+int cycle_bay(int current, int delta) { return (current + delta + kBays) % kBays; }
 
 }
 
 PatchShortcutResult match_patch_shortcut(int imgui_key, const PatchShortcutInput& in) {
   if (in.text_input || in.modal_open || in.menu_open) return {};
   const ImGuiKey key = ImGuiKey(imgui_key);
-  const bool cmd = in.ctrl || in.super;
-  const bool plain = !in.ctrl && !in.super && !in.alt && !in.shift;
+  const bool chord = shortcut_held({in.control, in.command}, in.keys);
+  const bool plain = !in.control && !in.command && !in.alt && !in.shift;
 
-  if (cmd && !in.alt) {
+  if (chord && !in.alt) {
     if (key == ImGuiKey_Z) {
       if (in.shift) {
         if (in.can_redo) return handled(PatchShortcutAction::Redo);
@@ -75,21 +65,19 @@ PatchShortcutResult match_patch_shortcut(int imgui_key, const PatchShortcutInput
       return {};
     }
     if (key == ImGuiKey_C && in.patch_bay_active && in.has_selection) return handled(PatchShortcutAction::Copy);
+    const bool canvas = in.patch_bay_active && !in.editor_open && !in.shift;
+    if (key == ImGuiKey_X && canvas && in.has_selection) return handled(PatchShortcutAction::Cut);
+    if (key == ImGuiKey_D && canvas && in.has_selection) return handled(PatchShortcutAction::Duplicate);
+    if (key == ImGuiKey_A && canvas) return handled(PatchShortcutAction::SelectAll);
     if (key == ImGuiKey_V && in.patch_bay_active && in.has_clipboard) return handled(PatchShortcutAction::Paste);
-    if (key == ImGuiKey_1) return handled(PatchShortcutAction::BayControl);
-    if (key == ImGuiKey_2) return handled(PatchShortcutAction::BayPatch);
-    if (key == ImGuiKey_3 && in.preset_enabled) return handled(PatchShortcutAction::BayPreset);
     return {};
   }
 
-  if (cmd || in.alt) return {};
+  if (in.control || in.command || in.alt) return {};
 
   if (key == ImGuiKey_1) return handled(PatchShortcutAction::BayControl);
   if (key == ImGuiKey_2) return handled(PatchShortcutAction::BayPatch);
-  if (key == ImGuiKey_3) {
-    if (in.preset_enabled) return handled(PatchShortcutAction::BayPreset);
-    return {};
-  }
+  if (key == ImGuiKey_3) return handled(PatchShortcutAction::BayPreset);
   if (!in.shift && key == ImGuiKey_Comma) return handled(PatchShortcutAction::CyclePrevBay);
   if (!in.shift && key == ImGuiKey_Period) return handled(PatchShortcutAction::CycleNextBay);
 
@@ -106,7 +94,7 @@ PatchShortcutResult match_patch_shortcut(int imgui_key, const PatchShortcutInput
   }
   if (in.shift && key == ImGuiKey_D && in.patch_bay_active && !in.editor_open && in.has_selection)
     return handled(PatchShortcutAction::Duplicate);
-  if (!in.shift && key == ImGuiKey_D && in.patch_bay_active && !in.editor_open && in.has_selection)
+  if (!in.shift && (key == ImGuiKey_B || key == ImGuiKey_D) && in.patch_bay_active && !in.editor_open && in.has_selection)
     return handled(PatchShortcutAction::ToggleBypass);
   if (!in.shift && key == ImGuiKey_G && in.patch_bay_active && !in.editor_open && in.has_selection)
     return handled(PatchShortcutAction::Grab);
@@ -126,15 +114,15 @@ bool handle_patch_shortcuts(PatchShortcutContext& context) {
   ImGuiIO& io = ImGui::GetIO();
   PatchShortcutInput input;
   input.text_input = io.WantTextInput;
-  input.ctrl = io.KeyCtrl;
+  input.keys = context.keys;
+  input.control = held_keys(io).control;
   input.shift = io.KeyShift;
   input.alt = io.KeyAlt;
-  input.super = io.KeySuper;
+  input.command = held_keys(io).command;
   input.patch_bay_active = context.patch_bay_active;
   input.editor_open = context.editor_open ? context.editor_open() : false;
   input.modal_open = context.bay->add_module_modal_open();
   input.menu_open = context.bay->context_menu_open() || (context.extra_menu_open && context.extra_menu_open());
-  input.preset_enabled = context.preset_enabled;
   input.has_selection = !context.bay->selected_modules().empty();
   input.selected_cable = context.bay->selected_cable() >= 0;
   input.has_clipboard = context.commands != nullptr && context.commands->has_clipboard();
@@ -144,14 +132,20 @@ bool handle_patch_shortcuts(PatchShortcutContext& context) {
   input.selected_count = context.bay->selected_modules().size();
   input.current_bay = context.current_bay;
 
-  constexpr std::array<ImGuiKey, 19> keys{
+  constexpr std::array<ImGuiKey, 20> keys{
       ImGuiKey_Tab,      ImGuiKey_Z,    ImGuiKey_Y,    ImGuiKey_C,     ImGuiKey_V,      ImGuiKey_I,
-      ImGuiKey_U,        ImGuiKey_Backspace, ImGuiKey_Delete, ImGuiKey_X, ImGuiKey_D,  ImGuiKey_G,
+      ImGuiKey_U,        ImGuiKey_Backspace, ImGuiKey_Delete, ImGuiKey_X, ImGuiKey_B, ImGuiKey_D,  ImGuiKey_G,
       ImGuiKey_A,        ImGuiKey_Home, ImGuiKey_Escape, ImGuiKey_1,  ImGuiKey_2,     ImGuiKey_3,
       ImGuiKey_Comma};
   const ImGuiKey period = ImGuiKey_Period;
+  const ImGuiID canvas_tab = ImHashStr("pmo_canvas_tab");
+  const ImGuiID tab_owner = ImGui::GetKeyOwner(ImGuiKey_Tab);
+  if (input.patch_bay_active && !input.editor_open && !input.text_input &&
+      (tab_owner == ImGuiKeyOwner_NoOwner || tab_owner == canvas_tab))
+    ImGui::SetKeyOwner(ImGuiKey_Tab, canvas_tab);
   auto pressed = [&](ImGuiKey key) {
-    if (ImGui::GetKeyOwner(key) != ImGuiKeyOwner_NoOwner) return false;
+    const ImGuiID owner = ImGui::GetKeyOwner(key);
+    if (owner != ImGuiKeyOwner_NoOwner && owner != canvas_tab) return false;
     return ImGui::IsKeyPressed(key, ImGuiInputFlags_None, ImGuiKeyOwner_Any);
   };
   PatchShortcutResult result;
@@ -169,8 +163,7 @@ bool handle_patch_shortcuts(PatchShortcutContext& context) {
   }
 
   auto switch_bay = [&](int bay) {
-    const bool preset_ok = bay != 2 || context.preset_enabled;
-    if (!preset_ok || !context.switch_bay) return false;
+    if (!context.switch_bay) return false;
     context.switch_bay(bay);
     context.current_bay = bay;
     return true;
@@ -196,6 +189,8 @@ bool handle_patch_shortcuts(PatchShortcutContext& context) {
       return false;
     case PatchShortcutAction::Copy:
       return context.commands && context.commands->copy_selected();
+    case PatchShortcutAction::Cut:
+      return context.commands && context.commands->copy_selected() && context.commands->delete_selected();
     case PatchShortcutAction::Paste:
       return context.commands && !context.commands->paste().clones.empty();
     case PatchShortcutAction::OpenEditor: {
@@ -246,7 +241,7 @@ bool handle_patch_shortcuts(PatchShortcutContext& context) {
       if (context.bay->context_menu_open()) context.bay->close_context_menu();
       else if (context.bay->add_module_modal_open()) context.bay->close_add_module_modal();
       else if (input.editor_open && context.close_editor) context.close_editor();
-      else {
+      else if (!context.stop_note_keys || !context.stop_note_keys()) {
         context.bay->clear_selection();
         context.bay->set_selected_cable(-1);
       }
@@ -254,8 +249,8 @@ bool handle_patch_shortcuts(PatchShortcutContext& context) {
     case PatchShortcutAction::BayControl: return switch_bay(0);
     case PatchShortcutAction::BayPatch: return switch_bay(1);
     case PatchShortcutAction::BayPreset: return switch_bay(2);
-    case PatchShortcutAction::CyclePrevBay: return switch_bay(cycle_bay(context.current_bay, context.preset_enabled, -1));
-    case PatchShortcutAction::CycleNextBay: return switch_bay(cycle_bay(context.current_bay, context.preset_enabled, 1));
+    case PatchShortcutAction::CyclePrevBay: return switch_bay(cycle_bay(context.current_bay, -1));
+    case PatchShortcutAction::CycleNextBay: return switch_bay(cycle_bay(context.current_bay, 1));
     case PatchShortcutAction::None: return false;
   }
   return false;

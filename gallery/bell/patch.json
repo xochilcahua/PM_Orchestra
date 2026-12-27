@@ -3,12 +3,12 @@
   "name": "Struck Bell",
   "author": "PM Orchestra",
   "tags": [
-    "physical-modeling",
+    "mallets",
     "bell",
-    "modal",
+    "physical-modeling",
     "inharmonic"
   ],
-  "notes": "An inharmonic Modal bell with long partial decays and an envelope-damped release.",
+  "notes": "A Strike hits a Modal bell and an ADSR on two VCAs damps it at note-off. Lengthen Release to let it ring, and turn Hardness down for a soft felt hammer.",
   "settings": {
     "polyphony": 16,
     "mono": false,
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 13,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -28,13 +28,14 @@
         "bend_to_pitch": 1
       },
       "pos": [
-        56,
-        56
+        48,
+        408
       ]
     },
     {
       "id": 2,
       "type": "envelope",
+      "label": "ADSR",
       "params": {
         "attack": 0.002,
         "attack_curve": 0,
@@ -47,8 +48,8 @@
         "velocity_amount": 0.15
       },
       "pos": [
-        344,
-        56
+        648,
+        48
       ]
     },
     {
@@ -62,8 +63,8 @@
         "velocity_to_hardness": 1
       },
       "pos": [
-        344,
-        460
+        312,
+        432
       ]
     },
     {
@@ -131,19 +132,20 @@
         "shape": "none"
       },
       "pos": [
-        724,
-        56
+        648,
+        528
       ]
     },
     {
       "id": 11,
       "type": "vca",
+      "label": "VCA Left",
       "params": {
         "gain": 0
       },
       "pos": [
-        1104,
-        56
+        984,
+        288
       ]
     },
     {
@@ -153,8 +155,8 @@
         "max_tail": 4
       },
       "pos": [
-        56,
-        792
+        1248,
+        336
       ]
     },
     {
@@ -173,30 +175,31 @@
         "low_gain": 0
       },
       "pos": [
-        344,
-        792
+        1512,
+        168
       ]
     },
     {
       "id": 10,
       "type": "audio_out",
       "params": {
-        "gain": -5.459999999999999
+        "gain": -11.5
       },
       "pos": [
-        724,
-        792
+        1848,
+        264
       ]
     },
     {
       "id": 12,
       "type": "vca",
+      "label": "VCA Right",
       "params": {
         "gain": 0
       },
       "pos": [
-        1104,
-        252
+        984,
+        456
       ]
     }
   ],
@@ -374,17 +377,6 @@
       "to": {
         "module": 8,
         "inlet": "right"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 2,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 11,
-        "param": "gain"
       },
       "amount": 1
     },

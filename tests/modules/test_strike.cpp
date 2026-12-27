@@ -205,7 +205,7 @@ TEST_CASE("strike: ports and Parameters match the ticket") {
   const auto& hardness = params[size_t(Strike::kHardness)];
   CHECK(std::string(hardness.id) == "hardness");
   CHECK(hardness.unit == pmo::Unit::Semitones);
-  CHECK(hardness.taper == pmo::Taper::Fine);
+  CHECK(hardness.curve == pmo::Curve::linear());
   CHECK(std::abs(hardness.min - float(note_for_hz(50.0))) <= 0.01f);
   CHECK(std::abs(hardness.max - float(note_for_hz(18000.0))) <= 0.01f);
   CHECK(hardness.def == 69.0f);
@@ -218,7 +218,7 @@ TEST_CASE("strike: ports and Parameters match the ticket") {
   const auto& length = params[size_t(Strike::kLength)];
   CHECK(std::string(length.id) == "length");
   CHECK(length.unit == pmo::Unit::Seconds);
-  CHECK(length.taper == pmo::Taper::Fine);
+  CHECK(length.curve == pmo::Curve::middle(0.005f));
   CHECK(length.min == 0.0001f);
   CHECK(length.max == 0.1f);
   CHECK(length.def == 0.01f);

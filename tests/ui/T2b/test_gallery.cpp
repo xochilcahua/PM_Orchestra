@@ -5,6 +5,7 @@
 #include <pmo/gui/ui.h>
 #include <tad/font.h>
 #include <tad/popups.h>
+#include <tad/shortcut.h>
 #include <tad/theme.h>
 #include <tad/tokens.h>
 
@@ -111,8 +112,15 @@ const std::vector<PageExpect>& page_expectations() {
   return data;
 }
 
+struct ScopedMacSymbols {
+  bool previous = mac_shortcut_symbols();
+  explicit ScopedMacSymbols(bool enabled) { set_mac_shortcut_symbols(enabled); }
+  ~ScopedMacSymbols() { set_mac_shortcut_symbols(previous); }
+};
+
 void gallery_golden(const std::string& name, GalleryPage page, int w, int h, float dpi, ThemeMode mode,
                     const char* accent) {
+  const ScopedMacSymbols mac_symbols(true);
   GalleryRig rig(w, h, page, dpi, mode, accent);
   ensure_evidence();
   const std::string out = std::string(PMO_EVIDENCE_DIR) + "/" + name + ".png";

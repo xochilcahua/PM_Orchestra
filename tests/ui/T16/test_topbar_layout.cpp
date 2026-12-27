@@ -29,7 +29,6 @@ void prepare(WindowRig& rig) {
   pmo::Patch p = rig.ed().patch();
   p.name = "A VERY LONG PATCH NAME THAT MUST ELLIPSIZE TO FIT THE TOP BAR AT HIGH SCALE";
   rig.ed().replace_patch(p);
-  rig.app().set_file_path("some/really/long/path/used/by/the/top/bar/file/field/at/high/scale.json");
   rig.app().mark_saved();
   rig.app().show_toast("A LONG STATUS MESSAGE THAT MUST ELLIPSIZE OR MOVE WITHOUT OVERLAPPING", ToastKind::Error);
   REQUIRE(rig.ed().set_param(2, "gain", 0.7));
@@ -40,13 +39,11 @@ void check_topbar(WindowRig& rig) {
   const Rect top = rig.rect("topbar");
   const Rect view{0.0f, 0.0f, float(rig.width()), float(rig.height())};
   CHECK(inside(top, view));
-  std::vector<std::string> names = {"topbar/brand", "topbar/divider", "topbar/name", "file/path", "file/open",
-                                    "file/save", "topbar/bay/seg/0", "topbar/bay/seg/1", "topbar/bay/seg/2"};
+  std::vector<std::string> names = {"topbar/brand", "topbar/divider", "topbar/name", "topbar/bay/seg/0", "topbar/bay/seg/1", "topbar/bay/seg/2"};
   if (rig.has("topbar/unsaved")) names.push_back("topbar/unsaved");
   if (rig.has("topbar/toast")) names.push_back("topbar/toast");
   std::vector<std::pair<std::string, Rect>> controls;
-  for (const std::string& n : {"topbar/brand", "topbar/divider", "topbar/name", "file/path", "file/open", "file/save",
-                                "topbar/bay/seg/0", "topbar/bay/seg/1", "topbar/bay/seg/2"})
+  for (const std::string& n : {"topbar/brand", "topbar/divider", "topbar/name", "topbar/bay/seg/0", "topbar/bay/seg/1", "topbar/bay/seg/2"})
     REQUIRE_MESSAGE(rig.has(n), n << " missing at scale " << rig.h().theme().scale_percent());
   for (const std::string& n : names) {
     const Rect r = rig.rect(n);
@@ -90,7 +87,7 @@ TEST_CASE("T16 top bar controls never overlap or disappear across scales, sizes,
     prepare(rig);
     for (int scale = 75; scale <= 200; ++scale) {
       rig.h().theme().set_scale_percent(scale);
-      for (const Bay bay : {Bay::Patch, Bay::Control}) {
+      for (const Bay bay : {Bay::Patch, Bay::Control, Bay::Preset}) {
         for (const bool open : {true, false}) {
           rig.app().select_bay(bay);
           rig.app().set_inspector_open(open);

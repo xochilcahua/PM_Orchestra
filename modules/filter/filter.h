@@ -104,7 +104,7 @@ struct FilterInfo {
   static constexpr ParamInfo params[] = {
       {"response", "Response", 0.0f, 8.0f, 0.0f, Unit::Choice, response_options},
       {"slope", "Slope", 0.0f, 1.0f, 0.0f, Unit::Choice, slope_options},
-      {"cutoff", "Cutoff", 0.0f, 127.0f, 69.0f, Unit::Semitones, {}, Taper::Fine},
+      {"cutoff", "Cutoff", 0.0f, 135.0f, 69.0f, Unit::Semitones, {}},
       {"resonance", "Resonance", 0.0f, 1.0f, 0.0f, Unit::Plain},
       {"gain", "Gain", -12.0f, 12.0f, 0.0f, Unit::Decibels}};
 };

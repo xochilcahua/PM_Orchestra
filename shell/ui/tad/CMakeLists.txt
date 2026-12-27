@@ -32,5 +32,6 @@ file(GLOB PMO_TAD_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 add_library(pmo_tad STATIC ${PMO_TAD_SOURCES} "${_font_data}")
 target_include_directories(pmo_tad PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
 target_link_libraries(pmo_tad PUBLIC
+  pmo_core
   pmo_imgui pmo_node_editor pmo_gui_harness pmo_build_flags)
 target_compile_options(pmo_tad PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)

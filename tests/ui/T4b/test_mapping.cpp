@@ -48,6 +48,7 @@ const std::map<std::string, std::vector<std::string>>& expected_main() {
       {"additive", {"model", "centroid", "slope", "bumps"}},
       {"noise", {"color", "density", "rate"}},
       {"strike", {"model", "hardness", "length", "level"}},
+      {"string", {"pitch", "decay", "brightness", "position", "buzz", "bow_speed", "bow_force"}},
       {"particles", {"density", "decay", "grain", "level"}},
       {"modal", {"pitch", "decay", "damping", "position"}},
       {"blown", {"model", "pitch", "breath", "tension"}},
@@ -63,6 +64,45 @@ const std::map<std::string, std::vector<std::string>>& expected_main() {
       {"compressor", {"bands", "attack", "release", "output_gain", "mix"}},
       {"vca", {"gain"}},
       {"mixer", {"level1", "level2", "level3", "level4"}},
+      {"math", {"model", "value"}},
+      {"range", {"model", "in_low", "in_high", "out_low", "out_high"}},
+      {"compare", {"model", "value", "width"}},
+      {"hold", {"model"}},
+      {"slew", {"model", "rise", "fall"}},
+      {"comb", {"model", "pitch", "feedback"}},
+      {"function", {"model"}},
+      {"convert", {"model"}},
+      {"values", {"value1", "value2", "value3", "value4"}},
+      {"accumulate", {"model", "limit", "low", "high"}},
+      {"statistics", {"model", "window"}},
+      {"logic", {"model"}},
+      {"select", {"select", "model"}},
+      {"route", {"select", "model"}},
+      {"edge", {"threshold", "amount"}},
+      {"chance", {"chance"}},
+      {"clock", {"sync", "rate", "division", "swing"}},
+      {"transport", {}},
+      {"divider", {"model", "amount", "offset"}},
+      {"counter", {"length", "step", "limit"}},
+      {"timer", {}},
+      {"rhythm", {"steps", "hits", "rotate"}},
+      {"gate_length", {"model", "length"}},
+      {"gate_delay", {"time"}},
+      {"random", {"model", "rate", "amount", "length", "change"}},
+      {"quantizer", {"scale", "root", "transpose"}},
+      {"follower", {"model", "attack", "release", "gain"}},
+      {"table", {"model", "length", "position_offset", "read"}},
+      {"one_pole", {"model", "cutoff"}},
+      {"crossfade", {"mix", "model"}},
+      {"pan", {"pan", "model"}},
+      {"mid_side", {"model", "width"}},
+      {"curve", {"model", "outside"}},
+      {"sequencer", {"model", "steps", "gate_length", "offset"}},
+      {"segments", {"model", "rate", "velocity_amount"}},
+      {"expression", {"x", "y"}},
+      {"cc_in", {"cc", "channel", "resolution", "smooth"}},
+      {"scope", {"voice", "time", "trigger", "level", "scale", "hold"}},
+      {"meter", {"voice", "scale", "hold"}},
   };
   return m;
 }
@@ -78,19 +118,23 @@ PatchModule module_with(const ModuleInfo& info, std::initializer_list<std::pair<
 
 }
 
-TEST_CASE("T4b registry: exactly the 27 built Modules appear and hidden Modules are absent") {
+TEST_CASE("T4b registry: exactly the 67 built Modules appear and hidden Modules are absent") {
   pmo::ensure_builtin_modules();
   std::set<std::string> types;
   for (const pmo::RegistryEntry& e : pmo::Registry::global().entries()) types.insert(e.info->type);
-  CHECK(types.size() == 27);
+  CHECK(types.size() == 67);
   CHECK(types == std::set<std::string>({"note_in", "voice_mix", "audio_in", "audio_out", "envelope", "lfo",
                                         "analog_osc", "wavetable", "operator", "additive", "noise", "strike",
-                                        "particles", "modal", "blown", "filter", "analog_filter", "eq", "drive",
+                                        "string", "particles", "modal", "blown", "filter", "analog_filter", "eq", "drive",
                                         "chorus", "phaser", "freq_shifter", "delay", "reverb", "compressor", "vca",
-                                        "mixer"}));
-  CHECK(pmo::Registry::global().find("string") == nullptr);
+                                        "mixer", "math", "range", "compare", "hold", "slew", "comb", "function",
+                                        "convert", "values", "accumulate", "statistics", "logic", "select",
+                                        "route", "edge", "chance", "clock", "transport", "divider", "counter",
+                                        "timer", "rhythm", "gate_length", "gate_delay", "random", "quantizer",
+                                        "follower", "table", "one_pole", "crossfade", "pan", "mid_side",
+                                        "curve", "sequencer", "segments", "expression", "cc_in", "scope", "meter"}));
   CHECK(pmo::Registry::global().find("midi_out") == nullptr);
-  const std::string hidden = R"({"format":1,"modules":[{"id":1,"type":"string","pos":[0,0]}]})";
+  const std::string hidden = R"({"format":1,"modules":[{"id":1,"type":"midi_out","pos":[0,0]}]})";
   pmo::Patch p;
   CHECK_FALSE(pmo::load_patch(hidden, pmo::Registry::global(), p).ok);
   pmo::Patch empty;
@@ -100,7 +144,7 @@ TEST_CASE("T4b registry: exactly the 27 built Modules appear and hidden Modules 
   CHECK(boxes.empty());
 }
 
-TEST_CASE("T4b main control table: one reviewed table covers the 27 Modules and real Parameters") {
+TEST_CASE("T4b main control table: one reviewed table covers the 67 Modules and real Parameters") {
   pmo::ensure_builtin_modules();
   std::map<std::string, std::vector<std::string>> actual;
   for (const MainParamSpec& spec : main_param_specs()) {
@@ -109,7 +153,7 @@ TEST_CASE("T4b main control table: one reviewed table covers the 27 Modules and 
     CHECK(spec.param != nullptr);
   }
   const auto& expected = expected_main();
-  REQUIRE(actual.size() == 25);
+  REQUIRE(actual.size() == 63);
   for (const auto& kv : expected) CHECK(actual[kv.first] == kv.second);
   for (const auto& kv : expected) {
     const pmo::RegistryEntry* entry = pmo::Registry::global().find(kv.first);

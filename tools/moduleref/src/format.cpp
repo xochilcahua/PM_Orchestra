@@ -4,6 +4,8 @@
 #endif
 #include <pmo/moduleref/format.h>
 
+#include <pmo/curve_text.h>
+
 #include <algorithm>
 #include <charconv>
 #include <string_view>
@@ -43,14 +45,6 @@ const char* unit_name(Unit unit) {
     case Unit::Choice: return "Choice";
   }
   return "Plain";
-}
-
-const char* taper_name(Taper taper) {
-  switch (taper) {
-    case Taper::Linear: return "Linear";
-    case Taper::Fine: return "Fine";
-  }
-  return "Linear";
 }
 
 void write_ports(std::string& out, const char* title, std::span<const PortInfo> ports,
@@ -97,7 +91,7 @@ void write_parameters(std::string& out, const ModuleInfo& info) {
     out += "None.\n\n";
     return;
   }
-  out += "| Id | Label | Range | Unit | Default | Taper |\n";
+  out += "| Id | Label | Range | Unit | Default | Knob |\n";
   out += "| --- | --- | --- | --- | --- | --- |\n";
   for (const ParamInfo& param : info.params) {
     out += "| `";
@@ -113,7 +107,7 @@ void write_parameters(std::string& out, const ModuleInfo& info) {
     out += " | ";
     out += number(param.def);
     out += " | ";
-    out += taper_name(param.taper);
+    out += curve_text(param.curve);
     out += " |\n";
   }
   out += "\n";

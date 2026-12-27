@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "engine/t13.h"
+#include "knob_steps.h"
 #include "module_checks.h"
 #include "analog_filter/analog_filter.h"
 
@@ -129,6 +130,27 @@ double sine_gain_db(int model, double fc_hz, double probe_hz, float fs, float dr
   const double out_rms = rms_of(x, x.size() / 2);
   const double in_rms = amp / std::sqrt(2.0);
   return 20.0 * std::log10(std::max(out_rms / in_rms, 1.0e-12));
+}
+
+double inharmonic_db(int model, float cutoff_note, float resonance, float fs, double f0) {
+  const int count = int(fs);
+  const int frames = (2 * count + 15) / 16 * 16;
+  const RigResult r = run_af<AnalogFilter>(model, 1, frames, fs, 16, const_lanes(1, frames, cutoff_note), resonance, 1.0f,
+                                           sine_lanes_amp(1, frames, fs, f0, 0.8));
+  const std::vector<float>& out = r.outlets[size_t(AnalogFilter::kOut)][0];
+  double total = 0.0;
+  for (int i = frames - count; i < frames; ++i) total += double(out[size_t(i)]) * double(out[size_t(i)]);
+  double harmonic = 0.0;
+  for (int h = 1; h * f0 < 0.5 * double(fs); ++h) {
+    double re = 0.0, im = 0.0;
+    for (int i = frames - count; i < frames; ++i) {
+      const double angle = 2.0 * kPi * double(h) * f0 * double(i) / double(fs);
+      re += double(out[size_t(i)]) * std::cos(angle);
+      im += double(out[size_t(i)]) * std::sin(angle);
+    }
+    harmonic += 2.0 * (re * re + im * im) / double(count);
+  }
+  return 10.0 * std::log10(std::max(total - harmonic, 1e-12) / harmonic);
 }
 
 float base_diode_coeff_raw(float fc, float fs) {
@@ -424,9 +446,9 @@ TEST_CASE("analog_filter: ports and Parameters match the ticket") {
   CHECK(std::string(model.options[2]) == "Sallen-Key");
   const auto& cutoff = params[size_t(AnalogFilter::kCutoff)];
   CHECK(cutoff.unit == pmo::Unit::Semitones);
-  CHECK(cutoff.taper == pmo::Taper::Fine);
+  CHECK(cutoff.curve == pmo::Curve::linear());
   CHECK(cutoff.min == 0.0f);
-  CHECK(cutoff.max == 127.0f);
+  CHECK(cutoff.max == 135.0f);
   const auto& res = params[size_t(AnalogFilter::kResonance)];
   CHECK(res.min == 0.0f);
   CHECK(res.max == 1.0f);
@@ -470,6 +492,93 @@ TEST_CASE("analog_filter: self-oscillation pitch tracks Cutoff across the range 
       }
     }
   }
+}
+
+double resonant_gain_db(int model, float resonance) {
+  double top = -1e9;
+  for (double ratio : {0.8, 0.9, 1.0, 1.1})
+    top = std::max(top, sine_gain_db(model, 1000.0, 1000.0 * ratio, 48000.0f, 0.0f, 0.0001, double(resonance)));
+  return top;
+}
+
+double ringing_db(int model, double note, float resonance, float fs, double& cents) {
+  const int frames = int(fs) * 2 / 64 * 64;
+  LaneSignals in(1, std::vector<float>(size_t(frames), 0.0f));
+  in[0][0] = 1.0f;
+  const RigResult r =
+      run_af<AnalogFilter>(model, 1, frames, fs, 16, const_lanes(1, frames, float(note)), resonance, 0.0f, in);
+  const std::vector<float>& x = r.outlets[size_t(AnalogFilter::kOut)][0];
+  const size_t begin = x.size() / 2;
+  const pmo::analyze::F0Result f0 =
+      pmo::analyze::estimate_f0(std::span<const float>(x.data() + begin, x.size() - begin), double(fs));
+  cents = f0.valid ? 1200.0 * std::log2(f0.hz / hz_from_note(note)) : 1e9;
+  return 20.0 * std::log10(rms_of(x, begin) + 1e-12);
+}
+
+TEST_CASE("analog_filter: Transistor and Sallen-Key Resonance rises over the whole knob") {
+  for (int model : {0, 2}) {
+    CAPTURE(model);
+    double before = resonant_gain_db(model, 0.0f);
+    const int ringing_from = model == 0 ? 7 : 9;
+    for (int step = 1; step < ringing_from; ++step) {
+      const double now = resonant_gain_db(model, float(step) / 10.0f);
+      CAPTURE(step);
+      CHECK(now > before + 0.7);
+      before = now;
+    }
+    CHECK(before > resonant_gain_db(model, 0.0f) + 12.0);
+    double cents = 0.0;
+    double ringing = -60.0;
+    for (int step = model == 0 ? 8 : 9; step <= 10; ++step) {
+      const double now = ringing_db(model, 69.0, float(step) / 10.0f, 48000.0f, cents);
+      CAPTURE(step);
+      CHECK(now > ringing + 0.7);
+      ringing = now;
+    }
+  }
+}
+
+TEST_CASE("analog_filter: Transistor is in tune at every Resonance that sounds by itself") {
+  for (float fs : {44100.0f, 48000.0f, 96000.0f})
+    for (double note : {45.0, 69.0, 93.0, 108.0})
+      for (float resonance : {0.72f, 0.8f, 0.9f, 1.0f}) {
+        double cents = 0.0;
+        const double level = ringing_db(0, note, resonance, fs, cents);
+        CAPTURE(fs);
+        CAPTURE(note);
+        CAPTURE(resonance);
+        CHECK(level > -30.0);
+        CHECK(std::fabs(cents) <= 10.0);
+      }
+}
+
+TEST_CASE("analog_filter: every tenth of Diode Drive changes the sound at an even level") {
+  constexpr int kFrames = 36000;
+  for (double amp : {0.1, 0.4})
+    for (float cutoff : {60.0f, 84.0f, 108.0f})
+      for (float resonance : {0.0f, 0.5f}) {
+        LaneSignals in = saw_lanes(1, kFrames, 48000.0f, 82.4);
+        for (float& v : in[0]) v *= float(amp);
+        std::vector<double> before;
+        double level_before = 0.0;
+        for (int step = 0; step <= 10; ++step) {
+          const RigResult r = run_af<AnalogFilter>(1, 1, kFrames, 48000.0f, 16, const_lanes(1, kFrames, cutoff),
+                                                   resonance, float(step) / 10.0f, in);
+          const std::vector<float>& x = r.outlets[size_t(AnalogFilter::kOut)][0];
+          const std::vector<double> bands = pmot::knob_steps::band_power(x, 12000, 48000.0);
+          const double level = pmot::knob_steps::level_db(x, 12000);
+          CAPTURE(amp);
+          CAPTURE(cutoff);
+          CAPTURE(resonance);
+          CAPTURE(step);
+          if (step > 0) {
+            CHECK(pmot::knob_steps::spectral_change_db(bands, before) > 0.25);
+            CHECK(std::fabs(level - level_before) < 1.5);
+          }
+          before = bands;
+          level_before = level;
+        }
+      }
 }
 
 TEST_CASE("analog_filter: Diode low-Resonance response stays within 0.5 dB of base from 20 Hz to 18 kHz") {
@@ -681,7 +790,7 @@ TEST_CASE("analog_filter: Transistor pass-band gain at 100 Hz matches the DaisyS
   for (double resonance : {0.5, 1.0}) {
     CAPTURE(resonance);
     const double measured = sine_gain_db(0, 5000.0, 100.0, fs, 0.0f, 0.05, resonance);
-    const double expected = daisy_transistor_gain_db(5000.0, resonance, fs, 100.0, 0.05);
+    const double expected = daisy_transistor_gain_db(5000.0, 0.8 * resonance, fs, 100.0, 0.05);
     CAPTURE(measured);
     CAPTURE(expected);
     CHECK(std::fabs(measured - expected) <= 0.05);
@@ -720,7 +829,7 @@ TEST_CASE("analog_filter: transistor saturation helpers clamp and stay odd") {
 
 TEST_CASE("analog_filter: Drive changes low-level gain by the model's theoretical factor") {
   const float fs = 48000.0f;
-  const double expected[3] = {20.0 * std::log10(2.5), 20.0 * std::log10(2.0),
+  const double expected[3] = {20.0 * std::log10(2.5), 20.0 * std::log10(std::exp2(1.6)),
                               20.0 * std::log10(9.0)};
   for (int model = 0; model < 3; ++model) {
     CAPTURE(model);
@@ -738,7 +847,7 @@ TEST_CASE("analog_filter: Diode output stays within stage-four clamp times post 
   const LaneSignals noise = noise_lanes(1, kFrames, 919191);
   const LaneSignals cutoff = const_lanes(1, kFrames, float(note_from_hz(1000.0)));
   const RigResult r = run_af<AnalogFilter>(1, 1, kFrames, fs, 16, cutoff, 1.0f, 1.0f, noise);
-  const double post = (1.0 + 0.65 * 440.0 / (440.0 + 1000.0)) / 2.0;
+  const double post = (1.0 + 0.65 * 440.0 / (440.0 + 1000.0)) * std::exp2(-1.4);
   CHECK(peak_abs(r.outlets[size_t(AnalogFilter::kOut)]) <= post * 1.0001);
 }
 
@@ -764,7 +873,7 @@ TEST_CASE("analog_filter: 60 s stability with every Parameter modulated at audio
   const float fs = 44100.0f;
   constexpr int kFrames = 60 * 44100;
   const LaneSignals noise = noise_lanes(1, kFrames, 70707);
-  const LaneSignals cutoff = modulated(1, kFrames, fs, 0.0, 127.0, 991.0, 0.0);
+  const LaneSignals cutoff = modulated(1, kFrames, fs, 0.0, 135.0, 991.0, 0.0);
   for (int model = 0; model < 3; ++model) {
     CAPTURE(model);
     ModuleRig rig = ModuleRig::of<AnalogFilter>(
@@ -775,8 +884,39 @@ TEST_CASE("analog_filter: 60 s stability with every Parameter modulated at audio
     rig.set_param(AnalogFilter::kResonance, modulated(1, kFrames, fs, 0.0, 1.0, 131.0, 0.7));
     rig.set_param(AnalogFilter::kDrive, modulated(1, kFrames, fs, 0.0, 1.0, 197.0, 1.9));
     const RigResult r = rig.run(kFrames);
-    CAPTURE(require_stable(r, kPeakBound));
+    CHECK(require_stable(r, kPeakBound) <= kPeakBound);
   }
+}
+
+TEST_CASE("analog_filter: Cutoff at and around its top stays bounded at full Resonance and Drive at every rate") {
+  const double top = double(AnalogFilter::info.params[size_t(AnalogFilter::kCutoff)].max);
+  for (const float fs : {44100.0f, 48000.0f, 96000.0f}) {
+    const int frames = int(5.0f * fs) / 16 * 16;
+    const LaneSignals noise = noise_lanes(1, frames, 80808);
+    for (int model = 0; model < 3; ++model) {
+      CAPTURE(fs);
+      CAPTURE(model);
+      for (const LaneSignals& cutoff : {const_lanes(1, frames, float(top)), modulated(1, frames, fs, 100.0, top, 2903.0, 0.0),
+                                        modulated(1, frames, fs, 0.0, top, 7919.0, 0.0)})
+        CHECK(require_stable(run_af<AnalogFilter>(model, 1, frames, fs, 16, cutoff, 1.0f, 1.0f, noise), kPeakBound) <=
+              kPeakBound);
+    }
+  }
+}
+
+TEST_CASE("analog_filter: Cutoff at the top aliases no more than at 127 when Resonance is high") {
+  for (const float fs : {44100.0f, 48000.0f})
+    for (int model = 0; model < 3; ++model)
+      for (const float resonance : {0.0f, 0.5f, 0.6f, 0.75f, 1.0f})
+        for (const double f0 : {1100.0, 4900.0}) {
+          CAPTURE(fs);
+          CAPTURE(model);
+          CAPTURE(resonance);
+          CAPTURE(f0);
+          const double at_old_top = inharmonic_db(model, 127.0f, resonance, fs, f0);
+          const double at_top = inharmonic_db(model, 135.0f, resonance, fs, f0);
+          CHECK(at_top <= std::max(at_old_top + 2.5, -45.0));
+        }
 }
 
 TEST_CASE("analog_filter: fast Cutoff sweep has no click-like sample steps and is bit-identical at block 1 and 16") {

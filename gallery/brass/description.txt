@@ -1,1 +1,1 @@
-A brass voice from Blown's Lip model with a lively bright spectrum and gentle vibrato. Velocity drives the breath envelope while pressure opens the brightness before the stereo reverb.
+A brass voice from Blown's Lip model, where the ADSR is the breath and opens the tone filter with it. Velocity makes a note louder and brighter, as harder blowing does, and the EQ stands for the bell of the horn.

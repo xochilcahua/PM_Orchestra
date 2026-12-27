@@ -1,0 +1,407 @@
+{
+  "format": 1,
+  "name": "Spiral Echo",
+  "author": "PM Orchestra",
+  "tags": [
+    "effects",
+    "audio-in",
+    "delay",
+    "frequency-shifter"
+  ],
+  "notes": "Put it on a track or play into it. The loop is made of Cables: Delay, Shifter, Filter and back into the Send Mixer. Up goes round the loop and Down is heard on the right. Set Climb below zero to fall, and Echo Return near the top for endless spirals.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 56,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "label": "Audio In",
+      "params": {},
+      "pos": [
+        48,
+        288
+      ]
+    },
+    {
+      "id": 2,
+      "type": "mixer",
+      "label": "Send",
+      "params": {
+        "level1": -1,
+        "level2": -2.5,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        312,
+        96
+      ]
+    },
+    {
+      "id": 3,
+      "type": "delay",
+      "label": "Echo",
+      "params": {
+        "division": 9,
+        "drive": 0,
+        "feedback": 0,
+        "high_cut": 144,
+        "low_cut": -36,
+        "mix": 1,
+        "model": 0,
+        "sync": 1,
+        "time": 0.375
+      },
+      "pos": [
+        648,
+        96
+      ]
+    },
+    {
+      "id": 4,
+      "type": "freq_shifter",
+      "label": "Climb",
+      "params": {
+        "feedback": 0,
+        "mix": 1,
+        "shift": 14
+      },
+      "pos": [
+        984,
+        408
+      ]
+    },
+    {
+      "id": 5,
+      "type": "filter",
+      "label": "Echo Tone",
+      "params": {
+        "cutoff": 80,
+        "gain": 0,
+        "resonance": 0.02,
+        "response": 2,
+        "slope": 0
+      },
+      "pos": [
+        984,
+        48
+      ]
+    },
+    {
+      "id": 6,
+      "type": "lfo",
+      "label": "Drift",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 0.12,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        648,
+        480
+      ]
+    },
+    {
+      "id": 7,
+      "type": "drive",
+      "label": "Soft Limit",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 0,
+        "level": 0.95,
+        "model": 0
+      },
+      "pos": [
+        984,
+        624
+      ]
+    },
+    {
+      "id": 8,
+      "type": "mixer",
+      "label": "Dry + Echo",
+      "params": {
+        "level1": 0,
+        "level2": -2,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1320,
+        168
+      ]
+    },
+    {
+      "id": 9,
+      "type": "reverb",
+      "label": "Reverb",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.35,
+        "decay": 3.5,
+        "diffusion": 1,
+        "mix": 0.2,
+        "model": 1,
+        "modulation": 0.256,
+        "predelay": 0.02,
+        "size": 0.7,
+        "width": 1
+      },
+      "pos": [
+        1656,
+        168
+      ]
+    },
+    {
+      "id": 10,
+      "type": "audio_out",
+      "params": {
+        "gain": 3.6
+      },
+      "pos": [
+        1992,
+        264
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in1_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "param": "shift"
+      },
+      "amount": 5
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "up"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "up"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "down"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in2_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 4,
+      "param": "shift",
+      "label": "Climb",
+      "slot": 0,
+      "group": "Echo"
+    },
+    {
+      "module": 3,
+      "param": "division",
+      "label": "Echo Time",
+      "slot": 1,
+      "group": "Echo"
+    },
+    {
+      "module": 2,
+      "param": "level2",
+      "label": "Echo Return",
+      "slot": 2,
+      "group": "Echo"
+    },
+    {
+      "module": 5,
+      "param": "cutoff",
+      "label": "Echo Tone",
+      "slot": 3,
+      "group": "Echo"
+    },
+    {
+      "module": 8,
+      "param": "level2",
+      "label": "Echo Level",
+      "slot": 4,
+      "group": "Mix"
+    },
+    {
+      "module": 6,
+      "param": "rate",
+      "label": "Drift Rate",
+      "slot": 5,
+      "group": "Echo"
+    },
+    {
+      "module": 9,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 6,
+      "group": "Mix"
+    }
+  ]
+}

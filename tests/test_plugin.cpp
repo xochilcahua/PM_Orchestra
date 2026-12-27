@@ -486,6 +486,11 @@ TEST_CASE("plugin: VST3 note expression info advertises tuning, brightness and p
   if (v->get_num_midi_channels != nullptr) CHECK(v->get_num_midi_channels(plug.p, 0) == 16);
 }
 
+TEST_CASE("plugin: the host is told the version of the project") {
+  EntryScope scope;
+  CHECK(std::string_view(scope.desc()->version) == PMO_VERSION);
+}
+
 TEST_CASE("plugin: state is canonical Patch JSON and a broken document keeps the old Patch") {
   const char* raw = R"({
     "format": 1,
@@ -630,6 +635,67 @@ TEST_CASE("plugin: latency follows rate class and block size and requests restar
   plug.deactivate();
   plug.activate(96000.0);
   CHECK(plug.host.latency_changes == 4);
+}
+
+TEST_CASE("plugin: a 1.0.0 state keeps its Parameter values where its stored slots disagree with the curves of today") {
+  const std::string saved = patch_text(R"({
+    "format": 1,
+    "settings": {"polyphony": 4, "block_size": 16, "seed": 3, "safety_limiter": false},
+    "modules": [
+      {"id": 1, "type": "filter", "params": {"cutoff": 69.0}},
+      {"id": 2, "type": "envelope", "params": {"attack": 0.3}},
+      {"id": 3, "type": "mixer", "params": {"offset": 0.0}},
+      {"id": 4, "type": "audio_out"}
+    ],
+    "cables": [{"from": {"module": 3, "outlet": "left"}, "to": {"module": 4, "inlet": "left"}}],
+    "exposed": [{"module": 1, "param": "cutoff", "slot": 0}, {"module": 2, "param": "attack", "slot": 1},
+                {"module": 3, "param": "offset", "slot": 2}],
+    "clap_slots": {"0": 0.5433070659637451, "1": 0.3162277638912201, "2": 0.5}
+  })");
+  const auto param = [](Plugin& plug, size_t module, const char* id) {
+    return nlohmann::json::parse(plug.save_state()).at("modules").at(module).at("params").at(id).get<double>();
+  };
+  const auto info = [](const char* type, const char* id) {
+    const pmo::RegistryEntry* entry = pmo::Registry::global().find(type);
+    REQUIRE(entry != nullptr);
+    return entry->info->params[size_t(pmo::index_of(entry->info->params, id))];
+  };
+  const double cutoff_slot = double(pmo::slot_from_param(info("filter", "cutoff"), 69.0f));
+  const double attack_slot = double(pmo::slot_from_param(info("envelope", "attack"), 0.3f));
+  REQUIRE(std::abs(cutoff_slot - 0.5433) > 0.01);
+  REQUIRE(std::abs(attack_slot - 0.3162) > 0.01);
+  for (const bool running : {false, true}) {
+    CAPTURE(running);
+    Plugin plug;
+    if (running) plug.activate(48000.0, 64);
+    REQUIRE(plug.load_state(saved));
+    if (!running) plug.activate(48000.0, 64);
+    const auto* params = plug.ext<clap_plugin_params_t>(CLAP_EXT_PARAMS);
+    const auto check_kept = [&] {
+      double raw = 0.0;
+      REQUIRE(params->get_value(plug.p, kSlotBase, &raw));
+      CHECK(raw == doctest::Approx(cutoff_slot));
+      REQUIRE(params->get_value(plug.p, kSlotBase + 1, &raw));
+      CHECK(raw == doctest::Approx(attack_slot));
+      CHECK(param(plug, 0, "cutoff") == 69.0);
+      CHECK(param(plug, 1, "attack") == 0.3);
+    };
+    check_kept();
+    Buffers b(64);
+    for (int i = 0; i < 20; ++i) {
+      EventList list;
+      if (i >= 5) list.slot_value(0, 2, double(i) / 20.0);
+      process(plug, 0, 0, list, b, 48000.0, 120.0, int64_t(i) * 64);
+      check_kept();
+    }
+    CHECK(param(plug, 2, "offset") == doctest::Approx(0.9));
+    EventList list;
+    list.slot_value(0, 0, 0.8);
+    process(plug, 0, 0, list, b, 48000.0, 120.0, 20 * 64);
+    CHECK(param(plug, 0, "cutoff") == doctest::Approx(double(pmo::param_from_slot(info("filter", "cutoff"), 0.8f))));
+    CHECK(param(plug, 1, "attack") == 0.3);
+    plug.deactivate();
+  }
 }
 
 TEST_CASE("plugin: a save during a Control Slot write keeps the latest value") {
@@ -842,6 +908,14 @@ TEST_CASE("plugin: Control Slot PARAM_VALUE ramps an Exposed Control over 5 ms f
   }
 }
 
+namespace {
+double vca_gain_slot(float gain) {
+  const pmo::ModuleInfo& vca = *pmo::Registry::global().find("vca")->info;
+  return double(pmo::slot_from_param(vca.params[0], gain));
+}
+double quarter_to_nothing() { return vca_gain_slot(0.0f) - vca_gain_slot(0.25f); }
+}
+
 TEST_CASE("plugin: PARAM_MOD changes one Voice and replaces global modulation") {
   const std::string state = patch_text(kNoteVcaPatch);
   constexpr double kRate = 48000.0;
@@ -858,7 +932,7 @@ TEST_CASE("plugin: PARAM_MOD changes one Voice and replaces global modulation") 
     notes.note_on(0, 64, 0.8, 0, 2);
     ev.push_back({0, notes});
     EventList mod;
-    mod.param_mod(800, 0, -0.125, -1, -1, -1, 1);
+    mod.param_mod(800, 0, quarter_to_nothing(), -1, -1, -1, 1);
     ev.push_back({800, mod});
     const RenderRun r = run_plugin(state, ev, kFrames, kRate, 16);
     REQUIRE(all_finite(r.l));
@@ -884,7 +958,7 @@ TEST_CASE("plugin: PARAM_MOD changes one Voice and replaces global modulation") 
     notes.note_on(0, 64, 0.8, 0, 2);
     ev.push_back({0, notes});
     EventList global;
-    global.param_mod(400, 0, -0.125);
+    global.param_mod(400, 0, quarter_to_nothing());
     ev.push_back({400, global});
     EventList addressed;
     addressed.param_mod(800, 0, 0.0, -1, -1, -1, 1);
@@ -923,7 +997,7 @@ TEST_CASE("plugin: PARAM_MOD wildcard addresses match as CLAP defines") {
     notes.note_on(0, 64, 0.8, 1, 20);
     ev.push_back({0, notes});
     EventList mod;
-    mod.param_mod(800, 0, -0.125, a.port, a.channel, a.key, a.id);
+    mod.param_mod(800, 0, quarter_to_nothing(), a.port, a.channel, a.key, a.id);
     ev.push_back({800, mod});
     const RenderRun r = run_plugin(state, ev, kFrames, 48000.0, 16);
     CHECK(std::abs(double(r.l[1300]) - a.tail) < 1e-5);
@@ -1769,7 +1843,7 @@ TEST_CASE("plugin: per-note PARAM_MOD survives a live graph swap for sounding Vo
   }
   {
     EventList mod;
-    mod.param_mod(0, 0, -0.125, -1, -1, -1, 1);
+    mod.param_mod(0, 0, quarter_to_nothing(), -1, -1, -1, 1);
     process(plug, 16, at, mod, b, 48000.0, 120.0, int64_t(at));
     at += 16;
   }

@@ -26,7 +26,7 @@ inline void host_begin(int width, int height) {
   io.ConfigInputTextCursorBlink = false;
   ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
   ImGui::SetNextWindowSize(ImVec2(float(width), float(height)));
-  ImGui::SetNextWindowFocus();
+  if (ImGui::GetFrameCount() < 4) ImGui::SetNextWindowFocus();
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
   ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
   ImGui::Begin("##pmo_t2b_host", nullptr,

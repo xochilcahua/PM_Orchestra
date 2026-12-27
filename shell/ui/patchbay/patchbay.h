@@ -16,8 +16,13 @@
 #include <string_view>
 #include <vector>
 
+namespace pmo {
+class TapHub;
+}
+
 namespace pmo::ui {
 
+class MeterFeed;
 class PatchHistory;
 class PatchCommands;
 class PatchMenuController;
@@ -38,7 +43,15 @@ class PatchBay {
   void set_on_open_editor(std::function<void(uint32_t)> f);
   void set_on_select_cable(std::function<void(int)> f);
   void set_on_add_module_and_connect(std::function<void(CanvasPoint, CableDragAnchor)> f);
+  void set_graphics_budget(double ms);
+  bool take_graphics_pending();
+  size_t graphic_builds() const;
+  void set_meter(const MeterFeed* meter);
+  void set_taps(std::shared_ptr<TapHub> taps);
+  void clear_watched();
   void set_history(PatchHistory* history);
+  void set_snap_to_grid(bool on);
+  bool snap_to_grid() const;
   void set_commands(PatchCommands* commands);
   void set_module_menu_extension(std::function<void(std::vector<MenuItem>&, uint32_t)> handler);
   const ModuleInfo* module_info(uint32_t module) const;
@@ -58,6 +71,10 @@ class PatchBay {
   ZoomLevel zoom_level() const;
   const Rect& viewport() const;
   const std::vector<CanvasBox>& boxes() const;
+  const std::vector<CanvasBox>& current_boxes();
+  void set_arranging(bool on);
+  bool arranging() const;
+  void keep_modules_in_view();
   const CanvasBox* find_box(uint32_t module) const;
   Rect box_rect_screen(uint32_t module) const;
   Rect port_rect_screen(uint32_t module, PortKind kind, std::string_view port) const;
@@ -66,7 +83,14 @@ class PatchBay {
   CanvasPoint client_to_world(CanvasPoint screen) const;
   CanvasPoint world_to_client(CanvasPoint world) const;
 
+  void set_uncovered_area(const Rect& area);
+  Rect uncovered_area() const;
+  void zoom_at(CanvasPoint screen, float factor);
+  CanvasPoint place_in_view(CanvasPoint world, std::string_view type) const;
+  Rect visible_world() const;
+  void reveal_module(uint32_t module);
   void fit_view();
+  void fit_on_next_draw();
   void reset_view();
   void select_all();
   void clear_selection();
@@ -83,6 +107,7 @@ class PatchBay {
   bool cable_drag_active() const;
   bool drag_active() const;
   std::vector<CanvasPoint> cable_preview_points() const;
+  std::string cable_drop_text() const;
 
  private:
   struct Impl;
@@ -106,6 +131,10 @@ class Patchbay {
   void set_on_open_modetable(std::function<void(uint32_t)> f) { on_open_modetable_ = std::move(f); }
   void set_on_open_modetable_b(std::function<void(uint32_t)> f) { on_open_modetable_b_ = std::move(f); }
   void set_on_open_wavetable(std::function<void(uint32_t)> f) { on_open_wavetable_ = std::move(f); }
+  void set_on_open_curve(std::function<void(uint32_t)> f) { on_open_curve_ = std::move(f); }
+  void set_on_open_sequencer(std::function<void(uint32_t)> f) { on_open_sequencer_ = std::move(f); }
+  void set_on_open_segments(std::function<void(uint32_t)> f) { on_open_segments_ = std::move(f); }
+  void set_on_open_expression(std::function<void(uint32_t)> f) { on_open_expression_ = std::move(f); }
 
   void draw(const char* id);
 
@@ -126,6 +155,10 @@ class Patchbay {
   std::function<void(uint32_t)> on_open_modetable_;
   std::function<void(uint32_t)> on_open_modetable_b_;
   std::function<void(uint32_t)> on_open_wavetable_;
+  std::function<void(uint32_t)> on_open_curve_;
+  std::function<void(uint32_t)> on_open_sequencer_;
+  std::function<void(uint32_t)> on_open_segments_;
+  std::function<void(uint32_t)> on_open_expression_;
   uint64_t synced_ = 0;
   bool palette_open_ = false;
   std::string typing_;

@@ -1,0 +1,1 @@
+Hold a chord and glass drops fall by themselves in time with the host. A sample-and-hold LFO reads a scale stored as steps in a Wavetable, so every random drop lands on a note that fits.

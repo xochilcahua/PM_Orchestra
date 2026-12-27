@@ -22,6 +22,7 @@
 #include <pmo/math.h>
 #include <pmo/module.h>
 
+#include <cmath>
 #include <cstdint>
 #include <type_traits>
 #include <vector>
@@ -30,16 +31,30 @@ namespace pmo::delay {
 
 inline constexpr float kCutMin = -36.0f;
 inline constexpr float kCutMax = 144.0f;
+inline constexpr float kLimit = 3.0f;
 inline constexpr float kQ = 0.70710678f;
 inline constexpr float kMaxSlew = 0.5f;
 inline constexpr float kMaxDelaySeconds = 2.0f;
 inline constexpr float kMaxSyncSeconds = 16.0f;
+inline constexpr float kSaturationLow = 10.0f;
+inline constexpr float kSaturationHigh = 9.0f;
+inline constexpr float kSaturationLevel = 0.15f;
+inline constexpr int kUpTaps = 6;
+inline constexpr int kDownTaps = 13;
+inline constexpr float kUp[kUpTaps] = {0.63162682f, -0.19120872f, 0.09393522f, -0.04862917f, 0.02334070f, -0.00906485f};
+inline constexpr float kDown[kDownTaps] = {0.49410758f,  0.13670636f,  -0.12314658f, -0.06850470f, 0.05639994f,
+                                           0.03850962f,  -0.02854880f, -0.02132194f, 0.01386885f,  0.01074221f,
+                                           -0.00575678f, -0.00441971f, 0.00136395f};
+inline constexpr int kSaturationLag = (2 * kUpTaps - 1 + kDownTaps) / 2;
+inline constexpr float kLoudestFall = 0.95f;
+inline constexpr float kShortestRead = float(kSaturationLag + 2);
 inline constexpr double kDivisionBeats[] = {1.0 / 12.0, 0.125, 1.0 / 6.0, 0.1875, 0.25,
                                              1.0 / 3.0, 0.375, 0.5, 2.0 / 3.0, 0.75,
                                              1.0, 4.0 / 3.0, 1.5, 2.0, 8.0 / 3.0,
                                              3.0, 4.0, 6.0, 8.0, 16.0};
 
 using pmo::dsp::all_mask;
+using pmo::dsp::mask_any;
 using pmo::dsp::mask_or;
 using pmo::dsp::none_mask;
 
@@ -61,12 +76,112 @@ inline T clamp_t(T x, T lo, T hi) {
   return math::min(math::max(x, lo), hi);
 }
 
+inline float sqrt_t(float x) { return std::sqrt(x); }
+inline f4 sqrt_t(f4 x) { return f4(simde_mm_sqrt_ps(x.v)); }
+
+template <class T>
+struct SaturationConsts {
+  T gain{};
+  T makeup = T(1.0f);
+};
+
+template <class T>
+inline SaturationConsts<T> make_saturation(T drive) {
+  const T gain = drive * (T(kSaturationLow) + T(kSaturationHigh) * drive);
+  const T at_level = gain * T(kSaturationLevel);
+  const T makeup = sqrt_t(T(1.0f) + at_level * at_level);
+  return {gain / makeup, makeup};
+}
+
+template <class T, int kSize>
+struct Recent {
+  T values[2 * kSize] = {};
+  int newest = 0;
+
+  void reset() {
+    for (T& v : values) v = T();
+  }
+  void reset(LaneCond<T> lanes) {
+    for (T& v : values) v = pick(lanes, T(), v);
+  }
+  void push(T x) {
+    newest = (newest + 1) & (kSize - 1);
+    values[newest] = values[newest + kSize] = x;
+  }
+  const T* back(int count) const { return values + newest + kSize - count; }
+};
+
+template <class T>
+struct Saturator {
+  Recent<T, 32> sound;
+  Recent<T, 32> mean;
+  Recent<T, 32> curved;
+  T last{};
+  T loudest{};
+  bool idle = true;
+
+  void reset() {
+    sound.reset();
+    mean.reset();
+    curved.reset();
+    last = T();
+    loudest = T();
+  }
+  void reset(LaneCond<T> lanes) {
+    sound.reset(lanes);
+    mean.reset(lanes);
+    curved.reset(lanes);
+    last = pick(lanes, T(), last);
+    loudest = pick(lanes, T(), loudest);
+  }
+  void bend(T x, T gain) {
+    const T a = gain * x;
+    const T b = gain * last;
+    const T sum = x + last;
+    last = x;
+    mean.push(sum * T(0.5f));
+    curved.push(sum / (sqrt_t(T(1.0f) + a * a) + sqrt_t(T(1.0f) + b * b)));
+  }
+  static T between(const T* x) {
+    T y{};
+    for (int k = 0; k < kUpTaps; ++k) y += T(kUp[k]) * (x[k - kUpTaps + 1] + x[-k - kUpTaps]);
+    return y;
+  }
+  void catch_up() {
+    last = *sound.back(kDownTaps + kUpTaps);
+    for (int ago = kDownTaps; ago > 0; --ago) {
+      const T* x = sound.back(ago);
+      bend(between(x), T());
+      bend(x[1 - kUpTaps], T());
+    }
+  }
+  T step(T x, const SaturationConsts<T>& c, bool active) {
+    if (active && idle) catch_up();
+    idle = !active;
+    sound.push(x);
+    loudest = math::max(math::abs(x), loudest * T(kLoudestFall));
+    const T* now = sound.back(0);
+    const T plain = now[-kSaturationLag];
+    if (!active) return plain;
+    bend(between(now), c.gain);
+    const T reach = c.gain * loudest;
+    const T linear = T(1.0f) / (T(1.0f) + reach * reach);
+    const T* m = mean.back(kDownTaps);
+    const T* b = curved.back(kDownTaps);
+    T y = linear * plain;
+    for (int k = 0; k < kDownTaps; ++k)
+      y += T(kDown[k]) * ((b[k + 1] - linear * m[k + 1]) + (b[-k] - linear * m[-k]));
+    bend(now[1 - kUpTaps], c.gain);
+    return y;
+  }
+};
+
 template <class T>
 class DelayBuffer {
  public:
   void prepare(int max_delay) {
     size_t n = 8;
-    while (n < size_t(max_delay) + 4) n <<= 1;
+    while (n < size_t(max_delay) + 4 + kSaturationLag) n <<= 1;
     buf_.assign(n, T());
     mask_ = n - 1;
     total_ = 0;
@@ -81,9 +196,9 @@ class DelayBuffer {
       start_[0] = total_;
     }
   }
-  void push(T x) {
+  void push_late(T x) {
     ++total_;
-    buf_[size_t(total_) & mask_] = x;
+    buf_[size_t(total_ - kSaturationLag) & mask_] = x;
   }
   T read_lagrange3(T delay) const {
     const T fl = math::floor(delay);
@@ -139,6 +254,8 @@ struct DelayState {
   pmo::dsp::Svf<T> lp_right;
   T cur_delay{};
   T max_delay{};
+  Saturator<T> saturator_left;
+  Saturator<T> saturator_right;
   LaneCond<T> fresh = all_mask<T>();
   float sample_rate = 48000.0f;
   int alloc_delay = 0;
@@ -165,6 +282,8 @@ struct DelayState {
     lp_right.reset();
     cur_delay = T();
     max_delay = T();
+    saturator_left.reset();
+    saturator_right.reset();
     fresh = all_mask<T>();
     last_tempo = 120.0;
   }
@@ -179,6 +298,8 @@ struct DelayState {
       lp_right.reset(lanes);
       cur_delay = pick(lanes, T{}, cur_delay);
       max_delay = pick(lanes, T{}, max_delay);
+      saturator_left.reset(lanes);
+      saturator_right.reset(lanes);
     } else if (lanes) {
       left_buf.reset();
       right_buf.reset();
@@ -188,6 +309,8 @@ struct DelayState {
       lp_right.reset();
       cur_delay = T();
       max_delay = T();
+      saturator_left.reset();
+      saturator_right.reset();
     } else {
       return;
     }
@@ -225,12 +348,12 @@ struct DelayInfo {
       "1/4", "1/2t", "1/4.", "1/2", "1t", "1/2.", "1", "1.", "2 bars", "4 bars"};
   static constexpr ParamInfo params[] = {
       {"model", "Model", 0.0f, 1.0f, 0.0f, Unit::Choice, model_options},
-      {"time", "Time", 0.001f, kMaxDelaySeconds, 0.25f, Unit::Seconds, {}, Taper::Fine},
+      {"time", "Time", 0.001f, kMaxDelaySeconds, 0.25f, Unit::Seconds, {}, Curve::middle(0.12f)},
       {"sync", "Sync", 0.0f, 1.0f, 0.0f, Unit::Choice, sync_options},
       {"division", "Division", 0.0f, 19.0f, 7.0f, Unit::Choice, division_options},
       {"feedback", "Feedback", 0.0f, 1.1f, 0.0f, Unit::Plain},
-      {"low_cut", "Low Cut", kCutMin, kCutMax, kCutMin, Unit::Semitones},
-      {"high_cut", "High Cut", kCutMin, kCutMax, kCutMax, Unit::Semitones},
+      {"low_cut", "Low Cut", kCutMin, kCutMax, kCutMin, Unit::Semitones, {}, Curve::core(16.0f, 136.0f)},
+      {"high_cut", "High Cut", kCutMin, kCutMax, kCutMax, Unit::Semitones, {}, Curve::core(16.0f, 136.0f)},
       {"drive", "Drive", 0.0f, 1.0f, 0.0f, Unit::Plain},
       {"mix", "Mix", 0.0f, 1.0f, 0.5f, Unit::Plain}};
 };
@@ -284,6 +407,11 @@ inline void process_delay(const Io& io, DelayState<std::remove_pointer_t<decltyp
     wet_block = math::sin(angle);
     dry_block = math::cos(angle);
   }
+  const bool drive_steady = io.frames > 0 && io.steady(DelayInfo::kDrive);
+  const bool driven = !drive_steady || mask_any(io.value(DelayInfo::kDrive) != T(0.0f));
+  const T lim(kLimit);
+  SaturationConsts<T> saturation;
+  if (drive_steady) saturation = make_saturation(io.value(DelayInfo::kDrive));
   T cur = state.cur_delay;
   T max_seen = state.max_delay;
   Cond fresh = state.fresh;
@@ -293,19 +421,23 @@ inline void process_delay(const Io& io, DelayState<std::remove_pointer_t<decltyp
     const T delta = clamp_t(target - cur, T(-kMaxSlew), T(kMaxSlew));
     cur = pick(fresh, target, cur + delta);
     max_seen = math::max(max_seen, math::max(cur, target));
-    const T read_delay = clamp_t(cur - T(1.0f), T(1.0f), max_read);
+    if (!drive_steady) saturation = make_saturation(drive_p[i]);
+    const T read_delay = clamp_t(cur - T(1.0f), T(kShortestRead), max_read);
     const T read_left = state.left_buf.read_lagrange3(read_delay);
     const T read_right = state.right_buf.read_lagrange3(read_delay);
     const T fb = feedback_p[i];
-    const T lim = T(3.0f) - T(2.0f) * drive_p[i];
     const T in_l = in_left[i];
     const T in_r = in_right[i];
-    T raw_left = in_l + fb * read_left;
-    T raw_right = in_r + fb * read_right;
-    const T cross_left = in_r + fb * read_right;
-    const T cross_right = in_l + fb * read_left;
+    const T sent_l = in_l * saturation.makeup;
+    const T sent_r = in_r * saturation.makeup;
+    T raw_left = sent_l + fb * read_left;
+    T raw_right = sent_r + fb * read_right;
+    const T cross_left = sent_r + fb * read_right;
+    const T cross_right = sent_l + fb * read_left;
     raw_left = pick(pingpong, cross_left, raw_left);
     raw_right = pick(pingpong, cross_right, raw_right);
+    raw_left = state.saturator_left.step(raw_left, saturation, driven);
+    raw_right = state.saturator_right.step(raw_right, saturation, driven);
     T write_left = flush_tiny(clamp_t(raw_left, -lim, lim));
     T write_right = flush_tiny(clamp_t(raw_right, -lim, lim));
     Cond low_bypass = low_bypass_block;
@@ -332,8 +464,8 @@ inline void process_delay(const Io& io, DelayState<std::remove_pointer_t<decltyp
     write_right = pick(high_bypass, write_right, high_right);
     write_left = clamp_t(write_left, -lim, lim);
     write_right = clamp_t(write_right, -lim, lim);
-    state.left_buf.push(flush_tiny(write_left));
-    state.right_buf.push(flush_tiny(write_right));
+    state.left_buf.push_late(flush_tiny(write_left));
+    state.right_buf.push_late(flush_tiny(write_right));
     T wet = wet_block;
     T dry = dry_block;
     if (!mix_steady) {

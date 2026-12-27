@@ -43,8 +43,8 @@ def dump(name, doc):
 
 def main():
     types = module_types()
-    if len(types) != 27:
-        raise SystemExit(f"expected 27 real Module types, found {len(types)}: {types}")
+    if len(types) != 67:
+        raise SystemExit(f"expected 67 real Module types, found {len(types)}: {types}")
 
     dump("all27_exp.json", patch(
         [{"id": i + 1, "type": t, "density": "exp", "pos": [40 + (i % 5) * 360, 40 + (i // 5) * 900]}

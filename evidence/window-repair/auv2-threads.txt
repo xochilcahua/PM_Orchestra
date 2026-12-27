@@ -1,0 +1,14 @@
+AUv2 restarted on another thread while the window draws (test_window_real --format=auv2).
+
+Before the fix
+  Release build: SIGSEGV in 1 of 3 runs.
+  ThreadSanitizer (-fsanitize=thread, RelWithDebInfo): crash, with these reports:
+    3 x SUMMARY: ThreadSanitizer: data race readerwriterqueue.h:313 in bool moodycamel::ReaderWriterQueue<pmo::CompiledSchedule*, 512ul>::try_dequeue<pmo::CompiledSchedule*>(pmo::CompiledSchedule*&)
+    2 x SUMMARY: ThreadSanitizer: data race unique_ptr.h:289 in std::__1::unique_ptr<pmo::Engine::Impl, std::__1::default_delete<pmo::Engine::Impl>>::reset[abi:nqe220106](pmo::Engine::Impl*)
+    1 x SUMMARY: ThreadSanitizer: data race unique_ptr.h:278 in std::__1::unique_ptr<pmo::Engine, std::__1::default_delete<pmo::Engine>>::operator bool[abi:nqe220106]() const
+    1 x SUMMARY: ThreadSanitizer: data race unique_ptr.h:268 in std::__1::unique_ptr<pmo::Engine::Impl, std::__1::default_delete<pmo::Engine::Impl>>::operator->[abi:nqe220106]() const
+    1 x SUMMARY: ThreadSanitizer: SEGV c11.h:81 in bool std::__1::__cxx_atomic_load[abi:nqe220106]<bool>(std::__1::__cxx_atomic_base_impl<bool> const*, std::__1::memory_order)
+
+After the fix
+  Release build: 6 of 6 runs pass.
+  ThreadSanitizer: 3 of 3 runs pass, 0 reports (also the survival, closing-order and no-hang cases).

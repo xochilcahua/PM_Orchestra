@@ -6,9 +6,32 @@ PM Orchestra is a modular synthesis plugin. It combines physical-modeling, class
 
 ## Status
 
-Version 1.0 is out for testing. Downloads for Mac (Apple Silicon) and Linux (x86-64) are on the [releases page](https://github.com/xochilcahua/PM_Orchestra/releases), with 14 example Patches from `gallery/`.
+Version 1.5.0 is out for testing. It ships 67 Modules and 44 example Patches from `gallery/` (built in as Factory Presets).
 
-The build produces CLAP, VST3, AUv2 and a standalone app on macOS, and CLAP, VST3 and a standalone app on Linux. A Windows build comes after version 1.
+The build produces CLAP, VST3, AUv2 and a standalone app on macOS, and CLAP, VST3 and a standalone app on Linux.
+
+## Where to get it
+
+Downloads for Mac (Apple Silicon) and Linux (x86-64) are on the [releases page](https://github.com/xochilcahua/PM_Orchestra/releases). There is no Windows download yet. Mac builds are not notarised. Patches saved in this version may not open in later versions.
+
+See `docs/releases/1.5.0.md` for what changed since 1.0.0.
+
+## Modules
+
+The 67 Modules are arranged in 12 groups (full reference in `docs/modules.md`):
+
+- **Physical modeling (5):** Blown, Modal, Particles, Strike, String.
+- **Oscillators (5):** Additive, Analog Osc, Noise, Operator, Wavetable.
+- **Filters (4):** Analog Filter, EQ, Filter, One Pole.
+- **Effects (8):** Chorus, Comb, Compressor, Delay, Drive, Frequency Shifter, Phaser, Reverb.
+- **Modulation (10):** ADSR, Follower, Hold, LFO, Quantizer, Random, Segments, Slew, Table, Values.
+- **Voices and I/O (7):** Audio In, Audio Out, Crossfade, Mid/Side, Note In, Pan, Voice Mix.
+- **Utilities (2):** Mixer, VCA.
+- **Math (8):** Accumulate, Convert, Curve, Expression, Function, Math, Range, Statistics.
+- **Logic (6):** Chance, Compare, Edge, Logic, Route, Select.
+- **Clock (9):** Clock, Counter, Divider, Gate Delay, Gate Length, Rhythm, Sequencer, Timer, Transport.
+- **MIDI (1):** CC In.
+- **Looking (2):** Meter, Scope.
 
 ## Build and test
 
@@ -38,6 +61,7 @@ ctest --test-dir build/oc --output-on-failure
 - `docs/modules.md`: reference for all Modules, with their Inlets, Outlets, Parameters and Choices.
 - `docs/modules/`: design notes for most of them.
 - `docs/module-interface.md`, `docs/core-api.md`, `docs/tools.md`: contracts for Module authors, the Engine and the tools.
+- `docs/releases/`: release notes.
 - `evidence/`: test logs, renders, spectrograms and screenshots.
 
 ## How this code is made

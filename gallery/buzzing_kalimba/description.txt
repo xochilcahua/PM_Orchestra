@@ -1,0 +1,1 @@
+A thumb piano with bottle caps: the plucked Modal tine shakes a Particles Module, which buzzes only while the tine moves. An ADSR on a VCA damps both when the key is released.

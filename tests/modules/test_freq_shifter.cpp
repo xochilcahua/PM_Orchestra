@@ -231,7 +231,7 @@ TEST_CASE("freq_shifter: ports and Parameters match the ticket") {
   const auto& shift = p[size_t(FreqShifter::kShift)];
   CHECK(shift.min == -5000.0f);
   CHECK(shift.max == 5000.0f);
-  CHECK(shift.taper == pmo::Taper::Fine);
+  CHECK(shift.curve == pmo::Curve::two_sided(60.0f));
   const auto& fb = p[size_t(FreqShifter::kFeedback)];
   CHECK(fb.min == 0.0f);
   CHECK(fb.max == 0.95f);

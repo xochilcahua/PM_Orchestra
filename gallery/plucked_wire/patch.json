@@ -1,0 +1,372 @@
+{
+  "format": 1,
+  "name": "Plucked Wire",
+  "author": "PM Orchestra",
+  "tags": [
+    "pluck",
+    "strings",
+    "physical-modeling",
+    "modular"
+  ],
+  "notes": "Strike and a short Envelope excite an 8-Voice String with light Tension Glide, while key pressure shifts Position into a touch of Reverb.",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 23,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        216
+      ]
+    },
+    {
+      "id": 2,
+      "type": "strike",
+      "label": "Pick",
+      "params": {
+        "hardness": 88,
+        "length": 0.0005,
+        "level": 1,
+        "model": 2,
+        "velocity_to_hardness": 0
+      },
+      "pos": [
+        384,
+        48
+      ]
+    },
+    {
+      "id": 3,
+      "type": "envelope",
+      "label": "Body Env",
+      "params": {
+        "attack": 0.001,
+        "attack_curve": 0,
+        "decay": 0.008,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.01,
+        "release_curve": 0,
+        "sustain": 0,
+        "velocity_amount": 1
+      },
+      "pos": [
+        384,
+        504
+      ]
+    },
+    {
+      "id": 4,
+      "type": "mixer",
+      "label": "Exciter Mix",
+      "params": {
+        "level1": 0,
+        "level2": -18,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        720,
+        216
+      ]
+    },
+    {
+      "id": 5,
+      "type": "string",
+      "params": {
+        "bow_force": 0,
+        "bow_speed": 0,
+        "brightness": 18,
+        "buzz": 0,
+        "decay": 5,
+        "dispersion": 0.12,
+        "ends": 0,
+        "pitch": 0,
+        "position": 0.25,
+        "tension_glide": 0.2
+      },
+      "pos": [
+        1056,
+        216
+      ]
+    },
+    {
+      "id": 6,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 6
+      },
+      "pos": [
+        1392,
+        216
+      ]
+    },
+    {
+      "id": 7,
+      "type": "reverb",
+      "params": {
+        "buildup": 0.8,
+        "damping": 0.4,
+        "decay": 1.4,
+        "diffusion": 0.8,
+        "mix": 0.15,
+        "model": 0,
+        "modulation": 0.3,
+        "predelay": 0.01,
+        "size": 0.4,
+        "width": 0.8
+      },
+      "pos": [
+        1656,
+        120
+      ]
+    },
+    {
+      "id": 8,
+      "type": "audio_out",
+      "params": {
+        "gain": -0.5
+      },
+      "pos": [
+        2016,
+        216
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 5,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 5,
+        "param": "position"
+      },
+      "amount": 0.15
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 5,
+      "param": "decay",
+      "label": "Decay",
+      "slot": 0,
+      "group": "String"
+    },
+    {
+      "module": 5,
+      "param": "brightness",
+      "label": "Brightness",
+      "slot": 1,
+      "group": "String"
+    },
+    {
+      "module": 5,
+      "param": "position",
+      "label": "Position",
+      "slot": 2,
+      "group": "String"
+    },
+    {
+      "module": 5,
+      "param": "dispersion",
+      "label": "Dispersion",
+      "slot": 3,
+      "group": "String"
+    },
+    {
+      "module": 5,
+      "param": "tension_glide",
+      "label": "Glide",
+      "slot": 4,
+      "group": "String"
+    },
+    {
+      "module": 7,
+      "param": "mix",
+      "label": "Reverb",
+      "slot": 5,
+      "group": "Space"
+    },
+    {
+      "module": 8,
+      "param": "gain",
+      "label": "Master",
+      "slot": 6,
+      "group": "Output"
+    }
+  ]
+}

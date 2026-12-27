@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <settings/patch_settings.h>
 
+#include <tad/focus.h>
 #include <tad/icons.h>
+#include <tad/shadow.h>
 #include <tad/tokens.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 
@@ -74,32 +77,11 @@ std::vector<std::string> wrap_lines(ImFont* font, float size, std::string_view t
 }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
-}
-
-void draw_shadow(ImDrawList* dl, const Rect& r, const Theme& theme) {
-  const float s = theme.scale();
-  const float dx = float(kTokens.shadow.element_flat.dx) * s;
-  const float dy = float(kTokens.shadow.element_flat.dy) * s;
-  fill_rect(dl, r.x0 + dx, r.y0 + dy, r.x1 + dx, r.y1 + dy, theme.colors().color.shadow_offset);
-}
-
-void draw_focus_ring(ImDrawList* dl, const Rect& r, const Theme& theme) {
-  const float s = theme.scale();
-  const float off = 1.0f * s;
-  const float t = 2.0f * s;
-  const Color c = theme.colors().color.accent;
-  fill_rect(dl, r.x0 - off - t, r.y0 - off - t, r.x1 + off + t, r.y0 - off, c);
-  fill_rect(dl, r.x0 - off - t, r.y1 + off, r.x1 + off + t, r.y1 + off + t, c);
-  fill_rect(dl, r.x0 - off - t, r.y0 - off, r.x0 - off, r.y1 + off, c);
-  fill_rect(dl, r.x1 + off, r.y0 - off, r.x1 + off + t, r.y1 + off, c);
+  fill::outline(dl, r, c, t);
 }
 
 void draw_icon(ImDrawList* dl, const char* name, float x, float y, float size, Color c) {
@@ -215,7 +197,7 @@ SeedDrawResult draw_seed_stepper(const std::string& base, const Rect& rect, uint
   out.value = value;
   const bool editing_now = state.editing;
 
-  draw_shadow(dl, rect, theme);
+  draw_shadow(dl, rect, kTokens.shadow.element_flat, theme);
   fill_rect(dl, rect.x0, rect.y0, rect.x1, rect.y1, c.panel);
   fill_rect(dl, minus_rect.x0, minus_rect.y0, minus_rect.x1, minus_rect.y1, c.button_secondary_bg);
   fill_rect(dl, plus_rect.x0, plus_rect.y0, plus_rect.x1, plus_rect.y1, c.button_secondary_bg);
@@ -248,7 +230,7 @@ SeedDrawResult draw_seed_stepper(const std::string& base, const Rect& rect, uint
   ImGui::PushID(base.c_str());
   ImGui::SetCursorScreenPos(ImVec2(minus_rect.x0, minus_rect.y0));
   minus_pressed = ImGui::InvisibleButton("minus", ImVec2(minus_rect.w(), minus_rect.h()), ImGuiButtonFlags_EnableNav);
-  minus_focused = ImGui::IsItemFocused();
+  minus_focused = keyboard_focused();
   if (editing_now) {
     char buf[64] = {};
     const size_t n = std::min<size_t>(state.buffer.size(), sizeof(buf) - 1);
@@ -256,11 +238,10 @@ SeedDrawResult draw_seed_stepper(const std::string& base, const Rect& rect, uint
     buf[n] = '\0';
     ImGui::PushFont(fonts.mono_bold, theme.font_size(FontSize::Label));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f * s, 1.0f * s));
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, border);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
     ImGui::PushStyleColor(ImGuiCol_FrameBg, to_vec4(c.panel));
     ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, to_vec4(c.panel));
     ImGui::PushStyleColor(ImGuiCol_FrameBgActive, to_vec4(c.panel));
-    ImGui::PushStyleColor(ImGuiCol_Border, to_vec4(state.invalid ? c.status_error : c.accent));
     ImGui::PushStyleColor(ImGuiCol_Text, to_vec4(state.invalid ? c.status_error : c.ink));
     ImGui::PushStyleColor(ImGuiCol_TextSelectedBg, to_vec4(c.accent));
     ImGui::SetCursorScreenPos(ImVec2(val_rect.x0, val_rect.y0));
@@ -271,21 +252,22 @@ SeedDrawResult draw_seed_stepper(const std::string& base, const Rect& rect, uint
     ImGui::SetNextItemWidth(val_rect.w());
     input_return = ImGui::InputText("##seed_input", buf, sizeof buf,
                                     ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+    fill::item_outline(state.invalid ? c.status_error : c.accent, border);
     state.buffer = buf;
-    val_focused = ImGui::IsItemFocused();
+    val_focused = keyboard_focused();
     input_deactivated = ImGui::IsItemDeactivated();
-    ImGui::PopStyleColor(6);
+    ImGui::PopStyleColor(5);
     ImGui::PopStyleVar(2);
     ImGui::PopFont();
     pmo::gui::name_rect((base + "/input").c_str(), val_rect);
   } else {
     ImGui::SetCursorScreenPos(ImVec2(val_rect.x0, val_rect.y0));
     val_pressed = ImGui::InvisibleButton("val", ImVec2(val_rect.w(), val_rect.h()), ImGuiButtonFlags_EnableNav);
-    val_focused = ImGui::IsItemFocused();
+    val_focused = keyboard_focused();
   }
   ImGui::SetCursorScreenPos(ImVec2(plus_rect.x0, plus_rect.y0));
   plus_pressed = ImGui::InvisibleButton("plus", ImVec2(plus_rect.w(), plus_rect.h()), ImGuiButtonFlags_EnableNav);
-  plus_focused = ImGui::IsItemFocused();
+  plus_focused = keyboard_focused();
   ImGui::PopID();
   if (minus_focused) draw_focus_ring(dl, minus_rect, theme);
   if (val_focused && !editing_now) draw_focus_ring(dl, val_rect, theme);
@@ -355,8 +337,8 @@ PatchSettingsPanelResult draw_patch_settings(const char* id, const Rect& rect, c
   enable_nav();
   ImDrawList* dl = ImGui::GetWindowDrawList();
   const float s = theme.scale();
-  const float group_gap = 8.0f * s;
-  const float section_gap = 12.0f * s;
+  const float group_gap = 8.0f * theme.scale();
+  const float section_gap = 12.0f * theme.scale();
   const float x0 = rect.x0;
   const float width = rect.w();
   const std::string prefix(id);
@@ -446,7 +428,7 @@ PatchSettingsPanelResult draw_patch_settings(const char* id, const Rect& rect, c
     spec.unit = "Seconds";
     spec.display_unit = "s / ms";
     spec.type = "float";
-    spec.taper = Taper::Fine;
+    spec.curve = Curve::middle(0.3f);
     ValueWidgetOptions opts;
     opts.label = "GLIDE TIME";
     opts.name = prefix + "/glide";

@@ -1,0 +1,1 @@
+An audio effect: whatever you send in makes a chord of strings ring along. Three Modal strings are tuned to a root, a fifth and an octave, and an LFO moves them slowly through the stereo picture.

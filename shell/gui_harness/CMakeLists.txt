@@ -4,6 +4,7 @@ add_library(pmo_imgui STATIC
   ${PROJECT_SOURCE_DIR}/third_party/imgui/imgui_tables.cpp
   ${PROJECT_SOURCE_DIR}/third_party/imgui/imgui_widgets.cpp)
 target_include_directories(pmo_imgui SYSTEM PUBLIC ${PROJECT_SOURCE_DIR}/third_party/imgui)
+target_compile_definitions(pmo_imgui PUBLIC IMGUI_DISABLE_SSE)
 target_compile_options(pmo_imgui PRIVATE -ffp-contract=off -fno-fast-math -w -fvisibility=hidden -fvisibility-inlines-hidden)
 
 add_library(pmo_node_editor STATIC

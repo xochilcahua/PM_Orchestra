@@ -1,0 +1,663 @@
+{
+  "format": 1,
+  "name": "Robot Vowels",
+  "author": "PM Orchestra",
+  "tags": [
+    "leads",
+    "vowel",
+    "tempo-sync",
+    "filter"
+  ],
+  "notes": "The Word LFO reads two curves, one for each filter. Slow it down with Word Speed to hear the vowels, or move Throat and Mouth to change who is speaking.",
+  "settings": {
+    "polyphony": 1,
+    "mono": true,
+    "legato": true,
+    "glide_time": 0.07,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 46,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        336
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 0.008,
+        "attack_curve": 0,
+        "decay": 0.2,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.12,
+        "release_curve": 0,
+        "sustain": 0.9,
+        "velocity_amount": 0.4
+      },
+      "pos": [
+        192,
+        1032
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "label": "Word",
+      "params": {
+        "division": 13,
+        "phase_offset": 0,
+        "rate": 1,
+        "shape": 2,
+        "sync": 1
+      },
+      "pos": [
+        312,
+        336
+      ]
+    },
+    {
+      "id": 4,
+      "type": "wavetable",
+      "label": "Throat Path",
+      "params": {
+        "coarse": 0,
+        "detune": 0,
+        "fine": 0,
+        "frame": 0,
+        "quality": 1,
+        "unison": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "data": {
+        "frame_count": 1,
+        "frame_length": 2048,
+        "pcm16": "qxqrGqsaqxrxGvEa8RrxGrwbvBu8G7wb/hz+HP4c/hyrHqseqx6rHrUgtSC1ILUgDyMPIw8jDyOtJa0lrSWtJYEogSiBKIEofyt/K38rfyuaLpoumi6aLsQxxDHEMcQx8DTwNPA08DQSOBI4EjgSOB07HTsdOx07BD4EPgQ+BD65QLlAuUC5QDBDMEMwQzBDXEVcRVxFXEUvRy9HL0cvR55InkieSJ5ImkmaSZpJmkkXShdKF0oXSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSu9J70nvSe9JW0lbSVtJW0lvSG9Ib0hvSDZHNkc2RzZHuUW5RblFuUUBRAFEAUQBRBhCGEIYQhhCB0AHQAdAB0DXPdc91z3XPZM7kzuTO5M7RDlEOUQ5RDnyNvI28jbyNqg0qDSoNKg0bzJvMm8ybzJRMFEwUTBRMFcuVy5XLlcuiiyKLIosiiz0KvQq9Cr0Kp8pnymfKZ8pkyiTKJMokyjbJ9sn2yfbJ4AngCeAJ4Andyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cnqyerJ6snqyc/KD8oPyg/KCopKikqKSopYypjKmMqYyrhK+Er4SvhK5ktmS2ZLZktgi+CL4Ivgi+TMZMxkzGTMcIzwjPCM8IzBjYGNgY2BjZWOFY4VjhWOKc6pzqnOqc68TzxPPE88TwqPyo/Kj8qP0hBSEFIQUhBQ0NDQ0NDQ0MQRRBFEEUQRaVGpUalRqVG+0f7R/tH+0cGSQZJBkkGSb5Jvkm+Sb5JGkoaShpKGkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkrvSe9J70nvSVtJW0lbSVtJb0hvSG9Ib0g2RzZHNkc2R7lFuUW5RblFAUQBRAFEAUQYQhhCGEIYQgdAB0AHQAdA1z3XPdc91z2TO5M7kzuTO0Q5RDlEOUQ58jbyNvI28jaoNKg0qDSoNG8ybzJvMm8yUTBRMFEwUTBXLlcuVy5XLoosiiyKLIos9Cr0KvQq9CqfKZ8pnymfKZMokyiTKJMo2yfbJ9sn2yeAJ4AngCeAJ3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3JzcnNyc3JzcnfCZ8JnwmfCZTJVMlUyVTJcgjyCPII8gj5yHnIech5yG8H7wfvB+8H1MdUx1THVMdtxq3Grcatxr2F/YX9hf2FxoVGhUaFRoVMBIwEjASMBJDD0MPQw9DD2AMYAxgDGAMkgmSCZIJkgnmBuYG5gbmBmcEZwRnBGcEIgIiAiICIgIiACIAIgAiAHP+c/5z/nP+Iv0i/SL9Iv05/Dn8Ofw5/Mb7xvvG+8b7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7vPu8+7z7MPww/DD8MPx//X/9f/1//ZP/k/+T/5P/VwJXAlcCVwK1BbUFtQW1BZgJmAmYCZgJ6w3rDesN6w2XEpcSlxKXEogXiBeIF4gXqByoHKgcqBziIeIh4iHiISAnICcgJyAnTSxNLE0sTSxUMVQxVDFUMR42HjYeNh42lzqXOpc6lzqpPqk+qT6pPj9CP0I/Qj9CQ0VDRUNFQ0WgR6BHoEegR0FJQUlBSUFJD0oPSg9KD0oiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkoiSiJKIkrvSe9J70nvSVtJW0lbSVtJb0hvSG9Ib0g2RzZHNkc2R7lFuUW5RblFAUQBRAFEAUQYQhhCGEIYQgdAB0AHQAdA1z3XPdc91z2TO5M7kzuTO0Q5RDlEOUQ58jbyNvI28jaoNKg0qDSoNG8ybzJvMm8yUTBRMFEwUTBXLlcuVy5XLoosiiyKLIos9Cr0KvQq9CqfKZ8pnymfKZMokyiTKJMo2yfbJ9sn2yeAJ4AngCeAJ3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J3cndyd3J2QnZCdkJ2QnLicuJy4nLifXJtcm1ybXJmMmYyZjJmMm1yXXJdcl1yU0JTQlNCU0JX8kfyR/JH8kvCO8I7wjvCPuIu4i7iLuIhciFyIXIhciPSE9IT0hPSFiIGIgYiBiIIkfiR+JH4kftx63Hrcetx7vHe8d7x3vHTQdNB00HTQdihyKHIocihz0G/Qb9Bv0G3Ybdht2G3YbExsTGxMbExvPGs8azxrPGq4arhquGq4aqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGqsaqxqrGg=="
+      },
+      "pos": [
+        984,
+        48
+      ]
+    },
+    {
+      "id": 5,
+      "type": "wavetable",
+      "label": "Mouth Path",
+      "params": {
+        "coarse": 0,
+        "detune": 0,
+        "fine": 0,
+        "frame": 0,
+        "quality": 1,
+        "unison": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "data": {
+        "frame_count": 1,
+        "frame_length": 2048,
+        "pcm16": "zQzNDM0MzQwWDRYNFg0WDecN5w3nDecNNA80DzQPNA/vEO8Q7xDvEAsTCxMLEwsTehV6FXoVehUuGC4YLhguGBsbGxsbGxsbMx4zHjMeMx5oIWghaCFoIa0krSStJK0k9Sf1J/Un9ScyKzIrMisyK1cuVy5XLlcuVzFXMVcxVzEkNCQ0JDQkNLA2sDawNrA27jjuOO447jjSOtI60jrSOkw8TDxMPEw8UT1RPVE9UT3SPdI90j3SPd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePR0+HT4dPh0+1D7UPtQ+1D71P/U/9T/1P3ZBdkF2QXZBTENMQ0xDTENpRWlFaUVpRcNHw0fDR8NHTkpOSk5KTkr/TP9M/0z/TMlPyU/JT8lPoVKhUqFSoVJ7VXtVe1V7VUxYTFhMWExYCVsJWwlbCVukXaRdpF2kXRNgE2ATYBNgSmJKYkpiSmI+ZD5kPmQ+ZOJl4mXiZeJlK2crZytnK2cOaA5oDmgOaH5ofmh+aH5oiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloiWiJaIloSWhJaEloSWiTZ5Nnk2eTZ3FmcWZxZnFm8GTwZPBk8GQbYxtjG2MbY/1g/WD9YP1go16jXqNeo14YXBhcGFwYXGhZaFloWWhZnlaeVp5WnlbFU8VTxVPFU+tQ61DrUOtQGk4aThpOGk5eS15LXkteS8JIwkjCSMJIU0ZTRlNGU0YcRBxEHEQcRClCKUIpQilChECEQIRAhEA7Pzs/Oz87P1k+WT5ZPlk+6D3oPeg96D3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j2zPbM9sz2zPTg9OD04PTg9dTx1PHU8dTxxO3E7cTtxOzQ6NDo0OjQ6xjjGOMY4xjgwNzA3MDcwN3g1eDV4NXg1qDOoM6gzqDPGMcYxxjHGMdov2i/aL9ov7S3tLe0t7S0GLAYsBiwGLC4qLiouKi4qayhrKGsoayjHJscmxybHJkglSCVIJUgl9yP3I/cj9yPbItsi2yLbIv0h/SH9If0hZCFkIWQhZCEYIRghGCEYIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIYYhhiGGIYYh2CLYItgi2CLvJO8k7yTvJLgnuCe4J7gnHCscKxwrHCsGLwYvBi8GL2AzYDNgM2AzFDgUOBQ4FDgOPQ49Dj0OPTdCN0I3QjdCekd6R3pHekfBTMFMwUzBTPdR91H3UfdRBlcGVwZXBlfZW9lb2VvZW1pgWmBaYFpgc2RzZHNkc2QPaA9oD2gPaBlrGWsZaxlrem16bXptem0dbx1vHW8db+1v7W/tb+1vAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwAHAAcABwtm+2b7Zvtm/fbt9u327fbotti22LbYttxmvGa8ZrxmufaZ9pn2mfaSNnI2cjZyNnX2RfZF9kX2RiYWJhYmFiYTleOV45Xjle8lryWvJa8lqbV5tXm1ebV0FUQVRBVEFU8VDxUPFQ8VC7TbtNu027TapKqkqqSqpKzkfOR85Hzkc0RTRFNEU0RelC6ULpQulC+0D7QPtA+0B4P3g/eD94P24+bj5uPm4+6j3qPeo96j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j3ePd493j2zPbM9sz2zPTg9OD04PTg9dTx1PHU8dTxxO3E7cTtxOzQ6NDo0OjQ6xjjGOMY4xjgwNzA3MDcwN3g1eDV4NXg1qDOoM6gzqDPGMcYxxjHGMdov2i/aL9ov7S3tLe0t7S0GLAYsBiwGLC4qLiouKi4qayhrKGsoayjHJscmxybHJkglSCVIJUgl9yP3I/cj9yPbItsi2yLbIv0h/SH9If0hZCFkIWQhZCEYIRghGCEYIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIREhESERIfMg8yDzIPMgnCCcIJwgnCATIBMgEyATIFwfXB9cH1wffR59Hn0efR58HXwdfB18HV4cXhxeHF4cKBsoGygbKBvhGeEZ4RnhGY4YjhiOGI4YNBc0FzQXNBfZFdkV2RXZFYMUgxSDFIMUNhM2EzYTNhP5EfkR+RH5EdEQ0RDRENEQxA/ED8QPxA/XDtcO1w7XDg8ODw4PDg8Ocw1zDXMNcw0HDQcNBw0HDdIM0gzSDNIMzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDM0MzQzNDA=="
+      },
+      "pos": [
+        984,
+        528
+      ]
+    },
+    {
+      "id": 6,
+      "type": "analog_osc",
+      "label": "Saw",
+      "params": {
+        "coarse": 0,
+        "detune": 6,
+        "fine": 0,
+        "fm_amount": 1,
+        "pulse_width": 0.5,
+        "shape": 0.2,
+        "unison": 1
+      },
+      "pos": [
+        648,
+        144
+      ]
+    },
+    {
+      "id": 7,
+      "type": "noise",
+      "label": "Breath",
+      "params": {
+        "color": 1,
+        "density": 0,
+        "rate": 0,
+        "seed": 0
+      },
+      "pos": [
+        648,
+        576
+      ]
+    },
+    {
+      "id": 8,
+      "type": "mixer",
+      "label": "Saw + Breath",
+      "params": {
+        "level1": 0,
+        "level2": -26,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1320,
+        288
+      ]
+    },
+    {
+      "id": 9,
+      "type": "filter",
+      "label": "Throat",
+      "params": {
+        "cutoff": 60,
+        "gain": 0,
+        "resonance": 0.82,
+        "response": 2,
+        "slope": 0
+      },
+      "pos": [
+        1656,
+        192
+      ]
+    },
+    {
+      "id": 10,
+      "type": "filter",
+      "label": "Mouth",
+      "params": {
+        "cutoff": 72,
+        "gain": 0,
+        "resonance": 0.86,
+        "response": 2,
+        "slope": 0
+      },
+      "pos": [
+        1656,
+        528
+      ]
+    },
+    {
+      "id": 11,
+      "type": "mixer",
+      "label": "Throat + Mouth + Dry",
+      "params": {
+        "level1": 0,
+        "level2": -2,
+        "level3": -20,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": -1,
+        "pan4": 0
+      },
+      "pos": [
+        1992,
+        312
+      ]
+    },
+    {
+      "id": 12,
+      "type": "drive",
+      "label": "Drive",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 4,
+        "level": 0.8,
+        "model": 0
+      },
+      "pos": [
+        528,
+        1104
+      ]
+    },
+    {
+      "id": 13,
+      "type": "vca",
+      "label": "VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        864,
+        1176
+      ]
+    },
+    {
+      "id": 14,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 1
+      },
+      "pos": [
+        1128,
+        1152
+      ]
+    },
+    {
+      "id": 15,
+      "type": "delay",
+      "label": "Echo",
+      "params": {
+        "division": 9,
+        "drive": 0,
+        "feedback": 0.3,
+        "high_cut": 108,
+        "low_cut": 55,
+        "mix": 0.18,
+        "model": 1,
+        "sync": 1,
+        "time": 0.375
+      },
+      "pos": [
+        1392,
+        1080
+      ]
+    },
+    {
+      "id": 16,
+      "type": "reverb",
+      "label": "Reverb",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.35,
+        "decay": 1.6,
+        "diffusion": 1,
+        "mix": 0.14,
+        "model": 1,
+        "modulation": 0.256,
+        "predelay": 0.02,
+        "size": 0.45,
+        "width": 1
+      },
+      "pos": [
+        1728,
+        1056
+      ]
+    },
+    {
+      "id": 17,
+      "type": "audio_out",
+      "params": {
+        "gain": -14.6
+      },
+      "pos": [
+        2064,
+        1128
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "phase"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "phase"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "phase"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "phase"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 8,
+        "param": "level2"
+      },
+      "amount": 14
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "param": "cutoff"
+      },
+      "amount": 24
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "param": "cutoff"
+      },
+      "amount": 24
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in3_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 3,
+      "param": "division",
+      "label": "Word Speed",
+      "slot": 0,
+      "group": "Voice"
+    },
+    {
+      "module": 9,
+      "param": "cutoff",
+      "label": "Throat",
+      "slot": 1,
+      "group": "Voice"
+    },
+    {
+      "module": 10,
+      "param": "cutoff",
+      "label": "Mouth",
+      "slot": 2,
+      "group": "Voice"
+    },
+    {
+      "module": 10,
+      "param": "resonance",
+      "label": "Nose",
+      "slot": 3,
+      "group": "Voice"
+    },
+    {
+      "module": 8,
+      "param": "level2",
+      "label": "Breath",
+      "slot": 4,
+      "group": "Voice"
+    },
+    {
+      "module": 12,
+      "param": "drive",
+      "label": "Drive",
+      "slot": 5,
+      "group": "Tone"
+    },
+    {
+      "module": 2,
+      "param": "release",
+      "label": "Release",
+      "slot": 6,
+      "group": "ADSR"
+    },
+    {
+      "module": 15,
+      "param": "mix",
+      "label": "Echo Mix",
+      "slot": 7,
+      "group": "Space"
+    }
+  ]
+}

@@ -82,7 +82,7 @@ ParamFormatSpec param_format_spec(const ParamInfo& param) {
   spec.min = double(param.min);
   spec.max = double(param.max);
   spec.default_value = double(param.def);
-  spec.taper = param.taper == pmo::Taper::Fine ? Taper::Fine : Taper::Linear;
+  spec.curve = param.curve;
   spec.centred = param.min < 0.0f && param.max > 0.0f;
   if (param.unit == Unit::Choice) {
     spec.type = "choice";
@@ -116,6 +116,7 @@ ParamFormatSpec param_format_spec(const ParamInfo& param) {
     spec.unit = "Semitones";
     spec.display_unit = "semitones";
   }
+  spec.curve = param.curve.scaled(out.to_display);
   return out;
 }
 

@@ -1,0 +1,471 @@
+{
+  "format": 1,
+  "name": "Deep Kick and Toms",
+  "author": "PM Orchestra",
+  "tags": [
+    "drums",
+    "kick",
+    "analog",
+    "percussion"
+  ],
+  "notes": "The Pitch Drop ADSR pulls the sine down to the played key. Low keys are kicks, higher keys are toms. Long Length and little Drop make a sub boom, short Length and much Drop a zap.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 41,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        240
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "Body ADSR",
+      "params": {
+        "attack": 0.0005,
+        "attack_curve": 0,
+        "decay": 0.55,
+        "decay_curve": -0.45,
+        "delay": 0,
+        "release": 0.45,
+        "release_curve": -0.45,
+        "sustain": 0,
+        "velocity_amount": 0.35
+      },
+      "pos": [
+        648,
+        168
+      ]
+    },
+    {
+      "id": 3,
+      "type": "envelope",
+      "label": "Pitch Drop",
+      "params": {
+        "attack": 0.0003,
+        "attack_curve": 0,
+        "decay": 0.09,
+        "decay_curve": -0.55,
+        "delay": 0,
+        "release": 0.08,
+        "release_curve": -0.55,
+        "sustain": 0,
+        "velocity_amount": 0.6
+      },
+      "pos": [
+        312,
+        120
+      ]
+    },
+    {
+      "id": 4,
+      "type": "operator",
+      "label": "Body",
+      "params": {
+        "feedback": 0.08,
+        "fine": 0,
+        "level": 1,
+        "quality": 0,
+        "ratio": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        984,
+        192
+      ]
+    },
+    {
+      "id": 5,
+      "type": "vca",
+      "label": "Body VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1320,
+        408
+      ]
+    },
+    {
+      "id": 6,
+      "type": "strike",
+      "label": "Click",
+      "params": {
+        "hardness": 112,
+        "length": 0.004,
+        "level": 0.5,
+        "model": 2,
+        "velocity_to_hardness": 1
+      },
+      "pos": [
+        1320,
+        48
+      ]
+    },
+    {
+      "id": 7,
+      "type": "mixer",
+      "label": "Body + Click",
+      "params": {
+        "level1": 0,
+        "level2": -8,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1656,
+        120
+      ]
+    },
+    {
+      "id": 8,
+      "type": "drive",
+      "label": "Drive",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 4,
+        "level": 0.8,
+        "model": 0
+      },
+      "pos": [
+        1992,
+        168
+      ]
+    },
+    {
+      "id": 9,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 1
+      },
+      "pos": [
+        1464,
+        768
+      ]
+    },
+    {
+      "id": 10,
+      "type": "reverb",
+      "label": "Reverb",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.55,
+        "decay": 0.7,
+        "diffusion": 0.85,
+        "mix": 0.09,
+        "model": 0,
+        "modulation": 0.4,
+        "predelay": 0.003,
+        "size": 0.35,
+        "width": 1
+      },
+      "pos": [
+        1728,
+        672
+      ]
+    },
+    {
+      "id": 11,
+      "type": "audio_out",
+      "params": {
+        "gain": -13.4
+      },
+      "pos": [
+        2064,
+        768
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "param": "ratio"
+      },
+      "amount": 3
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 8,
+        "param": "drive"
+      },
+      "amount": 10
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "decay",
+      "label": "Length",
+      "slot": 0,
+      "group": "Body"
+    },
+    {
+      "module": 2,
+      "param": "release",
+      "label": "Release",
+      "slot": 1,
+      "group": "Body"
+    },
+    {
+      "module": 3,
+      "param": "decay",
+      "label": "Drop Time",
+      "slot": 2,
+      "group": "Body"
+    },
+    {
+      "module": 4,
+      "param": "feedback",
+      "label": "Growl",
+      "slot": 3,
+      "group": "Body"
+    },
+    {
+      "module": 7,
+      "param": "level2",
+      "label": "Click",
+      "slot": 4,
+      "group": "Attack"
+    },
+    {
+      "module": 6,
+      "param": "hardness",
+      "label": "Click Tone",
+      "slot": 5,
+      "group": "Attack"
+    },
+    {
+      "module": 8,
+      "param": "drive",
+      "label": "Drive",
+      "slot": 6,
+      "group": "Tone"
+    },
+    {
+      "module": 10,
+      "param": "mix",
+      "label": "Reverb Mix",
+      "slot": 7,
+      "group": "Space"
+    }
+  ]
+}

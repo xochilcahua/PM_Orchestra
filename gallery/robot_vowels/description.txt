@@ -1,0 +1,1 @@
+A lead that talks in time with the host. Two band-pass filters are the throat and the mouth of a robot, and two Wavetables hold the path of each through a word of eight vowels.

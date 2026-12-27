@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <tad/icons.h>
+#include <tad/module_icon_pixels.h>
 
 #include <imgui_internal.h>
 
 #include <cstring>
 #include <iterator>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace pmo::ui {
@@ -13,6 +15,7 @@ namespace pmo::ui {
 namespace {
 
 constexpr int kColumns = 64;
+constexpr int kRows = 2;
 
 const unsigned char kAtlas1x[] = {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -2648,6 +2651,12 @@ const EntryRow kEntries[] = {
     {IconCategory::Ui, "editor", 62},
 };
 
+static_assert(std::size(kAtlas1x) == size_t(kColumns) * 16u * 16u);
+static_assert(std::size(kAtlas2x) == size_t(kColumns) * 32u * 32u);
+static_assert(std::size(kModuleIcons1x) == size_t(kColumns) * 16u * 16u);
+static_assert(std::size(kModuleIcons2x) == size_t(kColumns) * 32u * 32u);
+static_assert(kModuleIconCount <= kColumns);
+
 struct CtxTextures {
   ImTextureData* t1 = nullptr;
   ImTextureData* t2 = nullptr;
@@ -2678,17 +2687,36 @@ void destroy_ctx(ImGuiContext* ctx, ImGuiContextHook* hook) {
   (void)hook;
 }
 
-ImTextureData* make_texture(const unsigned char* alpha, int density) {
+const std::vector<unsigned char>& combined_alpha(int density) {
+  static const std::vector<unsigned char> a1 = [] {
+    std::vector<unsigned char> v;
+    v.reserve(std::size(kAtlas1x) + std::size(kModuleIcons1x));
+    v.insert(v.end(), std::begin(kAtlas1x), std::end(kAtlas1x));
+    v.insert(v.end(), std::begin(kModuleIcons1x), std::end(kModuleIcons1x));
+    return v;
+  }();
+  static const std::vector<unsigned char> a2 = [] {
+    std::vector<unsigned char> v;
+    v.reserve(std::size(kAtlas2x) + std::size(kModuleIcons2x));
+    v.insert(v.end(), std::begin(kAtlas2x), std::end(kAtlas2x));
+    v.insert(v.end(), std::begin(kModuleIcons2x), std::end(kModuleIcons2x));
+    return v;
+  }();
+  return density >= 2 ? a2 : a1;
+}
+
+ImTextureData* make_texture(const std::vector<unsigned char>& alpha, int density) {
   const int cell = 16 * density;
   const int w = kColumns * cell;
-  const int h = cell;
+  const int h = kRows * cell;
   auto* tex = new ImTextureData();
   tex->Create(ImTextureFormat_RGBA32, w, h);
   unsigned char* dst = tex->Pixels;
   for (int y = 0; y < h; ++y)
     for (int x = 0; x < w; ++x) {
-      const unsigned char a = alpha[y * w + x];
-      unsigned char* p = dst + (y * w + x) * 4;
+      const size_t offset = size_t(y) * size_t(w) + size_t(x);
+      const unsigned char a = alpha[offset];
+      unsigned char* p = dst + offset * 4;
       p[0] = 255;
       p[1] = 255;
       p[2] = 255;
@@ -2705,8 +2733,8 @@ CtxTextures* cache_for_current() {
   auto it = map.find(ctx);
   if (it != map.end()) return it->second;
   auto* c = new CtxTextures();
-  c->t1 = make_texture(kAtlas1x, 1);
-  c->t2 = make_texture(kAtlas2x, 2);
+  c->t1 = make_texture(combined_alpha(1), 1);
+  c->t2 = make_texture(combined_alpha(2), 2);
   ImGuiContextHook hook;
   hook.Type = ImGuiContextHookType_Shutdown;
   hook.Callback = destroy_ctx;
@@ -2716,28 +2744,40 @@ CtxTextures* cache_for_current() {
   return c;
 }
 
+const std::vector<IconEntry>& all_entries() {
+  static const std::vector<IconEntry> out = [] {
+    std::vector<IconEntry> v;
+    v.reserve(std::size(kEntries) + size_t(kModuleIconCount));
+    for (const EntryRow& r : kEntries) v.push_back({r.category, r.name, r.index});
+    for (int i = 0; i < kModuleIconCount; ++i)
+      v.push_back({IconCategory::Modules, kModuleIconNames[i], kColumns + i});
+    return v;
+  }();
+  return out;
+}
+
 }
 
 const std::vector<IconEntry>& IconAtlas::entries() const {
   static const std::vector<IconEntry> out = [] {
     std::vector<IconEntry> v;
-    for (const EntryRow& r : kEntries) v.push_back({r.category, r.name, r.index});
+    std::unordered_set<int> seen;
+    for (const IconEntry& e : all_entries())
+      if (seen.insert(e.index).second) v.push_back(e);
     return v;
   }();
   return out;
 }
 
 const std::vector<unsigned char>& IconAtlas::alpha(int density) const {
-  static const std::vector<unsigned char> a1(std::begin(kAtlas1x), std::end(kAtlas1x));
-  static const std::vector<unsigned char> a2(std::begin(kAtlas2x), std::end(kAtlas2x));
-  return density >= 2 ? a2 : a1;
+  return combined_alpha(density);
 }
 
 int IconAtlas::cell_size(int density) const { return 16 * (density >= 2 ? 2 : 1); }
 
 int IconAtlas::atlas_width(int density) const { return kColumns * cell_size(density); }
 
-int IconAtlas::atlas_height(int density) const { return cell_size(density); }
+int IconAtlas::atlas_height(int density) const { return kRows * cell_size(density); }
 
 pmo::gui::Rect IconAtlas::entry_rect(const IconEntry& entry, int density) const {
   const float cell = float(cell_size(density));
@@ -2756,13 +2796,13 @@ int IconAtlas::count(IconCategory category) const {
 }
 
 const IconEntry* IconAtlas::find(IconCategory category, std::string_view name) const {
-  for (const IconEntry& e : entries())
+  for (const IconEntry& e : all_entries())
     if (e.category == category && name == e.name) return &e;
   return nullptr;
 }
 
 const IconEntry* IconAtlas::find(std::string_view category, std::string_view name) const {
-  for (const IconEntry& e : entries()) {
+  for (const IconEntry& e : all_entries()) {
     const char* c = e.category == IconCategory::Modules ? "modules"
                     : e.category == IconCategory::Filter ? "filter"
                     : e.category == IconCategory::Lfo ? "lfo" : "ui";

@@ -1,16 +1,16 @@
-# Delivery workflow (v1)
+# Delivery workflow
 
-How agents turn the v1 scope into working code. The orchestrator (the main Claude Code session) plans and coordinates; **it does not write tests or production code itself**. All work is ticket-based, test-first, and independently audited.
+How agents turn an approved scope into working code. The orchestrator (the main Claude Code session) plans and coordinates; **it does not write tests or production code itself**. All work is ticket-based, test-first, and independently audited.
 
 ## Roles
 
 | Role | Who | Does | Never |
 |---|---|---|---|
 | **Orchestrator** | Main session (Opus) | Plans, splits work, writes briefs, reads the proof, decides what it leaves open, merges | Writes tests or implementation |
-| **Worker** | OpenCode session (DeepSeek by default); a Claude sub-agent only as an escalation | Takes one brief to its end in its own worktree | Pushes, merges, or goes beyond the brief |
+| **Worker** | OpenCode session or Antigravity agent (`opencode.md` says which); a Claude sub-agent only as an escalation | Takes one brief to its end in its own worktree | Pushes, merges, or goes beyond the brief |
 | **Test author** | Worker, separate from the implementer | On tickets marked for it: writes and freezes the tests first | Writes implementation |
 | **Implementer** | Worker; model chosen by difficulty | Makes the tests pass. On other tickets it also writes the tests, and commits them failing before it writes code | Weakens a committed test (if one looks wrong, it reports it) |
-| **Auditor** | Fresh Claude sub-agent (Opus), not a worker of that wave | Looks for what the tests miss; one verdict per ticket part | Fixes code itself |
+| **Auditor** | A model of another family than the author's: Antigravity Neon for Helium's work and the reverse, or a Claude Opus sub-agent. Never a worker of that wave | Looks for what the tests miss; one verdict per ticket part | Fixes code itself |
 
 The short briefs for each role are in `docs/agents/roles/`.
 
@@ -76,7 +76,7 @@ Difficulty sets who does the work:
 
 A merged ticket takes the difficulty of its hardest part, but parts may go to different workers. If an OpenCode worker fails its gate twice, split the part or give it to another OpenCode model; if that fails too, it goes to a Claude Opus sub-agent. The same happens to any work that fails three blind audits (the human's rule, 2026-12-22). Which OpenCode models have proved themselves is recorded in `opencode.md`.
 
-The Engine, Voices, Modal, String and "Plugin hosts the Engine" tickets have a separate test author. The auditor is always Opus.
+The Engine, Voices, Modal, String and "Plugin hosts the Engine" tickets have a separate test author.
 
 ## Evidence toolkit (built in the first wave)
 
@@ -101,13 +101,14 @@ The Engine, Voices, Modal, String and "Plugin hosts the Engine" tickets have a s
       - that the tests prove each "Done when" line, and that committed tests were not weakened;
       - the diff against the goal, ADRs and CONTEXT.md vocabulary;
       - the evidence, and inputs the tests don't cover;
-      - licence headers and `THIRD_PARTY.md` for borrowed code.
+      - licence headers and `THIRD_PARTY.md` for borrowed code;
+      - no comments, self-evident names, and docs that match the change (`AGENTS.md`, "Self-evident repo").
 
       A ticket that blocks the next wave, such as the Engine, is audited as soon as it is ready.
    5. The verdict is per ticket part. Only a failed part goes back; the rest can merge. The same auditor rechecks the changes once. If that fails too, escalate the worker one tier. After a third failure, a Claude Opus sub-agent takes the work over, without asking: it gets every audit's findings and may redesign the part. If its work fails two audits as well, ask the human.
 
       Taking work over is no reason for the other workers to stop. Keep OpenCode Go, the free models and Kimi busy with tasks that nothing blocks.
-   6. On PASS, merge to `main`, close the issue with the evidence links, and update the spec's progress.
+   6. On PASS, merge to `main`, close the issue with the evidence links, and update the spec's progress, `docs/roadmap.md` and the handoff.
    7. **Pause point.** Between waves, report what the wave cost. Stop there if the human's usage limit for the period is reached.
 6. **v1 done** when every v1 ticket is closed and the spec's acceptance criteria pass on `main`.
 
@@ -119,7 +120,7 @@ The human's rule (2026-12-15): a two-way door never needs permission; a one-way 
 - **One-way door:** it can't be undone, or undoing it breaks something others rely on. Examples:
   - deleting work that exists nowhere else, rewriting pushed history, force-pushing;
   - a release, making the repository public, anything sent or published outside the project;
-  - the plugin's ID, and what saved Patches and host automation depend on (Module, Parameter and Choice ids, Parameter ranges and tapers, the Patch format), from the first release on;
+  - the plugin's ID, and what saved Patches and host automation depend on (Module, Parameter and Choice ids, Parameter ranges and knob curves, the Patch format), from the first release on;
   - the project licence, spending money, weakening a security rule.
 
 When in doubt, it is a one-way door. Before one is taken, in this order:
@@ -133,3 +134,12 @@ When in doubt, it is a one-way door. Before one is taken, in this order:
 - Stop and ask the human only for: a one-way door, ticket-breakdown approval, an ADR conflict, or 2 failed audits of work that an Opus sub-agent took over after 3 failed audits.
 - New hard-to-reverse decisions are one-way doors and get an ADR (`docs/adr/`, see the domain-modeling skill). New terms go in `CONTEXT.md`.
 - Borrowed code keeps its original header; every source is listed in `THIRD_PARTY.md` (project licence: GPL-3.0-or-later, ADR-0003).
+
+## Storage
+
+The Mac has little room. Every agent keeps to this (the human, 2026-12-26):
+
+- A work folder comes without the evidence, 46 MB instead of 400: `git worktree add --no-checkout`, then `git sparse-checkout set --no-cone '/*' '!/evidence/'`, then `git checkout`.
+- At most two build folders on the Mac, about 1.6 GB each. Other full builds run on the Linux PC with `scripts/agents/pc-check`.
+- All builds share the downloaded sources: `-DFETCHCONTENT_BASE_DIR=<repository>/.scratch/fetched-sources`. No build may point into another work folder.
+- A work folder and its build go as soon as the branch is joined and pushed. Renders, pictures and logs in temporary folders go when their question is answered.

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include <tad/format.h>
 
+#include <pmo/param_map.h>
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -109,7 +111,7 @@ std::string format_sec(double sec) {
   if (sec == 0.0) return "0 MS";
   if (std::fabs(sec) < 1.0) {
     const double ms = sec * 1000.0;
-    return (ms < 10.0 ? to_fixed(ms, 1) : std::to_string(static_cast<long long>(js_round(ms)))) + " MS";
+    return (std::fabs(ms) < 1.0 ? to_fixed(ms, 2) : ms < 10.0 ? to_fixed(ms, 1) : std::to_string(static_cast<long long>(js_round(ms)))) + " MS";
   }
   return (std::fabs(sec) >= 10.0 ? to_fixed(sec, 1) : to_fixed(sec, 2)) + " S";
 }
@@ -134,6 +136,8 @@ std::string format_spec_value(double value, const ValueSpec& spec) {
   if (spec.unit == "Seconds" || spec.display_unit == "s / ms") return format_sec(num);
   if (spec.display_unit == "dB") return to_fixed(num, 1) + " DB";
   if (spec.display_unit == "semitones") return std::to_string(static_cast<long long>(js_round(num))) + " ST";
+  if (spec.display_unit == "cents" && std::fabs(num) < 10.0 && std::fabs(num - js_round(num)) >= 0.05)
+    return to_fixed(num, 1) + " CT";
   if (spec.display_unit == "cents") return std::to_string(static_cast<long long>(js_round(num))) + " CT";
   if (spec.display_unit == "x") return to_fixed(num, 2) + " X";
   if (spec.display_unit == ": 1") return to_fixed(num, 1) + ":1";
@@ -304,34 +308,15 @@ double parse_user_typed_value(std::string_view raw, const ValueSpec& spec) {
   return nan;
 }
 
-double val_to_norm(double val, double min, double max, Taper taper, bool centred) {
-  if (max <= min) return 0.0;
-  const double clamped = std::clamp(val, min, max);
-  if (taper == Taper::Fine) {
-    if (min > 0.0 && max / min >= 10.0) return std::log(clamped / min) / std::log(max / min);
-    if (centred && min < 0.0 && max > 0.0) {
-      const double half = std::max(std::fabs(min), std::fabs(max));
-      const double sign = clamped < 0.0 ? -1.0 : 1.0;
-      return 0.5 + 0.5 * sign * std::pow(std::fabs(clamped) / half, 0.45);
-    }
-    if (min == 0.0 && max > 0.0) return std::pow(clamped / max, 0.35);
-  }
-  return (clamped - min) / (max - min);
-}
+double val_to_norm(double val, const ValueSpec& spec) { return CurveMap(spec.min, spec.max, spec.curve).slot(val); }
 
-double norm_to_val(double norm, double min, double max, Taper taper, bool centred) {
-  const double u = std::clamp(norm, 0.0, 1.0);
-  if (taper == Taper::Fine) {
-    if (min > 0.0 && max / min >= 10.0) return min * std::pow(max / min, u);
-    if (centred && min < 0.0 && max > 0.0) {
-      const double half = std::max(std::fabs(min), std::fabs(max));
-      const double d = (u - 0.5) * 2.0;
-      const double sign = d < 0.0 ? -1.0 : 1.0;
-      return std::clamp(sign * std::pow(std::fabs(d), 1.0 / 0.45) * half, min, max);
-    }
-    if (min == 0.0 && max > 0.0) return std::pow(u, 1.0 / 0.35) * max;
-  }
-  return min + u * (max - min);
+double norm_to_val(double norm, const ValueSpec& spec) { return CurveMap(spec.min, spec.max, spec.curve).value(norm); }
+
+double six_digits(double value) {
+  if (value == 0.0 || !std::isfinite(value)) return value;
+  const int places = std::clamp(5 - int(std::floor(std::log10(std::fabs(value)))), 0, 9);
+  const double scale = std::pow(10.0, double(places));
+  return std::round(value * scale) / scale;
 }
 
 }

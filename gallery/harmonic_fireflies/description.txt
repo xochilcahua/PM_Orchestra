@@ -1,0 +1,1 @@
+A low note glows while its own overtones light up at random. A sample-and-hold LFO reads a Wavetable of whole numbers and sets the Ratio of an Operator, so every spark belongs to the harmonic series.

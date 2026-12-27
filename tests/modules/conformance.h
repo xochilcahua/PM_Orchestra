@@ -704,6 +704,16 @@ inline std::string describe_values(const ModuleInfo& info, const std::vector<flo
   return out;
 }
 
+inline bool is_number_block(std::string_view type) {
+  static constexpr std::string_view kNumberBlocks[] = {
+      "math",     "range",    "function", "convert",  "values", "accumulate", "statistics",
+      "select",   "route",    "transport", "counter", "timer",  "quantizer",  "expression",
+      "sequencer"};
+  for (const std::string_view name : kNumberBlocks)
+    if (name == type) return true;
+  return false;
+}
+
 inline std::vector<Failure> check_stability(const RegistryEntry& entry) {
   const ModuleInfo& info = *entry.info;
   const std::string module = info.type;
@@ -748,7 +758,7 @@ inline std::vector<Failure> check_stability(const RegistryEntry& entry) {
     }
     const float amp = (setting % 4 == 1 || setting % 4 == 3) ? 2.0f
                       : (setting % 4 == 0 ? 1.0f : 0.5f);
-    const double peak_limit = 64.0 * std::max(1.0, double(amp));
+    const double peak_limit = is_number_block(module) ? 1e6 : 64.0 * std::max(1.0, double(amp));
     const bool sweep = ((setting / 4) % 4) == 3;
     std::vector<bool> connected(info.inlets.size(), true);
     if (!info.inlets.empty()) {

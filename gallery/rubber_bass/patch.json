@@ -1,0 +1,526 @@
+{
+  "format": 1,
+  "name": "Rubber Bass",
+  "author": "PM Orchestra",
+  "tags": [
+    "bass",
+    "analog",
+    "mono",
+    "glide"
+  ],
+  "notes": "Play overlapping notes to glide. The Filter ADSR closes the ladder and the Amp ADSR shapes the VCA, so set a short Snap for a pluck and a long one for a growl.",
+  "settings": {
+    "polyphony": 1,
+    "mono": true,
+    "legato": true,
+    "glide_time": 0.06,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 38,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        504
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "Filter ADSR",
+      "params": {
+        "attack": 0.002,
+        "attack_curve": 0,
+        "decay": 0.28,
+        "decay_curve": -0.4,
+        "delay": 0,
+        "release": 0.15,
+        "release_curve": 0,
+        "sustain": 0.12,
+        "velocity_amount": 0.8
+      },
+      "pos": [
+        360,
+        48
+      ]
+    },
+    {
+      "id": 3,
+      "type": "envelope",
+      "label": "Amp ADSR",
+      "params": {
+        "attack": 0.003,
+        "attack_curve": 0,
+        "decay": 0.3,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.09,
+        "release_curve": 0,
+        "sustain": 0.8,
+        "velocity_amount": 0.35
+      },
+      "pos": [
+        984,
+        168
+      ]
+    },
+    {
+      "id": 4,
+      "type": "lfo",
+      "label": "Pulse Motion",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 0.7,
+        "shape": 1,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        960
+      ]
+    },
+    {
+      "id": 5,
+      "type": "analog_osc",
+      "label": "Pulse",
+      "params": {
+        "coarse": 0,
+        "detune": 10,
+        "fine": 0,
+        "fm_amount": 1,
+        "pulse_width": 0.5,
+        "shape": 1,
+        "unison": 0
+      },
+      "pos": [
+        360,
+        936
+      ]
+    },
+    {
+      "id": 6,
+      "type": "operator",
+      "label": "Sub",
+      "params": {
+        "feedback": 0,
+        "fine": 0,
+        "level": 1,
+        "quality": 0,
+        "ratio": 0.5,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        360,
+        528
+      ]
+    },
+    {
+      "id": 7,
+      "type": "mixer",
+      "label": "Pulse + Sub",
+      "params": {
+        "level1": -3,
+        "level2": -3,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        672,
+        720
+      ]
+    },
+    {
+      "id": 8,
+      "type": "mixer",
+      "label": "Cutoff Mod",
+      "params": {
+        "level1": 0,
+        "level2": -9,
+        "level3": -32,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": -1,
+        "pan4": 0
+      },
+      "pos": [
+        672,
+        240
+      ]
+    },
+    {
+      "id": 9,
+      "type": "analog_filter",
+      "label": "Ladder",
+      "params": {
+        "cutoff": 30,
+        "drive": 0.4,
+        "model": 0,
+        "resonance": 0.525
+      },
+      "pos": [
+        984,
+        624
+      ]
+    },
+    {
+      "id": 10,
+      "type": "vca",
+      "label": "VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1296,
+        456
+      ]
+    },
+    {
+      "id": 11,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 1
+      },
+      "pos": [
+        1536,
+        360
+      ]
+    },
+    {
+      "id": 12,
+      "type": "chorus",
+      "label": "Chorus",
+      "params": {
+        "amount": 0.3,
+        "delay": 0.004,
+        "feedback": 0,
+        "mix": 0.14,
+        "model": 0,
+        "rate": 0.5
+      },
+      "pos": [
+        1776,
+        240
+      ]
+    },
+    {
+      "id": 13,
+      "type": "audio_out",
+      "params": {
+        "gain": -14.4
+      },
+      "pos": [
+        2088,
+        264
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "param": "pulse_width"
+      },
+      "amount": 0.22
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in3_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "param": "cutoff"
+      },
+      "amount": 48
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 9,
+      "param": "cutoff",
+      "label": "Cutoff",
+      "slot": 0,
+      "group": "Ladder"
+    },
+    {
+      "module": 9,
+      "param": "resonance",
+      "label": "Resonance",
+      "slot": 1,
+      "group": "Ladder"
+    },
+    {
+      "module": 8,
+      "param": "level1",
+      "label": "Snap Depth",
+      "slot": 2,
+      "group": "Ladder"
+    },
+    {
+      "module": 2,
+      "param": "decay",
+      "label": "Snap Time",
+      "slot": 3,
+      "group": "Ladder"
+    },
+    {
+      "module": 9,
+      "param": "drive",
+      "label": "Drive",
+      "slot": 4,
+      "group": "Ladder"
+    },
+    {
+      "module": 5,
+      "param": "shape",
+      "label": "Saw to Pulse",
+      "slot": 5,
+      "group": "Oscillator"
+    },
+    {
+      "module": 7,
+      "param": "level2",
+      "label": "Sub",
+      "slot": 6,
+      "group": "Oscillator"
+    },
+    {
+      "module": 3,
+      "param": "release",
+      "label": "Release",
+      "slot": 7,
+      "group": "ADSR"
+    }
+  ]
+}

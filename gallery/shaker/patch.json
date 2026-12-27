@@ -3,12 +3,12 @@
   "name": "Shaker Roll",
   "author": "PM Orchestra",
   "tags": [
-    "physical-modeling",
+    "drums",
     "particles",
     "percussion",
-    "noise"
+    "physical-modeling"
   ],
-  "notes": "Particles collision noise through a high-pass filter into a small room.",
+  "notes": "Hold a key: the Hand LFO shakes the beans once forward and once back per cycle, in time with the host, and the Accent LFO leans on the beat. Try few Beans for a rattle, many for a cabasa.",
   "settings": {
     "polyphony": 16,
     "mono": false,
@@ -18,7 +18,7 @@
     "rate_class": "normal",
     "block_size": 16,
     "seed": 14,
-    "safety_limiter": false
+    "safety_limiter": true
   },
   "modules": [
     {
@@ -28,94 +28,165 @@
         "bend_to_pitch": 1
       },
       "pos": [
-        56,
-        56
+        48,
+        288
       ]
     },
     {
       "id": 2,
-      "type": "envelope",
+      "type": "lfo",
+      "label": "Hand",
       "params": {
-        "attack": 0.002,
-        "attack_curve": 0,
-        "decay": 0.1,
-        "decay_curve": 0,
-        "delay": 0,
-        "release": 0.25,
-        "release_curve": 0,
-        "sustain": 0.75,
-        "velocity_amount": 0.6
+        "division": 7,
+        "phase_offset": 0,
+        "rate": 4,
+        "shape": 0,
+        "sync": 1
       },
       "pos": [
-        344,
-        56
+        312,
+        48
       ]
     },
     {
       "id": 3,
-      "type": "particles",
+      "type": "lfo",
+      "label": "Accent",
       "params": {
-        "decay": 0.2,
-        "density": 12000,
-        "grain": 0.55,
-        "grain_decay": 0.004,
-        "level": 1
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 2,
+        "shape": 2,
+        "sync": 1
       },
       "pos": [
-        724,
-        56
+        312,
+        408
       ]
     },
     {
       "id": 4,
-      "type": "drive",
+      "type": "vca",
+      "label": "Arm",
       "params": {
-        "bias": 0,
-        "crush": 1,
-        "drive": 18,
-        "level": 1,
-        "model": 7
+        "gain": 0.62
       },
       "pos": [
-        1096,
-        56
+        648,
+        312
       ]
     },
     {
       "id": 5,
-      "type": "filter",
+      "type": "particles",
+      "label": "Beans",
       "params": {
-        "cutoff": 82,
-        "gain": 0,
-        "resonance": 0.15,
-        "response": 1,
-        "slope": 0
+        "decay": 0.035,
+        "density": 700,
+        "grain": 0.75,
+        "grain_decay": 0.0035,
+        "level": 2
       },
       "pos": [
-        1468,
-        56
+        912,
+        240
       ]
     },
     {
       "id": 6,
+      "type": "modal",
+      "label": "Gourd",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0,
+        "decay": 1,
+        "modes": 3,
+        "pitch": 60,
+        "position": 0,
+        "stretch": 0,
+        "tone": 0,
+        "width": 0.4
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 8,
+            "hz": 3200,
+            "t60": 0.006
+          },
+          {
+            "gain": 5,
+            "hz": 4700,
+            "t60": 0.004
+          },
+          {
+            "gain": 4,
+            "hz": 7400,
+            "t60": 0.003
+          }
+        ],
+        "name": "Maraca",
+        "shape": "none"
+      },
+      "pos": [
+        1584,
+        216
+      ]
+    },
+    {
+      "id": 7,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 0.004,
+        "attack_curve": 0,
+        "decay": 0.1,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.06,
+        "release_curve": 0,
+        "sustain": 1,
+        "velocity_amount": 0.7
+      },
+      "pos": [
+        1248,
+        168
+      ]
+    },
+    {
+      "id": 8,
+      "type": "vca",
+      "label": "VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1920,
+        312
+      ]
+    },
+    {
+      "id": 9,
       "type": "voice_mix",
       "params": {
         "max_tail": 1
       },
       "pos": [
-        56,
-        500
+        1320,
+        912
       ]
     },
     {
-      "id": 7,
+      "id": 10,
       "type": "reverb",
       "params": {
         "buildup": 0.6,
         "damping": 0.5,
-        "decay": 0.8,
+        "decay": 0.7,
         "diffusion": 0.7,
-        "mix": 0.14,
+        "mix": 0.12,
         "model": 0,
         "modulation": 0.2,
         "predelay": 0.005,
@@ -123,19 +194,19 @@
         "width": 0.9
       },
       "pos": [
-        344,
-        500
+        1584,
+        816
       ]
     },
     {
-      "id": 8,
+      "id": 11,
       "type": "audio_out",
       "params": {
-        "gain": -3.764447741372731
+        "gain": 3.2
       },
       "pos": [
-        724,
-        500
+        1920,
+        912
       ]
     }
   ],
@@ -147,18 +218,18 @@
       },
       "to": {
         "module": 2,
-        "inlet": "gate"
+        "inlet": "reset"
       },
       "amount": 1
     },
     {
       "from": {
         "module": 1,
-        "outlet": "velocity"
+        "outlet": "gate"
       },
       "to": {
-        "module": 2,
-        "inlet": "velocity"
+        "module": 3,
+        "inlet": "reset"
       },
       "amount": 1
     },
@@ -168,7 +239,29 @@
         "outlet": "out"
       },
       "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
         "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "param": "gain"
+      },
+      "amount": -0.3
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
         "inlet": "shake"
       },
       "amount": 1
@@ -179,32 +272,10 @@
         "outlet": "pressure"
       },
       "to": {
-        "module": 3,
+        "module": 5,
         "param": "density"
       },
-      "amount": 4000
-    },
-    {
-      "from": {
-        "module": 3,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 4,
-        "inlet": "in"
-      },
-      "amount": 1
-    },
-    {
-      "from": {
-        "module": 4,
-        "outlet": "out"
-      },
-      "to": {
-        "module": 5,
-        "inlet": "in"
-      },
-      "amount": 1
+      "amount": 1500
     },
     {
       "from": {
@@ -213,7 +284,7 @@
       },
       "to": {
         "module": 6,
-        "inlet": "left"
+        "inlet": "in"
       },
       "amount": 1
     },
@@ -223,40 +294,95 @@
         "outlet": "left"
       },
       "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
         "module": 7,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
         "inlet": "left"
       },
       "amount": 1
     },
     {
       "from": {
-        "module": 6,
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
         "outlet": "right"
       },
       "to": {
-        "module": 7,
+        "module": 10,
         "inlet": "right"
       },
       "amount": 1
     },
     {
       "from": {
-        "module": 7,
+        "module": 10,
         "outlet": "left"
       },
       "to": {
-        "module": 8,
+        "module": 11,
         "inlet": "left"
       },
       "amount": 1
     },
     {
       "from": {
-        "module": 7,
+        "module": 10,
         "outlet": "right"
       },
       "to": {
-        "module": 8,
+        "module": 11,
         "inlet": "right"
       },
       "amount": 1
@@ -264,21 +390,21 @@
   ],
   "exposed": [
     {
-      "module": 3,
+      "module": 5,
       "param": "density",
-      "label": "Density",
+      "label": "Beans",
       "slot": 0,
       "group": "Shaker"
     },
     {
-      "module": 3,
+      "module": 5,
       "param": "decay",
-      "label": "Particle Decay",
+      "label": "Bean Decay",
       "slot": 1,
       "group": "Shaker"
     },
     {
-      "module": 3,
+      "module": 5,
       "param": "grain",
       "label": "Grain",
       "slot": 2,
@@ -286,38 +412,38 @@
     },
     {
       "module": 2,
-      "param": "decay",
-      "label": "Envelope Decay",
+      "param": "division",
+      "label": "Speed",
       "slot": 3,
-      "group": "Envelope"
+      "group": "Rhythm"
     },
     {
-      "module": 5,
-      "param": "cutoff",
-      "label": "Cutoff",
-      "slot": 4,
-      "group": "Tone"
-    },
-    {
-      "module": 7,
-      "param": "mix",
-      "label": "Reverb Mix",
-      "slot": 5,
-      "group": "Space"
-    },
-    {
-      "module": 7,
-      "param": "decay",
-      "label": "Reverb Decay",
-      "slot": 6,
-      "group": "Space"
-    },
-    {
-      "module": 8,
+      "module": 4,
       "param": "gain",
-      "label": "Master",
+      "label": "Force",
+      "slot": 4,
+      "group": "Rhythm"
+    },
+    {
+      "module": 7,
+      "param": "release",
+      "label": "Release",
+      "slot": 5,
+      "group": "Rhythm"
+    },
+    {
+      "module": 6,
+      "param": "pitch",
+      "label": "Size",
+      "slot": 6,
+      "group": "Shaker"
+    },
+    {
+      "module": 10,
+      "param": "mix",
+      "label": "Reverb",
       "slot": 7,
-      "group": "Output"
+      "group": "Space"
     }
   ]
 }

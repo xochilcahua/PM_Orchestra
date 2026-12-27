@@ -2,13 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Ask one Antigravity model one self-contained question through the official agy CLI.
 
-  agy-ask [--model helium-medium|helium-high|neon-medium] [--edit] [--follow ID] [--minutes N] < brief.md
+  agy-ask [--model helium-medium|helium-high|neon-medium] [--edit] [--follow ID] [--minutes N] [--through-quota HOURS] < brief.md
 
 Prints the answer; the conversation id and token use go to stderr. Runs in the current folder.
 Read-only (plan mode) unless --edit is given.
+--through-quota waits out a used-up quota, for at most HOURS in total, and continues the same conversation.
 Exit code: 0 answered, 1 agy failed, gave no answer or was denied an action, 2 wrong use.
 """
-import argparse, json, os, shutil, subprocess, sys
+import argparse, json, os, re, shutil, subprocess, sys, time
 
 MODELS = {"helium-medium": "gemini-helium-medium", "helium-high": "gemini-helium-high", "neon-medium": "gemini-4-neon-medium"}
 
@@ -17,7 +18,19 @@ p.add_argument("--model", choices=MODELS, default="helium-medium")
 p.add_argument("--edit", action="store_true")
 p.add_argument("--follow", metavar="ID")
 p.add_argument("--minutes", type=int, default=10)
+p.add_argument("--through-quota", type=float, default=0.0, metavar="HOURS")
 a = p.parse_args()
+
+RESUME = ("The usage limit stopped you and has now reset. Look at the files you already saved, then finish the rest "
+          "of the task and give the report it asks for. The rules of the first message still hold.")
+
+
+def seconds_until_reset(error):
+    if "quota" not in error.lower():
+        return None
+    found = re.search(r"Resets in (?:(\d+)d)?(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?", error)
+    days, hours, minutes, seconds = (int(x or 0) for x in found.groups()) if found else (0, 0, 30, 0)
+    return ((days * 24 + hours) * 60 + minutes) * 60 + seconds + 60
 
 agy = os.environ.get("AGY") or shutil.which("agy") or os.path.expanduser("~/.gemini/bin/agy")
 if not os.access(agy, os.X_OK):
@@ -26,20 +39,39 @@ prompt = "" if sys.stdin.isatty() else sys.stdin.read().strip()
 if not prompt:
     p.error("the brief comes on standard input")
 
-cmd = [agy, "-p", prompt, "--model", MODELS[a.model], "--output-format", "json",
-       "--print-timeout", f"{a.minutes}m", "--mode", "accept-edits" if a.edit else "plan"]
-if a.follow:
-    cmd += ["--conversation", a.follow]
-try:
-    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=a.minutes * 60 + 60)
-except subprocess.TimeoutExpired:
-    sys.exit(f"agy did not answer within {a.minutes + 1} minutes")
-try:
-    out = json.loads(r.stdout)
-except ValueError:
-    out = None
-if not isinstance(out, dict):
-    sys.exit(f"agy exit {r.returncode}, no JSON: {(r.stderr or r.stdout)[-800:]}")
+
+
+def ask(text, conversation):
+    cmd = [agy, "-p", text, "--model", MODELS[a.model], "--output-format", "json",
+           "--print-timeout", f"{a.minutes}m", "--mode", "accept-edits" if a.edit else "plan"]
+    if conversation:
+        cmd += ["--conversation", conversation]
+    try:
+        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=a.minutes * 60 + 60)
+    except subprocess.TimeoutExpired:
+        sys.exit(f"agy did not answer within {a.minutes + 1} minutes")
+    try:
+        out = json.loads(r.stdout)
+    except ValueError:
+        out = None
+    if not isinstance(out, dict):
+        out = {"error": f"no JSON: {(r.stderr or r.stdout)[-800:]}"}
+    return r, out
+
+
+give_up_at = time.time() + a.through_quota * 3600
+text, conversation = prompt, a.follow
+while True:
+    r, out = ask(text, conversation)
+    wait = seconds_until_reset(str(out.get("error") or r.stderr)) if r.returncode else None
+    if wait is None or time.time() + wait > give_up_at:
+        break
+    if out.get("conversation_id"):
+        text, conversation = RESUME, out["conversation_id"]
+    print(f"quota used up, continuing in {wait // 60} minutes", file=sys.stderr, flush=True)
+    wake_at = time.time() + wait
+    while time.time() < wake_at:
+        time.sleep(20)
 
 answer = (out.get("response") or "").strip()
 denied = out.get("denied_actions") or []

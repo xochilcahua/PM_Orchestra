@@ -35,7 +35,7 @@ using Lanes = std::array<double, 4>;
 using Signal = std::vector<float>;
 using RateOf = std::function<double(double)>;
 
-enum class Wave { Silence, Noise, Bands, Gate, Step, Burst };
+enum class Wave { Silence, Noise, Bands, Gate, Step, Burst, Pulses, Sine };
 
 struct Input {
   Wave wave = Wave::Silence;
@@ -65,7 +65,13 @@ struct Context {
 const std::map<std::string, std::string>& exclusions() {
   static const std::map<std::string, std::string> all = {
       {"audio_out.gain", "the Engine applies it; the last case checks it"},
+      {"cc_in.cc", "standalone process writes rest value; CC changes run through Engine events"},
+      {"cc_in.smooth", "standalone process writes rest value; CC ramps run through Engine events"},
+      {"meter.hold", "UI display setting only; Outlet passes In unchanged"},
       {"noise.seed", "a new Seed restarts the generator, so the output never meets one that started with it; test_noise"},
+      {"scope.level", "UI display setting only; Outlet passes In unchanged"},
+      {"scope.scale", "UI display setting only; Outlet passes In unchanged"},
+      {"scope.time", "UI display setting only; Outlet passes In unchanged"},
       {"voice_mix.max_tail", "it ends Voices and makes no sound; voices_lifetime"},
   };
   return all;
@@ -92,11 +98,16 @@ const char* const kWavetable =
 
 std::map<std::string, Context> make_contexts() {
   std::map<std::string, Context> c;
+  c["accumulate"] = {.input = {Wave::Step, -100.0},
+                     .probe = 4096,
+                     .base = {{"low", 0.5}, {"high", 2.0}},
+                     .targets = {{"low", around(0.5, 0.05)}, {"high", around(0.5, 0.05)}},
+                     .disconnected = {"reset"}};
   c["additive"] = {.settle = 8192,
                    .probe = 8192,
                    .step_at = 4800,
                    .tolerance = 1e-4,
-                   .base = {{"harmonics", 3.0}, {"slope", 0.4}},
+                   .base = {{"harmonics", 3.0}, {"slope", 0.3578}},
                    .targets = {{"harmonics", {1.9, 3.9, 5.9, 7.9}},
                                {"coarse", {3.0, 5.0, 7.0, 9.0}},
                                {"fine", {30.0, 45.0, 60.0, 75.0}}},
@@ -121,6 +132,10 @@ std::map<std::string, Context> make_contexts() {
                 .targets = {{"pitch", {48.0, 52.0, 57.0, 60.0}}, {"brightness", around(40.0, 4.0)}},
                 .disconnected = {"in"},
                 .driven = {{"breath", 0.8}}};
+  c["chance"] = {.input = {Wave::Noise, 2.0},
+                 .probe = 32768,
+                 .draws_across_reuse = true,
+                 .targets = {{"chance", {0.02, 0.05, 0.95, 0.98}}}};
   c["chorus"] = {.input = {Wave::Noise, 0.8},
                  .settle = 4096,
                  .probe = 8192,
@@ -129,6 +144,20 @@ std::map<std::string, Context> make_contexts() {
                  .targets = {{"rate", {6.0, 8.0, 10.0, 12.0}}, {"delay", around(0.002, 0.0002)}},
                  .still = {"rate"},
                  .phase_rate = {{"rate", same_rate}}};
+  c["clock"] = {.base = {{"sync", 0.0}, {"swing", 0.25}},
+                .targets = {{"rate", {4.0, 5.0, 6.0, 7.0}}, {"swing", around(0.4, 0.05)}},
+                .disconnected = {"reset"},
+                .still = {"rate"},
+                .phase_rate = {{"rate", [](double r) { return 0.5 * r; }}}};
+  c["comb"] = {.input = {Wave::Noise, 0.8},
+               .settle = 2048,
+               .probe = 4096,
+               .targets = {{"pitch", {57.0, 61.0, 65.0, 73.0}}, {"feedback", around(0.5, 0.05)}}};
+  c["compare"] = {.input = {Wave::Noise, 0.8},
+                  .probe = 8192,
+                  .base = {{"value", 0.2}, {"width", 0.2}},
+                  .targets = {{"value", around(0.4, 0.04)}, {"width", around(0.6, 0.05)}},
+                  .disconnected = {"b"}};
   c["compressor"] = {.input = {Wave::Bands, 1.0},
                      .settle = 2048,
                      .probe = 8192,
@@ -150,6 +179,13 @@ std::map<std::string, Context> make_contexts() {
     k.targets[band + "_lower_ratio"] = around(4.0, 0.2);
     k.targets[band + "_gain"] = around(-12.0, 0.5);
   }
+  c["counter"] = {.input = {Wave::Pulses, 1.0},
+                  .probe = 4096,
+                  .targets = {{"length", {2.499, 3.499, 4.499, 5.499}}, {"step", around(2.0, 0.2)}},
+                  .disconnected = {"down", "reset"}};
+  c["crossfade"] = {.input = {Wave::Noise, 0.8},
+                    .targets = {{"mix", around(0.5, 0.05)}},
+                    .disconnected = {"left_b", "right_b"}};
   c["delay"] = {.input = {Wave::Noise, 3.0},
                 .settle = 24576,
                 .probe = 4096,
@@ -159,12 +195,22 @@ std::map<std::string, Context> make_contexts() {
                             {"low_cut", around(60.0, 2.0)},
                             {"high_cut", around(60.0, 2.0)},
                             {"drive", around(0.9, 0.05)}}};
+  c["divider"] = {.input = {Wave::Pulses, 1.0},
+                  .probe = 4096,
+                  .targets = {{"amount", {3.501, 4.501, 5.501, 6.501}},
+                              {"offset", {1.501, 2.501, 3.501, 4.501}}},
+                  .disconnected = {"reset"}};
   c["drive"] = {.input = {Wave::Noise, 0.7},
                 .settle = 16384,
                 .base = {{"model", 6.0}},
                 .targets = {{"drive", around(-15.0, 1.0)},
                             {"bias", around(-0.5, 0.02)},
                             {"crush", {2.499, 3.499, 4.499, 5.499}}}};
+  c["edge"] = {.input = {Wave::Sine, 2.0},
+               .probe = 32768,
+               .base = {{"threshold", 0.2}, {"amount", 0.5}},
+               .targets = {{"threshold", {-0.8, -0.6, -0.4, -0.2}},
+                           {"amount", {0.9, 1.2, 1.5, 1.8}}}};
   c["envelope"] = {.input = {Wave::Gate, 0.8, 6000},
                    .probe = 16000,
                    .base = {{"delay", 0.005},
@@ -192,9 +238,18 @@ std::map<std::string, Context> make_contexts() {
                          {"high_freq", around(100.0, 2.0)},
                          {"bell1_q", around(4.0, 0.2)},
                          {"bell2_q", around(4.0, 0.2)}}};
+  c["expression"] = {.input = {Wave::Noise, 0.8},
+                     .targets = {{"x", around(1.0, 0.2)}, {"y", around(1.0, 0.2)}},
+                     .data = R"({"expr":"a + x + y"})"};
   c["filter"] = {.input = {Wave::Noise, 0.9},
                  .base = {{"response", 6.0}, {"cutoff", 57.0}, {"resonance", 0.7}, {"gain", 6.0}},
                  .targets = {{"cutoff", around(57.0, 2.0)}, {"resonance", around(0.8, 0.02)}}};
+  c["follower"] = {.input = {Wave::Noise, 0.8},
+                   .probe = 4096,
+                   .base = {{"attack", 0.005}, {"release", 0.05}, {"gain", 1.0}},
+                   .targets = {{"attack", around(0.01, 0.002)},
+                               {"release", around(0.08, 0.01)},
+                               {"gain", around(2.0, 0.2)}}};
   c["freq_shifter"] = {.input = {Wave::Noise, 0.8},
                        .settle = 4096,
                        .probe = 4096,
@@ -203,10 +258,22 @@ std::map<std::string, Context> make_contexts() {
                        .targets = {{"shift", {200.0, 400.0, 600.0, 800.0}}, {"mix", around(0.75, 0.02)}},
                        .still = {"shift"},
                        .phase_rate = {{"shift", same_rate}}};
+  c["gate_delay"] = {.input = {Wave::Gate, 1.0, 480},
+                     .probe = 16000,
+                     .targets = {{"time", around(0.05, 0.005)}}};
+  c["gate_length"] = {.input = {Wave::Gate, 1.0, 480},
+                      .probe = 16000,
+                      .targets = {{"length", around(0.05, 0.005)}}};
   c["lfo"] = {.input = {Wave::Step, 1.0},
               .probe = 4096,
               .base = {{"phase_offset", 0.1}},
               .targets = {{"rate", around(5.0, 0.5)}, {"phase_offset", around(0.5, 0.02)}}};
+  c["math"] = {.input = {Wave::Noise, 0.8},
+               .targets = {{"value", around(1.0, 0.2)}},
+               .disconnected = {"b"}};
+  c["mid_side"] = {.input = {Wave::Noise, 0.8},
+                   .targets = {{"width", around(1.0, 0.1)}},
+                   .disconnected = {"b"}};
   c["mixer"] = {.input = {Wave::Noise, 0.7}};
   c["modal"] = {.input = {Wave::Burst, 256.0, 8},
                 .probe = 4096,
@@ -232,10 +299,16 @@ std::map<std::string, Context> make_contexts() {
                 .still = {"rate"},
                 .phase_rate = {{"rate", note_rate}}};
   c["noise"].draws_across_reuse = true;
+  c["one_pole"] = {.input = {Wave::Noise, 0.8},
+                   .settle = 2048,
+                   .base = {{"cutoff", 60.0}},
+                   .targets = {{"cutoff", around(65.0, 2.0)}}};
   c["operator"] = {.input = {Wave::Step, 1.0},
                    .base = {{"warp_model", 1.0}, {"warp_amount", 0.5}, {"ratio", 1.5}, {"fine", 20.0}, {"feedback", 0.3}},
                    .targets = {{"ratio", around(2.0, 0.1)}, {"fine", around(50.0, 5.0)}, {"feedback", around(0.7, 0.02)}},
                    .disconnected = {"pitch", "fm", "pm", "sync"}};
+  c["pan"] = {.input = {Wave::Noise, 0.8},
+              .targets = {{"pan", around(0.2, 0.1)}}};
   c["particles"] = {.input = {Wave::Gate, 1.0, 960},
                     .probe = 4096,
                     .targets = {{"density", around(8000.0, 200.0)},
@@ -255,16 +328,89 @@ std::map<std::string, Context> make_contexts() {
                  .targets = {{"rate", {6.0, 8.0, 10.0, 12.0}}, {"center", around(57.0, 2.0)}},
                  .still = {"rate"},
                  .phase_rate = {{"rate", same_rate}}};
+  c["quantizer"] = {.input = {Wave::Noise, 12.0},
+                    .targets = {{"transpose", {2.501, 4.501, 6.501, 8.501}}},
+                    .disconnected = {"trigger"}};
+  c["random"] = {.input = {Wave::Noise, 0.8},
+                 .draws_across_reuse = true,
+                 .base = {{"model", 3.0}, {"rate", 40.0}, {"amount", 0.8}, {"length", 8.0}, {"change", 0.5}},
+                 .targets = {{"rate", {20.0, 30.0, 40.0, 50.0}},
+                             {"amount", around(0.5, 0.05)},
+                             {"length", {2.0, 4.0, 6.0, 8.0}},
+                             {"change", around(0.5, 0.05)}},
+                 .disconnected = {"clock", "reset"}};
+  c["range"] = {.input = {Wave::Noise, 0.8},
+                .base = {{"out_low", -0.5}, {"out_high", 1.5}},
+                .targets = {{"in_low", around(-2.0, 0.2)},
+                            {"in_high", around(2.0, 0.2)},
+                            {"out_low", around(-1.5, 0.2)},
+                            {"out_high", around(2.5, 0.2)}}};
   c["reverb"] = {.input = {Wave::Noise, 0.8},
                  .settle = 8192,
                  .probe = 16384,
                  .targets = {{"decay", around(4.0, 0.2)}, {"predelay", {0.012, 0.017, 0.022, 0.027}}}};
+  c["rhythm"] = {.input = {Wave::Pulses, 1.0},
+                 .probe = 4096,
+                 .targets = {{"steps", {5.499, 7.499, 9.499, 11.499}},
+                             {"hits", {1.499, 2.499, 3.499, 4.499}},
+                             {"rotate", {1.501, 2.501, 3.501, 4.501}}},
+                 .disconnected = {"reset"}};
+  c["route"] = {.input = {Wave::Noise, 0.8},
+                .base = {{"model", 1.0}, {"select", 3.5}},
+                .targets = {{"select", {1.2, 1.4, 1.6, 1.8}}}};
+  c["segments"] = {.input = {Wave::Gate, 0.8, 6000},
+                   .probe = 16000,
+                   .base = {{"rate", 1.0}, {"velocity_amount", 0.5}},
+                   .targets = {{"rate", around(2.0, 0.2)}, {"velocity_amount", around(0.5, 0.05)}}};
+  c["select"] = {.input = {Wave::Noise, 0.8},
+                 .base = {{"model", 1.0}},
+                 .targets = {{"select", {2.5, 3.5, 4.5, 5.5}}},
+                 .disconnected = {"in2", "in4", "in6", "in8"}};
+  c["sequencer"] = {.input = {Wave::Pulses, 1.0},
+                    .probe = 4096,
+                    .base = {{"steps", 8.0}, {"gate_length", 0.5}, {"offset", 0.0}},
+                    .targets = {{"steps", {2.499, 3.499, 4.499, 5.499}},
+                                {"gate_length", {0.2458, 0.3291, 0.7542, 0.8542}},
+                                {"offset", around(10.0, 2.0)}},
+                    .disconnected = {"reset"}};
+  c["slew"] = {.input = {Wave::Gate, 1.0, 4800},
+               .probe = 16000,
+               .base = {{"rise", 0.04}, {"fall", 0.04}},
+               .targets = {{"rise", around(0.05, 0.005)}, {"fall", around(0.05, 0.005)}}};
+  c["statistics"] = {.input = {Wave::Noise, 0.8},
+                     .probe = 8192,
+                     .targets = {{"window", {0.01, 0.02, 0.03, 0.04}}}};
+  c["string"] = {.input = {Wave::Burst, 0.8, 64},
+                 .settle = 4096,
+                 .probe = 4096,
+                 .base = {{"pitch", 57.0},
+                          {"decay", 2.0},
+                          {"brightness", 30.0},
+                          {"position", 0.25},
+                          {"dispersion", 0.4},
+                          {"tension_glide", 0.4}},
+                 .targets = {{"pitch", around(57.0, 2.0)},
+                             {"decay", around(4.0, 0.3)},
+                             {"brightness", around(60.0, 4.0)},
+                             {"position", around(0.12, 0.01)},
+                             {"dispersion", around(0.7, 0.05)},
+                             {"tension_glide", around(0.85, 0.05)},
+                             {"buzz", around(0.6, 0.05)}},
+                 .still = {"bow_speed", "bow_force"}};
   c["strike"] = {.input = {Wave::Step, 0.8},
                  .probe = 2048,
                  .base = {{"model", 1.0}},
                  .targets = {{"hardness", around(50.0, 2.0)},
                              {"velocity_to_hardness", around(2.0, 0.1)},
                              {"length", {0.005, 0.006, 0.007, 0.008}}}};
+  c["table"] = {.input = {Wave::Noise, 0.8},
+                .probe = 4096,
+                .base = {{"length", 0.05}, {"position_offset", 0.25}},
+                .targets = {{"length", around(0.03, 0.005)}, {"position_offset", around(0.5, 0.05)}}};
+  c["values"] = {.targets = {{"value1", around(0.5, 0.05)},
+                             {"value2", around(0.5, 0.05)},
+                             {"value3", around(0.5, 0.05)},
+                             {"value4", around(0.5, 0.05)}}};
   c["vca"] = {.input = {Wave::Noise, 0.8}};
   c["wavetable"] = {.input = {Wave::Step, 1.0},
                     .settle = 2048,
@@ -287,6 +433,11 @@ const std::map<std::string, Context>& contexts() {
 
 Context context_for(const std::string& type, const std::string& id) {
   Context c = contexts().at(type);
+  if (type == "accumulate" && id == "high") {
+    c.input = {Wave::Step, 100.0};
+    c.base["low"] = -1.0;
+    c.base["high"] = 1.0;
+  }
   if (type == "analog_osc" && id == "fm_amount") c.disconnected.erase("fm");
   if (type == "blown" && (id == "breath" || id == "breath_noise")) {
     c.input = {Wave::Noise, 0.3};
@@ -306,7 +457,45 @@ Context context_for(const std::string& type, const std::string& id) {
     c.base["amount"] = 0.1;
     c.phase_tolerance = 2e-2;
   }
+  if (type == "clock" && id == "rate") {
+    c.step_at = 4800;
+    c.probe = 4096;
+    c.by_share = true;
+  }
+  if (type == "divider" && id == "offset") c.base["amount"] = 8.0;
   if (type == "noise" && id == "rate") c.by_share = true;
+  if (type == "random" && id == "change") {
+    c.input = {Wave::Noise, 2.0};
+    c.probe = 16384;
+    c.disconnected = {"reset"};
+    c.targets["change"] = around(0.85, 0.03);
+  }
+  if (type == "random" && id == "length") {
+    c.input = {Wave::Noise, 2.0};
+    c.probe = 4096;
+    c.disconnected = {"reset"};
+    c.base["change"] = 0.0;
+    c.targets["length"] = {2.499, 3.499, 4.499, 5.499};
+  }
+  if (type == "random" && id == "rate") {
+    c.base["model"] = 3.0;
+    c.base["length"] = 2.0;
+    c.base["change"] = 0.0;
+    c.targets["rate"] = {60.0, 70.0, 80.0, 90.0};
+    c.step_at = 1920;
+    c.settle = 49152;
+    c.probe = 16384;
+    c.by_share = true;
+    c.still = {"rate", "length", "change"};
+    c.phase_rate = {{"rate", [](double r) { return 0.5 * r; }}};
+  }
+  if (type == "string" && (id == "bow_speed" || id == "bow_force")) {
+    c.settle = 32768;
+    c.base["decay"] = 0.05;
+    c.base["bow_speed"] = -0.5;
+    c.base["bow_force"] = 0.1;
+    c.still.clear();
+  }
   if (type == "wavetable" && id == "detune") c.base["unison"] = 7.0;
   if (type == "wavetable" && id == "unison") c.deaf = {"phase"};
   return c;
@@ -376,6 +565,8 @@ Signal make_input(const Case& c) {
       case Wave::Gate: v = j < in.frames ? 1.0 : 0.0; break;
       case Wave::Step: v = 1.0; break;
       case Wave::Burst: v = j < in.frames ? noise() : 0.0; break;
+      case Wave::Pulses: v = (j % 120) < 20 ? 1.0 : 0.0; break;
+      case Wave::Sine: v = std::sin(kTwoPi * 237.13 * t); break;
     }
     x[size_t(i)] = float(in.amp * v);
   }

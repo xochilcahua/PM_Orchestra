@@ -34,8 +34,7 @@ TEST_CASE("real Open and Save round-trip canonical Patch JSON, track unsaved cha
   AppRig rig(800, 500);
   rig.app().set_file_path(fixture);
   rig.settle();
-  REQUIRE(rig.has("file/open"));
-  rig.click("file/open");
+  rig.click_file("file/open");
   CHECK(rig.app().unsaved() == false);
   CHECK(rig.ed().message().empty());
   CHECK(rig.ed().save() == fixture_canonical);
@@ -56,10 +55,11 @@ TEST_CASE("real Open and Save round-trip canonical Patch JSON, track unsaved cha
   check_px(rig.ui(), int(dot.cx()), int(dot.cy()), c.accent);
 
   const std::string save_path = dir + "/saved.json";
-  rig.click("file/path");
-  rig.type(save_path);
+  std::filesystem::remove(save_path);
+  rig.set_path_and_type(save_path);
+  rig.app().select_bay(Bay::Patch);
   CHECK(rig.app().file_path() == save_path);
-  rig.click("file/save");
+  rig.click_file("file/save");
   CHECK_FALSE(rig.app().unsaved());
   CHECK_FALSE(rig.has("topbar/unsaved"));
   CHECK(rig.ed().message().empty());
@@ -72,14 +72,14 @@ TEST_CASE("real Open and Save round-trip canonical Patch JSON, track unsaved cha
   CHECK(rig.has("topbar/unsaved"));
   rig.app().set_file_path(fixture);
   rig.settle();
-  rig.click("file/open");
+  rig.click_file("file/open");
   CHECK_FALSE(rig.has("topbar/unsaved"));
   CHECK(rig.ed().save() == fixture_canonical);
 
   const std::string missing = dir + "/does_not_exist.json";
   rig.app().set_file_path(missing);
   rig.settle();
-  rig.click("file/open");
+  rig.click_file("file/open");
   REQUIRE(rig.has("alert"));
   REQUIRE(rig.has("topbar/toast"));
   REQUIRE(rig.has("topbar/toast/icon"));
@@ -103,7 +103,7 @@ TEST_CASE("real Open and Save round-trip canonical Patch JSON, track unsaved cha
   REQUIRE_FALSE(broken_result.ok);
   rig.app().set_file_path(broken_path);
   rig.settle();
-  rig.click("file/open");
+  rig.click_file("file/open");
   REQUIRE(rig.has("alert"));
   CHECK(rig.app().state().alert.message == broken_result.error);
   CHECK(rig.ed().message() == broken_result.error);
@@ -115,7 +115,7 @@ TEST_CASE("real Open and Save round-trip canonical Patch JSON, track unsaved cha
   const std::string bad_save = dir + "/missing_dir/out.json";
   rig.app().set_file_path(bad_save);
   rig.settle();
-  rig.click("file/save");
+  rig.click_file("file/save");
   REQUIRE(rig.has("alert"));
   CHECK(rig.app().state().alert.message == "Cannot write " + bad_save);
   CHECK(rig.ed().message() == "Cannot write " + bad_save);

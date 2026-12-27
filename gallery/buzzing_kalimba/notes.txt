@@ -1,0 +1,21 @@
+0 note_on 60 0.8
+0 expr 60 pressure 0.4
+12000 note_on 67 0.8
+12000 expr 67 pressure 0.4
+21600 note_off 60 0.4
+24000 note_on 64 0.8
+24000 expr 64 pressure 0.4
+33600 note_off 67 0.4
+36000 note_on 72 0.8
+36000 expr 72 pressure 0.4
+45600 note_off 64 0.4
+48000 note_on 55 0.8
+48000 expr 55 pressure 0.4
+60000 note_on 67 0.8
+60000 expr 67 pressure 0.4
+67200 note_off 72 0.4
+72000 note_on 76 0.8
+72000 expr 76 pressure 0.4
+76800 note_off 55 0.4
+91200 note_off 67 0.4
+124800 note_off 76 0.4

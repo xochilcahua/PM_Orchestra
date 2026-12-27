@@ -2,7 +2,12 @@
 #include <controlbay/envelope.h>
 
 #include <envelope/envelope.h>
+#include <pmo/dsp/envelope_curve.h>
+#include <tad/focus.h>
+#include <tad/scroll.h>
+#include <tad/shadow.h>
 #include <tad/tokens.h>
+#include <tad/fill.h>
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -36,14 +41,11 @@ Color blend(Color fg, Color bg, float alpha) {
 }
 
 void fill_rect(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c) {
-  if (x1 > x0 && y1 > y0) dl->AddRectFilled(ImVec2(x0, y0), ImVec2(x1, y1), to_u32(c));
+  fill::rect(dl, x0, y0, x1, y1, c);
 }
 
 void fill_border(ImDrawList* dl, const Rect& r, Color c, float t) {
-  fill_rect(dl, r.x0, r.y0, r.x1, r.y0 + t, c);
-  fill_rect(dl, r.x0, r.y1 - t, r.x1, r.y1, c);
-  fill_rect(dl, r.x0, r.y0 + t, r.x0 + t, r.y1 - t, c);
-  fill_rect(dl, r.x1 - t, r.y0 + t, r.x1, r.y1 - t, c);
+  fill::outline(dl, r, c, t);
 }
 
 void dashed_line(ImDrawList* dl, float x0, float y0, float x1, float y1, Color c, float width, float dash,
@@ -345,7 +347,7 @@ double parse_envelope_time(std::string_view text) {
 double envelope_curve_value(EnvelopeCurveKind kind, double frac, double curve) {
   const float f = float(std::clamp(frac, 0.0, 1.0));
   const float c = float(kind == EnvelopeCurveKind::Attack ? curve : -curve);
-  return double(pmo::envelope::curve_shape<float>(f, c));
+  return double(pmo::dsp::curve_shape<float>(f, c));
 }
 
 float nice_envelope_span(double total_seconds) {
@@ -524,19 +526,17 @@ bool draw_envelope(const char* id, const Rect& rect, PatchEditor& editor, uint32
     refresh();
   }
 
-  bool canvas_hovered = false, canvas_focused = false, canvas_active = false, canvas_activated = false,
+  bool canvas_hovered = false, canvas_active = false, canvas_activated = false,
        canvas_deactivated = false;
   ImGui::SetCursorScreenPos(ImVec2(g.canvas.x0, g.canvas.y0));
   ImGui::InvisibleButton("##canvas", ImVec2(g.canvas.w(), g.canvas.h()), ImGuiButtonFlags_EnableNav);
   canvas_hovered = ImGui::IsItemHovered();
-  canvas_focused = ImGui::IsItemFocused();
   canvas_active = ImGui::IsItemActive();
   canvas_activated = ImGui::IsItemActivated();
   canvas_deactivated = ImGui::IsItemDeactivated();
-  (void)canvas_focused;
 
   if (canvas_hovered && state.drag == 0 && ImGui::GetIO().MouseWheel != 0.0f) {
-    const float delta = std::clamp(ImGui::GetIO().MouseWheel, -40.0f, 40.0f);
+    const float delta = std::clamp(-wheel_pixels(), -40.0f, 40.0f);
     const double raw = double(state.view_span) * std::exp(double(delta) * 0.0045);
     const double rounded = std::round(raw * 1000.0) / 1000.0;
     state.view_span = float(std::clamp(rounded, 0.25, 120.0));
@@ -578,7 +578,7 @@ bool draw_envelope(const char* id, const Rect& rect, PatchEditor& editor, uint32
       if (nk == 4) n = &g.sustain_node;
       if (nk == 5) n = &g.release_node;
       state.drag = nk;
-      record_before("EDIT ENVELOPE");
+      record_before("EDIT ADSR");
       state.locked_span = geo_span;
       state.locked_hold = g.hold_time;
       state.drag_start_x = mouse.x;
@@ -590,7 +590,7 @@ bool draw_envelope(const char* id, const Rect& rect, PatchEditor& editor, uint32
       const int ck = curve_hit();
       if (ck != 0) {
         state.drag = ck + 5;
-        record_before("BEND ENVELOPE");
+        record_before("BEND ADSR");
         state.locked_span = geo_span;
         state.locked_hold = g.hold_time;
         state.drag_start_x = mouse.x;
@@ -715,17 +715,14 @@ bool draw_envelope(const char* id, const Rect& rect, PatchEditor& editor, uint32
   pmo::gui::name_rect((std::string(id) + "/4s").c_str(), tools.four);
   pmo::gui::name_rect((std::string(id) + "/fit").c_str(), tools.fit);
 
-  fill_rect(dl, rect.x0 + float(kTokens.shadow.element_flat.dx) * s,
-            rect.y0 + float(kTokens.shadow.element_flat.dy) * s,
-            rect.x1 + float(kTokens.shadow.element_flat.dx) * s,
-            rect.y1 + float(kTokens.shadow.element_flat.dy) * s, col.shadow_offset);
+  draw_shadow(dl, rect, kTokens.shadow.element_flat, theme);
   fill_rect(dl, rect.x0, rect.y0, rect.x1, rect.y1, col.panel);
   fill_border(dl, rect, col.border, border);
   fill_rect(dl, g.header.x0, g.header.y0, g.header.x1, g.header.y1, col.module_header_bg);
 
   dl->PushClipRect(ImVec2(g.header.x0, g.header.y0), ImVec2(g.header.x1, g.header.y1), true);
   const float label_size = theme.font_size(FontSize::Label);
-  const char* title = "ENVELOPE (DADSR)";
+  const char* title = "ADSR";
   const ImVec2 title_ts = text_size(font_of(fonts.ui_bold), label_size, title);
   dl->AddText(font_of(fonts.ui_bold), label_size,
               ImVec2(g.header.x0 + 12.0f * s, g.header.cy() - title_ts.y * 0.5f), to_u32(col.module_header_text), title);
@@ -744,8 +741,8 @@ bool draw_envelope(const char* id, const Rect& rect, PatchEditor& editor, uint32
   };
   draw_tool(tools.four, "4S", four_hovered);
   draw_tool(tools.fit, "FIT", fit_hovered);
-  if (four_focused) fill_border(dl, tools.four, col.accent, 1.0f * s);
-  if (fit_focused) fill_border(dl, tools.fit, col.accent, 1.0f * s);
+  if (four_focused && focus_ring_visible()) draw_focus_ring(dl, tools.four, theme);
+  if (fit_focused && focus_ring_visible()) draw_focus_ring(dl, tools.fit, theme);
   dl->PopClipRect();
 
   pmo::gui::name_rect((std::string(id) + "/node/delay").c_str(),
@@ -887,7 +884,7 @@ bool draw_envelope(const char* id, const Rect& rect, PatchEditor& editor, uint32
       } else if ((hovered || focused) && !ImGui::GetIO().WantTextInput &&
                  (ImGui::IsKeyPressed(ImGuiKey_Backspace) || ImGui::IsKeyPressed(ImGuiKey_Delete))) {
         ImGui::NavMoveRequestCancel();
-        record_before("RESET ENVELOPE");
+        record_before("RESET ADSR");
         apply_param(kParams[i], double(params[i]->def));
       }
     }
@@ -971,7 +968,7 @@ bool draw_envelope(const char* id, const Rect& rect, PatchEditor& editor, uint32
               apply_param(kParams[i], nv);
             }
           } else {
-            state.message = "ENVELOPE TIME MUST BE 0 S TO 30 S";
+            state.message = "ADSR TIME MUST BE 0 S TO 30 S";
             if (state.on_message) state.on_message(state.message);
           }
         }

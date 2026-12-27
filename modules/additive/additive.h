@@ -36,6 +36,8 @@
 namespace pmo::additive {
 
 inline constexpr float kTwoPi = 6.283185307179586f;
+inline constexpr float kMiddleSteepness = 0.01f + 0.995f * 0.25f;
+inline constexpr float kSteepOctaves = 0.8f;
 inline constexpr int kOrganByHarmonic[12] = {0, 1, 2, 3, -1, 4, -1, 5, -1, 6, -1, 7};
 
 using pmo::dsp::all_mask;
@@ -48,7 +50,8 @@ using pmo::dsp::none_mask;
 template <class T>
 inline void spectrum_targets(T centroid, T slope, T bumps, int count, T* out) {
   const T raw_slope = slope * (T(1.0f) - T(0.6f) * bumps);
-  const T slope_p = T(0.01f) + T(1.99f) * raw_slope * raw_slope * raw_slope;
+  const T steep = T(1.0f) - T(1.0f - kMiddleSteepness) * math::exp2((T(0.5f) - raw_slope) * T(kSteepOctaves));
+  const T slope_p = math::select(raw_slope > T(0.5f), steep, T(0.01f) + T(0.995f) * raw_slope * raw_slope);
   const T bumps_p = T(16.0f) * bumps * bumps;
   const T margin = (T(1.0f) / slope_p - T(1.0f)) / (T(1.0f) + bumps_p);
   const T center = centroid * (T(float(count - 1)) + margin) - T(0.5f) * margin;
@@ -119,7 +122,7 @@ struct AdditiveInfo {
       {"bumps", "Bumps", 0.0f, 1.0f, 0.0f, Unit::Plain},
       {"harmonics", "Harmonics", 1.0f, 24.0f, 24.0f, Unit::Plain},
       {"coarse", "Coarse", -48.0f, 48.0f, 0.0f, Unit::Semitones},
-      {"fine", "Fine", -100.0f, 100.0f, 0.0f, Unit::Plain}};
+      {"fine", "Fine", -100.0f, 100.0f, 0.0f, Unit::Plain, {}, Curve::two_sided(20.0f)}};
 };
 
 template <class Io>
@@ -218,7 +221,7 @@ inline void process_additive(const Io& io, AdditiveState<std::remove_pointer_t<d
 }
 
 struct AdditiveScalar : AdditiveInfo {
-  static constexpr ModuleInfo info = {"additive", "Additive", inlets, outlets, params, "Oscillators", "24 harmonics plus 8 drawbars; Centroid, Slope, Bumps."};
+  static constexpr ModuleInfo info = {"additive", "Additive", inlets, outlets, params, "Oscillators", "24 harmonics plus 8 drawbars; Centroid, Slope, Bumps.", true};
   void prepare(const pmo::Setup& setup) { state_.prepare_state(setup.sample_rate); }
   void reset() { state_.reset_mask(true); }
   void process(const pmo::LaneIo& io) { process_additive(io, state_); }
@@ -228,7 +231,7 @@ struct AdditiveScalar : AdditiveInfo {
 };
 
 struct Additive : AdditiveInfo {
-  static constexpr ModuleInfo info = {"additive", "Additive", inlets, outlets, params, "Oscillators", "24 harmonics plus 8 drawbars; Centroid, Slope, Bumps."};
+  static constexpr ModuleInfo info = {"additive", "Additive", inlets, outlets, params, "Oscillators", "24 harmonics plus 8 drawbars; Centroid, Slope, Bumps.", true};
   void prepare(const pmo::Setup& setup) { state_.prepare_state(setup.sample_rate); }
   void reset(m4 lanes) { state_.reset_mask(lanes); }
   void process(const pmo::GroupIo& io) { process_additive(io, state_); }

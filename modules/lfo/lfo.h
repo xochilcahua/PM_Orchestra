@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
+#include <pmo/dsp/divisions.h>
 #include <pmo/dsp/lane_mask.h>
+#include <pmo/dsp/smooth_shape.h>
 #include <pmo/math.h>
 #include <pmo/module.h>
 
@@ -11,10 +13,9 @@ namespace pmo::lfo {
 
 inline constexpr float kTwoPi = 6.283185307179586f;
 inline constexpr float kPi = 3.141592653589793f;
-inline constexpr double kDivisionBeats[] = {1.0 / 12.0, 0.125, 1.0 / 6.0, 0.1875, 0.25,
-                                            1.0 / 3.0, 0.375, 0.5, 2.0 / 3.0, 0.75,
-                                            1.0, 4.0 / 3.0, 1.5, 2.0, 8.0 / 3.0,
-                                            3.0, 4.0, 6.0, 8.0, 16.0};
+using pmo::dsp::division_beats;
+using pmo::dsp::division_beats_d;
+using pmo::dsp::kDivisionBeats;
 
 using pmo::dsp::all_mask;
 using pmo::dsp::mask_and;
@@ -76,26 +77,6 @@ struct LfoState {
   }
 };
 
-inline double division_beats_d(double idx) {
-  if (!(idx >= 0.0 && idx <= 19.0)) return kDivisionBeats[19];
-  const int i = int(idx);
-  if (double(i) != idx) return kDivisionBeats[19];
-  return kDivisionBeats[size_t(i)];
-}
-
-template <class T>
-inline T division_beats(T idx) {
-  if constexpr (std::is_same_v<T, float>) {
-    return T(float(division_beats_d(double(idx))));
-  } else {
-    alignas(16) float v[4];
-    idx.store(v);
-    alignas(16) float out[4];
-    for (int l = 0; l < 4; ++l) out[l] = float(division_beats_d(double(v[l])));
-    return T::load(out);
-  }
-}
-
 struct LfoInfo {
   enum In { kReset };
   enum Param { kShape, kRate, kSync, kDivision, kPhaseOffset };
@@ -105,12 +86,10 @@ struct LfoInfo {
   static constexpr const char* shape_options[] = {"Sine", "Triangle", "Saw",
                                                   "Square", "Sample and Hold", "Smooth Random"};
   static constexpr const char* sync_options[] = {"Free", "Tempo"};
-  static constexpr const char* division_options[] = {
-      "1/32t", "1/32", "1/16t", "1/32.", "1/16", "1/8t", "1/16.", "1/8", "1/4t", "1/8.",
-      "1/4", "1/2t", "1/4.", "1/2", "1t", "1/2.", "1", "1.", "2 bars", "4 bars"};
+  static constexpr auto& division_options = pmo::dsp::kDivisionOptions;
   static constexpr ParamInfo params[] = {
       {"shape", "Shape", 0.0f, 5.0f, 0.0f, Unit::Choice, shape_options},
-      {"rate", "Rate", 0.01f, 100.0f, 1.0f, Unit::Hertz, {}, Taper::Fine},
+      {"rate", "Rate", 0.01f, 100.0f, 1.0f, Unit::Hertz, {}, Curve::logarithmic()},
       {"sync", "Sync", 0.0f, 1.0f, 0.0f, Unit::Choice, sync_options},
       {"division", "Division", 0.0f, 19.0f, 10.0f, Unit::Choice, division_options},
       {"phase_offset", "Phase Offset", 0.0f, 1.0f, 0.0f, Unit::Plain}};
@@ -212,8 +191,8 @@ inline void process_lfo(const Io& io, LfoState<std::remove_pointer_t<decltype(io
       value = math::select(m_square, math::select(phase < T(0.5f), T(1.0f), T(-1.0f)), value);
     if (mask_any(m_sh)) value = math::select(m_sh, state.rand_cur, value);
     if (mask_any(m_smooth)) {
-      const T s = T(0.5f) - T(0.5f) * math::cos(T(kPi) * phase);
-      value = math::select(m_smooth, state.rand_prev + (state.rand_next - state.rand_prev) * s, value);
+      value = math::select(m_smooth, pmo::dsp::smooth_lerp(state.rand_prev, state.rand_next, phase),
+                           value);
     }
     out[i] = value;
     phase_out[i] = phase;
@@ -237,7 +216,7 @@ inline void process_lfo(const Io& io, LfoState<std::remove_pointer_t<decltype(io
 }
 
 struct LfoScalar : LfoInfo {
-  static constexpr ModuleInfo info = {"lfo", "LFO", inlets, outlets, params, "Modulation", "Sine, triangle, saw, square, sample-and-hold, smooth random; Hz or tempo-synced."};
+  static constexpr ModuleInfo info = {"lfo", "LFO", inlets, outlets, params, "Modulation", "Sine, triangle, saw, square, sample-and-hold, smooth random; Hz or tempo-synced.", true};
   void prepare(const pmo::Setup& setup) {
     state_.sample_rate = setup.sample_rate > 0.0f ? setup.sample_rate : 48000.0f;
     state_.inv_sr = 1.0f / state_.sample_rate;
@@ -251,7 +230,7 @@ struct LfoScalar : LfoInfo {
 };
 
 struct Lfo : LfoInfo {
-  static constexpr ModuleInfo info = {"lfo", "LFO", inlets, outlets, params, "Modulation", "Sine, triangle, saw, square, sample-and-hold, smooth random; Hz or tempo-synced."};
+  static constexpr ModuleInfo info = {"lfo", "LFO", inlets, outlets, params, "Modulation", "Sine, triangle, saw, square, sample-and-hold, smooth random; Hz or tempo-synced.", true};
   void prepare(const pmo::Setup& setup) {
     state_.sample_rate = setup.sample_rate > 0.0f ? setup.sample_rate : 48000.0f;
     state_.inv_sr = 1.0f / state_.sample_rate;

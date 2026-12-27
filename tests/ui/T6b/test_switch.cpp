@@ -33,6 +33,8 @@ class EditorRig {
     bay_.set_commands(&commands_);
     modetable_.set_history(&history_);
     wavetable_.set_history(&history_);
+    modetable_.set_look({&h_.theme(), &h_.fonts()});
+    wavetable_.set_look({&h_.theme(), &h_.fonts()});
     bay_.set_on_open_editor([this](uint32_t id) { open_editor(id); });
     h_.set_root_scene([this] {
       ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));

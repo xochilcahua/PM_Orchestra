@@ -135,13 +135,14 @@ TEST_CASE("V14 window: saving over a read-only target keeps the old file and sho
   rig.h().settle();
   rig.app().set_file_path(target.string());
   rig.h().settle();
-  rig.h().click("file/save");
+  rig.click_file("file/save");
   rig.h().settle();
+  CHECK_FALSE(rig.app().file_question_open());
 
   CHECK(slurp(target) == "OLD PATCH BYTES");
   CHECK(rig.has("alert"));
   CHECK(rig.app().state().alert.visible);
-  CHECK(rig.app().state().alert.message.find("Permission denied") != std::string::npos);
+  CHECK(rig.app().state().alert.message.find("is locked") != std::string::npos);
   std::vector<std::string> names;
   for (const auto& e : fs::directory_iterator(dir)) names.push_back(e.path().filename().string());
   CHECK(names == std::vector<std::string>{"patch.json"});
@@ -187,24 +188,15 @@ TEST_CASE("V14 window: settings save on change and commit a drag once") {
   loaded = load_user_settings();
   REQUIRE(loaded.loaded);
   CHECK(loaded.settings.accent_dark == "#6C3B8E");
+  rig.h().tap(ImGuiKey_Escape);
+  REQUIRE_FALSE(rig.has("settings/app/accent/picker"));
 
-  scroll_to(rig, "settings/app/ui_scale/track");
-  const Rect track = rig.rect("settings/app/ui_scale/track");
-  const float y = track.cy();
-  const float x0 = track.x0 + track.w() * 0.25f;
-  const float x1 = track.x0 + track.w() * 0.75f;
+  scroll_to(rig, "settings/app/ui_scale");
   const int before_scale = loaded.settings.ui_scale;
-  rig.h().move(x0, y);
-  rig.h().ui().mouse_button(0, true);
-  rig.h().ui().step();
-  for (int i = 1; i <= 4; ++i) {
-    rig.h().ui().mouse_move(x0 + (x1 - x0) * float(i) / 4.0f, y);
-    rig.h().ui().step();
-    AppSettingsLoad mid = load_user_settings();
-    REQUIRE(mid.loaded);
-    CHECK(mid.settings.ui_scale == before_scale);
-  }
-  rig.h().ui().mouse_button(0, false);
+  rig.h().click("settings/app/ui_scale");
+  REQUIRE(rig.has("settings/app/ui_scale/option/5"));
+  CHECK(load_user_settings().settings.ui_scale == before_scale);
+  rig.h().click("settings/app/ui_scale/option/5");
   rig.h().settle();
   loaded = load_user_settings();
   REQUIRE(loaded.loaded);
@@ -249,8 +241,10 @@ TEST_CASE("V14 window: two plugin instances write the same settings file without
 
   a.h().click("settings/app/mode/seg/1");
   a.h().settle();
-  scroll_to(b, "settings/app/ui_scale/value");
-  b.h().click("settings/app/ui_scale/value");
+  scroll_to(b, "settings/app/ui_scale");
+  b.h().click("settings/app/ui_scale");
+  b.h().tap(ImGuiKey_End);
+  b.h().tap(ImGuiKey_Enter);
   b.h().type("150");
   b.h().tap(ImGuiKey_Enter);
   b.h().settle();

@@ -1,12 +1,93 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "notes.h"
 
+#include <pmo/math.h>
+
 #include <algorithm>
 #include <cmath>
 
 namespace pmo {
 
-Notes::Notes(Mode mode, Priority priority) : mode_(mode), priority_(priority) {}
+namespace {
+
+int round_half_up_clamped_127(float value) {
+  const float clamped = value < 0.0f ? 0.0f : value > 127.0f ? 127.0f : value;
+  const float fl = math::floor(clamped);
+  const int rounded = int((clamped - fl) >= 0.5f ? fl + 1.0f : fl);
+  return std::clamp(rounded, 0, 127);
+}
+
+}
+
+bool Notes::CcState::is_touched(int channel, int cc) const {
+  return (touched[size_t(channel)][size_t(cc >> 3)] & uint8_t(1u << (cc & 7))) != 0u;
+}
+
+void Notes::CcState::set_touched(int channel, int cc, bool on) {
+  uint8_t& byte = touched[size_t(channel)][size_t(cc >> 3)];
+  const uint8_t bit = uint8_t(1u << (cc & 7));
+  if (on)
+    byte = uint8_t(byte | bit);
+  else
+    byte = uint8_t(byte & ~bit);
+}
+
+void Notes::CcState::reset() {
+  for (auto& row : table) {
+    row.fill(0);
+    row[11] = 127;
+  }
+  for (auto& row : touched) row.fill(0);
+  last_channel.fill(-1);
+  last_14bit_channel.fill(-1);
+}
+
+void Notes::CcState::apply(int channel, int cc, int raw) {
+  if (channel < 0 || channel >= 16 || cc < 0 || cc > 127) return;
+  const size_t ch = size_t(channel);
+  if (cc == 121) {
+    for (int i = 0; i < 120; ++i) {
+      table[ch][size_t(i)] = i == 11 ? uint8_t(127) : uint8_t(0);
+      set_touched(channel, i, false);
+    }
+    return;
+  }
+  if (cc >= 120) return;
+  const uint8_t clamped = uint8_t(std::clamp(raw, 0, 127));
+  table[ch][size_t(cc)] = clamped;
+  set_touched(channel, cc, true);
+  last_channel[size_t(cc)] = int8_t(channel);
+  if (cc < 32) {
+    table[ch][size_t(cc + 32)] = 0;
+    set_touched(channel, cc + 32, false);
+    last_14bit_channel[size_t(cc)] = int8_t(channel);
+  } else if (cc < 64) {
+    last_14bit_channel[size_t(cc - 32)] = int8_t(channel);
+  }
+}
+
+float Notes::CcState::value(int channel_choice, int cc, bool fourteen_bit) const {
+  if (cc < 0 || cc > 127) return 0.0f;
+  int ch = -1;
+  if (channel_choice == 0) {
+    ch = (fourteen_bit && cc < 32) ? int(last_14bit_channel[size_t(cc)])
+                                   : int(last_channel[size_t(cc)]);
+    if (ch < 0 || ch >= 16) return cc == 11 ? 1.0f : 0.0f;
+  } else if (channel_choice >= 1 && channel_choice <= 16) {
+    ch = channel_choice - 1;
+  } else {
+    return 0.0f;
+  }
+  if (fourteen_bit && cc < 32) {
+    if (cc == 11 && !is_touched(ch, 11) && !is_touched(ch, 43)) return 1.0f;
+    const int msb = int(table[size_t(ch)][size_t(cc)]);
+    const int lsb = int(table[size_t(ch)][size_t(cc + 32)]);
+    return float(msb * 128 + lsb) / 16383.0f;
+  }
+  return float(table[size_t(ch)][size_t(cc)]) / 127.0f;
+}
+
+Notes::Notes(Mode mode, Priority priority) : mode_(mode), priority_(priority) { cc_state_.reset(); }
 
 bool Notes::matches(const Note& note, int port, int channel, int key, int id) const {
   if (port != -1 && note.port != port) return false;
@@ -391,7 +472,7 @@ void Notes::expression(int port, int channel, int key, int id, int which, float 
 }
 
 void Notes::controller(int port, int channel, int key, int id, int which, float value,
-                       float semitones) {
+                       float semitones, bool update_cc) {
   if (!std::isfinite(value)) return;
   if (which == 0) {
     value = std::clamp(value, -1.0f, 1.0f);
@@ -408,8 +489,12 @@ void Notes::controller(int port, int channel, int key, int id, int which, float 
       cc.bend_semitones = semitones;
     } else if (which == 1) {
       cc.mod_wheel = value;
+      if (port == 0 && update_cc)
+        cc_state_.apply(channel, 1, round_half_up_clamped_127(value * 127.0f));
     } else {
       cc.expression = value;
+      if (port == 0 && update_cc)
+        cc_state_.apply(channel, 11, round_half_up_clamped_127(value * 127.0f));
     }
   }
   for (size_t i = 0; i < count_; ++i) {
@@ -431,12 +516,25 @@ void Notes::pitch_bend(int port, int channel, int key, int id, float normalized,
   controller(port, channel, key, id, 0, normalized, semitones);
 }
 
-void Notes::mod_wheel(int port, int channel, int key, int id, float value) {
-  controller(port, channel, key, id, 1, value, 0.0f);
+void Notes::mod_wheel(int port, int channel, int key, int id, float value, bool update_cc) {
+  controller(port, channel, key, id, 1, value, 0.0f, update_cc);
 }
 
-void Notes::expression_pedal(int port, int channel, int key, int id, float value) {
-  controller(port, channel, key, id, 2, value, 0.0f);
+void Notes::expression_pedal(int port, int channel, int key, int id, float value, bool update_cc) {
+  controller(port, channel, key, id, 2, value, 0.0f, update_cc);
+}
+
+void Notes::control_change(int channel, int cc, float value) {
+  if (!std::isfinite(value)) return;
+  cc_state_.apply(channel, cc, round_half_up_clamped_127(value));
+}
+
+void Notes::control_change_raw(int channel, int cc, int raw) {
+  cc_state_.apply(channel, cc, raw);
+}
+
+float Notes::cc_value(int channel_choice, int cc, bool fourteen_bit) const {
+  return cc_state_.value(channel_choice, cc, fourteen_bit);
 }
 
 void Notes::reset_controllers(int port, int channel, int key, int id) {
@@ -448,6 +546,7 @@ void Notes::reset_controllers(int port, int channel, int key, int id) {
 void Notes::reset_channel_controllers() {
   for (auto& row : controllers_)
     for (ChannelController& cc : row) cc = ChannelController{};
+  cc_state_.reset();
 }
 
 bool Notes::pedal_down(int port, int channel) const {
@@ -646,20 +745,21 @@ void Notes::set_mode(Mode mode) { configure(mode, priority_); }
 
 void Notes::set_priority(Priority priority) { configure(mode_, priority); }
 
-bool Notes::voice_ended(uint32_t token) {
+bool Notes::voice_ended(uint32_t token, bool restart_mono) {
   const size_t index = find_index(token);
   if (index >= count_) return false;
   if (sounding_token_ == token) {
     finish_note(index, false);
-    if (mode_ != Mode::Poly) {
-      const uint32_t old = sounding_token_;
-      (void)old;
-      reconcile_mono(0, false);
-    }
+    if (restart_mono && mode_ != Mode::Poly) reconcile_mono(0, false);
     return true;
   }
   finish_note(index, false);
   return true;
+}
+
+void Notes::reconcile_pending_mono() {
+  if (mode_ == Mode::Poly || sounding_token_ != 0) return;
+  reconcile_mono(0, false);
 }
 
 bool Notes::voice_stolen(uint32_t token) {

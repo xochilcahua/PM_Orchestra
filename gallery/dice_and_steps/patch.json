@@ -1,0 +1,477 @@
+{
+  "format": 1,
+  "name": "Dice and Steps",
+  "author": "PM Orchestra",
+  "tags": [
+    "generative",
+    "pluck",
+    "sequence",
+    "modular"
+  ],
+  "notes": "Hold a key to run the clock: Edge turns the square LFO into pulses, Chance keeps about two thirds of hits while misses reset the Logic toggle to vary Comb decay, Accumulate steps Select through four chord notes in Values, Function shapes the LFO phase into a sine sweep for Strike hardness, and Comb rings each pluck.",
+  "settings": {
+    "polyphony": 1,
+    "mono": true,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 11,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        432
+      ]
+    },
+    {
+      "id": 2,
+      "type": "lfo",
+      "label": "Clock",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 4,
+        "shape": 3,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 3,
+      "type": "edge",
+      "label": "Clock Edge",
+      "params": {
+        "amount": 0.01,
+        "threshold": 0
+      },
+      "pos": [
+        368,
+        48
+      ]
+    },
+    {
+      "id": 4,
+      "type": "chance",
+      "label": "Coin Flip",
+      "params": {
+        "chance": 0.65
+      },
+      "pos": [
+        664,
+        48
+      ]
+    },
+    {
+      "id": 5,
+      "type": "logic",
+      "label": "Octave",
+      "params": {
+        "model": 3
+      },
+      "pos": [
+        912,
+        48
+      ]
+    },
+    {
+      "id": 6,
+      "type": "accumulate",
+      "label": "Steps",
+      "params": {
+        "high": 3.5,
+        "limit": 1,
+        "low": -0.5,
+        "model": 0
+      },
+      "pos": [
+        368,
+        432
+      ]
+    },
+    {
+      "id": 7,
+      "type": "values",
+      "label": "Chord",
+      "params": {
+        "value1": 50,
+        "value2": 57,
+        "value3": 60,
+        "value4": 64
+      },
+      "pos": [
+        48,
+        672
+      ]
+    },
+    {
+      "id": 8,
+      "type": "select",
+      "label": "Notes",
+      "params": {
+        "model": 0,
+        "select": 1
+      },
+      "pos": [
+        664,
+        576
+      ]
+    },
+    {
+      "id": 9,
+      "type": "function",
+      "label": "Sine",
+      "params": {
+        "model": 4
+      },
+      "pos": [
+        368,
+        264
+      ]
+    },
+    {
+      "id": 10,
+      "type": "strike",
+      "label": "Pluck",
+      "params": {
+        "hardness": 84,
+        "length": 0.01,
+        "level": 0.7,
+        "model": 0,
+        "velocity_to_hardness": 0
+      },
+      "pos": [
+        912,
+        240
+      ]
+    },
+    {
+      "id": 11,
+      "type": "comb",
+      "label": "String",
+      "params": {
+        "feedback": 0.96,
+        "model": 1,
+        "pitch": 0
+      },
+      "pos": [
+        1232,
+        240
+      ]
+    },
+    {
+      "id": 12,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 4
+      },
+      "pos": [
+        1504,
+        240
+      ]
+    },
+    {
+      "id": 13,
+      "type": "audio_out",
+      "params": {
+        "gain": -6
+      },
+      "pos": [
+        1740,
+        240
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "phase"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "rise"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "other"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "b"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "param": "hardness"
+      },
+      "amount": 18
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1.5
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out1"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in1"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out2"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in2"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out3"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in3"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out4"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in4"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "param": "select"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "param": "feedback"
+      },
+      "amount": -0.08
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in"
+      },
+      "amount": 4
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "left"
+      },
+      "amount": 6.5
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 4,
+        "param": "chance"
+      },
+      "amount": 0.3
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "rate",
+      "label": "Clock Rate",
+      "slot": 0,
+      "group": "Rhythm"
+    },
+    {
+      "module": 4,
+      "param": "chance",
+      "label": "Hit Chance",
+      "slot": 1,
+      "group": "Rhythm"
+    },
+    {
+      "module": 10,
+      "param": "hardness",
+      "label": "Hardness",
+      "slot": 2,
+      "group": "Strike"
+    },
+    {
+      "module": 11,
+      "param": "feedback",
+      "label": "Decay",
+      "slot": 3,
+      "group": "String"
+    },
+    {
+      "module": 13,
+      "param": "gain",
+      "label": "Master",
+      "slot": 4,
+      "group": "Output"
+    }
+  ]
+}

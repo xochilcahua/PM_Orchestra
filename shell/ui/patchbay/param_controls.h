@@ -66,7 +66,6 @@ struct ParamControlRequest {
   double* display_value = nullptr;
   bool disabled = false;
   bool modulated = false;
-  bool exposed = false;
   bool selected = false;
   bool show_label = true;
   float width = 200.0f;
@@ -86,6 +85,7 @@ struct ParamControlResult {
   bool dropdown_open = false;
   bool focused = false;
   bool hovered = false;
+  Rect modulation_mark{};
 };
 
 ParamControlResult draw_param_control(const ParamControlRequest& request, ParamControlState& state);

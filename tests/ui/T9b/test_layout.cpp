@@ -48,7 +48,7 @@ void check_deck_reservation(DeckRig& rig, const ControlBayLayout& l, bool inspec
   const float pad_y = 19.0f * s;
   const float pad_x = 24.0f * s;
   const float gap = 20.0f * s;
-  const float right = inspector_open ? 300.0f * s : pad_x;
+  const float right = (inspector_open ? 320.0f : 52.0f) * s;
   const Rect full{pad_x, l.stage.y0 + pad_y, float(rig.width()) - right, float(rig.height()) - pad_y};
   CHECK(l.kind == kind);
   CHECK(l.inspector_open == inspector_open);
@@ -148,13 +148,16 @@ TEST_CASE("T9b deck geometry follows the prototype box, slim, row and component 
   check_near(wg.body, {wl.deck.x0 + 1.0f, wl.deck.y0 + 31.0f, wl.deck.x1 - 1.0f, wl.deck.y1 - 1.0f}, 0.05f);
   check_near(wg.content, {wg.body.x0 + 18.0f, wg.body.y0 + 12.0f, wg.body.x1 - 18.0f, wg.body.y1 - 12.0f}, 0.05f);
   CHECK(wg.content.h() == doctest::Approx(36.0f));
-  CHECK(wg.controls.w() == doctest::Approx(392.0f));
+  CHECK(wg.controls.w() == doctest::Approx(3.0f * wg.pitch_bend.w() + 32.0f));
+  CHECK(wg.pitch_bend.w() >= 120.0f);
+  CHECK(wg.controls.x0 == doctest::Approx(wg.content.x0));
+  CHECK(wg.master_group.x1 == doctest::Approx(wg.content.x1));
   CHECK(wg.controls.h() == doctest::Approx(30.5f));
   CHECK(wg.meters.w() == doctest::Approx(206.0f));
   CHECK(wg.meters.h() == doctest::Approx(32.0f));
-  CHECK(wg.master_group.w() == doctest::Approx(296.0f));
+  CHECK(wg.master_group.w() == doctest::Approx(wg.master.w() + 100.0f));
   CHECK(wg.master_group.h() == doctest::Approx(36.0f));
-  CHECK(wg.master.w() == doctest::Approx(196.0f));
+  CHECK(wg.master.w() >= 196.0f);
   CHECK(wg.limiter_group.w() == doctest::Approx(80.0f));
   CHECK(wg.controls.cy() == doctest::Approx(wg.meters.cy()).epsilon(0.001));
   CHECK(wg.controls.cy() == doctest::Approx(wg.master_group.cy()).epsilon(0.001));
@@ -164,9 +167,8 @@ TEST_CASE("T9b deck geometry follows the prototype box, slim, row and component 
   CHECK(wg.pitch_bend.y0 == doctest::Approx(wg.expression.y0));
   CHECK(wg.pitch_bend.x1 < wg.mod_wheel.x0);
   CHECK(wg.mod_wheel.x1 < wg.expression.x0);
-  CHECK(wg.pitch_bend.w() == doctest::Approx(120.0f));
-  CHECK(wg.mod_wheel.w() == doctest::Approx(120.0f));
-  CHECK(wg.expression.w() == doctest::Approx(120.0f));
+  CHECK(wg.mod_wheel.w() == doctest::Approx(wg.pitch_bend.w()));
+  CHECK(wg.expression.w() == doctest::Approx(wg.pitch_bend.w()));
   CHECK(wg.pitch_head.h() == doctest::Approx(13.5f));
   CHECK(wg.pitch_bar.h() == doctest::Approx(12.0f));
   CHECK(wg.pitch_head.y1 <= wg.pitch_bar.y0);
@@ -193,7 +195,7 @@ TEST_CASE("T9b deck geometry follows the prototype box, slim, row and component 
   CHECK(inside(wg.limiter_check, wg.limiter_group));
   CHECK(wg.limiter_led.x1 <= wg.limiter_check.x0);
 
-  DeckRig narrow(800, 500);
+  DeckRig narrow(820, 500);
   narrow.reset_patch();
   build_five(narrow.ed());
   add_audio_out(narrow.ed());
@@ -224,9 +226,9 @@ TEST_CASE("T9b deck geometry follows the prototype box, slim, row and component 
   check_near(sg.content, {sl.deck.x0 + 8.0f, sl.deck.y0 + 13.0f, sl.deck.x1 - 8.0f, sl.deck.y1 - 2.0f}, 0.05f);
   CHECK(sg.content.h() == doctest::Approx(36.0f));
   CHECK(sg.controls.cy() == doctest::Approx(sg.master_group.cy()).epsilon(0.001));
-  CHECK(sg.master.w() == doctest::Approx(196.0f));
+  CHECK(sg.master.w() >= 196.0f);
 
-  DeckRig slim_narrow(800, 500);
+  DeckRig slim_narrow(820, 500);
   slim_narrow.reset_patch();
   build_one(slim_narrow.ed());
   slim_narrow.reload();

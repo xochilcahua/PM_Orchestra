@@ -1,0 +1,1 @@
+One held key plays a full drum groove in time with the host. A single LFO reads three Wavetables that hold the patterns for a kick, a snare and a shaker of loose grains.

@@ -31,6 +31,13 @@ struct InspectorShellResult {
 Rect inspector_shell_rect(const Rect& workspace, bool open, InspectorBehavior behavior, float scale = 1.0f);
 Rect inspector_stage_rect(const Rect& workspace, bool open, InspectorBehavior behavior, float scale = 1.0f);
 Rect inspector_handle_rect(const Rect& workspace, bool open, InspectorBehavior behavior, float scale = 1.0f);
+Rect uncovered_stage_rect(const Rect& workspace, bool open, InspectorBehavior behavior, float scale = 1.0f);
+Rect inspector_panel_window_rect(const Rect& workspace, bool open, InspectorBehavior behavior, float scale = 1.0f);
+Rect inspector_handle_window_rect(const Rect& workspace, bool open, InspectorBehavior behavior, float scale = 1.0f);
+void draw_inspector_panel(const char* id, const Rect& workspace, const InspectorShellState& state, const Theme& theme,
+                          const InspectorContent& content = {});
+InspectorShellResult draw_inspector_handle(const char* id, const Rect& workspace, InspectorShellState& state,
+                                           const Theme& theme, const FontSet& fonts);
 InspectorShellResult draw_inspector_shell(const char* id, const Rect& workspace, InspectorShellState& state,
                                           const Theme& theme, const FontSet& fonts,
                                           const InspectorContent& content = {});

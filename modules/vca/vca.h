@@ -12,7 +12,7 @@ struct VcaInfo {
   enum Out { kOut };
   static constexpr PortInfo inlets[] = {{"in", "In"}};
   static constexpr PortInfo outlets[] = {{"out", "Out"}};
-  static constexpr ParamInfo params[] = {{"gain", "Gain", -1.0f, 1.0f, 0.0f, Unit::Plain}};
+  static constexpr ParamInfo params[] = {{"gain", "Gain", -1.0f, 1.0f, 0.0f, Unit::Plain, {}, Curve::two_sided(0.3f)}};
 };
 
 template <class Io>

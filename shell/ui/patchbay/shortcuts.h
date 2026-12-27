@@ -3,6 +3,7 @@
 #include <patchbay/commands.h>
 #include <patchbay/history.h>
 #include <patchbay/patchbay.h>
+#include <tad/shortcut_keys.h>
 
 #include <cstddef>
 #include <cstdint>
@@ -17,6 +18,7 @@ enum class PatchShortcutAction {
   Undo,
   Redo,
   Copy,
+  Cut,
   Paste,
   OpenEditor,
   CloseEditor,
@@ -38,15 +40,15 @@ enum class PatchShortcutAction {
 
 struct PatchShortcutInput {
   bool text_input = false;
-  bool ctrl = false;
+  ShortcutKeys keys = ShortcutKeys::ControlOnly;
+  bool control = false;
   bool shift = false;
   bool alt = false;
-  bool super = false;
+  bool command = false;
   bool patch_bay_active = true;
   bool editor_open = false;
   bool modal_open = false;
   bool menu_open = false;
-  bool preset_enabled = false;
   bool has_selection = false;
   bool selected_cable = false;
   bool has_clipboard = false;
@@ -70,8 +72,9 @@ struct PatchShortcutContext {
   PatchHistory* history = nullptr;
   PatchCommands* commands = nullptr;
   PatchBay* bay = nullptr;
+  std::function<bool()> stop_note_keys;
+  ShortcutKeys keys = ShortcutKeys::ControlOnly;
   bool patch_bay_active = true;
-  bool preset_enabled = false;
   int current_bay = 1;
   std::function<bool()> editor_open;
   std::function<void()> close_editor;

@@ -27,6 +27,19 @@ class Notes {
   static constexpr size_t kMaxNotes = 2049;
   static constexpr size_t kMaxActions = kMaxNotes * 2 + 8;
 
+  struct CcState {
+    std::array<std::array<uint8_t, 128>, 16> table{};
+    std::array<std::array<uint8_t, 16>, 16> touched{};
+    std::array<int8_t, 128> last_channel{};
+    std::array<int8_t, 32> last_14bit_channel{};
+
+    void reset();
+    void apply(int channel, int cc, int raw);
+    float value(int channel_choice, int cc, bool fourteen_bit) const;
+    bool is_touched(int channel, int cc) const;
+    void set_touched(int channel, int cc, bool on);
+  };
+
   struct Sound {
     float pitch = 0.0f;
     float velocity = 0.0f;
@@ -74,22 +87,30 @@ class Notes {
   void choke(int port, int channel, int key, int id);
   void expression(int port, int channel, int key, int id, int which, float value);
   void pitch_bend(int port, int channel, int key, int id, float normalized, float semitones);
-  void mod_wheel(int port, int channel, int key, int id, float value);
-  void expression_pedal(int port, int channel, int key, int id, float value);
+  void mod_wheel(int port, int channel, int key, int id, float value, bool update_cc = true);
+  void expression_pedal(int port, int channel, int key, int id, float value, bool update_cc = true);
+  void control_change(int channel, int cc, float value);
+  void control_change_raw(int channel, int cc, int raw);
+  float cc_value(int channel_choice, int cc, bool fourteen_bit) const;
+  const CcState& cc_state() const { return cc_state_; }
   void reset_controllers(int port, int channel, int key, int id);
   void sustain(int port, int channel, bool on);
   void sustain(int channel, bool on) { sustain(0, channel, on); }
   void configure(Mode mode, Priority priority, int max_polyphony = 0);
   void set_mode(Mode mode);
   void set_priority(Priority priority);
-  bool voice_ended(uint32_t token);
+  bool voice_ended(uint32_t token, bool restart_mono = true);
+  void reconcile_pending_mono();
   bool voice_stolen(uint32_t token);
 
   void reset();
   void end_all();
   bool has_orphans() const { return orphans_; }
   void copy_sustain_from(const Notes& other) { sustain_ = other.sustain_; }
-  void copy_controllers_from(const Notes& other) { controllers_ = other.controllers_; }
+  void copy_controllers_from(const Notes& other) {
+    controllers_ = other.controllers_;
+    cc_state_ = other.cc_state_;
+  }
   size_t flush_orphans();
 
   bool next_action(Action& out);
@@ -121,7 +142,8 @@ class Notes {
 
   bool matches(const Note& note, int port, int channel, int key, int id) const;
   void emit(ActionKind kind, const Note& note, uint8_t which = 0);
-  void controller(int port, int channel, int key, int id, int which, float value, float semitones);
+  void controller(int port, int channel, int key, int id, int which, float value, float semitones,
+                  bool update_cc = true);
   void reset_channel_controllers();
   uint32_t next_token();
   size_t find_index(uint32_t token) const;
@@ -146,6 +168,7 @@ class Notes {
   uint32_t sounding_token_ = 0;
   std::array<std::array<bool, 16>, 16> sustain_{};
   std::array<std::array<ChannelController, 16>, 16> controllers_{};
+  CcState cc_state_{};
   size_t action_count_ = 0;
   size_t action_read_ = 0;
   size_t tombstones_ = 0;
