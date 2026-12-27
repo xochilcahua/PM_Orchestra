@@ -142,7 +142,7 @@ std::vector<uint8_t> make_wav16(int frames, int frame_length) {
 }
 
 int16_t oracle_pcm16(float value) {
-  const long q = std::lroundf(value * 32768.0f);
+  const long q = std::lround(value * 32768.0f);
   return int16_t(std::max(-32768L, std::min(32767L, q)));
 }
 

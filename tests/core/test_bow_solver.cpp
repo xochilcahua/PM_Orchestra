@@ -20,7 +20,7 @@ constexpr double kRootLimit = 1.0e-7;
 constexpr int kStressCases = 1000000;
 
 long double friction_phi_ld(long double u) {
-  const long double abs_u = std::fabsl(u);
+  const long double abs_u = std::abs(u);
   const long double e = static_cast<long double>(kRegEpsilon);
   const long double s = std::sqrt(u * u + e * e);
   return (u / s) * (0.5L + 0.5L / (1.0L + abs_u / 0.15L));
