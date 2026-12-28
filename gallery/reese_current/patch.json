@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Reese Current",
+  "name": "Growl Buzz Bass",
   "author": "PM Orchestra",
   "tags": [
     "bass",
@@ -190,7 +190,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 1
+        "max_tail": 30
       },
       "pos": [
         1128,
@@ -493,59 +493,45 @@
   ],
   "exposed": [
     {
-      "module": 3,
-      "param": "rate",
-      "label": "Current",
-      "slot": 0,
-      "group": "Notch"
-    },
-    {
       "module": 8,
       "param": "cutoff",
       "label": "Notch",
-      "slot": 1,
+      "slot": 0,
       "group": "Notch"
     },
     {
       "module": 9,
       "param": "cutoff",
       "label": "Cutoff",
-      "slot": 2,
+      "slot": 1,
       "group": "Tone"
     },
     {
       "module": 9,
       "param": "drive",
       "label": "Drive",
-      "slot": 3,
+      "slot": 2,
       "group": "Tone"
     },
     {
       "module": 4,
       "param": "fine",
       "label": "Detune",
-      "slot": 4,
+      "slot": 3,
       "group": "Saws"
     },
     {
       "module": 7,
       "param": "level3",
       "label": "Sub",
-      "slot": 5,
+      "slot": 4,
       "group": "Saws"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 6,
-      "group": "ADSR"
     },
     {
       "module": 13,
       "param": "mix",
       "label": "Chorus Mix",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

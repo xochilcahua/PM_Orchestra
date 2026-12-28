@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Struck Bell",
+  "name": "Deep Tubular Bell",
   "author": "PM Orchestra",
   "tags": [
     "mallets",
@@ -152,7 +152,7 @@
       "id": 8,
       "type": "voice_mix",
       "params": {
-        "max_tail": 4
+        "max_tail": 30
       },
       "pos": [
         1248,
@@ -429,24 +429,17 @@
       "group": "Exciter"
     },
     {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 5,
-      "group": "Envelope"
-    },
-    {
       "module": 9,
       "param": "high_gain",
       "label": "High Gain",
-      "slot": 6,
+      "slot": 5,
       "group": "Tone"
     },
     {
       "module": 10,
       "param": "gain",
       "label": "Master",
-      "slot": 7,
+      "slot": 6,
       "group": "Output"
     }
   ]

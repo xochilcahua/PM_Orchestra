@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Talking Pump",
+  "name": "Talking Wah Filter",
   "author": "PM Orchestra",
   "tags": [
     "effects",
@@ -486,59 +486,45 @@
   ],
   "exposed": [
     {
-      "module": 2,
-      "param": "division",
-      "label": "Word Speed",
-      "slot": 0,
-      "group": "Voice"
-    },
-    {
       "module": 6,
       "param": "cutoff",
       "label": "Throat",
-      "slot": 1,
+      "slot": 0,
       "group": "Voice"
     },
     {
       "module": 7,
       "param": "cutoff",
       "label": "Mouth",
-      "slot": 2,
+      "slot": 1,
       "group": "Voice"
     },
     {
       "module": 5,
       "param": "drive",
       "label": "Grit",
-      "slot": 3,
+      "slot": 2,
       "group": "Voice"
     },
     {
       "module": 10,
       "param": "gain",
       "label": "Pump Level",
-      "slot": 4,
-      "group": "Pump"
-    },
-    {
-      "module": 9,
-      "param": "division",
-      "label": "Beat",
-      "slot": 5,
+      "slot": 3,
       "group": "Pump"
     },
     {
       "module": 8,
       "param": "level3",
       "label": "Dry",
-      "slot": 6,
+      "slot": 4,
       "group": "Mix"
     },
     {
       "module": 13,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 5,
       "group": "Mix"
     }
   ]

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Shaker Roll",
+  "name": "Chatter Noise Gate",
   "author": "PM Orchestra",
   "tags": [
     "drums",
@@ -411,38 +411,24 @@
       "group": "Shaker"
     },
     {
-      "module": 2,
-      "param": "division",
-      "label": "Speed",
-      "slot": 3,
-      "group": "Rhythm"
-    },
-    {
       "module": 4,
       "param": "gain",
       "label": "Force",
-      "slot": 4,
-      "group": "Rhythm"
-    },
-    {
-      "module": 7,
-      "param": "release",
-      "label": "Release",
-      "slot": 5,
+      "slot": 3,
       "group": "Rhythm"
     },
     {
       "module": 6,
       "param": "pitch",
       "label": "Size",
-      "slot": 6,
+      "slot": 4,
       "group": "Shaker"
     },
     {
       "module": 10,
       "param": "mix",
       "label": "Reverb",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

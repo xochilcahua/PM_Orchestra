@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "FM Electric Keys",
+  "name": "Reedy Synth Organ",
   "author": "PM Orchestra",
   "tags": [
     "keys",
@@ -137,7 +137,7 @@
       "id": 7,
       "type": "voice_mix",
       "params": {
-        "max_tail": 2
+        "max_tail": 30
       },
       "pos": [
         1128,
@@ -479,38 +479,17 @@
       "group": "FM"
     },
     {
-      "module": 2,
-      "param": "attack",
-      "label": "Attack",
-      "slot": 3,
-      "group": "Envelope"
-    },
-    {
-      "module": 2,
-      "param": "decay",
-      "label": "Decay",
-      "slot": 4,
-      "group": "Envelope"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 5,
-      "group": "Envelope"
-    },
-    {
       "module": 8,
       "param": "mix",
       "label": "Chorus Mix",
-      "slot": 6,
+      "slot": 3,
       "group": "Space"
     },
     {
       "module": 10,
       "param": "gain",
       "label": "Master",
-      "slot": 7,
+      "slot": 4,
       "group": "Output"
     }
   ]

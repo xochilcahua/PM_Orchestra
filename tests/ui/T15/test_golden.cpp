@@ -49,6 +49,7 @@ TEST_CASE("Preset Bay in the smallest window") {
     p.rig.wheel(300.0f, 300.0f, -2.0f);
     p.rig.settle();
   }
+  p.shows("file/broken.json");
   p.rig.click("preset/card/file/broken.json");
   p.rig.settle();
   check(p, "small_light");

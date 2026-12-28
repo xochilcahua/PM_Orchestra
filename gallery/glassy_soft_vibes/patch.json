@@ -1,0 +1,728 @@
+{
+  "format": 1,
+  "name": "Glassy Soft Vibes",
+  "author": "PM Orchestra",
+  "tags": [
+    "mallets",
+    "bell",
+    "physical-modeling",
+    "inharmonic"
+  ],
+  "notes": "A cast bronze bell with hum, prime, minor third, fifth, nominal, and beating doublets excited by a mallet and metallic clapper click. Turn Clapper down for a felt strike or raise Ring for a cathedral toll.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 13,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 0.001,
+        "attack_curve": 0,
+        "decay": 0,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.6,
+        "release_curve": 0,
+        "sustain": 1,
+        "velocity_amount": 0.15
+      },
+      "pos": [
+        48,
+        288
+      ]
+    },
+    {
+      "id": 3,
+      "type": "strike",
+      "label": "Clapper",
+      "params": {
+        "hardness": 82,
+        "length": 0.008,
+        "level": 1.8,
+        "model": 0,
+        "velocity_to_hardness": 1.2
+      },
+      "pos": [
+        48,
+        768
+      ]
+    },
+    {
+      "id": 13,
+      "type": "strike",
+      "label": "Strike Noise",
+      "params": {
+        "hardness": 94,
+        "length": 0.007,
+        "level": 0.55,
+        "model": 2,
+        "velocity_to_hardness": 0.8
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 14,
+      "type": "mixer",
+      "label": "Exciter Mix",
+      "params": {
+        "level1": 0,
+        "level2": -14,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        408,
+        408
+      ]
+    },
+    {
+      "id": 4,
+      "type": "modal",
+      "label": "Bronze Bell",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.35,
+        "decay": 4.2,
+        "modes": 11,
+        "pitch": 0,
+        "position": 0.16,
+        "stretch": 0,
+        "tone": 0.25,
+        "width": 0.45
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 0.52,
+            "k": 1,
+            "ratio": 0.5,
+            "t60": 1.15
+          },
+          {
+            "gain": 1.25,
+            "k": 2,
+            "ratio": 1.0,
+            "t60": 1.1
+          },
+          {
+            "gain": 0.55,
+            "k": 2,
+            "ratio": 1.0035,
+            "t60": 1.05
+          },
+          {
+            "gain": 0.88,
+            "k": 3,
+            "ratio": 1.189,
+            "t60": 0.92
+          },
+          {
+            "gain": 0.36,
+            "k": 3,
+            "ratio": 1.194,
+            "t60": 0.88
+          },
+          {
+            "gain": 0.42,
+            "k": 4,
+            "ratio": 1.498,
+            "t60": 0.72
+          },
+          {
+            "gain": 0.95,
+            "k": 5,
+            "ratio": 2.0,
+            "t60": 0.65
+          },
+          {
+            "gain": 0.45,
+            "k": 5,
+            "ratio": 2.0045,
+            "t60": 0.6
+          },
+          {
+            "gain": 0.28,
+            "k": 6,
+            "ratio": 2.99,
+            "t60": 0.42
+          },
+          {
+            "gain": 0.16,
+            "k": 7,
+            "ratio": 4.01,
+            "t60": 0.3
+          },
+          {
+            "gain": 0.09,
+            "k": 8,
+            "ratio": 5.42,
+            "t60": 0.2
+          },
+          {
+            "gain": 0.05,
+            "k": 9,
+            "ratio": 6.78,
+            "t60": 0.14
+          }
+        ],
+        "name": "Cast Bell",
+        "shape": "none"
+      },
+      "pos": [
+        768,
+        408
+      ]
+    },
+    {
+      "id": 15,
+      "type": "filter",
+      "label": "Impact Filter",
+      "params": {
+        "cutoff": 90,
+        "gain": 0,
+        "resonance": 0.15,
+        "response": 2,
+        "slope": 0
+      },
+      "pos": [
+        768,
+        48
+      ]
+    },
+    {
+      "id": 16,
+      "type": "mixer",
+      "label": "Bell + Strike",
+      "params": {
+        "level1": 0,
+        "level2": -15,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1128,
+        48
+      ]
+    },
+    {
+      "id": 11,
+      "type": "vca",
+      "label": "VCA Left",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1128,
+        528
+      ]
+    },
+    {
+      "id": 12,
+      "type": "vca",
+      "label": "VCA Right",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1128,
+        720
+      ]
+    },
+    {
+      "id": 8,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 30
+      },
+      "pos": [
+        1128,
+        912
+      ]
+    },
+    {
+      "id": 18,
+      "type": "compressor",
+      "label": "Bell Leveler",
+      "params": {
+        "attack": 0.002,
+        "bands": 0,
+        "high_gain": 0,
+        "high_lower_ratio": 1,
+        "high_lower_threshold": -40,
+        "high_upper_ratio": 4,
+        "high_upper_threshold": -20,
+        "input_gain": 0,
+        "low_gain": 0,
+        "low_lower_ratio": 1,
+        "low_lower_threshold": -40,
+        "low_upper_ratio": 4.5,
+        "low_upper_threshold": -18,
+        "mid_gain": 0,
+        "mid_lower_ratio": 1,
+        "mid_lower_threshold": -40,
+        "mid_upper_ratio": 4,
+        "mid_upper_threshold": -20,
+        "mix": 1,
+        "output_gain": 6,
+        "release": 0.15
+      },
+      "pos": [
+        1488,
+        48
+      ]
+    },
+    {
+      "id": 9,
+      "type": "eq",
+      "params": {
+        "bell1_freq": 62.9,
+        "bell1_gain": 1.5,
+        "bell1_q": 1,
+        "bell2_freq": 102.2,
+        "bell2_gain": 0,
+        "bell2_q": 1,
+        "high_freq": 118,
+        "high_gain": 1,
+        "low_freq": 48,
+        "low_gain": -2.5
+      },
+      "pos": [
+        1488,
+        696
+      ]
+    },
+    {
+      "id": 17,
+      "type": "reverb",
+      "label": "Hall",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.42,
+        "decay": 2.6,
+        "diffusion": 0.9,
+        "mix": 0.22,
+        "model": 0,
+        "modulation": 0.25,
+        "predelay": 0.018,
+        "size": 0.62,
+        "width": 0.95
+      },
+      "pos": [
+        1848,
+        48
+      ]
+    },
+    {
+      "id": 10,
+      "type": "audio_out",
+      "params": {
+        "gain": -8.5
+      },
+      "pos": [
+        1848,
+        504
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 4,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 4,
+        "param": "tone"
+      },
+      "amount": -0.35
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in1_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 4,
+      "param": "decay",
+      "label": "Ring",
+      "slot": 0,
+      "group": "Bell"
+    },
+    {
+      "module": 4,
+      "param": "damping",
+      "label": "Damping",
+      "slot": 1,
+      "group": "Bell"
+    },
+    {
+      "module": 4,
+      "param": "tone",
+      "label": "Tone",
+      "slot": 2,
+      "group": "Bell"
+    },
+    {
+      "module": 4,
+      "param": "width",
+      "label": "Width",
+      "slot": 3,
+      "group": "Bell"
+    },
+    {
+      "module": 3,
+      "param": "hardness",
+      "label": "Clapper",
+      "slot": 4,
+      "group": "Exciter"
+    },
+    {
+      "module": 17,
+      "param": "mix",
+      "label": "Hall",
+      "slot": 5,
+      "group": "Space"
+    }
+  ]
+}

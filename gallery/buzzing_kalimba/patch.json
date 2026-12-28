@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Buzzing Kalimba",
+  "name": "Playful Glass Arp",
   "author": "PM Orchestra",
   "tags": [
     "mallets",
@@ -207,7 +207,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 3
+        "max_tail": 30
       },
       "pos": [
         1392,
@@ -524,17 +524,10 @@
       "group": "Caps"
     },
     {
-      "module": 3,
-      "param": "release",
-      "label": "Release",
-      "slot": 6,
-      "group": "ADSR"
-    },
-    {
       "module": 11,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 6,
       "group": "Space"
     }
   ]

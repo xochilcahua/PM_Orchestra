@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Plucked Strings",
+  "name": "Muted Soft Pluck",
   "author": "PM Orchestra",
   "tags": [
     "strings",
@@ -214,7 +214,7 @@
       "id": 8,
       "type": "voice_mix",
       "params": {
-        "max_tail": 4
+        "max_tail": 30
       },
       "pos": [
         1392,

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Acid Line",
+  "name": "Acid Pulse Bass",
   "author": "PM Orchestra",
   "tags": [
     "generative",
@@ -214,7 +214,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 1
+        "max_tail": 30
       },
       "pos": [
         1584,
@@ -520,38 +520,24 @@
       "group": "Filter"
     },
     {
-      "module": 6,
-      "param": "decay",
-      "label": "Decay",
-      "slot": 3,
-      "group": "Step"
-    },
-    {
-      "module": 3,
-      "param": "division",
-      "label": "Step Length",
-      "slot": 4,
-      "group": "Step"
-    },
-    {
       "module": 7,
       "param": "shape",
       "label": "Shape",
-      "slot": 5,
+      "slot": 3,
       "group": "Step"
     },
     {
       "module": 13,
       "param": "mix",
       "label": "Echo Mix",
-      "slot": 6,
+      "slot": 4,
       "group": "Space"
     },
     {
       "module": 13,
       "param": "feedback",
       "label": "Echo Repeats",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Sync Razor",
+  "name": "Glide Saw Lead",
   "author": "PM Orchestra",
   "tags": [
     "leads",
@@ -177,7 +177,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 1
+        "max_tail": 30
       },
       "pos": [
         720,
@@ -500,31 +500,17 @@
       "group": "Tone"
     },
     {
-      "module": 4,
-      "param": "rate",
-      "label": "Vibrato Rate",
-      "slot": 4,
-      "group": "Tone"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 5,
-      "group": "ADSR"
-    },
-    {
       "module": 11,
       "param": "mix",
       "label": "Echo Mix",
-      "slot": 6,
+      "slot": 4,
       "group": "Space"
     },
     {
       "module": 12,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

@@ -1,0 +1,64 @@
+# Expressive acoustic snare groove: accents, ghost notes, short roll, low/high tuning
+0 note_on 60 0.88
+0 expr 60 pressure 0.35
+3600 note_off 60 0.3
+18000 note_on 60 0.32
+18000 expr 60 pressure 0.15
+20400 note_off 60 0.3
+24000 note_on 60 0.92
+24000 expr 60 pressure 0.45
+27600 note_off 60 0.3
+36000 note_on 60 0.38
+36000 expr 60 pressure 0.2
+38400 note_off 60 0.3
+42000 note_on 60 0.55
+42000 expr 60 pressure 0.3
+44400 note_off 60 0.3
+48000 note_on 60 0.95
+48000 expr 60 pressure 0.55
+51600 note_off 60 0.3
+66000 note_on 60 0.28
+66000 expr 60 pressure 0.1
+68400 note_off 60 0.3
+72000 note_on 60 0.86
+72000 expr 60 pressure 0.4
+75600 note_off 60 0.3
+84000 note_on 60 0.42
+84000 expr 60 pressure 0.25
+86400 note_off 60 0.3
+90000 note_on 60 0.65
+90000 expr 60 pressure 0.4
+92400 note_off 60 0.3
+96000 note_on 60 0.96
+96000 expr 60 pressure 0.6
+99600 note_off 60 0.3
+108000 note_on 60 0.35
+108000 expr 60 pressure 0.2
+110000 note_off 60 0.3
+114000 note_on 60 0.48
+114000 expr 60 pressure 0.3
+116000 note_off 60 0.3
+120000 note_on 60 0.64
+120000 expr 60 pressure 0.45
+122000 note_off 60 0.3
+126000 note_on 60 0.78
+126000 expr 60 pressure 0.55
+128000 note_off 60 0.3
+132000 note_on 60 0.92
+132000 expr 60 pressure 0.7
+135600 note_off 60 0.3
+144000 note_on 52 0.85
+144000 expr 52 pressure 0.3
+148000 note_off 52 0.3
+156000 note_on 60 0.45
+156000 expr 60 pressure 0.25
+158000 note_off 60 0.3
+162000 note_on 68 0.88
+162000 expr 68 pressure 0.6
+166000 note_off 68 0.3
+174000 note_on 60 0.50
+174000 expr 60 pressure 0.3
+176000 note_off 60 0.3
+180000 note_on 60 0.98
+180000 expr 60 pressure 0.75
+186000 note_off 60 0.3

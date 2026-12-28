@@ -179,7 +179,7 @@ void Theme::apply(ImGuiStyle& style) const {
   style.CellPadding = ImVec2(float(t.space.s) * s, float(t.space.xs) * s);
   style.IndentSpacing = float(t.space.l) * s;
   style.ColumnsMinSpacing = float(t.space.s) * s;
-  style.ScrollbarSize = float(t.space.s) * s;
+  style.ScrollbarSize = std::round(float(t.space.s) * s);
   style.ScrollbarRounding = float(t.radius.control) * s;
   style.ScrollbarPadding = t.stroke.border * s;
   style.GrabRounding = float(t.radius.control) * s;

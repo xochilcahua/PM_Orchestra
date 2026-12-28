@@ -1,0 +1,942 @@
+{
+  "format": 1,
+  "name": "Deep Woody Snare",
+  "author": "PM Orchestra",
+  "tags": [
+    "drums",
+    "modal",
+    "particles",
+    "percussion"
+  ],
+  "notes": "Coupled batter and resonant Modal heads over a warm 190 Hz shell body excite short, crisp snare wires whose brightness and snap respond to velocity.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 71,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "Master ADSR",
+      "params": {
+        "attack": 0.001,
+        "attack_curve": 0,
+        "decay": 0.35,
+        "decay_curve": -0.2,
+        "delay": 0,
+        "release": 0.16,
+        "release_curve": 0,
+        "sustain": 0.35,
+        "velocity_amount": 0.65
+      },
+      "pos": [
+        48,
+        552
+      ]
+    },
+    {
+      "id": 4,
+      "type": "strike",
+      "label": "Drumstick",
+      "params": {
+        "hardness": 96,
+        "length": 0.0035,
+        "level": 1.9,
+        "model": 0,
+        "velocity_to_hardness": 2.2
+      },
+      "pos": [
+        48,
+        1032
+      ]
+    },
+    {
+      "id": 5,
+      "type": "modal",
+      "label": "Two Drum Heads",
+      "params": {
+        "b_ratio": 1.32,
+        "coupling": 0.38,
+        "damping": 0.7,
+        "decay": 0.18,
+        "modes": 3,
+        "pitch": 27,
+        "position": 0.28,
+        "stretch": 0,
+        "tone": 0.35,
+        "width": 0.15
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 1.0,
+            "ratio": 1.0,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.65,
+            "ratio": 1.59,
+            "t60": 0.65
+          },
+          {
+            "gain": 0.35,
+            "ratio": 2.14,
+            "t60": 0.42
+          },
+          {
+            "gain": 0.25,
+            "ratio": 2.3,
+            "t60": 0.32
+          }
+        ],
+        "name": "Snare Batter",
+        "shape": "none",
+        "table_b": {
+          "format": 1,
+          "modes": [
+            {
+              "gain": 0.78,
+              "ratio": 1.0,
+              "t60": 0.85
+            },
+            {
+              "gain": 0.45,
+              "ratio": 1.59,
+              "t60": 0.52
+            },
+            {
+              "gain": 0.24,
+              "ratio": 2.29,
+              "t60": 0.32
+            }
+          ],
+          "name": "Snare Resonant",
+          "shape": "none"
+        }
+      },
+      "pos": [
+        768,
+        1008
+      ]
+    },
+    {
+      "id": 19,
+      "type": "operator",
+      "label": "Shell Body",
+      "params": {
+        "feedback": 0.08,
+        "fine": 0,
+        "level": 1,
+        "quality": 0,
+        "ratio": 1,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        1128,
+        48
+      ]
+    },
+    {
+      "id": 20,
+      "type": "envelope",
+      "label": "Shell Env",
+      "params": {
+        "attack": 0.001,
+        "attack_curve": 0,
+        "decay": 0.105,
+        "decay_curve": -0.4,
+        "delay": 0,
+        "release": 0.06,
+        "release_curve": 0,
+        "sustain": 0,
+        "velocity_amount": 0.7
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 21,
+      "type": "vca",
+      "label": "Shell VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1128,
+        840
+      ]
+    },
+    {
+      "id": 22,
+      "type": "mixer",
+      "label": "Shell Pitch",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": -60,
+        "level4": -60,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        408,
+        528
+      ]
+    },
+    {
+      "id": 23,
+      "type": "values",
+      "label": "Shell Base",
+      "params": {
+        "value1": 27.5,
+        "value2": 0,
+        "value3": 0,
+        "value4": 0
+      },
+      "pos": [
+        48,
+        288
+      ]
+    },
+    {
+      "id": 3,
+      "type": "particles",
+      "label": "Wire Rattle",
+      "params": {
+        "decay": 0.065,
+        "density": 18000,
+        "grain": 0.52,
+        "grain_decay": 0.0018,
+        "level": 1.6
+      },
+      "pos": [
+        1128,
+        1032
+      ]
+    },
+    {
+      "id": 8,
+      "type": "filter",
+      "label": "Rattle HP",
+      "params": {
+        "cutoff": 95,
+        "gain": 0,
+        "resonance": 0.14,
+        "response": 1,
+        "slope": 0
+      },
+      "pos": [
+        1488,
+        240
+      ]
+    },
+    {
+      "id": 14,
+      "type": "noise",
+      "label": "Wire Sizzle",
+      "params": {
+        "color": 1,
+        "density": 0,
+        "rate": 0,
+        "seed": 717
+      },
+      "pos": [
+        408,
+        1008
+      ]
+    },
+    {
+      "id": 24,
+      "type": "mixer",
+      "label": "Wire Bright",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": -60,
+        "level4": -60,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        768,
+        48
+      ]
+    },
+    {
+      "id": 15,
+      "type": "filter",
+      "label": "Wire Tone",
+      "params": {
+        "cutoff": 88,
+        "gain": 0,
+        "resonance": 0.16,
+        "response": 2,
+        "slope": 0
+      },
+      "pos": [
+        1128,
+        480
+      ]
+    },
+    {
+      "id": 17,
+      "type": "envelope",
+      "label": "Wire Env",
+      "params": {
+        "attack": 0.001,
+        "attack_curve": 0,
+        "decay": 0.095,
+        "decay_curve": -0.45,
+        "delay": 0,
+        "release": 0.055,
+        "release_curve": -0.2,
+        "sustain": 0,
+        "velocity_amount": 0.9
+      },
+      "pos": [
+        768,
+        528
+      ]
+    },
+    {
+      "id": 16,
+      "type": "vca",
+      "label": "Wire VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1488,
+        48
+      ]
+    },
+    {
+      "id": 9,
+      "type": "mixer",
+      "label": "Snare Mix",
+      "params": {
+        "level1": 2.5,
+        "level2": -3.5,
+        "level3": -2.5,
+        "level4": 1.5,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": -0.08,
+        "pan3": 0.08,
+        "pan4": 0
+      },
+      "pos": [
+        1488,
+        600
+      ]
+    },
+    {
+      "id": 13,
+      "type": "vca",
+      "label": "Voice VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1488,
+        1080
+      ]
+    },
+    {
+      "id": 10,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 30
+      },
+      "pos": [
+        1848,
+        48
+      ]
+    },
+    {
+      "id": 11,
+      "type": "reverb",
+      "label": "Drum Room",
+      "params": {
+        "buildup": 0.55,
+        "damping": 0.58,
+        "decay": 0.62,
+        "diffusion": 0.72,
+        "mix": 0.11,
+        "model": 0,
+        "modulation": 0.15,
+        "predelay": 0.006,
+        "size": 0.32,
+        "width": 0.85
+      },
+      "pos": [
+        1848,
+        288
+      ]
+    },
+    {
+      "id": 18,
+      "type": "compressor",
+      "label": "Snare Punch",
+      "params": {
+        "attack": 0.002,
+        "bands": 0,
+        "high_gain": 0,
+        "high_lower_ratio": 1,
+        "high_lower_threshold": -40,
+        "high_upper_ratio": 4,
+        "high_upper_threshold": -20,
+        "input_gain": 3.5,
+        "low_gain": 0,
+        "low_lower_ratio": 1,
+        "low_lower_threshold": -48,
+        "low_upper_ratio": 5.5,
+        "low_upper_threshold": -20,
+        "mid_gain": 0,
+        "mid_lower_ratio": 1,
+        "mid_lower_threshold": -40,
+        "mid_upper_ratio": 4,
+        "mid_upper_threshold": -20,
+        "mix": 0.88,
+        "output_gain": 6,
+        "release": 0.06
+      },
+      "pos": [
+        1848,
+        744
+      ]
+    },
+    {
+      "id": 12,
+      "type": "audio_out",
+      "params": {
+        "gain": -9.3
+      },
+      "pos": [
+        2208,
+        48
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 20,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 20,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 23,
+        "outlet": "out1"
+      },
+      "to": {
+        "module": 22,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 22,
+        "inlet": "in2_l"
+      },
+      "amount": 0.45
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 19,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 21,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 20,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 21,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 5,
+        "param": "pitch"
+      },
+      "amount": 0.45
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 5,
+        "param": "tone"
+      },
+      "amount": -0.55
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 3,
+        "param": "density"
+      },
+      "amount": 10000
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 24,
+        "inlet": "in1_l"
+      },
+      "amount": 20
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 24,
+        "inlet": "in2_l"
+      },
+      "amount": 12
+    },
+    {
+      "from": {
+        "module": 24,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 15,
+        "param": "cutoff"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "shake"
+      },
+      "amount": 6
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in1_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in3_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in4_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 5,
+      "param": "pitch",
+      "label": "Head Tune",
+      "slot": 0,
+      "group": "Shell"
+    },
+    {
+      "module": 9,
+      "param": "level4",
+      "label": "Shell Body",
+      "slot": 1,
+      "group": "Shell"
+    },
+    {
+      "module": 5,
+      "param": "coupling",
+      "label": "Head Couple",
+      "slot": 2,
+      "group": "Shell"
+    },
+    {
+      "module": 4,
+      "param": "hardness",
+      "label": "Stick",
+      "slot": 3,
+      "group": "Exciter"
+    },
+    {
+      "module": 17,
+      "param": "decay",
+      "label": "Wire Decay",
+      "slot": 4,
+      "group": "Wires"
+    },
+    {
+      "module": 9,
+      "param": "level3",
+      "label": "Wire Sizzle",
+      "slot": 5,
+      "group": "Wires"
+    },
+    {
+      "module": 11,
+      "param": "mix",
+      "label": "Room",
+      "slot": 6,
+      "group": "Space"
+    }
+  ]
+}

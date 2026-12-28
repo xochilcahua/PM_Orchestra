@@ -1,0 +1,46 @@
+# 80s DX7 electric piano ballad chords and crystalline melody, soft to loud
+0 note_on 48 0.55
+0 note_on 60 0.52
+0 note_on 64 0.52
+0 note_on 67 0.55
+0 note_on 71 0.62
+0 expr 71 pressure 0.2
+36000 note_on 74 0.72
+60000 note_off 74 0.4
+66000 note_on 76 0.85
+96000 note_off 48 0.4
+96000 note_off 60 0.4
+96000 note_off 64 0.4
+96000 note_off 67 0.4
+96000 note_off 71 0.4
+96000 note_off 76 0.4
+105600 note_on 45 0.75
+105600 note_on 57 0.72
+105600 note_on 64 0.72
+105600 note_on 67 0.76
+105600 note_on 72 0.88
+105600 expr 72 pressure 0.45
+144000 note_on 79 0.92
+174000 note_off 79 0.4
+180000 note_on 76 0.82
+204000 note_off 45 0.4
+204000 note_off 57 0.4
+204000 note_off 64 0.4
+204000 note_off 67 0.4
+204000 note_off 72 0.4
+204000 note_off 76 0.4
+216000 note_on 41 0.82
+216000 note_on 53 0.78
+216000 note_on 60 0.78
+216000 note_on 64 0.8
+216000 note_on 69 0.88
+216000 note_on 76 0.94
+216000 expr 76 pressure 0.6
+264000 note_on 83 0.78
+324000 note_off 41 0.4
+324000 note_off 53 0.4
+324000 note_off 60 0.4
+324000 note_off 64 0.4
+324000 note_off 69 0.4
+324000 note_off 76 0.4
+324000 note_off 83 0.4

@@ -1,0 +1,1 @@
+A classic DX7-style FM electric piano pairing two detuned sine carriers with a ratio-1 body modulator and a fast-decaying ratio-14 glassy tine modulator. Velocity scales both modulation depths into light stereo chorus and warm hall reverb.

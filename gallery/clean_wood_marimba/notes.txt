@@ -1,0 +1,51 @@
+# Marimba phrase from warm bass notes to bright woody treble, soft and loud
+0 note_on 45 0.72
+0 expr 45 pressure 0.25
+18000 note_on 52 0.75
+18000 expr 52 pressure 0.3
+36000 note_on 57 0.78
+36000 expr 57 pressure 0.35
+48000 note_off 45 0.4
+54000 note_on 60 0.82
+54000 expr 60 pressure 0.4
+66000 note_off 52 0.4
+72000 note_on 64 0.85
+72000 expr 64 pressure 0.45
+84000 note_off 57 0.4
+90000 note_on 69 0.88
+90000 expr 69 pressure 0.5
+108000 note_off 60 0.4
+108000 note_on 72 0.9
+108000 expr 72 pressure 0.55
+126000 note_off 64 0.4
+126000 note_on 76 0.85
+126000 expr 76 pressure 0.5
+144000 note_off 69 0.4
+144000 note_on 79 0.7
+144000 expr 79 pressure 0.4
+168000 note_off 72 0.4
+168000 note_off 76 0.4
+168000 note_on 48 0.88
+168000 note_on 60 0.82
+168000 note_on 64 0.82
+168000 note_on 67 0.82
+192000 note_off 79 0.4
+204000 note_on 55 0.6
+204000 note_on 62 0.58
+204000 note_on 67 0.58
+204000 note_on 71 0.58
+240000 note_off 48 0.4
+240000 note_off 60 0.4
+240000 note_off 64 0.4
+240000 note_off 67 0.4
+252000 note_on 45 0.9
+252000 note_on 57 0.85
+252000 note_on 64 0.85
+252000 note_on 69 0.85
+276000 note_off 55 0.4
+276000 note_off 62 0.4
+276000 note_off 71 0.4
+324000 note_off 45 0.4
+324000 note_off 57 0.4
+324000 note_off 64 0.4
+324000 note_off 69 0.4

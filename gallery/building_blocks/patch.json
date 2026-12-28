@@ -1,8 +1,9 @@
 {
   "format": 1,
-  "name": "Building Blocks",
+  "name": "Dry Banjo Pluck",
   "author": "PM Orchestra",
   "tags": [
+    "strings",
     "pluck",
     "lead",
     "physical-modeling",
@@ -198,7 +199,7 @@
       "id": 13,
       "type": "voice_mix",
       "params": {
-        "max_tail": 4
+        "max_tail": 30
       },
       "pos": [
         1584,
@@ -444,31 +445,24 @@
       "group": "String"
     },
     {
-      "module": 7,
-      "param": "rate",
-      "label": "Drift Rate",
-      "slot": 2,
-      "group": "Accent"
-    },
-    {
       "module": 9,
       "param": "out_high",
       "label": "Bright",
-      "slot": 3,
+      "slot": 2,
       "group": "Filter"
     },
     {
       "module": 10,
       "param": "value",
       "label": "Threshold",
-      "slot": 4,
+      "slot": 3,
       "group": "Accent"
     },
     {
       "module": 14,
       "param": "gain",
       "label": "Master",
-      "slot": 5,
+      "slot": 4,
       "group": "Output"
     }
   ]

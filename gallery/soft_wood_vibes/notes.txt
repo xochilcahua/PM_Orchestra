@@ -1,0 +1,43 @@
+# Kalimba pattern across low, middle and high tines with soft and loud thumb plucks
+0 note_on 55 0.65
+0 expr 55 pressure 0.3
+12000 note_on 62 0.7
+12000 expr 62 pressure 0.35
+24000 note_on 67 0.78
+24000 expr 67 pressure 0.4
+36000 note_on 71 0.82
+36000 expr 71 pressure 0.45
+48000 note_off 55 0.4
+48000 note_on 50 0.75
+48000 expr 50 pressure 0.35
+60000 note_off 62 0.4
+60000 note_on 64 0.85
+60000 expr 64 pressure 0.5
+72000 note_off 67 0.4
+72000 note_on 74 0.88
+72000 expr 74 pressure 0.5
+84000 note_off 71 0.4
+84000 note_on 79 0.8
+84000 expr 79 pressure 0.45
+108000 note_off 50 0.4
+108000 note_off 64 0.4
+108000 note_on 48 0.9
+108000 expr 48 pressure 0.4
+120000 note_on 60 0.82
+120000 expr 60 pressure 0.4
+132000 note_on 67 0.76
+132000 expr 67 pressure 0.4
+144000 note_off 74 0.4
+144000 note_off 79 0.4
+144000 note_on 76 0.88
+144000 expr 76 pressure 0.55
+168000 note_on 81 0.72
+168000 expr 81 pressure 0.4
+192000 note_on 79 0.6
+192000 expr 79 pressure 0.3
+216000 note_off 48 0.4
+216000 note_off 60 0.4
+216000 note_off 67 0.4
+240000 note_off 76 0.4
+252000 note_off 81 0.4
+264000 note_off 79 0.4

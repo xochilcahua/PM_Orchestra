@@ -1,0 +1,31 @@
+# Metallic percussion: low clang, mid pipes, bright cymbals, soft and hard hits
+0 note_on 48 0.9
+0 expr 48 pressure 0.2
+24000 note_off 48 0.4
+36000 note_on 60 0.65
+36000 expr 60 pressure 0.35
+48000 note_off 60 0.4
+54000 note_on 67 0.85
+54000 expr 67 pressure 0.5
+66000 note_off 67 0.4
+72000 note_on 72 0.92
+72000 expr 72 pressure 0.6
+96000 note_off 72 0.4
+108000 note_on 60 0.88
+108000 expr 60 pressure 0.4
+120000 note_on 79 0.95
+120000 expr 79 pressure 0.75
+132000 note_off 60 0.4
+144000 note_on 84 0.82
+144000 expr 84 pressure 0.8
+168000 note_off 79 0.4
+180000 note_on 55 0.95
+180000 expr 55 pressure 0.3
+192000 note_on 74 0.7
+192000 expr 74 pressure 0.65
+216000 note_off 84 0.4
+216000 note_on 88 0.95
+216000 expr 88 pressure 0.85
+240000 note_off 55 0.4
+240000 note_off 74 0.4
+276000 note_off 88 0.4

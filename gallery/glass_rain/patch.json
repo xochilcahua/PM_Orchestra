@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Glass Rain",
+  "name": "Twinkle Chime Arp",
   "author": "PM Orchestra",
   "tags": [
     "generative",
@@ -278,7 +278,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 4
+        "max_tail": 30
       },
       "pos": [
         1128,
@@ -650,59 +650,45 @@
   ],
   "exposed": [
     {
-      "module": 2,
-      "param": "division",
-      "label": "Drops",
-      "slot": 0,
-      "group": "Rain"
-    },
-    {
       "module": 9,
       "param": "hardness",
       "label": "Hardness",
-      "slot": 1,
+      "slot": 0,
       "group": "Rain"
     },
     {
       "module": 10,
       "param": "decay",
       "label": "Ring",
-      "slot": 2,
+      "slot": 1,
       "group": "Glass"
     },
     {
       "module": 10,
       "param": "tone",
       "label": "Dark",
-      "slot": 3,
+      "slot": 2,
       "group": "Glass"
     },
     {
       "module": 10,
       "param": "stretch",
       "label": "Stretch",
-      "slot": 4,
+      "slot": 3,
       "group": "Glass"
-    },
-    {
-      "module": 11,
-      "param": "release",
-      "label": "Release",
-      "slot": 5,
-      "group": "ADSR"
     },
     {
       "module": 15,
       "param": "mix",
       "label": "Echo Mix",
-      "slot": 6,
+      "slot": 4,
       "group": "Space"
     },
     {
       "module": 16,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

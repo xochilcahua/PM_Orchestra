@@ -1,0 +1,448 @@
+{
+  "format": 1,
+  "name": "Mix Master Chain",
+  "author": "PM Orchestra",
+  "tags": [
+    "effects",
+    "mastering",
+    "bus",
+    "audio-in"
+  ],
+  "notes": "Clean mix and mastering chain with gentle shelving EQ, three-band glue compression with punchy transients, transparent headroom saturation, and Mid/Side stereo widening with mono bass.",
+  "settings": {
+    "polyphony": 1,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 102,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "params": {},
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 12,
+      "type": "lfo",
+      "label": "Stereo Air",
+      "params": {
+        "division": 18,
+        "phase_offset": 0,
+        "rate": 0.08,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        768,
+        672
+      ]
+    },
+    {
+      "id": 2,
+      "type": "eq",
+      "label": "Master EQ",
+      "params": {
+        "bell1_freq": 60,
+        "bell1_gain": -1.4,
+        "bell1_q": 1.2,
+        "bell2_freq": 98,
+        "bell2_gain": 0.8,
+        "bell2_q": 1,
+        "high_freq": 118,
+        "high_gain": 1.2,
+        "low_freq": 40,
+        "low_gain": 1.4
+      },
+      "pos": [
+        48,
+        168
+      ]
+    },
+    {
+      "id": 3,
+      "type": "compressor",
+      "label": "Multiband Glue",
+      "params": {
+        "attack": 0.032,
+        "bands": 1,
+        "high_gain": 0.5,
+        "high_lower_ratio": 1,
+        "high_lower_threshold": -48,
+        "high_upper_ratio": 1.8,
+        "high_upper_threshold": -18,
+        "input_gain": -2,
+        "low_gain": 0.5,
+        "low_lower_ratio": 1,
+        "low_lower_threshold": -48,
+        "low_upper_ratio": 1.8,
+        "low_upper_threshold": -16,
+        "mid_gain": 0.4,
+        "mid_lower_ratio": 1,
+        "mid_lower_threshold": -48,
+        "mid_upper_ratio": 1.8,
+        "mid_upper_threshold": -16,
+        "mix": 0.65,
+        "output_gain": 2.4,
+        "release": 0.14
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 4,
+      "type": "drive",
+      "label": "Warmth L",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 0,
+        "level": 0.92,
+        "model": 0
+      },
+      "pos": [
+        408,
+        696
+      ]
+    },
+    {
+      "id": 5,
+      "type": "drive",
+      "label": "Warmth R",
+      "params": {
+        "bias": 0,
+        "crush": 8,
+        "drive": 0,
+        "level": 0.92,
+        "model": 0
+      },
+      "pos": [
+        768,
+        48
+      ]
+    },
+    {
+      "id": 6,
+      "type": "mid_side",
+      "label": "To M/S",
+      "params": {
+        "model": 0,
+        "width": 1
+      },
+      "pos": [
+        768,
+        408
+      ]
+    },
+    {
+      "id": 7,
+      "type": "filter",
+      "label": "Mono Bass HP",
+      "params": {
+        "cutoff": 47,
+        "gain": 0,
+        "resonance": 0,
+        "response": 1,
+        "slope": 0
+      },
+      "pos": [
+        1104,
+        48
+      ]
+    },
+    {
+      "id": 8,
+      "type": "mid_side",
+      "label": "To L/R",
+      "params": {
+        "model": 1,
+        "width": 1.18
+      },
+      "pos": [
+        1104,
+        408
+      ]
+    },
+    {
+      "id": 9,
+      "type": "meter",
+      "label": "Bus Meter",
+      "params": {
+        "hold": 2,
+        "scale": 0,
+        "voice": 1
+      },
+      "pos": [
+        1104,
+        672
+      ]
+    },
+    {
+      "id": 10,
+      "type": "scope",
+      "label": "Bus Scope",
+      "params": {
+        "hold": 0,
+        "level": 0,
+        "scale": 1,
+        "time": 0.04,
+        "trigger": 3,
+        "voice": 1
+      },
+      "pos": [
+        1440,
+        48
+      ]
+    },
+    {
+      "id": 11,
+      "type": "audio_out",
+      "params": {
+        "gain": -1.2
+      },
+      "pos": [
+        1440,
+        456
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "b"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out_a"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out_b"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "b"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "param": "width"
+      },
+      "amount": 0.02
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out_a"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out_b"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "low_gain",
+      "label": "Low Shelf",
+      "slot": 0,
+      "group": "EQ"
+    },
+    {
+      "module": 2,
+      "param": "high_gain",
+      "label": "Air Shelf",
+      "slot": 1,
+      "group": "EQ"
+    },
+    {
+      "module": 3,
+      "param": "mix",
+      "label": "Glue Mix",
+      "slot": 2,
+      "group": "Dynamics"
+    },
+    {
+      "module": 3,
+      "param": "output_gain",
+      "label": "Comp Gain",
+      "slot": 3,
+      "group": "Dynamics"
+    },
+    {
+      "module": 7,
+      "param": "cutoff",
+      "label": "Mono Bass",
+      "slot": 4,
+      "group": "Stereo"
+    },
+    {
+      "module": 8,
+      "param": "width",
+      "label": "Width",
+      "slot": 5,
+      "group": "Stereo"
+    },
+    {
+      "module": 11,
+      "param": "gain",
+      "label": "Output",
+      "slot": 6,
+      "group": "Master"
+    }
+  ]
+}

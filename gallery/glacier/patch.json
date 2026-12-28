@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Glacier",
+  "name": "Deep Sweep Pad",
   "author": "PM Orchestra",
   "tags": [
     "pads",
@@ -197,7 +197,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 5
+        "max_tail": 30
       },
       "pos": [
         864,
@@ -497,52 +497,31 @@
       "group": "Wave"
     },
     {
-      "module": 3,
-      "param": "rate",
-      "label": "Drift Rate",
-      "slot": 1,
-      "group": "Wave"
-    },
-    {
       "module": 5,
       "param": "detune",
       "label": "Detune",
-      "slot": 2,
+      "slot": 1,
       "group": "Wave"
     },
     {
       "module": 9,
       "param": "cutoff",
       "label": "Cutoff",
-      "slot": 3,
+      "slot": 2,
       "group": "Tone"
-    },
-    {
-      "module": 2,
-      "param": "attack",
-      "label": "Attack",
-      "slot": 4,
-      "group": "ADSR"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 5,
-      "group": "ADSR"
     },
     {
       "module": 12,
       "param": "mix",
       "label": "Phaser Mix",
-      "slot": 6,
+      "slot": 3,
       "group": "Space"
     },
     {
       "module": 13,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 4,
       "group": "Space"
     }
   ]

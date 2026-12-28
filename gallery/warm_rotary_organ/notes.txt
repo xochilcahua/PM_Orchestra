@@ -1,0 +1,43 @@
+# Clean drawbar organ chords, melodic upper register, and gentle vibrato and rotary swirl
+0 note_on 48 0.7
+0 note_on 60 0.72
+0 note_on 64 0.72
+0 note_on 67 0.72
+0 note_on 70 0.7
+0 expr 60 pressure 0.25
+0 expr 64 pressure 0.25
+48000 expr 60 pressure 0.55
+48000 expr 64 pressure 0.55
+96000 note_off 60 0.4
+96000 note_off 64 0.4
+96000 note_off 67 0.4
+96000 note_off 70 0.4
+96000 note_off 48 0.4
+105600 note_on 53 0.82
+105600 note_on 65 0.82
+105600 note_on 69 0.82
+105600 note_on 72 0.82
+105600 note_on 75 0.8
+105600 expr 65 pressure 0.45
+153600 note_on 77 0.86
+168000 note_off 77 0.4
+172800 note_on 79 0.88
+192000 note_off 79 0.4
+196800 note_on 81 0.84
+216000 note_off 53 0.4
+216000 note_off 65 0.4
+216000 note_off 69 0.4
+216000 note_off 72 0.4
+216000 note_off 75 0.4
+216000 note_off 81 0.4
+225600 note_on 48 0.88
+225600 note_on 60 0.88
+225600 note_on 64 0.88
+225600 note_on 67 0.88
+225600 note_on 72 0.9
+225600 expr 72 pressure 0.7
+336000 note_off 48 0.4
+336000 note_off 60 0.4
+336000 note_off 64 0.4
+336000 note_off 67 0.4
+336000 note_off 72 0.4

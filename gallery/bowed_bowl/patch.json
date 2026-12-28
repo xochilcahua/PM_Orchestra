@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Bowed Bowl",
+  "name": "Glass Choir Drone",
   "author": "PM Orchestra",
   "tags": [
     "drones",
@@ -216,7 +216,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 9
+        "max_tail": 30
       },
       "pos": [
         1056,
@@ -464,31 +464,17 @@
       "group": "Bow"
     },
     {
-      "module": 2,
-      "param": "attack",
-      "label": "Attack",
-      "slot": 4,
-      "group": "Bow"
-    },
-    {
-      "module": 4,
-      "param": "rate",
-      "label": "Tremor Rate",
-      "slot": 5,
-      "group": "Bow"
-    },
-    {
       "module": 10,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 6,
+      "slot": 4,
       "group": "Space"
     },
     {
       "module": 10,
       "param": "decay",
       "label": "Reverb Time",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

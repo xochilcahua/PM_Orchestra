@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Additive Organ",
+  "name": "Hollow Organ Tone",
   "author": "PM Orchestra",
   "tags": [
     "keys",
@@ -100,7 +100,7 @@
       "id": 6,
       "type": "voice_mix",
       "params": {
-        "max_tail": 1
+        "max_tail": 30
       },
       "pos": [
         984,
@@ -352,31 +352,17 @@
       "group": "Drawbars"
     },
     {
-      "module": 2,
-      "param": "attack",
-      "label": "Attack",
-      "slot": 4,
-      "group": "Envelope"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 5,
-      "group": "Envelope"
-    },
-    {
       "module": 7,
       "param": "mix",
       "label": "Chorus Mix",
-      "slot": 6,
+      "slot": 4,
       "group": "Space"
     },
     {
       "module": 9,
       "param": "gain",
       "label": "Master",
-      "slot": 7,
+      "slot": 5,
       "group": "Output"
     }
   ]

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Brass Section",
+  "name": "Nasal Reed Lead",
   "author": "PM Orchestra",
   "tags": [
     "winds",
@@ -147,7 +147,7 @@
       "id": 8,
       "type": "voice_mix",
       "params": {
-        "max_tail": 1
+        "max_tail": 30
       },
       "pos": [
         1128,
@@ -441,38 +441,24 @@
       "group": "Horn"
     },
     {
-      "module": 2,
-      "param": "attack",
-      "label": "Attack",
-      "slot": 3,
-      "group": "Breath"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 4,
-      "group": "Breath"
-    },
-    {
       "module": 4,
       "param": "level2",
       "label": "Vibrato",
-      "slot": 5,
+      "slot": 3,
       "group": "Breath"
     },
     {
       "module": 9,
       "param": "bell1_gain",
       "label": "Bell",
-      "slot": 6,
+      "slot": 4,
       "group": "Space"
     },
     {
       "module": 10,
       "param": "mix",
       "label": "Reverb",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

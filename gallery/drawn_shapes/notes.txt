@@ -1,0 +1,28 @@
+# Lush evolving pad chords: Dm9 -> Bbmaj7 -> Csus4 -> Am7
+0 note_on 50 0.72
+0 note_on 57 0.65
+0 note_on 60 0.62
+0 note_on 64 0.68
+48000 expr 64 pressure 0.65
+136000 note_off 50 0.3
+136000 note_off 57 0.3
+136000 note_off 60 0.3
+136000 note_off 64 0.3
+152000 note_on 46 0.75
+152000 note_on 53 0.68
+152000 note_on 57 0.66
+152000 note_on 62 0.70
+210000 expr 62 pressure 0.75
+288000 note_off 46 0.3
+288000 note_off 53 0.3
+288000 note_off 57 0.3
+288000 note_off 62 0.3
+304000 note_on 48 0.78
+304000 note_on 55 0.70
+304000 note_on 60 0.68
+304000 note_on 65 0.72
+360000 expr 65 pressure 0.80
+408000 note_off 48 0.3
+408000 note_off 55 0.3
+408000 note_off 60 0.3
+408000 note_off 65 0.3

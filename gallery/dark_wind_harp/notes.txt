@@ -1,0 +1,14 @@
+# Aeolian wind harp: blooming open fifths and high harmonics in the wind
+0 note_on 45 0.78
+0 expr 45 pressure 0.25
+0 note_on 52 0.72
+0 expr 52 pressure 0.3
+96000 note_on 57 0.8
+96000 expr 57 pressure 0.45
+144000 expr 45 pressure 0.55
+144000 note_on 64 0.75
+144000 expr 64 pressure 0.5
+240000 note_off 45 0.4
+240000 note_off 52 0.4
+288000 note_off 57 0.4
+312000 note_off 64 0.4

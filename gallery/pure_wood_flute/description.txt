@@ -1,0 +1,1 @@
+A concert flute voice built from Blown's Jet model with a gentle attack chiff, soft breath noise, and delayed pitch vibrato. Velocity scales dynamics while key pressure adds airy breathiness through a warm smoothing filter and hall reverb.

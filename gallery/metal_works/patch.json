@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Metal Works",
+  "name": "Clang FM Chimes",
   "author": "PM Orchestra",
   "tags": [
     "drums",
@@ -551,31 +551,17 @@
       "group": "Metal"
     },
     {
-      "module": 2,
-      "param": "decay",
-      "label": "Length",
-      "slot": 4,
-      "group": "ADSR"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 5,
-      "group": "ADSR"
-    },
-    {
       "module": 8,
       "param": "decay",
       "label": "Plate Ring",
-      "slot": 6,
+      "slot": 4,
       "group": "Plate"
     },
     {
       "module": 13,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

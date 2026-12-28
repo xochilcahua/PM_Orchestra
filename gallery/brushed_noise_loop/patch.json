@@ -1,0 +1,646 @@
+{
+  "format": 1,
+  "name": "Brushed Noise Loop",
+  "author": "PM Orchestra",
+  "tags": [
+    "drums",
+    "particles",
+    "percussion",
+    "physical-modeling"
+  ],
+  "notes": "Organic two-stroke shaker with audible individual Particles grains, per-stroke Random tone and level variation, forward-back hand motion, and a woody Modal gourd.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 14,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 7,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 0.012,
+        "attack_curve": 0.2,
+        "decay": 0.18,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.09,
+        "release_curve": 0,
+        "sustain": 0.85,
+        "velocity_amount": 0.85
+      },
+      "pos": [
+        48,
+        288
+      ]
+    },
+    {
+      "id": 2,
+      "type": "lfo",
+      "label": "Hand",
+      "params": {
+        "division": 7,
+        "phase_offset": 0,
+        "rate": 4,
+        "shape": 0,
+        "sync": 1
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "label": "Accent",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 2,
+        "shape": 2,
+        "sync": 1
+      },
+      "pos": [
+        408,
+        432
+      ]
+    },
+    {
+      "id": 15,
+      "type": "edge",
+      "label": "Stroke Edge",
+      "params": {
+        "amount": 0.1,
+        "threshold": 0
+      },
+      "pos": [
+        408,
+        816
+      ]
+    },
+    {
+      "id": 14,
+      "type": "random",
+      "label": "Stroke Var",
+      "params": {
+        "amount": 1,
+        "change": 0.5,
+        "length": 8,
+        "model": 0,
+        "rate": 8
+      },
+      "pos": [
+        744,
+        48
+      ]
+    },
+    {
+      "id": 16,
+      "type": "mixer",
+      "label": "Force Mod",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": -60,
+        "level4": -60,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        744,
+        384
+      ]
+    },
+    {
+      "id": 4,
+      "type": "vca",
+      "label": "Arm",
+      "params": {
+        "gain": 0.65
+      },
+      "pos": [
+        744,
+        864
+      ]
+    },
+    {
+      "id": 5,
+      "type": "particles",
+      "label": "Seeds",
+      "params": {
+        "decay": 0.032,
+        "density": 620,
+        "grain": 0.42,
+        "grain_decay": 0.0022,
+        "level": 1.6
+      },
+      "pos": [
+        1104,
+        48
+      ]
+    },
+    {
+      "id": 12,
+      "type": "filter",
+      "label": "Air HP",
+      "params": {
+        "cutoff": 96,
+        "gain": 0,
+        "resonance": 0.18,
+        "response": 1,
+        "slope": 0
+      },
+      "pos": [
+        1104,
+        384
+      ]
+    },
+    {
+      "id": 6,
+      "type": "modal",
+      "label": "Gourd",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.25,
+        "decay": 0.004,
+        "modes": 3,
+        "pitch": 98,
+        "position": 0.18,
+        "stretch": 0,
+        "tone": 0,
+        "width": 0.35
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 1.0,
+            "ratio": 1.0,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.85,
+            "ratio": 1.48,
+            "t60": 0.85
+          },
+          {
+            "gain": 0.65,
+            "ratio": 2.12,
+            "t60": 0.65
+          },
+          {
+            "gain": 0.45,
+            "ratio": 2.86,
+            "t60": 0.5
+          }
+        ],
+        "name": "Gourd",
+        "shape": "none"
+      },
+      "pos": [
+        1440,
+        48
+      ]
+    },
+    {
+      "id": 13,
+      "type": "mixer",
+      "label": "Shell + Air",
+      "params": {
+        "level1": -5,
+        "level2": 2.5,
+        "level3": -60,
+        "level4": -60,
+        "offset": 0,
+        "pan1": -0.1,
+        "pan2": 0.1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1440,
+        456
+      ]
+    },
+    {
+      "id": 8,
+      "type": "vca",
+      "label": "VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1440,
+        936
+      ]
+    },
+    {
+      "id": 9,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 30
+      },
+      "pos": [
+        1800,
+        48
+      ]
+    },
+    {
+      "id": 10,
+      "type": "reverb",
+      "params": {
+        "buildup": 0.5,
+        "damping": 0.6,
+        "decay": 0.55,
+        "diffusion": 0.72,
+        "mix": 0.11,
+        "model": 0,
+        "modulation": 0.12,
+        "predelay": 0.005,
+        "size": 0.3,
+        "width": 0.85
+      },
+      "pos": [
+        1800,
+        288
+      ]
+    },
+    {
+      "id": 11,
+      "type": "audio_out",
+      "params": {
+        "gain": 3.5
+      },
+      "pos": [
+        1800,
+        744
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "rise"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "clock"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in1_l"
+      },
+      "amount": -0.35
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in2_l"
+      },
+      "amount": 0.22
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 4,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "shake"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 5,
+        "param": "density"
+      },
+      "amount": 1800
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 5,
+        "param": "level"
+      },
+      "amount": 0.4
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "param": "pitch"
+      },
+      "amount": 4.5
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "param": "cutoff"
+      },
+      "amount": 7
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in2_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 5,
+      "param": "density",
+      "label": "Seeds",
+      "slot": 0,
+      "group": "Shaker"
+    },
+    {
+      "module": 5,
+      "param": "decay",
+      "label": "Seed Decay",
+      "slot": 1,
+      "group": "Shaker"
+    },
+    {
+      "module": 5,
+      "param": "grain",
+      "label": "Grain",
+      "slot": 2,
+      "group": "Shaker"
+    },
+    {
+      "module": 4,
+      "param": "gain",
+      "label": "Force",
+      "slot": 3,
+      "group": "Rhythm"
+    },
+    {
+      "module": 6,
+      "param": "pitch",
+      "label": "Gourd Size",
+      "slot": 4,
+      "group": "Shaker"
+    },
+    {
+      "module": 10,
+      "param": "mix",
+      "label": "Reverb",
+      "slot": 5,
+      "group": "Space"
+    }
+  ]
+}

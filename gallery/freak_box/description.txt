@@ -1,0 +1,1 @@
+A creative audio mangler that chops incoming sound with a tempo-synced Euclidean rhythm and a micro-stutter buffer before feeding a stereo frequency shifter, pitched comb resonator, and driven ping-pong delay. Turn the Dry / Wet knob to blend from subtle metallic motion to full rhythmic destruction.

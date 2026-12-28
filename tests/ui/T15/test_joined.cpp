@@ -203,6 +203,7 @@ TEST_CASE("the Preset Bay at 75 and 200 percent UI Scale: nothing overlaps") {
     CHECK(search.h() == doctest::Approx(30.0f * float(scale) / 100.0f).epsilon(0.02));
     const float gap = p.rig.rect("preset/filter").x0 - search.x1;
     CHECK(std::abs(gap - 12.0f * float(scale) / 100.0f) <= 1.0f);
+    p.shows("factory/bell");
     p.rig.click("preset/card/factory/bell");
     p.rig.settle();
     check_apart(p.rig, "preset/info/", 4);

@@ -1,0 +1,1116 @@
+{
+  "format": 1,
+  "name": "Bouncy Seq Bass",
+  "author": "PM Orchestra",
+  "tags": [
+    "generative",
+    "synth",
+    "arpeggio",
+    "clock",
+    "sequencer"
+  ],
+  "notes": "Polyrhythmic mechanical arpeggiator where a swung Clock drives a warm quantized String sequence alongside a divided Euclidean Rhythm and delayed Modal bell chime.",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 107,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "Master ADSR",
+      "params": {
+        "attack": 0.01,
+        "attack_curve": 0,
+        "decay": 0.5,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.45,
+        "release_curve": 0,
+        "sustain": 1,
+        "velocity_amount": 0.55
+      },
+      "pos": [
+        48,
+        288
+      ]
+    },
+    {
+      "id": 4,
+      "type": "transport",
+      "label": "Host Sync",
+      "params": {},
+      "pos": [
+        1416,
+        456
+      ]
+    },
+    {
+      "id": 3,
+      "type": "clock",
+      "label": "Main Clock",
+      "params": {
+        "division": 4,
+        "rate": 8,
+        "swing": 0.14,
+        "sync": 1
+      },
+      "pos": [
+        48,
+        768
+      ]
+    },
+    {
+      "id": 5,
+      "type": "sequencer",
+      "label": "Arp Steps",
+      "params": {
+        "gate_length": 0.65,
+        "model": 0,
+        "offset": 0,
+        "steps": 8
+      },
+      "data": {
+        "steps": [
+          {
+            "gate": true,
+            "length": 1,
+            "value": 0
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 7
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 12
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 5
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 7
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 14
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 12
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 3
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 0
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 7
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 10
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 12
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 7
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 5
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 3
+          },
+          {
+            "gate": true,
+            "length": 1,
+            "value": 0
+          }
+        ]
+      },
+      "pos": [
+        48,
+        1056
+      ]
+    },
+    {
+      "id": 6,
+      "type": "divider",
+      "label": "Chime Div",
+      "params": {
+        "amount": 2,
+        "model": 0,
+        "offset": 0
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 7,
+      "type": "rhythm",
+      "label": "Chime Rhythm",
+      "params": {
+        "hits": 5,
+        "rotate": 1,
+        "steps": 8
+      },
+      "pos": [
+        408,
+        600
+      ]
+    },
+    {
+      "id": 8,
+      "type": "gate_length",
+      "label": "Chime Gate",
+      "params": {
+        "length": 0.05,
+        "model": 0
+      },
+      "pos": [
+        696,
+        888
+      ]
+    },
+    {
+      "id": 9,
+      "type": "gate_delay",
+      "label": "Chime Delay",
+      "params": {
+        "time": 0.125
+      },
+      "pos": [
+        1056,
+        48
+      ]
+    },
+    {
+      "id": 10,
+      "type": "counter",
+      "label": "Bar Counter",
+      "params": {
+        "length": 16,
+        "limit": 0,
+        "step": 1
+      },
+      "pos": [
+        408,
+        312
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timer",
+      "label": "Hold Timer",
+      "params": {},
+      "pos": [
+        408,
+        864
+      ]
+    },
+    {
+      "id": 12,
+      "type": "mixer",
+      "label": "Pitch Sum",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": -60,
+        "level4": -60,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        696,
+        48
+      ]
+    },
+    {
+      "id": 13,
+      "type": "quantizer",
+      "label": "Scale Snap",
+      "params": {
+        "root": 0,
+        "scale": 9,
+        "transpose": 0
+      },
+      "pos": [
+        696,
+        1128
+      ]
+    },
+    {
+      "id": 17,
+      "type": "strike",
+      "label": "Pluck Strike",
+      "params": {
+        "hardness": 74,
+        "length": 0.012,
+        "level": 1.85,
+        "model": 1,
+        "velocity_to_hardness": 0.9
+      },
+      "pos": [
+        696,
+        528
+      ]
+    },
+    {
+      "id": 14,
+      "type": "string",
+      "label": "Clock String",
+      "params": {
+        "bow_force": 0,
+        "bow_speed": 0,
+        "brightness": 14,
+        "buzz": 0,
+        "decay": 1.8,
+        "dispersion": 0.08,
+        "ends": 0,
+        "pitch": 0,
+        "position": 0.32,
+        "tension_glide": 0.04
+      },
+      "pos": [
+        1056,
+        240
+      ]
+    },
+    {
+      "id": 15,
+      "type": "strike",
+      "label": "Chime Mallet",
+      "params": {
+        "hardness": 84,
+        "length": 0.006,
+        "level": 1.55,
+        "model": 0,
+        "velocity_to_hardness": 0.9
+      },
+      "pos": [
+        1056,
+        672
+      ]
+    },
+    {
+      "id": 16,
+      "type": "modal",
+      "label": "Clock Chime",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.6,
+        "decay": 1.1,
+        "modes": 5,
+        "pitch": 12,
+        "position": 0.25,
+        "stretch": 0,
+        "tone": 0.35,
+        "width": 0.45
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 1.0,
+            "ratio": 1.0,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.42,
+            "ratio": 2.0,
+            "t60": 0.7
+          },
+          {
+            "gain": 0.25,
+            "ratio": 2.756,
+            "t60": 0.42
+          },
+          {
+            "gain": 0.14,
+            "ratio": 4.0,
+            "t60": 0.28
+          },
+          {
+            "gain": 0.08,
+            "ratio": 5.404,
+            "t60": 0.18
+          },
+          {
+            "gain": 0.04,
+            "ratio": 6.8,
+            "t60": 0.1
+          }
+        ],
+        "name": "Clock Chime",
+        "shape": "none"
+      },
+      "pos": [
+        1416,
+        48
+      ]
+    },
+    {
+      "id": 19,
+      "type": "mixer",
+      "label": "Voice Mix In",
+      "params": {
+        "level1": 4.5,
+        "level2": 2.5,
+        "level3": -60,
+        "level4": -60,
+        "offset": 0,
+        "pan1": -0.15,
+        "pan2": 0.25,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1416,
+        624
+      ]
+    },
+    {
+      "id": 18,
+      "type": "filter",
+      "label": "Beat Filter",
+      "params": {
+        "cutoff": 86,
+        "gain": 0,
+        "resonance": 0.08,
+        "response": 0,
+        "slope": 0
+      },
+      "pos": [
+        1776,
+        48
+      ]
+    },
+    {
+      "id": 20,
+      "type": "vca",
+      "label": "Voice VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1776,
+        408
+      ]
+    },
+    {
+      "id": 21,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 30
+      },
+      "pos": [
+        1776,
+        600
+      ]
+    },
+    {
+      "id": 22,
+      "type": "delay",
+      "label": "Sync Echo",
+      "params": {
+        "division": 6,
+        "drive": 0.04,
+        "feedback": 0.34,
+        "high_cut": 96,
+        "low_cut": 52,
+        "mix": 0.24,
+        "model": 1,
+        "sync": 1,
+        "time": 0.25
+      },
+      "pos": [
+        1776,
+        840
+      ]
+    },
+    {
+      "id": 23,
+      "type": "reverb",
+      "label": "Hall",
+      "params": {
+        "buildup": 0.72,
+        "damping": 0.58,
+        "decay": 2.3,
+        "diffusion": 0.85,
+        "mix": 0.34,
+        "model": 0,
+        "modulation": 0.25,
+        "predelay": 0.016,
+        "size": 0.62,
+        "width": 0.94
+      },
+      "pos": [
+        2136,
+        48
+      ]
+    },
+    {
+      "id": 25,
+      "type": "compressor",
+      "label": "Clock Glue",
+      "params": {
+        "attack": 0.002,
+        "bands": 0,
+        "high_gain": 0,
+        "high_lower_ratio": 1,
+        "high_lower_threshold": -40,
+        "high_upper_ratio": 4,
+        "high_upper_threshold": -20,
+        "input_gain": 1.5,
+        "low_gain": 0,
+        "low_lower_ratio": 1,
+        "low_lower_threshold": -48,
+        "low_upper_ratio": 4,
+        "low_upper_threshold": -18,
+        "mid_gain": 0,
+        "mid_lower_ratio": 1,
+        "mid_lower_threshold": -40,
+        "mid_upper_ratio": 4,
+        "mid_upper_threshold": -20,
+        "mix": 0.82,
+        "output_gain": 2.5,
+        "release": 0.09
+      },
+      "pos": [
+        2136,
+        504
+      ]
+    },
+    {
+      "id": 24,
+      "type": "audio_out",
+      "params": {
+        "gain": -2.5
+      },
+      "pos": [
+        2136,
+        1152
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "start"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "wrap"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "stop"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "clock"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "clock"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "up"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "clock"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "value"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "trigger"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "pulse"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "running"
+      },
+      "to": {
+        "module": 14,
+        "param": "brightness"
+      },
+      "amount": 2.5
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 16,
+        "param": "tone"
+      },
+      "amount": -0.4
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "param": "position"
+      },
+      "amount": 0.01
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "in1_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "in2_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 19,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "phase"
+      },
+      "to": {
+        "module": 18,
+        "param": "cutoff"
+      },
+      "amount": 8
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 20,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 20,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 20,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 21,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 22,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 22,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 23,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 23,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 23,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 25,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 23,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 25,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 25,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 24,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 25,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 24,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 13,
+      "param": "scale",
+      "label": "Scale",
+      "slot": 0,
+      "group": "Pitch"
+    },
+    {
+      "module": 5,
+      "param": "steps",
+      "label": "Steps",
+      "slot": 1,
+      "group": "Sequence"
+    },
+    {
+      "module": 3,
+      "param": "swing",
+      "label": "Swing",
+      "slot": 2,
+      "group": "Clock"
+    },
+    {
+      "module": 7,
+      "param": "hits",
+      "label": "Chime Hits",
+      "slot": 3,
+      "group": "Chime"
+    },
+    {
+      "module": 9,
+      "param": "time",
+      "label": "Chime Delay",
+      "slot": 4,
+      "group": "Chime"
+    },
+    {
+      "module": 22,
+      "param": "mix",
+      "label": "Delay",
+      "slot": 5,
+      "group": "Space"
+    },
+    {
+      "module": 23,
+      "param": "mix",
+      "label": "Reverb",
+      "slot": 6,
+      "group": "Space"
+    }
+  ]
+}

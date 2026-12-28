@@ -1,8 +1,9 @@
 {
   "format": 1,
-  "name": "Drawn Steps",
+  "name": "Rubbery Bounce Bass",
   "author": "PM Orchestra",
   "tags": [
+    "generative",
     "sequence",
     "modulation",
     "drawn",
@@ -327,7 +328,7 @@
       "id": 12,
       "type": "voice_mix",
       "params": {
-        "max_tail": 0.5
+        "max_tail": 30
       },
       "pos": [
         1648,

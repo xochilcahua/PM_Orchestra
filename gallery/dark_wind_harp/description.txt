@@ -1,0 +1,1 @@
+An aeolian harp where slow random wind gusts pass through a smoothing low-pass filter to excite three Modal strings tuned to a root, a fifth, and an octave. Exposed filter Cutoff tames the high overtones while Vast reverb carries the swelling drone.

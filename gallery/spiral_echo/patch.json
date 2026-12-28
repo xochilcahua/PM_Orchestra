@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Spiral Echo",
+  "name": "Metallic Ring Mod",
   "author": "PM Orchestra",
   "tags": [
     "effects",
@@ -390,17 +390,10 @@
       "group": "Mix"
     },
     {
-      "module": 6,
-      "param": "rate",
-      "label": "Drift Rate",
-      "slot": 5,
-      "group": "Echo"
-    },
-    {
       "module": 9,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 6,
+      "slot": 5,
       "group": "Mix"
     }
   ]

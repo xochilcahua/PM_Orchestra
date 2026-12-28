@@ -1,0 +1,565 @@
+{
+  "format": 1,
+  "name": "Guitar Pedalboard",
+  "author": "PM Orchestra",
+  "tags": [
+    "effects",
+    "guitar",
+    "pedalboard",
+    "audio-in"
+  ],
+  "notes": "Well-set stereo guitar pedalboard with gentle compression, warm tube overdrive, subtle auto-wah with CC 11 pedal control, smooth phaser, tidy ping-pong delay, and small room reverb.",
+  "settings": {
+    "polyphony": 1,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 101,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "audio_in",
+      "params": {},
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 16,
+      "type": "lfo",
+      "label": "Phase Drift",
+      "params": {
+        "division": 13,
+        "phase_offset": 0,
+        "rate": 0.16,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        1080,
+        48
+      ]
+    },
+    {
+      "id": 2,
+      "type": "compressor",
+      "label": "Comp Pedal",
+      "params": {
+        "attack": 0.015,
+        "bands": 0,
+        "high_gain": 0,
+        "high_lower_ratio": 1,
+        "high_lower_threshold": -40,
+        "high_upper_ratio": 4,
+        "high_upper_threshold": -20,
+        "input_gain": 0,
+        "low_gain": 0,
+        "low_lower_ratio": 1,
+        "low_lower_threshold": -48,
+        "low_upper_ratio": 2.8,
+        "low_upper_threshold": -20,
+        "mid_gain": 0,
+        "mid_lower_ratio": 1,
+        "mid_lower_threshold": -40,
+        "mid_upper_ratio": 4,
+        "mid_upper_threshold": -20,
+        "mix": 0.35,
+        "output_gain": 2,
+        "release": 0.12
+      },
+      "pos": [
+        48,
+        168
+      ]
+    },
+    {
+      "id": 3,
+      "type": "drive",
+      "label": "Tube Drive",
+      "params": {
+        "bias": 0.03,
+        "crush": 8,
+        "drive": 6.5,
+        "level": 0.72,
+        "model": 0
+      },
+      "pos": [
+        48,
+        816
+      ]
+    },
+    {
+      "id": 4,
+      "type": "crossfade",
+      "label": "Drive Mix",
+      "params": {
+        "mix": 0.38,
+        "model": 0
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 5,
+      "type": "follower",
+      "label": "Wah Env",
+      "params": {
+        "attack": 0.01,
+        "gain": 2,
+        "model": 0,
+        "release": 0.14
+      },
+      "pos": [
+        408,
+        336
+      ]
+    },
+    {
+      "id": 13,
+      "type": "cc_in",
+      "label": "Wah Pedal",
+      "params": {
+        "cc": 11,
+        "channel": 0,
+        "resolution": 0,
+        "smooth": 0.01
+      },
+      "pos": [
+        408,
+        624
+      ]
+    },
+    {
+      "id": 14,
+      "type": "mixer",
+      "label": "Wah Mod",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": -60,
+        "level4": -60,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        720,
+        48
+      ]
+    },
+    {
+      "id": 6,
+      "type": "filter",
+      "label": "Auto Wah",
+      "params": {
+        "cutoff": 72,
+        "gain": 0,
+        "resonance": 0.28,
+        "response": 0,
+        "slope": 0
+      },
+      "pos": [
+        720,
+        528
+      ]
+    },
+    {
+      "id": 7,
+      "type": "crossfade",
+      "label": "Wah Mix",
+      "params": {
+        "mix": 0.18,
+        "model": 0
+      },
+      "pos": [
+        1080,
+        432
+      ]
+    },
+    {
+      "id": 8,
+      "type": "phaser",
+      "label": "Phaser",
+      "params": {
+        "blend": 0.5,
+        "center": 72,
+        "feedback": 0.15,
+        "mix": 0.18,
+        "rate": 0.38,
+        "stereo_phase": 0.3,
+        "sweep": 12
+      },
+      "pos": [
+        1080,
+        720
+      ]
+    },
+    {
+      "id": 9,
+      "type": "delay",
+      "label": "Echo",
+      "params": {
+        "division": 7,
+        "drive": 0.05,
+        "feedback": 0.24,
+        "high_cut": 96,
+        "low_cut": 54,
+        "mix": 0.14,
+        "model": 1,
+        "sync": 0,
+        "time": 0.28
+      },
+      "pos": [
+        1440,
+        48
+      ]
+    },
+    {
+      "id": 10,
+      "type": "reverb",
+      "label": "Room",
+      "params": {
+        "buildup": 0.55,
+        "damping": 0.65,
+        "decay": 0.85,
+        "diffusion": 0.75,
+        "mix": 0.11,
+        "model": 0,
+        "modulation": 0.15,
+        "predelay": 0.01,
+        "size": 0.3,
+        "width": 0.85
+      },
+      "pos": [
+        1440,
+        456
+      ]
+    },
+    {
+      "id": 15,
+      "type": "meter",
+      "label": "Out Meter",
+      "params": {
+        "hold": 1.5,
+        "scale": 0,
+        "voice": 1
+      },
+      "pos": [
+        1800,
+        48
+      ]
+    },
+    {
+      "id": 11,
+      "type": "audio_out",
+      "params": {
+        "gain": -1.5
+      },
+      "pos": [
+        1800,
+        384
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "left_a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "left_b"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "left_a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 6,
+        "param": "cutoff"
+      },
+      "amount": 26
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "left_b"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "param": "center"
+      },
+      "amount": 3
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 2,
+      "param": "mix",
+      "label": "Comp",
+      "slot": 0,
+      "group": "Dynamics"
+    },
+    {
+      "module": 4,
+      "param": "mix",
+      "label": "Drive",
+      "slot": 1,
+      "group": "Dirt"
+    },
+    {
+      "module": 3,
+      "param": "drive",
+      "label": "Drive Gain",
+      "slot": 2,
+      "group": "Dirt"
+    },
+    {
+      "module": 7,
+      "param": "mix",
+      "label": "Wah",
+      "slot": 3,
+      "group": "Filter"
+    },
+    {
+      "module": 5,
+      "param": "gain",
+      "label": "Wah Sens",
+      "slot": 4,
+      "group": "Filter"
+    },
+    {
+      "module": 8,
+      "param": "mix",
+      "label": "Phaser",
+      "slot": 5,
+      "group": "Modulation"
+    },
+    {
+      "module": 9,
+      "param": "mix",
+      "label": "Delay",
+      "slot": 6,
+      "group": "Space"
+    },
+    {
+      "module": 10,
+      "param": "mix",
+      "label": "Reverb",
+      "slot": 7,
+      "group": "Space"
+    }
+  ]
+}

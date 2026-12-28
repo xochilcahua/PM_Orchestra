@@ -1,0 +1,785 @@
+{
+  "format": 1,
+  "name": "Bright Steel Bells",
+  "author": "PM Orchestra",
+  "tags": [
+    "drums",
+    "metal",
+    "fm",
+    "percussion"
+  ],
+  "notes": "Struck anvil, brake drum, and steel plate with a solid mallet hit, fast-decaying high FM clang, and rich 200 to 800 Hz metallic body. Turn Shift to tune the metallic overtones or raise Plate Ring for longer steel resonance.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 42,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 0.0005,
+        "attack_curve": 0,
+        "decay": 0.85,
+        "decay_curve": -0.5,
+        "delay": 0,
+        "release": 0.45,
+        "release_curve": -0.45,
+        "sustain": 0,
+        "velocity_amount": 0.45
+      },
+      "pos": [
+        48,
+        288
+      ]
+    },
+    {
+      "id": 18,
+      "type": "envelope",
+      "label": "Clang Decay",
+      "params": {
+        "attack": 0.0005,
+        "attack_curve": 0,
+        "decay": 0.09,
+        "decay_curve": -0.6,
+        "delay": 0,
+        "release": 0.08,
+        "release_curve": -0.5,
+        "sustain": 0,
+        "velocity_amount": 0.8
+      },
+      "pos": [
+        48,
+        768
+      ]
+    },
+    {
+      "id": 3,
+      "type": "operator",
+      "label": "Metal A",
+      "params": {
+        "feedback": 0.35,
+        "fine": 0,
+        "level": 0,
+        "quality": 1,
+        "ratio": 1.414,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        408,
+        408
+      ]
+    },
+    {
+      "id": 4,
+      "type": "operator",
+      "label": "Metal B",
+      "params": {
+        "feedback": 0.15,
+        "fine": 0,
+        "level": 1,
+        "quality": 1,
+        "ratio": 2.41,
+        "warp_amount": 0,
+        "warp_model": 0
+      },
+      "pos": [
+        768,
+        48
+      ]
+    },
+    {
+      "id": 5,
+      "type": "freq_shifter",
+      "label": "Shifter",
+      "params": {
+        "feedback": 0.18,
+        "mix": 1,
+        "shift": 110
+      },
+      "pos": [
+        768,
+        480
+      ]
+    },
+    {
+      "id": 7,
+      "type": "strike",
+      "label": "Steel Hammer",
+      "params": {
+        "hardness": 92,
+        "length": 0.006,
+        "level": 1.8,
+        "model": 0,
+        "velocity_to_hardness": 1
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 8,
+      "type": "modal",
+      "label": "Steel Plate",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 1.15,
+        "decay": 1.4,
+        "modes": 23,
+        "pitch": 0,
+        "position": 0.04,
+        "stretch": 0.02,
+        "tone": 0.25,
+        "width": 0.55
+      },
+      "data": {
+        "format": 1,
+        "formula": {
+          "count": 24,
+          "name": "chladni"
+        }
+      },
+      "pos": [
+        408,
+        840
+      ]
+    },
+    {
+      "id": 9,
+      "type": "mixer",
+      "label": "Anvil + Plate",
+      "params": {
+        "level1": -6,
+        "level2": 0,
+        "level3": -14,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -0.15,
+        "pan2": 0.15,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        768,
+        720
+      ]
+    },
+    {
+      "id": 10,
+      "type": "filter",
+      "label": "Warm Tone L",
+      "params": {
+        "cutoff": 95,
+        "gain": 0,
+        "resonance": 0.08,
+        "response": 0,
+        "slope": 0
+      },
+      "pos": [
+        1128,
+        48
+      ]
+    },
+    {
+      "id": 11,
+      "type": "filter",
+      "label": "Warm Tone R",
+      "params": {
+        "cutoff": 95,
+        "gain": 0,
+        "resonance": 0.08,
+        "response": 0,
+        "slope": 0
+      },
+      "pos": [
+        1128,
+        408
+      ]
+    },
+    {
+      "id": 6,
+      "type": "vca",
+      "label": "VCA Left",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1128,
+        768
+      ]
+    },
+    {
+      "id": 15,
+      "type": "vca",
+      "label": "VCA Right",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1128,
+        960
+      ]
+    },
+    {
+      "id": 12,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 30
+      },
+      "pos": [
+        1464,
+        48
+      ]
+    },
+    {
+      "id": 17,
+      "type": "compressor",
+      "label": "Peak Catch",
+      "params": {
+        "attack": 0.0015,
+        "bands": 0,
+        "high_gain": 0,
+        "high_lower_ratio": 1,
+        "high_lower_threshold": -40,
+        "high_upper_ratio": 4,
+        "high_upper_threshold": -20,
+        "input_gain": 0,
+        "low_gain": 0,
+        "low_lower_ratio": 1,
+        "low_lower_threshold": -40,
+        "low_upper_ratio": 4.5,
+        "low_upper_threshold": -18,
+        "mid_gain": 0,
+        "mid_lower_ratio": 1,
+        "mid_lower_threshold": -40,
+        "mid_upper_ratio": 4,
+        "mid_upper_threshold": -20,
+        "mix": 1,
+        "output_gain": 1.5,
+        "release": 0.12
+      },
+      "pos": [
+        1464,
+        288
+      ]
+    },
+    {
+      "id": 16,
+      "type": "eq",
+      "label": "Steel Body",
+      "params": {
+        "bell1_freq": 69,
+        "bell1_gain": 3,
+        "bell1_q": 0.9,
+        "bell2_freq": 98,
+        "bell2_gain": -2.5,
+        "bell2_q": 1.1,
+        "high_freq": 108,
+        "high_gain": -4,
+        "low_freq": 55,
+        "low_gain": 1.5
+      },
+      "pos": [
+        1824,
+        48
+      ]
+    },
+    {
+      "id": 13,
+      "type": "reverb",
+      "label": "Room",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.45,
+        "decay": 1.3,
+        "diffusion": 0.85,
+        "mix": 0.16,
+        "model": 0,
+        "modulation": 0.25,
+        "predelay": 0.008,
+        "size": 0.45,
+        "width": 0.9
+      },
+      "pos": [
+        1824,
+        552
+      ]
+    },
+    {
+      "id": 14,
+      "type": "audio_out",
+      "params": {
+        "gain": -12.5
+      },
+      "pos": [
+        1824,
+        1008
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 3,
+        "param": "level"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "pm"
+      },
+      "amount": 2.4
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 8,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 5,
+        "param": "shift"
+      },
+      "amount": 420
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "up"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in2_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in3_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "param": "cutoff"
+      },
+      "amount": 18
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "param": "cutoff"
+      },
+      "amount": 18
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 5,
+      "param": "shift",
+      "label": "Shift",
+      "slot": 0,
+      "group": "Metal"
+    },
+    {
+      "module": 3,
+      "param": "ratio",
+      "label": "Ratio A",
+      "slot": 1,
+      "group": "Metal"
+    },
+    {
+      "module": 4,
+      "param": "ratio",
+      "label": "Ratio B",
+      "slot": 2,
+      "group": "Metal"
+    },
+    {
+      "module": 7,
+      "param": "hardness",
+      "label": "Hammer",
+      "slot": 3,
+      "group": "Strike"
+    },
+    {
+      "module": 8,
+      "param": "decay",
+      "label": "Plate Ring",
+      "slot": 4,
+      "group": "Plate"
+    },
+    {
+      "module": 13,
+      "param": "mix",
+      "label": "Room",
+      "slot": 5,
+      "group": "Space"
+    }
+  ]
+}

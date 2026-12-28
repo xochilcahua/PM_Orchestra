@@ -84,6 +84,14 @@ std::optional<Preset> read_preset(std::string_view text, const Registry& registr
   return preset;
 }
 
+static void sort_by_name(std::vector<Preset>& presets) {
+  std::ranges::sort(presets, [](const Preset& a, const Preset& b) {
+    const std::string left = upper(a.name), right = upper(b.name);
+    if (left != right) return left < right;
+    return a.path != b.path ? a.path < b.path : a.id < b.id;
+  });
+}
+
 PresetLibrary::PresetLibrary(const Registry& registry) : registry_(registry) {
   for (const FactoryPreset& item : factory_presets()) {
     std::optional<Preset> preset = read_preset(item.text, registry_, item.id);
@@ -93,6 +101,7 @@ PresetLibrary::PresetLibrary(const Registry& registry) : registry_(registry) {
     preset->search_text = search_text_of(*preset);
     factory_.push_back(std::move(*preset));
   }
+  sort_by_name(factory_);
 }
 
 PresetLibrary::~PresetLibrary() {
@@ -195,10 +204,7 @@ void PresetLibrary::read_folder(const fs::path& folder) {
   }
   if (opened && ec) found_incomplete_ = true;
   known_ = std::move(seen);
-  std::ranges::sort(found_, [](const Preset& a, const Preset& b) {
-    const std::string left = upper(a.name), right = upper(b.name);
-    return left != right ? left < right : a.path < b.path;
-  });
+  sort_by_name(found_);
 }
 
 }

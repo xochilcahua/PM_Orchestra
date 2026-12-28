@@ -1,0 +1,40 @@
+# Cinematic synth brass fanfare: soft warm chord swell, loud heroic chords, high lead with aftertouch
+0 note_on 43 0.62
+0 note_on 55 0.62
+0 note_on 59 0.62
+0 note_on 62 0.65
+0 expr 62 pressure 0.15
+48000 expr 62 pressure 0.55
+48000 expr 59 pressure 0.45
+96000 note_off 43 0.4
+96000 note_off 55 0.4
+96000 note_off 59 0.4
+96000 note_off 62 0.4
+105600 note_on 48 0.92
+105600 note_on 60 0.92
+105600 note_on 64 0.92
+105600 note_on 67 0.92
+105600 note_on 72 0.95
+105600 expr 72 pressure 0.4
+153600 note_off 72 0.4
+158400 note_on 74 0.92
+182400 note_off 74 0.4
+187200 note_on 76 0.95
+187200 expr 76 pressure 0.65
+211200 note_off 48 0.4
+211200 note_off 60 0.4
+211200 note_off 64 0.4
+211200 note_off 67 0.4
+211200 note_off 76 0.4
+220800 note_on 45 0.88
+220800 note_on 57 0.88
+220800 note_on 64 0.88
+220800 note_on 69 0.9
+220800 note_on 76 0.92
+220800 expr 76 pressure 0.3
+268800 expr 76 pressure 0.8
+336000 note_off 45 0.4
+336000 note_off 57 0.4
+336000 note_off 64 0.4
+336000 note_off 69 0.4
+336000 note_off 76 0.4

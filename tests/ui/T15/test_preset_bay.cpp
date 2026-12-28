@@ -81,6 +81,7 @@ TEST_CASE("browsing through more presets than the history holds never loses the 
 TEST_CASE("the audio effect preset says that it needs audio input") {
   PresetRig p(fresh_folder("input"));
   p.open_bay();
+  p.shows("factory/effects_on_audio_in");
   p.rig.click("preset/card/factory/effects_on_audio_in");
   p.rig.settle();
   CHECK(p.rig.has("preset/info/input"));
@@ -408,6 +409,7 @@ TEST_CASE("the Preset Bay closes an open editor, so nothing lies over the preset
   p.rig.click("topbar/bay/seg/2");
   p.scan();
   CHECK_FALSE(p.rig.has("modetable/tab/list"));
+  p.shows("factory/flute");
   p.rig.click("preset/card/factory/flute");
   CHECK(p.rig.v14().presets().selected() == "factory/flute");
 }

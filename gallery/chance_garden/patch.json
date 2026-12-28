@@ -1,0 +1,1245 @@
+{
+  "format": 1,
+  "name": "Random Pluck Jam",
+  "author": "PM Orchestra",
+  "tags": [
+    "generative",
+    "keys",
+    "bells",
+    "plucked"
+  ],
+  "notes": "Generative garden of soft plucked Strings and glass Modal bells where Random, Hold, Chance, Logic, Select, Quantizer, Statistics, and Accumulate bloom into a high-passed airy reverb.",
+  "settings": {
+    "polyphony": 8,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 108,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "Master ADSR",
+      "params": {
+        "attack": 0.04,
+        "attack_curve": 0,
+        "decay": 0.8,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.9,
+        "release_curve": 0,
+        "sustain": 0.9,
+        "velocity_amount": 0.7
+      },
+      "pos": [
+        48,
+        288
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "label": "Garden Pulse",
+      "params": {
+        "division": 7,
+        "phase_offset": 0,
+        "rate": 4.5,
+        "shape": 3,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        768
+      ]
+    },
+    {
+      "id": 4,
+      "type": "edge",
+      "label": "Pulse Edge",
+      "params": {
+        "amount": 0.05,
+        "threshold": 0
+      },
+      "pos": [
+        48,
+        1152
+      ]
+    },
+    {
+      "id": 5,
+      "type": "random",
+      "label": "Bloom Rand",
+      "params": {
+        "amount": 1,
+        "change": 0.4,
+        "length": 8,
+        "model": 0,
+        "rate": 4.5
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 6,
+      "type": "hold",
+      "label": "Sample Hold",
+      "params": {
+        "model": 0
+      },
+      "pos": [
+        408,
+        576
+      ]
+    },
+    {
+      "id": 7,
+      "type": "chance",
+      "label": "Pluck / Bell",
+      "params": {
+        "chance": 0.62
+      },
+      "pos": [
+        408,
+        384
+      ]
+    },
+    {
+      "id": 9,
+      "type": "compare",
+      "label": "Bell Gate",
+      "params": {
+        "model": 0,
+        "value": -0.25,
+        "width": 0
+      },
+      "pos": [
+        744,
+        48
+      ]
+    },
+    {
+      "id": 8,
+      "type": "logic",
+      "label": "Bell And",
+      "params": {
+        "model": 0
+      },
+      "pos": [
+        744,
+        1152
+      ]
+    },
+    {
+      "id": 10,
+      "type": "values",
+      "label": "Intervals",
+      "params": {
+        "value1": 0,
+        "value2": 7,
+        "value3": 12,
+        "value4": 19
+      },
+      "pos": [
+        744,
+        336
+      ]
+    },
+    {
+      "id": 11,
+      "type": "range",
+      "label": "Step Index",
+      "params": {
+        "in_high": 1,
+        "in_low": -1,
+        "model": 1,
+        "out_high": 4,
+        "out_low": 1
+      },
+      "pos": [
+        744,
+        600
+      ]
+    },
+    {
+      "id": 12,
+      "type": "select",
+      "label": "Pick Interval",
+      "params": {
+        "model": 0,
+        "select": 1
+      },
+      "pos": [
+        1080,
+        48
+      ]
+    },
+    {
+      "id": 13,
+      "type": "mixer",
+      "label": "Note + Int",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": -60,
+        "level4": -60,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": 0,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        1080,
+        384
+      ]
+    },
+    {
+      "id": 14,
+      "type": "quantizer",
+      "label": "Garden Scale",
+      "params": {
+        "root": 0,
+        "scale": 8,
+        "transpose": 0
+      },
+      "pos": [
+        1080,
+        1224
+      ]
+    },
+    {
+      "id": 15,
+      "type": "statistics",
+      "label": "Warmth Avg",
+      "params": {
+        "model": 0,
+        "window": 0.55
+      },
+      "pos": [
+        744,
+        912
+      ]
+    },
+    {
+      "id": 16,
+      "type": "accumulate",
+      "label": "Drift Walk",
+      "params": {
+        "high": 2.95,
+        "limit": 1,
+        "low": 1,
+        "model": 0
+      },
+      "pos": [
+        408,
+        744
+      ]
+    },
+    {
+      "id": 18,
+      "type": "strike",
+      "label": "Soft Pluck",
+      "params": {
+        "hardness": 84,
+        "length": 0.012,
+        "level": 2,
+        "model": 1,
+        "velocity_to_hardness": 1.1
+      },
+      "pos": [
+        408,
+        1032
+      ]
+    },
+    {
+      "id": 19,
+      "type": "string",
+      "label": "Harp String",
+      "params": {
+        "bow_force": 0,
+        "bow_speed": 0,
+        "brightness": 22,
+        "buzz": 0,
+        "decay": 2.6,
+        "dispersion": 0.08,
+        "ends": 0,
+        "pitch": 0,
+        "position": 0.28,
+        "tension_glide": 0
+      },
+      "pos": [
+        1440,
+        48
+      ]
+    },
+    {
+      "id": 20,
+      "type": "strike",
+      "label": "Bell Tap",
+      "params": {
+        "hardness": 88,
+        "length": 0.006,
+        "level": 1.8,
+        "model": 0,
+        "velocity_to_hardness": 1
+      },
+      "pos": [
+        1080,
+        864
+      ]
+    },
+    {
+      "id": 21,
+      "type": "modal",
+      "label": "Glass Bell",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.5,
+        "decay": 2.4,
+        "modes": 5,
+        "pitch": 12,
+        "position": 0.22,
+        "stretch": 0.01,
+        "tone": 0.2,
+        "width": 0.55
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 1.0,
+            "ratio": 1.0,
+            "t60": 1.0
+          },
+          {
+            "gain": 0.5,
+            "ratio": 2.0,
+            "t60": 0.72
+          },
+          {
+            "gain": 0.25,
+            "ratio": 3.0,
+            "t60": 0.48
+          },
+          {
+            "gain": 0.14,
+            "ratio": 4.2,
+            "t60": 0.3
+          },
+          {
+            "gain": 0.08,
+            "ratio": 5.6,
+            "t60": 0.18
+          },
+          {
+            "gain": 0.04,
+            "ratio": 7.1,
+            "t60": 0.1
+          }
+        ],
+        "name": "Glass Bell",
+        "shape": "none"
+      },
+      "pos": [
+        1440,
+        480
+      ]
+    },
+    {
+      "id": 17,
+      "type": "route",
+      "label": "Stereo Drift",
+      "params": {
+        "model": 1,
+        "select": 1
+      },
+      "pos": [
+        1440,
+        888
+      ]
+    },
+    {
+      "id": 22,
+      "type": "mixer",
+      "label": "Garden Mix",
+      "params": {
+        "level1": 6,
+        "level2": 4.5,
+        "level3": 4.5,
+        "level4": -60,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": -0.55,
+        "pan3": 0.55,
+        "pan4": 0
+      },
+      "pos": [
+        1800,
+        48
+      ]
+    },
+    {
+      "id": 23,
+      "type": "vca",
+      "label": "Voice VCA",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1800,
+        528
+      ]
+    },
+    {
+      "id": 24,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 30
+      },
+      "pos": [
+        1800,
+        720
+      ]
+    },
+    {
+      "id": 25,
+      "type": "chorus",
+      "label": "Dew Chorus",
+      "params": {
+        "amount": 0.3,
+        "delay": 0.004,
+        "feedback": 0.08,
+        "mix": 0.2,
+        "model": 1,
+        "rate": 0.35
+      },
+      "pos": [
+        1800,
+        960
+      ]
+    },
+    {
+      "id": 26,
+      "type": "reverb",
+      "label": "Garden Space",
+      "params": {
+        "buildup": 0.72,
+        "damping": 0.45,
+        "decay": 2.8,
+        "diffusion": 0.85,
+        "mix": 1,
+        "model": 1,
+        "modulation": 0.3,
+        "predelay": 0.018,
+        "size": 0.65,
+        "width": 0.95
+      },
+      "pos": [
+        2160,
+        48
+      ]
+    },
+    {
+      "id": 29,
+      "type": "filter",
+      "label": "Wet HP L",
+      "params": {
+        "cutoff": 62,
+        "gain": 0,
+        "resonance": 0,
+        "response": 1,
+        "slope": 0
+      },
+      "pos": [
+        2160,
+        504
+      ]
+    },
+    {
+      "id": 30,
+      "type": "filter",
+      "label": "Wet HP R",
+      "params": {
+        "cutoff": 62,
+        "gain": 0,
+        "resonance": 0,
+        "response": 1,
+        "slope": 0
+      },
+      "pos": [
+        2160,
+        864
+      ]
+    },
+    {
+      "id": 31,
+      "type": "crossfade",
+      "label": "Reverb Mix",
+      "params": {
+        "mix": 0.34,
+        "model": 0
+      },
+      "pos": [
+        2160,
+        1224
+      ]
+    },
+    {
+      "id": 28,
+      "type": "compressor",
+      "label": "Gentle Lift",
+      "params": {
+        "attack": 0.001,
+        "bands": 0,
+        "high_gain": 0,
+        "high_lower_ratio": 1,
+        "high_lower_threshold": -40,
+        "high_upper_ratio": 4,
+        "high_upper_threshold": -20,
+        "input_gain": 2,
+        "low_gain": 0,
+        "low_lower_ratio": 1.3,
+        "low_lower_threshold": -48,
+        "low_upper_ratio": 5,
+        "low_upper_threshold": -18,
+        "mid_gain": 0,
+        "mid_lower_ratio": 1,
+        "mid_lower_threshold": -40,
+        "mid_upper_ratio": 4,
+        "mid_upper_threshold": -20,
+        "mix": 0.85,
+        "output_gain": 3.5,
+        "release": 0.12
+      },
+      "pos": [
+        2520,
+        48
+      ]
+    },
+    {
+      "id": 27,
+      "type": "audio_out",
+      "params": {
+        "gain": -3.5
+      },
+      "pos": [
+        2520,
+        696
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "reset"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "rise"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "clock"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "rise"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "trigger"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "rise"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 7,
+        "param": "chance"
+      },
+      "amount": -0.35
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "other"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "b"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out1"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in1"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out2"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in2"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out3"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in3"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out4"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in4"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "param": "select"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "rise"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "trigger"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in"
+      },
+      "amount": 0.35
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 19,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 19,
+        "param": "brightness"
+      },
+      "amount": 8
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 20,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 20,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 20,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 21,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 21,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 21,
+        "param": "decay"
+      },
+      "amount": 1.6
+    },
+    {
+      "from": {
+        "module": 21,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 17,
+        "param": "select"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 19,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 22,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 19,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 22,
+        "inlet": "in1_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "out1"
+      },
+      "to": {
+        "module": 22,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "out2"
+      },
+      "to": {
+        "module": 22,
+        "inlet": "in3_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 22,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 23,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 23,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 23,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 24,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 24,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 25,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 24,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 25,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 25,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 31,
+        "inlet": "left_a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 25,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 31,
+        "inlet": "right_a"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 25,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 26,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 25,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 26,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 26,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 29,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 26,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 30,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 29,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 31,
+        "inlet": "left_b"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 30,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 31,
+        "inlet": "right_b"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 28,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 31,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 28,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 28,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 27,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 28,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 27,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 7,
+      "param": "chance",
+      "label": "Pluck / Bell",
+      "slot": 0,
+      "group": "Chance"
+    },
+    {
+      "module": 14,
+      "param": "scale",
+      "label": "Scale",
+      "slot": 1,
+      "group": "Pitch"
+    },
+    {
+      "module": 19,
+      "param": "decay",
+      "label": "Pluck Decay",
+      "slot": 2,
+      "group": "Voice"
+    },
+    {
+      "module": 21,
+      "param": "decay",
+      "label": "Bell Decay",
+      "slot": 3,
+      "group": "Voice"
+    },
+    {
+      "module": 25,
+      "param": "mix",
+      "label": "Shimmer",
+      "slot": 4,
+      "group": "Space"
+    },
+    {
+      "module": 31,
+      "param": "mix",
+      "label": "Reverb",
+      "slot": 5,
+      "group": "Space"
+    }
+  ]
+}

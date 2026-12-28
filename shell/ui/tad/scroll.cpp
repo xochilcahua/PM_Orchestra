@@ -48,12 +48,19 @@ bool draw_scrollbar(const char* id, const gui::Rect& track, float view_height, f
 
   const ColorTokens& c = theme.colors().color;
   ImDrawList* dl = ImGui::GetWindowDrawList();
+  const float density = ImGui::GetIO().DisplayFramebufferScale.x;
+  gui::Rect bar = track;
   const gui::Rect thumb{track.x0, thumb_top(), track.x1, thumb_top() + thumb_h};
+  gui::Rect grip = thumb;
+  fill::snap_span(bar.x0, bar.x1, density);
+  fill::snap_span(bar.y0, bar.y1, density);
+  fill::snap_span(grip.x0, grip.x1, density);
+  fill::snap_span(grip.y0, grip.y1, density);
   pmo::gui::name_rect(id, track);
   pmo::gui::name_rect((std::string(id) + "/thumb").c_str(), thumb);
-  fill::rect(dl, track.x0, track.y0, track.x1, track.y1, c.bg);
-  fill::rect(dl, thumb.x0, thumb.y0, thumb.x1, thumb.y1, hovered || drag.active ? c.ink_muted : c.border_subtle);
-  fill::outline(dl, thumb, c.border, kTokens.stroke.border * s);
+  fill::rect(dl, bar.x0, bar.y0, bar.x1, bar.y1, c.bg);
+  fill::rect(dl, grip.x0, grip.y0, grip.x1, grip.y1, hovered || drag.active ? c.ink_muted : c.border_subtle);
+  fill::outline(dl, grip, c.border, kTokens.stroke.border * s);
   return scroll != before;
 }
 

@@ -83,14 +83,35 @@ class PresetRig {
     rig.settle();
   }
 
-  bool shows(const std::string& id) const { return rig.has("preset/card/" + id); }
+  bool shows(const std::string& id) {
+    const std::string card = "preset/card/" + id;
+    if (whole_card(card)) return true;
+    if (!rig.has("preset/scrollbar")) return rig.has(card);
+    for (const float direction : {1.0f, -1.0f})
+      for (int turn = 0; turn < 60 && !whole_card(card); ++turn) {
+        const Rect bar = rig.rect("preset/scrollbar"), thumb = rig.rect("preset/scrollbar/thumb");
+        if (direction > 0.0f ? thumb.y0 <= bar.y0 + 0.5f : thumb.y1 >= bar.y1 - 0.5f) break;
+        rig.move(bar.x0 - 40.0f, bar.y0 + 0.5f * bar.h());
+        ImGui::GetIO().AddMouseWheelEvent(0.0f, direction * 2.0f);
+        rig.settle();
+      }
+    return rig.has(card);
+  }
 
   void click(const std::string& id) {
+    shows(id);
     rig.click("preset/card/" + id);
     scan();
   }
 
   std::string name() const { return rig.ed().patch().name.value_or(""); }
+
+  bool whole_card(const std::string& card) {
+    if (!rig.has(card)) return false;
+    if (!rig.has("preset/scrollbar")) return true;
+    const Rect box = rig.rect(card), bar = rig.rect("preset/scrollbar");
+    return box.y0 >= bar.y0 && box.y1 <= bar.y1;
+  }
 
   FakePanel panel;
   std::vector<fs::path> trashed;

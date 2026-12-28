@@ -1,0 +1,23 @@
+# Soft generative chords: Cmaj7 -> Am7 -> Fmaj7 -> G6
+0 note_on 48 0.72
+0 note_on 55 0.65
+0 note_on 64 0.68
+0 expr 48 pressure 0.2
+48000 expr 64 pressure 0.55
+128000 note_off 48 0.3
+128000 note_off 55 0.3
+128000 note_off 64 0.3
+144000 note_on 45 0.75
+144000 note_on 52 0.68
+144000 note_on 60 0.70
+192000 expr 60 pressure 0.65
+264000 note_off 45 0.3
+264000 note_off 52 0.3
+264000 note_off 60 0.3
+280000 note_on 53 0.74
+280000 note_on 60 0.66
+280000 note_on 67 0.72
+320000 expr 67 pressure 0.75
+376000 note_off 53 0.3
+376000 note_off 60 0.3
+376000 note_off 67 0.3

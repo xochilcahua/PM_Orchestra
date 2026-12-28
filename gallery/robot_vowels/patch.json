@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Robot Vowels",
+  "name": "Vowel Talk Lead",
   "author": "PM Orchestra",
   "tags": [
     "leads",
@@ -254,7 +254,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 1
+        "max_tail": 30
       },
       "pos": [
         1128,
@@ -604,59 +604,45 @@
   ],
   "exposed": [
     {
-      "module": 3,
-      "param": "division",
-      "label": "Word Speed",
-      "slot": 0,
-      "group": "Voice"
-    },
-    {
       "module": 9,
       "param": "cutoff",
       "label": "Throat",
-      "slot": 1,
+      "slot": 0,
       "group": "Voice"
     },
     {
       "module": 10,
       "param": "cutoff",
       "label": "Mouth",
-      "slot": 2,
+      "slot": 1,
       "group": "Voice"
     },
     {
       "module": 10,
       "param": "resonance",
       "label": "Nose",
-      "slot": 3,
+      "slot": 2,
       "group": "Voice"
     },
     {
       "module": 8,
       "param": "level2",
       "label": "Breath",
-      "slot": 4,
+      "slot": 3,
       "group": "Voice"
     },
     {
       "module": 12,
       "param": "drive",
       "label": "Drive",
-      "slot": 5,
+      "slot": 4,
       "group": "Tone"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 6,
-      "group": "ADSR"
     },
     {
       "module": 15,
       "param": "mix",
       "label": "Echo Mix",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

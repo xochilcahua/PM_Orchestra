@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Clockwork",
+  "name": "Dry Bleep Marimba",
   "author": "PM Orchestra",
   "tags": [
     "generative",
@@ -201,7 +201,7 @@
       "id": 13,
       "type": "voice_mix",
       "params": {
-        "max_tail": 0.6
+        "max_tail": 30
       },
       "pos": [
         1560,

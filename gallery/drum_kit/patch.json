@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Snare Drum Physics",
+  "name": "Bright Snare Roll",
   "author": "PM Orchestra",
   "tags": [
     "drums",
@@ -467,17 +467,10 @@
       "group": "Noise"
     },
     {
-      "module": 2,
-      "param": "decay",
-      "label": "Snare Length",
-      "slot": 6,
-      "group": "Kit"
-    },
-    {
       "module": 9,
       "param": "level2",
       "label": "Snare Level",
-      "slot": 7,
+      "slot": 6,
       "group": "Kit"
     }
   ]

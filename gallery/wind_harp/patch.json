@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Wind Harp",
+  "name": "Bright Wind Harp",
   "author": "PM Orchestra",
   "tags": [
     "drones",
@@ -502,59 +502,45 @@
   ],
   "exposed": [
     {
-      "module": 3,
-      "param": "rate",
-      "label": "Gust Rate",
-      "slot": 0,
-      "group": "Wind"
-    },
-    {
       "module": 5,
       "param": "gain",
       "label": "Wind",
-      "slot": 1,
+      "slot": 0,
       "group": "Wind"
     },
     {
       "module": 2,
       "param": "color",
       "label": "Air Colour",
-      "slot": 2,
+      "slot": 1,
       "group": "Wind"
     },
     {
       "module": 7,
       "param": "decay",
       "label": "Root Ring",
-      "slot": 3,
+      "slot": 2,
       "group": "Strings"
     },
     {
       "module": 10,
       "param": "level2",
       "label": "Fifth",
-      "slot": 4,
+      "slot": 3,
       "group": "Strings"
     },
     {
       "module": 10,
       "param": "level3",
       "label": "Octave",
-      "slot": 5,
+      "slot": 4,
       "group": "Strings"
-    },
-    {
-      "module": 4,
-      "param": "release",
-      "label": "Release",
-      "slot": 6,
-      "group": "Wind"
     },
     {
       "module": 12,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

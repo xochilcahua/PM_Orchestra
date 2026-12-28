@@ -133,7 +133,7 @@ TEST_CASE("outlines have the same width on all four sides at every UI Scale") {
     p.rig.click("inspector/tabs_switcher/seg/1");
     p.rig.move(2.0f, 2.0f);
     p.rig.settle();
-    for (const char* name : {"preset/search", "preset/filter", "file/path", "file/open", "preset/card/factory/bell",
+    for (const char* name : {"preset/search", "preset/filter", "file/path", "file/open", "preset/card/factory/acid_line",
                              "preset/create/name", "preset/create/author"})
       check_outline(p.rig, name, density, percent);
     p.rig.click("inspector/tabs_switcher/seg/2");

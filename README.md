@@ -6,7 +6,7 @@ PM Orchestra is a modular synthesis plugin. It combines physical-modeling, class
 
 ## Status
 
-Version 1.5.0 is out for testing. It ships 67 Modules and 44 example Patches from `gallery/` (built in as Factory Presets).
+Version 1.5.0 is out for testing. It ships 67 Modules and 67 example Patches from `gallery/` (built in as Factory Presets).
 
 The build produces CLAP, VST3, AUv2 and a standalone app on macOS, and CLAP, VST3 and a standalone app on Linux.
 

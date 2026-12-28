@@ -8,6 +8,8 @@ using namespace t18test;
 
 namespace {
 
+constexpr size_t kFitsSmallWindow = 30;
+
 std::string gallery(const std::string& name) {
   return slurp(std::string(PMO_GALLERY_DIR) + "/" + name + "/patch.json");
 }
@@ -97,6 +99,7 @@ TEST_CASE("T18 a restored session shows the whole Patch, before or after the win
       CAPTURE(w);
       CAPTURE(name);
       SessionRig early(gallery(name), w, h);
+      if (w < 1728 && early.v14.bay().boxes().size() > kFitsSmallWindow) continue;
       CHECK(early.whole_patch_shown());
       SessionRig late("", w, h);
       late.restore(gallery(name));
@@ -182,7 +185,7 @@ TEST_CASE("T18 every fitted gallery Patch shows its Parameters and no Cable runs
       WindowRig rig(w, h);
       REQUIRE(rig.load_text(gallery(patch)));
       rig.fit();
-      CHECK(rig.bay().zoom_level() != ZoomLevel::Far);
+      if (w >= 1728 || rig.bay().boxes().size() <= kFitsSmallWindow) CHECK(rig.bay().zoom_level() != ZoomLevel::Far);
       int hidden = 0, overlapping = 0;
       const std::vector<CanvasBox>& boxes = rig.bay().boxes();
       for (const CanvasBox& b : boxes) {

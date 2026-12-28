@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Morphing Wavetable",
+  "name": "Shifting Table",
   "author": "PM Orchestra",
   "tags": [
     "pads",
@@ -119,7 +119,7 @@
       "id": 7,
       "type": "voice_mix",
       "params": {
-        "max_tail": 2
+        "max_tail": 30
       },
       "pos": [
         1224,
@@ -357,45 +357,31 @@
       "group": "Wavetable"
     },
     {
-      "module": 3,
-      "param": "rate",
-      "label": "Rate",
-      "slot": 2,
-      "group": "Modulation"
-    },
-    {
       "module": 5,
       "param": "cutoff",
       "label": "Cutoff",
-      "slot": 3,
+      "slot": 2,
       "group": "Tone"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 4,
-      "group": "Envelope"
     },
     {
       "module": 8,
       "param": "mix",
       "label": "Chorus Mix",
-      "slot": 5,
+      "slot": 3,
       "group": "Space"
     },
     {
       "module": 9,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 6,
+      "slot": 4,
       "group": "Space"
     },
     {
       "module": 10,
       "param": "gain",
       "label": "Master",
-      "slot": 7,
+      "slot": 5,
       "group": "Output"
     }
   ]

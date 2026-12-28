@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Slow Machinery",
+  "name": "Slow Machine Drone",
   "author": "PM Orchestra",
   "tags": [
     "drones",
@@ -215,7 +215,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 5
+        "max_tail": 30
       },
       "pos": [
         1464,
@@ -515,45 +515,24 @@
       "group": "Folder"
     },
     {
-      "module": 3,
-      "param": "rate",
-      "label": "Breathing",
-      "slot": 2,
-      "group": "Folder"
-    },
-    {
       "module": 10,
       "param": "shift",
       "label": "Rotor",
-      "slot": 3,
+      "slot": 2,
       "group": "Space"
     },
     {
       "module": 9,
       "param": "cutoff",
       "label": "Cutoff",
-      "slot": 4,
+      "slot": 3,
       "group": "Tone"
-    },
-    {
-      "module": 2,
-      "param": "attack",
-      "label": "Attack",
-      "slot": 5,
-      "group": "ADSR"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 6,
-      "group": "ADSR"
     },
     {
       "module": 14,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 4,
       "group": "Space"
     }
   ]

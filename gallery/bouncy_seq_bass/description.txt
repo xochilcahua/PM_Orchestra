@@ -1,0 +1,1 @@
+A tempo-synced mechanical arpeggiator where a swung Clock drives a quantized String sequence while a Divider, Euclidean Rhythm, Gate Length, and Gate Delay weave interlocking Modal bell chimes. A Counter, Timer, and host Transport gently shift pluck position and brightness across each bar.

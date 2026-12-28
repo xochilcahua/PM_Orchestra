@@ -26,7 +26,11 @@ The working plan with quotas and reserve is `.scratch/v2/PLAN.md`. No new scope 
 
 The steps to 1.5 stand in `docs/roadmap.md`, "Before 1.5 is released". The version installed before is kept in `.scratch/v1/run/before-v2`.
 
-Right now: 1.5.0 is joined into `main` and installed on the human's Mac; the version before it is kept in `.scratch/v1/run/before-1.5.0`. It is not public. Next is the human's yes, then publishing through `.scratch/v1/public-sync.sh` with downloads and checksums. What was put off stands in `docs/roadmap.md`, "Put off from 1.5 to the start of version 2".
+Right now (2026-12-28): the 1.5.0 code is public (`e767cf7`), but there is no release page yet; it waits for the new presets. They are on `t/v15-presets` (worktree `win-core`), installed on the human's Mac, 33 in all, not yet on `main`. All tests without windows pass there, except that the Module tests were not repeated (no Module changed); the tests with real windows, Linux and a code audit of the scroll bar change were not run.
+
+Next: 1. the human listens and says yes or names presets to change (weakest in blind listening: Shaker Roll, Snare Drum Physics, Reed Wind, Deep Bass, Freak Box). 2. Join into `main`. 3. `bash .scratch/v1/public-sync.sh main main "<message>"`. 4. Change the count of example Patches from 44 to 33 in `.scratch/v1/package-mac.sh` and both `release-readme*.txt`, then build both downloads again with `bash .scratch/v1/package-mac.sh PM-Orchestra-1.5.0-mac-arm64` and `bash .scratch/v1/package-linux.sh PM-Orchestra-1.5.0-linux-x86_64`. 5. Release page: text in `.scratch/v1/release-notes-1.5.0.md`, whose part on presets must be taken from `docs/releases/1.5.0.md` again, and `@SUMS@` replaced by the checksums. GitHub's own check fails only on speed limits and one time-out of its slow machine.
+
+Tools for presets by ear: `.scratch/v2/listen.py` (turns every saved Patch into sound), `.scratch/v2/preset-check.py` (knobs, envelopes, CPU), `.scratch/v2/pack.py` (layout).
 
 Afterwards: several coupled strings (Part C of `docs/design/string-bow-buzz.md`), the larger Scope window, note Cables if ADR-0020 is accepted, the tidy-up in `docs/design/repo-tidy.md`. Still owed for the blocks: the CPU limit of a small block in `docs/test-numbers.md`, evidence folders for issues 11 to 16.
 

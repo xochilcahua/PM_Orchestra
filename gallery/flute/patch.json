@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Flute Wind",
+  "name": "Airy Pan Flute",
   "author": "PM Orchestra",
   "tags": [
     "winds",
@@ -331,24 +331,17 @@
       "group": "Wind"
     },
     {
-      "module": 2,
-      "param": "attack",
-      "label": "Attack",
-      "slot": 5,
-      "group": "Envelope"
-    },
-    {
       "module": 6,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 6,
+      "slot": 5,
       "group": "Space"
     },
     {
       "module": 8,
       "param": "level2",
       "label": "Vibrato",
-      "slot": 7,
+      "slot": 6,
       "group": "Wind"
     }
   ]

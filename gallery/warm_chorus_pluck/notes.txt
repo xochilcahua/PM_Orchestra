@@ -1,0 +1,49 @@
+# Classical nylon guitar / harp arpeggio across low, middle and high strings
+0 note_on 40 0.78
+0 expr 40 pressure 0.25
+14400 note_on 47 0.72
+14400 expr 47 pressure 0.3
+28800 note_on 52 0.75
+28800 expr 52 pressure 0.35
+43200 note_on 56 0.8
+43200 expr 56 pressure 0.4
+57600 note_on 59 0.82
+57600 expr 59 pressure 0.45
+72000 note_on 64 0.88
+72000 expr 64 pressure 0.55
+96000 note_off 40 0.4
+96000 note_off 47 0.4
+96000 note_off 52 0.4
+96000 note_on 45 0.65
+96000 expr 45 pressure 0.25
+110400 note_on 52 0.62
+110400 expr 52 pressure 0.3
+124800 note_on 57 0.68
+124800 expr 57 pressure 0.35
+139200 note_on 60 0.74
+139200 expr 60 pressure 0.4
+153600 note_off 56 0.4
+153600 note_off 59 0.4
+153600 note_off 64 0.4
+153600 note_on 64 0.78
+153600 expr 64 pressure 0.45
+168000 note_on 69 0.85
+168000 expr 69 pressure 0.5
+192000 note_on 76 0.9
+192000 expr 76 pressure 0.6
+220800 note_off 45 0.4
+220800 note_off 52 0.4
+220800 note_off 57 0.4
+220800 note_on 40 0.82
+220800 note_on 52 0.75
+220800 note_on 59 0.75
+220800 note_on 64 0.82
+220800 note_on 68 0.82
+240000 note_off 60 0.4
+240000 note_off 69 0.4
+240000 note_off 76 0.4
+312000 note_off 40 0.4
+312000 note_off 52 0.4
+312000 note_off 59 0.4
+312000 note_off 64 0.4
+312000 note_off 68 0.4

@@ -1,0 +1,19 @@
+# Cast bell peal across low, middle and high registers, soft and loud
+0 note_on 48 0.85
+0 expr 48 pressure 0.3
+48000 note_on 60 0.55
+48000 expr 60 pressure 0.4
+96000 note_on 63 0.72
+96000 expr 63 pressure 0.5
+144000 note_on 67 0.82
+144000 expr 67 pressure 0.5
+192000 note_on 72 0.9
+192000 expr 72 pressure 0.65
+240000 note_on 79 0.78
+240000 expr 79 pressure 0.5
+288000 note_off 48 0.4
+288000 note_off 60 0.4
+288000 note_off 63 0.4
+312000 note_off 67 0.4
+336000 note_off 72 0.4
+360000 note_off 79 0.4

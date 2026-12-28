@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Auto-Wah Clav",
+  "name": "Woody Pulse Arp",
   "author": "PM Orchestra",
   "tags": [
     "keys",
@@ -135,7 +135,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 1
+        "max_tail": 30
       },
       "pos": [
         48,
@@ -518,24 +518,10 @@
       "group": "Clav"
     },
     {
-      "module": 2,
-      "param": "decay",
-      "label": "Decay",
-      "slot": 5,
-      "group": "Clav"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 6,
-      "group": "Clav"
-    },
-    {
       "module": 12,
       "param": "mix",
       "label": "Chorus Mix",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

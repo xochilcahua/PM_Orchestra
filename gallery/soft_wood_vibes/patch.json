@@ -1,0 +1,638 @@
+{
+  "format": 1,
+  "name": "Soft Wood Vibes",
+  "author": "PM Orchestra",
+  "tags": [
+    "mallets",
+    "kalimba",
+    "physical-modeling",
+    "particles"
+  ],
+  "notes": "A soft thumb plucks a wooden-bodied kalimba tine that shakes metallic bottle caps on every note. Turn Buzz up for more rattle, Cap Tone for brighter caps, and Thumb up for a crisper nail.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 34,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 3,
+      "type": "envelope",
+      "label": "ADSR",
+      "params": {
+        "attack": 0.001,
+        "attack_curve": 0,
+        "decay": 0.1,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.35,
+        "release_curve": 0,
+        "sustain": 1,
+        "velocity_amount": 0.15
+      },
+      "pos": [
+        48,
+        288
+      ]
+    },
+    {
+      "id": 2,
+      "type": "strike",
+      "label": "Thumb",
+      "params": {
+        "hardness": 60,
+        "length": 0.012,
+        "level": 2,
+        "model": 0,
+        "velocity_to_hardness": 1
+      },
+      "pos": [
+        48,
+        768
+      ]
+    },
+    {
+      "id": 4,
+      "type": "modal",
+      "label": "Tine & Wood",
+      "params": {
+        "b_ratio": 1,
+        "coupling": 0,
+        "damping": 0.35,
+        "decay": 2.4,
+        "modes": 7,
+        "pitch": 0,
+        "position": 0.015,
+        "stretch": 0,
+        "tone": 0.15,
+        "width": 0.3
+      },
+      "data": {
+        "format": 1,
+        "modes": [
+          {
+            "gain": 3,
+            "ratio": 1,
+            "t60": 1
+          },
+          {
+            "gain": 0.14,
+            "ratio": 2.01,
+            "t60": 0.55
+          },
+          {
+            "gain": 0.55,
+            "ratio": 5.42,
+            "t60": 0.2
+          },
+          {
+            "gain": 0.2,
+            "ratio": 6.3,
+            "t60": 0.14
+          },
+          {
+            "gain": 0.12,
+            "ratio": 13.6,
+            "t60": 0.06
+          },
+          {
+            "gain": 0.45,
+            "hz": 195,
+            "t60": 0.09
+          },
+          {
+            "gain": 0.32,
+            "hz": 360,
+            "t60": 0.065
+          },
+          {
+            "gain": 0.18,
+            "hz": 680,
+            "t60": 0.045
+          }
+        ],
+        "name": "Kalimba Tine and Wood",
+        "shape": "none"
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 5,
+      "type": "particles",
+      "label": "Bottle Caps",
+      "params": {
+        "decay": 0.01,
+        "density": 950,
+        "grain": 0.75,
+        "grain_decay": 0.0025,
+        "level": 1.8
+      },
+      "pos": [
+        408,
+        456
+      ]
+    },
+    {
+      "id": 6,
+      "type": "filter",
+      "label": "Cap Tone",
+      "params": {
+        "cutoff": 108,
+        "gain": 0,
+        "resonance": 0.35,
+        "response": 2,
+        "slope": 0
+      },
+      "pos": [
+        768,
+        48
+      ]
+    },
+    {
+      "id": 7,
+      "type": "mixer",
+      "label": "Tine + Buzz",
+      "params": {
+        "level1": 0,
+        "level2": -11,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": 0,
+        "pan2": 0.25,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        768,
+        408
+      ]
+    },
+    {
+      "id": 8,
+      "type": "vca",
+      "label": "VCA Left",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        768,
+        888
+      ]
+    },
+    {
+      "id": 9,
+      "type": "vca",
+      "label": "VCA Right",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1128,
+        48
+      ]
+    },
+    {
+      "id": 10,
+      "type": "voice_mix",
+      "label": "All Voices",
+      "params": {
+        "max_tail": 30
+      },
+      "pos": [
+        1128,
+        240
+      ]
+    },
+    {
+      "id": 14,
+      "type": "compressor",
+      "label": "Leveler",
+      "params": {
+        "attack": 0.002,
+        "bands": 0,
+        "high_gain": 0,
+        "high_lower_ratio": 1,
+        "high_lower_threshold": -40,
+        "high_upper_ratio": 4,
+        "high_upper_threshold": -20,
+        "input_gain": 0,
+        "low_gain": 0,
+        "low_lower_ratio": 1,
+        "low_lower_threshold": -40,
+        "low_upper_ratio": 4,
+        "low_upper_threshold": -18,
+        "mid_gain": 0,
+        "mid_lower_ratio": 1,
+        "mid_lower_threshold": -40,
+        "mid_upper_ratio": 4,
+        "mid_upper_threshold": -20,
+        "mix": 1,
+        "output_gain": 4,
+        "release": 0.12
+      },
+      "pos": [
+        1128,
+        480
+      ]
+    },
+    {
+      "id": 13,
+      "type": "eq",
+      "label": "Wood Body",
+      "params": {
+        "bell1_freq": 58,
+        "bell1_gain": 2.2,
+        "bell1_q": 1.2,
+        "bell2_freq": 96,
+        "bell2_gain": 0,
+        "bell2_q": 1,
+        "high_freq": 115,
+        "high_gain": -1.5,
+        "low_freq": 50,
+        "low_gain": 1.8
+      },
+      "pos": [
+        1488,
+        48
+      ]
+    },
+    {
+      "id": 11,
+      "type": "reverb",
+      "label": "Reverb",
+      "params": {
+        "buildup": 0.7,
+        "damping": 0.4,
+        "decay": 1.1,
+        "diffusion": 0.85,
+        "mix": 0.15,
+        "model": 0,
+        "modulation": 0.3,
+        "predelay": 0.016,
+        "size": 0.4,
+        "width": 0.9
+      },
+      "pos": [
+        1488,
+        552
+      ]
+    },
+    {
+      "id": 12,
+      "type": "audio_out",
+      "params": {
+        "gain": -11.5
+      },
+      "pos": [
+        1848,
+        48
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 3,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 4,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 4,
+        "param": "tone"
+      },
+      "amount": -0.3
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in1_r"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "shake"
+      },
+      "amount": 5.5
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 9,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 4,
+      "param": "decay",
+      "label": "Ring",
+      "slot": 0,
+      "group": "Tine"
+    },
+    {
+      "module": 2,
+      "param": "hardness",
+      "label": "Thumb",
+      "slot": 1,
+      "group": "Tine"
+    },
+    {
+      "module": 7,
+      "param": "level2",
+      "label": "Buzz",
+      "slot": 2,
+      "group": "Caps"
+    },
+    {
+      "module": 13,
+      "param": "bell1_gain",
+      "label": "Wood Body",
+      "slot": 3,
+      "group": "Body"
+    },
+    {
+      "module": 11,
+      "param": "mix",
+      "label": "Reverb",
+      "slot": 4,
+      "group": "Space"
+    }
+  ]
+}

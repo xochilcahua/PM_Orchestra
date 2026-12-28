@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Dice and Steps",
+  "name": "Snappy Clav Pluck",
   "author": "PM Orchestra",
   "tags": [
     "generative",
@@ -174,7 +174,7 @@
       "id": 12,
       "type": "voice_mix",
       "params": {
-        "max_tail": 4
+        "max_tail": 30
       },
       "pos": [
         1504,
@@ -439,38 +439,31 @@
   ],
   "exposed": [
     {
-      "module": 2,
-      "param": "rate",
-      "label": "Clock Rate",
-      "slot": 0,
-      "group": "Rhythm"
-    },
-    {
       "module": 4,
       "param": "chance",
       "label": "Hit Chance",
-      "slot": 1,
+      "slot": 0,
       "group": "Rhythm"
     },
     {
       "module": 10,
       "param": "hardness",
       "label": "Hardness",
-      "slot": 2,
+      "slot": 1,
       "group": "Strike"
     },
     {
       "module": 11,
       "param": "feedback",
       "label": "Decay",
-      "slot": 3,
+      "slot": 2,
       "group": "String"
     },
     {
       "module": 13,
       "param": "gain",
       "label": "Master",
-      "slot": 4,
+      "slot": 3,
       "group": "Output"
     }
   ]

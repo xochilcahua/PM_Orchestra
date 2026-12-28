@@ -1,0 +1,541 @@
+{
+  "format": 1,
+  "name": "Velvet Soft Horn",
+  "author": "PM Orchestra",
+  "tags": [
+    "winds",
+    "reed",
+    "clarinet",
+    "physical-modeling"
+  ],
+  "notes": "A warm, legato clarinet and saxophone reed built from Blown's Reed model with a soft breath onset, airy reed texture, delayed vibrato, and smooth bore filtering. Turn Clarinet/Sax down for a rich saxophone or up for a woody clarinet.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0.035,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 21,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "Breath ADSR",
+      "params": {
+        "attack": 0.1,
+        "attack_curve": 0.4,
+        "decay": 0.14,
+        "decay_curve": 0,
+        "delay": 0,
+        "release": 0.25,
+        "release_curve": -0.25,
+        "sustain": 0.9,
+        "velocity_amount": 0.25
+      },
+      "pos": [
+        48,
+        288
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "label": "Vibrato",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 5.1,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 9,
+      "type": "envelope",
+      "label": "Vib Delay",
+      "params": {
+        "attack": 0.38,
+        "attack_curve": 0,
+        "decay": 0,
+        "decay_curve": 0,
+        "delay": 0.26,
+        "release": 0.18,
+        "release_curve": 0,
+        "sustain": 1,
+        "velocity_amount": 0
+      },
+      "pos": [
+        408,
+        432
+      ]
+    },
+    {
+      "id": 10,
+      "type": "vca",
+      "label": "Vib Gate",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        408,
+        912
+      ]
+    },
+    {
+      "id": 11,
+      "type": "vca",
+      "label": "Vibrato Depth",
+      "params": {
+        "gain": 0.36
+      },
+      "pos": [
+        768,
+        48
+      ]
+    },
+    {
+      "id": 8,
+      "type": "mixer",
+      "label": "Pitch + Vibrato",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": 0,
+        "pan4": 0
+      },
+      "pos": [
+        768,
+        240
+      ]
+    },
+    {
+      "id": 4,
+      "type": "blown",
+      "label": "Clarinet Reed",
+      "params": {
+        "breath": 0,
+        "breath_noise": 0.042,
+        "brightness": 7,
+        "level": 0.55,
+        "model": 0,
+        "pitch": 0,
+        "taper": 0.42,
+        "tension": 0.36
+      },
+      "pos": [
+        768,
+        720
+      ]
+    },
+    {
+      "id": 12,
+      "type": "analog_filter",
+      "label": "Wood Bore",
+      "params": {
+        "cutoff": 85,
+        "drive": 0.08,
+        "model": 0,
+        "resonance": 0.06
+      },
+      "pos": [
+        1128,
+        48
+      ]
+    },
+    {
+      "id": 14,
+      "type": "vca",
+      "label": "Smooth Amp",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1128,
+        408
+      ]
+    },
+    {
+      "id": 5,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 30
+      },
+      "pos": [
+        1128,
+        600
+      ]
+    },
+    {
+      "id": 13,
+      "type": "eq",
+      "label": "Wood Formant",
+      "params": {
+        "bell1_freq": 68,
+        "bell1_gain": 0.5,
+        "bell1_q": 1,
+        "bell2_freq": 90,
+        "bell2_gain": -2.5,
+        "bell2_q": 1.1,
+        "high_freq": 110,
+        "high_gain": -2.5,
+        "low_freq": 50,
+        "low_gain": 1.8
+      },
+      "pos": [
+        1440,
+        48
+      ]
+    },
+    {
+      "id": 6,
+      "type": "reverb",
+      "label": "Hall",
+      "params": {
+        "buildup": 0.65,
+        "damping": 0.48,
+        "decay": 1.8,
+        "diffusion": 0.92,
+        "mix": 0.2,
+        "model": 0,
+        "modulation": 0.16,
+        "predelay": 0.014,
+        "size": 0.52,
+        "width": 0.88
+      },
+      "pos": [
+        1440,
+        552
+      ]
+    },
+    {
+      "id": 7,
+      "type": "audio_out",
+      "params": {
+        "gain": -6.5
+      },
+      "pos": [
+        1800,
+        48
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 4,
+        "param": "breath"
+      },
+      "amount": 1.02
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 4,
+        "param": "level"
+      },
+      "amount": 0.65
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 4,
+        "param": "tension"
+      },
+      "amount": -0.2
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 10,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in2_l"
+      },
+      "amount": 0.55
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 4,
+        "param": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 4,
+      "param": "taper",
+      "label": "Clarinet/Sax",
+      "slot": 0,
+      "group": "Reed"
+    },
+    {
+      "module": 4,
+      "param": "tension",
+      "label": "Reed",
+      "slot": 1,
+      "group": "Reed"
+    },
+    {
+      "module": 4,
+      "param": "brightness",
+      "label": "Bore",
+      "slot": 2,
+      "group": "Reed"
+    },
+    {
+      "module": 4,
+      "param": "breath_noise",
+      "label": "Air",
+      "slot": 3,
+      "group": "Reed"
+    },
+    {
+      "module": 12,
+      "param": "cutoff",
+      "label": "Warmth",
+      "slot": 4,
+      "group": "Tone"
+    },
+    {
+      "module": 11,
+      "param": "gain",
+      "label": "Vibrato",
+      "slot": 5,
+      "group": "Expression"
+    },
+    {
+      "module": 6,
+      "param": "mix",
+      "label": "Hall",
+      "slot": 6,
+      "group": "Space"
+    }
+  ]
+}

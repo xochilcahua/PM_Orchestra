@@ -1,0 +1,816 @@
+{
+  "format": 1,
+  "name": "Retro Brass Pad",
+  "author": "PM Orchestra",
+  "tags": [
+    "winds",
+    "brass",
+    "synth",
+    "analog"
+  ],
+  "notes": "Rich analog synth brass with detuned unison saws, a sub saw, an initial pitch scoop, delayed vibrato, and a warm ladder filter that blooms with velocity and pressure. Turn Cutoff and Resonance for bright 80s fanfares or warm cinematic swells.",
+  "settings": {
+    "polyphony": 16,
+    "mono": false,
+    "legato": false,
+    "glide_time": 0,
+    "note_priority": "last",
+    "rate_class": "normal",
+    "block_size": 16,
+    "seed": 21,
+    "safety_limiter": true
+  },
+  "modules": [
+    {
+      "id": 1,
+      "type": "note_in",
+      "params": {
+        "bend_to_pitch": 1
+      },
+      "pos": [
+        48,
+        48
+      ]
+    },
+    {
+      "id": 2,
+      "type": "envelope",
+      "label": "Amp ADSR",
+      "params": {
+        "attack": 0.075,
+        "attack_curve": -0.2,
+        "decay": 0.35,
+        "decay_curve": -0.3,
+        "delay": 0,
+        "release": 0.28,
+        "release_curve": -0.2,
+        "sustain": 0.78,
+        "velocity_amount": 0.55
+      },
+      "pos": [
+        48,
+        288
+      ]
+    },
+    {
+      "id": 3,
+      "type": "lfo",
+      "label": "Vibrato",
+      "params": {
+        "division": 10,
+        "phase_offset": 0,
+        "rate": 5.4,
+        "shape": 0,
+        "sync": 0
+      },
+      "pos": [
+        48,
+        768
+      ]
+    },
+    {
+      "id": 4,
+      "type": "envelope",
+      "label": "Vib Delay",
+      "params": {
+        "attack": 0.45,
+        "attack_curve": 0,
+        "decay": 0,
+        "decay_curve": 0,
+        "delay": 0.28,
+        "release": 0.2,
+        "release_curve": 0,
+        "sustain": 1,
+        "velocity_amount": 0
+      },
+      "pos": [
+        408,
+        48
+      ]
+    },
+    {
+      "id": 5,
+      "type": "vca",
+      "label": "Vib Gate",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        768,
+        528
+      ]
+    },
+    {
+      "id": 6,
+      "type": "vca",
+      "label": "Vibrato Depth",
+      "params": {
+        "gain": 0.36
+      },
+      "pos": [
+        768,
+        1200
+      ]
+    },
+    {
+      "id": 7,
+      "type": "envelope",
+      "label": "Pitch Scoop",
+      "params": {
+        "attack": 0.001,
+        "attack_curve": 0,
+        "decay": 0.085,
+        "decay_curve": -0.4,
+        "delay": 0,
+        "release": 0.05,
+        "release_curve": 0,
+        "sustain": 0,
+        "velocity_amount": 0.35
+      },
+      "pos": [
+        408,
+        528
+      ]
+    },
+    {
+      "id": 8,
+      "type": "mixer",
+      "label": "Pitch Mod",
+      "params": {
+        "level1": 0,
+        "level2": 0,
+        "level3": 0,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": -1,
+        "pan4": 0
+      },
+      "pos": [
+        1128,
+        48
+      ]
+    },
+    {
+      "id": 9,
+      "type": "analog_osc",
+      "label": "Saw A",
+      "params": {
+        "coarse": 0,
+        "detune": 14,
+        "fine": -5,
+        "fm_amount": 1,
+        "pulse_width": 0.5,
+        "shape": 0,
+        "unison": 2
+      },
+      "pos": [
+        1128,
+        528
+      ]
+    },
+    {
+      "id": 10,
+      "type": "analog_osc",
+      "label": "Saw B",
+      "params": {
+        "coarse": 0,
+        "detune": 18,
+        "fine": 6,
+        "fm_amount": 1,
+        "pulse_width": 0.5,
+        "shape": 0,
+        "unison": 2
+      },
+      "pos": [
+        1128,
+        984
+      ]
+    },
+    {
+      "id": 11,
+      "type": "analog_osc",
+      "label": "Sub Saw",
+      "params": {
+        "coarse": -12,
+        "detune": 0,
+        "fine": 0,
+        "fm_amount": 1,
+        "pulse_width": 0.5,
+        "shape": 0,
+        "unison": 0
+      },
+      "pos": [
+        1488,
+        48
+      ]
+    },
+    {
+      "id": 12,
+      "type": "mixer",
+      "label": "Brass Saws",
+      "params": {
+        "level1": -3,
+        "level2": -3,
+        "level3": -11,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": -1,
+        "pan4": 0
+      },
+      "pos": [
+        1488,
+        504
+      ]
+    },
+    {
+      "id": 13,
+      "type": "envelope",
+      "label": "Filter Env",
+      "params": {
+        "attack": 0.085,
+        "attack_curve": -0.15,
+        "decay": 0.42,
+        "decay_curve": -0.35,
+        "delay": 0,
+        "release": 0.32,
+        "release_curve": -0.2,
+        "sustain": 0.52,
+        "velocity_amount": 0.85
+      },
+      "pos": [
+        768,
+        48
+      ]
+    },
+    {
+      "id": 14,
+      "type": "mixer",
+      "label": "Cutoff Mod",
+      "params": {
+        "level1": 0,
+        "level2": -6,
+        "level3": -40,
+        "level4": 0,
+        "offset": 0,
+        "pan1": -1,
+        "pan2": -1,
+        "pan3": -1,
+        "pan4": 0
+      },
+      "pos": [
+        768,
+        720
+      ]
+    },
+    {
+      "id": 15,
+      "type": "analog_filter",
+      "label": "Brass Filter",
+      "params": {
+        "cutoff": 30,
+        "drive": 0.32,
+        "model": 0,
+        "resonance": 0.18
+      },
+      "pos": [
+        1488,
+        984
+      ]
+    },
+    {
+      "id": 16,
+      "type": "vca",
+      "label": "Amp",
+      "params": {
+        "gain": 0
+      },
+      "pos": [
+        1848,
+        48
+      ]
+    },
+    {
+      "id": 17,
+      "type": "voice_mix",
+      "params": {
+        "max_tail": 30
+      },
+      "pos": [
+        1848,
+        240
+      ]
+    },
+    {
+      "id": 18,
+      "type": "chorus",
+      "label": "Ensemble",
+      "params": {
+        "amount": 0.48,
+        "delay": 0.004,
+        "feedback": 0,
+        "mix": 0.42,
+        "model": 1,
+        "rate": 0.65
+      },
+      "pos": [
+        1848,
+        480
+      ]
+    },
+    {
+      "id": 19,
+      "type": "eq",
+      "label": "Brass Tone",
+      "params": {
+        "bell1_freq": 76,
+        "bell1_gain": 1.8,
+        "bell1_q": 1,
+        "bell2_freq": 98,
+        "bell2_gain": 0.8,
+        "bell2_q": 1,
+        "high_freq": 112,
+        "high_gain": 1.5,
+        "low_freq": 46,
+        "low_gain": 1.5
+      },
+      "pos": [
+        1848,
+        816
+      ]
+    },
+    {
+      "id": 20,
+      "type": "reverb",
+      "label": "Hall",
+      "params": {
+        "buildup": 0.65,
+        "damping": 0.42,
+        "decay": 2.1,
+        "diffusion": 1,
+        "mix": 0.22,
+        "model": 1,
+        "modulation": 0.18,
+        "predelay": 0.015,
+        "size": 0.62,
+        "width": 0.95
+      },
+      "pos": [
+        2208,
+        48
+      ]
+    },
+    {
+      "id": 21,
+      "type": "audio_out",
+      "params": {
+        "gain": -9.5
+      },
+      "pos": [
+        2208,
+        504
+      ]
+    }
+  ],
+  "cables": [
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 2,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 4,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 7,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "gate"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "gate"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "velocity"
+      },
+      "to": {
+        "module": 13,
+        "inlet": "velocity"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 3,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 4,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 5,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 5,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 6,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 7,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in2_l"
+      },
+      "amount": -0.45
+    },
+    {
+      "from": {
+        "module": 6,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 8,
+        "inlet": "in3_l"
+      },
+      "amount": 0.6
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 9,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 10,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 8,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 11,
+        "inlet": "pitch"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 9,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 10,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 11,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 12,
+        "inlet": "in3_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 13,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in1_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pressure"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in2_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 1,
+        "outlet": "pitch"
+      },
+      "to": {
+        "module": 14,
+        "inlet": "in3_l"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 14,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 15,
+        "param": "cutoff"
+      },
+      "amount": 44
+    },
+    {
+      "from": {
+        "module": 12,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 15,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 15,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "inlet": "in"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 2,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 16,
+        "param": "gain"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 16,
+        "outlet": "out"
+      },
+      "to": {
+        "module": 17,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 17,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 18,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 18,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 19,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 19,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 20,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 19,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 20,
+        "inlet": "right"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 20,
+        "outlet": "left"
+      },
+      "to": {
+        "module": 21,
+        "inlet": "left"
+      },
+      "amount": 1
+    },
+    {
+      "from": {
+        "module": 20,
+        "outlet": "right"
+      },
+      "to": {
+        "module": 21,
+        "inlet": "right"
+      },
+      "amount": 1
+    }
+  ],
+  "exposed": [
+    {
+      "module": 15,
+      "param": "cutoff",
+      "label": "Cutoff",
+      "slot": 0,
+      "group": "Filter"
+    },
+    {
+      "module": 15,
+      "param": "resonance",
+      "label": "Resonance",
+      "slot": 1,
+      "group": "Filter"
+    },
+    {
+      "module": 15,
+      "param": "drive",
+      "label": "Warmth",
+      "slot": 2,
+      "group": "Filter"
+    },
+    {
+      "module": 10,
+      "param": "detune",
+      "label": "Detune",
+      "slot": 3,
+      "group": "Section"
+    },
+    {
+      "module": 6,
+      "param": "gain",
+      "label": "Vibrato",
+      "slot": 4,
+      "group": "Expression"
+    },
+    {
+      "module": 18,
+      "param": "mix",
+      "label": "Ensemble",
+      "slot": 5,
+      "group": "Space"
+    },
+    {
+      "module": 20,
+      "param": "mix",
+      "label": "Hall",
+      "slot": 6,
+      "group": "Space"
+    }
+  ]
+}

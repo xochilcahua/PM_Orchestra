@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Deep Kick and Toms",
+  "name": "Hollow Wood Conga",
   "author": "PM Orchestra",
   "tags": [
     "drums",
@@ -412,59 +412,45 @@
   ],
   "exposed": [
     {
-      "module": 2,
-      "param": "decay",
-      "label": "Length",
-      "slot": 0,
-      "group": "Body"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 1,
-      "group": "Body"
-    },
-    {
       "module": 3,
       "param": "decay",
       "label": "Drop Time",
-      "slot": 2,
+      "slot": 0,
       "group": "Body"
     },
     {
       "module": 4,
       "param": "feedback",
       "label": "Growl",
-      "slot": 3,
+      "slot": 1,
       "group": "Body"
     },
     {
       "module": 7,
       "param": "level2",
       "label": "Click",
-      "slot": 4,
+      "slot": 2,
       "group": "Attack"
     },
     {
       "module": 6,
       "param": "hardness",
       "label": "Click Tone",
-      "slot": 5,
+      "slot": 3,
       "group": "Attack"
     },
     {
       "module": 8,
       "param": "drive",
       "label": "Drive",
-      "slot": 6,
+      "slot": 4,
       "group": "Tone"
     },
     {
       "module": 10,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

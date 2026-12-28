@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Worn Tape Keys",
+  "name": "Vintage Muted Keys",
   "author": "PM Orchestra",
   "tags": [
     "keys",
@@ -685,52 +685,31 @@
       "group": "Tape"
     },
     {
-      "module": 4,
-      "param": "rate",
-      "label": "Wow Rate",
-      "slot": 1,
-      "group": "Tape"
-    },
-    {
       "module": 12,
       "param": "level2",
       "label": "Hiss",
-      "slot": 2,
+      "slot": 1,
       "group": "Tape"
     },
     {
       "module": 14,
       "param": "drive",
       "label": "Tape Drive",
-      "slot": 3,
+      "slot": 2,
       "group": "Tape"
     },
     {
       "module": 7,
       "param": "ratio",
       "label": "Tine",
-      "slot": 4,
-      "group": "Piano"
-    },
-    {
-      "module": 2,
-      "param": "decay",
-      "label": "Decay",
-      "slot": 5,
-      "group": "Piano"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 6,
+      "slot": 3,
       "group": "Piano"
     },
     {
       "module": 18,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 4,
       "group": "Space"
     }
   ]

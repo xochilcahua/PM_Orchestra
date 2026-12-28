@@ -83,8 +83,9 @@ std::string render_once(const std::string& patch, const std::string& notes, cons
 
 bool follows_song(const pmo::Patch& patch) {
   return std::ranges::any_of(patch.modules, [&](const pmo::PatchModule& m) {
+    if (m.type == "transport") return true;
     const auto sync = m.params.find("sync");
-    if (m.type != "lfo" || sync == m.params.end() || sync->second == 0.0) return false;
+    if ((m.type != "lfo" && m.type != "clock") || sync == m.params.end() || sync->second == 0.0) return false;
     return std::ranges::none_of(patch.cables, [&](const pmo::PatchCable& c) {
       return c.to.module == m.id && c.to.inlet == "reset";
     });

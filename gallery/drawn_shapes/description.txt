@@ -1,0 +1,1 @@
+An evolving cinematic pad where a looping Segments envelope bent through a Curve shaper crossfades a detuned Analog Osc and Wavetable into a ladder filter governed by an Expression formula. Slew pitch glide, Tanh Function saturation, a silky One Pole rolloff, Convert, and LFO-swept Pan complete the motion.

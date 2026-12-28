@@ -1,0 +1,24 @@
+# Expressive clarinet solo from warm low chalumeau up into singing clarion register
+0 note_on 50 0.65
+0 expr 50 pressure 0.15
+43200 note_off 50 0.4
+45600 note_on 53 0.72
+69600 note_off 53 0.4
+72000 note_on 57 0.78
+72000 expr 57 pressure 0.3
+108000 note_off 57 0.4
+110400 note_on 60 0.82
+132000 note_off 60 0.4
+134400 note_on 62 0.86
+134400 expr 62 pressure 0.45
+180000 note_off 62 0.4
+184800 note_on 69 0.9
+184800 expr 69 pressure 0.55
+232800 note_off 69 0.4
+235200 note_on 67 0.78
+256800 note_off 67 0.4
+259200 note_on 65 0.74
+280800 note_off 65 0.4
+283200 note_on 62 0.68
+283200 expr 62 pressure 0.25
+348000 note_off 62 0.4

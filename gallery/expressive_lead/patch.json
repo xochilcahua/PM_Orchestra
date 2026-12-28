@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Expressive Lead",
+  "name": "Glide Hollow Lead",
   "author": "PM Orchestra",
   "tags": [
     "leads",
@@ -140,7 +140,7 @@
       "id": 9,
       "type": "voice_mix",
       "params": {
-        "max_tail": 1.5
+        "max_tail": 30
       },
       "pos": [
         648,
@@ -475,45 +475,24 @@
       "group": "Tone"
     },
     {
-      "module": 2,
-      "param": "attack",
-      "label": "Attack",
-      "slot": 2,
-      "group": "Envelope"
-    },
-    {
-      "module": 2,
-      "param": "release",
-      "label": "Release",
-      "slot": 3,
-      "group": "Envelope"
-    },
-    {
-      "module": 3,
-      "param": "rate",
-      "label": "Vibrato Rate",
-      "slot": 4,
-      "group": "Modulation"
-    },
-    {
       "module": 10,
       "param": "mix",
       "label": "Chorus Mix",
-      "slot": 5,
+      "slot": 2,
       "group": "Space"
     },
     {
       "module": 11,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 6,
+      "slot": 3,
       "group": "Space"
     },
     {
       "module": 12,
       "param": "gain",
       "label": "Master",
-      "slot": 7,
+      "slot": 4,
       "group": "Output"
     }
   ]

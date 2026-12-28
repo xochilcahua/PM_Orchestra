@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Groove Machine",
+  "name": "Tight Beat Loop",
   "author": "PM Orchestra",
   "tags": [
     "generative",
@@ -386,7 +386,7 @@
       "type": "voice_mix",
       "label": "All Voices",
       "params": {
-        "max_tail": 1
+        "max_tail": 30
       },
       "pos": [
         2064,
@@ -815,59 +815,45 @@
   ],
   "exposed": [
     {
-      "module": 7,
-      "param": "decay",
-      "label": "Kick Length",
-      "slot": 0,
-      "group": "Kick"
-    },
-    {
       "module": 8,
       "param": "decay",
       "label": "Kick Snap",
-      "slot": 1,
+      "slot": 0,
       "group": "Kick"
     },
     {
       "module": 11,
       "param": "decay",
       "label": "Snare Length",
-      "slot": 2,
+      "slot": 1,
       "group": "Snare"
     },
     {
       "module": 13,
       "param": "cutoff",
       "label": "Snare Tone",
-      "slot": 3,
+      "slot": 2,
       "group": "Snare"
     },
     {
       "module": 15,
       "param": "decay",
       "label": "Hat Length",
-      "slot": 4,
+      "slot": 3,
       "group": "Hat"
     },
     {
       "module": 17,
       "param": "level3",
       "label": "Hat Level",
-      "slot": 5,
+      "slot": 4,
       "group": "Hat"
-    },
-    {
-      "module": 2,
-      "param": "division",
-      "label": "Pattern Length",
-      "slot": 6,
-      "group": "Groove"
     },
     {
       "module": 23,
       "param": "mix",
       "label": "Reverb Mix",
-      "slot": 7,
+      "slot": 5,
       "group": "Space"
     }
   ]

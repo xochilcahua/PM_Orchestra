@@ -1,0 +1,35 @@
+# Punchy modern synth bassline with octave glides, velocity dynamics, and pressure vibrato
+0 note_on 36 0.92
+0 expr 36 pressure 0.1
+20000 note_off 36 0.3
+24000 note_on 36 0.65
+34000 note_off 36 0.3
+36000 note_on 48 0.88
+44000 note_off 48 0.3
+48000 note_on 43 0.82
+48000 expr 43 pressure 0.45
+70000 note_off 43 0.3
+72000 note_on 46 0.90
+80000 note_on 48 0.86
+82000 note_off 46 0.3
+92000 note_off 48 0.3
+96000 note_on 39 0.94
+96000 expr 39 pressure 0.25
+116000 note_off 39 0.3
+120000 note_on 39 0.62
+130000 note_off 39 0.3
+132000 note_on 43 0.84
+142000 note_off 43 0.3
+144000 note_on 41 0.90
+144000 expr 41 pressure 0.65
+184000 note_off 41 0.3
+192000 note_on 34 0.95
+192000 expr 34 pressure 0.2
+214000 note_off 34 0.3
+216000 note_on 36 0.92
+226000 note_on 48 0.88
+228000 note_off 36 0.3
+238000 note_off 48 0.3
+240000 note_on 36 0.96
+240000 expr 36 pressure 0.75
+288000 note_off 36 0.3

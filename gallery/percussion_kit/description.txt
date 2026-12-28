@@ -1,0 +1,1 @@
+A twelve-piece General MIDI percussion kit in one Patch where key pitch routes shared membrane, wood-and-bell Modal, metallic Noise, and Particle engines to kick, snare, clap, toms, hats, crash, cowbell, maracas, and claves. Every other key snaps to the nearest instrument so the entire keyboard plays cleanly, glued together by room reverb and bus compression.
